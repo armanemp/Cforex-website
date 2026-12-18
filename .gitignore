@@ -1,0 +1,33 @@
+# WordPress runtime and secrets
+wp-config.php
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/
+wp-content/backup*/
+wp-content/ai1wm-backups/
+
+# Local environment
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+
+# Build and editor output
+node_modules/
+vendor/
+.dist/
+coverage/
+.phpunit.cache/
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Never commit real payment credentials or product binaries
+secrets/
+private-downloads/
+*.ex5
+*.mq5
+*.mqh

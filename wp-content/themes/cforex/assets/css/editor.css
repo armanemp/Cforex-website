@@ -1,0 +1,5 @@
+body { background: #090e16; color: #f4f7fb; font-family: Inter, system-ui, sans-serif; }
+.editor-styles-wrapper { background: #090e16; color: #f4f7fb; }
+.editor-styles-wrapper a { color: #c7f36b; }
+.editor-styles-wrapper .wp-block { max-width: 760px; }
+.editor-styles-wrapper .wp-block[data-align="wide"] { max-width: 1200px; }

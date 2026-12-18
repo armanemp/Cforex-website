@@ -1,0 +1,56 @@
+name: CFOREX CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: PHP, theme and architecture checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: none
+
+      - name: PHP syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          find wp-content -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+
+      - name: Validate theme.json
+        run: php -r '$j=json_decode(file_get_contents("wp-content/themes/cforex/theme.json"), true); if (!is_array($j) || json_last_error() !== JSON_ERROR_NONE) { fwrite(STDERR, "Invalid theme.json\n"); exit(1); } echo "theme.json valid\n";'
+
+      - name: Verify essential architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f wp-content/themes/cforex/style.css
+          test -f wp-content/themes/cforex/templates/front-page.html
+          test -f wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "usdttrc20" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "usdterc20" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "usdtbsc" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "edd_registered_gateways" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "hash_hmac" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "cforex_process_nowpayments_ipn" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "is_bundle_purchase" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "x-nowpayments-sig" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "pll_get_post_types" wp-content/plugins/cforex-core/includes/class-polylang-bridge.php
+          grep -q "dir=\"rtl\"" wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q "cforex_core_get_success_url" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "cforex_footer_links" wp-content/themes/cforex/functions.php
+          grep -q "cforex_footer_copy" wp-content/themes/cforex/parts/footer.html
+          echo "CFOREX architecture checks passed"
