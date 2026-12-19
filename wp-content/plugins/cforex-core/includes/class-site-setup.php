@@ -1252,7 +1252,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
             'and' . $space . 'Candle' . $space . 'Timer' . '(?:' . $space . ')?' . $dash . '(?:' . $space . ')?' .
             'plus' . $space . 'the' . $space . 'Position' . $space . 'Manager' . $space .
             'M1' . $space . 'EA' . $space . 'and' . $space . 'setup' . $space .
-            'documentation\\.\\s*The' . $space . 'EA' . $space . 'manages' . $space .
+            'documentation\\.' . $space . 'The' . $space . 'EA' . $space . 'manages' . $space .
             'existing' . $space . 'positions;' . $space . 'it' . $space . 'does' . $space .
             'not' . $space . 'open' . $space . 'trades' . $space . 'autonomously\\./iu';
 
