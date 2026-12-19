@@ -647,20 +647,22 @@
 
       while (scrollOffset >= step) {
         scrollOffset -= step;
-        bars.push({
+        const completedBar = {
           index: liveBar.index,
           time: liveBar.time,
           open: liveBar.open,
           high: liveBar.high,
           low: liveBar.low,
           close: liveBar.close
-        });
+        };
+
+        // Evaluate exits once the complete candle is known, never against a partial wick.
+        advancePosition(completedBar);
+        bars.push(completedBar);
         if (bars.length > MAX_HISTORY) bars.shift();
         liveBar = createLiveBar(bars[bars.length - 1]);
         refreshStructure();
       }
-
-      advancePosition(liveBar);
 
       const visibleSlotCount = Math.max(18, Math.floor((plotWidth - futureGap) / step) + 1);
       const firstVisibleIndex = liveBar.index - visibleSlotCount + 1;
