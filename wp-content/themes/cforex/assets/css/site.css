@@ -149,6 +149,25 @@ html[lang^="fa"] .wp-block-button__link,body.cforex-lang-fa .wp-block-button__li
 html[lang^="fa"] .cf-value-strip h4,body.cforex-lang-fa .cf-value-strip h4{font-size:.92rem;letter-spacing:0;line-height:1.8}
 html[lang^="fa"] .cf-card h3,body.cforex-lang-fa .cf-card h3{letter-spacing:0;line-height:1.7}
 :root[data-cforex-theme="light"] .cf-visual-panel,:root[data-cforex-theme="light"] .cf-payment-panel{box-shadow:0 24px 60px rgba(20,40,65,.14)}
+/* Public-language direction: the admin locale remains untouched. */
+body.cforex-lang-fa,html[lang^="fa"] body{direction:rtl}
+body.cforex-lang-en,body.cforex-lang-de,html[lang^="en"] body,html[lang^="de"] body{direction:ltr}
+.cf-post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;margin:32px 0 0;padding:0}
+.cf-post-card{height:100%;min-width:0;padding:24px;border:1px solid var(--cf-border);border-radius:18px;background:var(--cf-surface);transition:transform .2s ease,border-color .2s ease}
+.cf-post-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--cf-lime) 50%,var(--cf-border))}
+.cf-post-card .wp-block-post-title{margin:0 0 12px;font-size:1.2rem;line-height:1.5}
+.cf-post-card .wp-block-post-date{display:block;margin:0 0 12px;color:var(--cf-muted);font-size:.78rem}
+.cf-post-card .wp-block-post-excerpt{color:var(--cf-muted);font-size:.9rem;line-height:1.85}
+.cf-query-pagination{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-block:36px}
+.cf-query-pagination a,.cf-query-pagination span{padding:9px 14px;border:1px solid var(--cf-border);border-radius:999px;background:var(--cf-surface)}
+.cf-single-shell>.wp-block-post-date{margin:0 0 16px;color:var(--cf-muted);font-size:.82rem}
+.cf-single-shell>.wp-block-post-featured-image{margin-block:30px}
+.cf-page-wide>.wp-block-post-featured-image{margin-block:24px}
+.cf-legal-document>.wp-block-post-content{max-width:900px}
+.cf-legal-document .cf-content-section{padding-block:26px}
+.cf-legal-document .cf-legal-callout{margin-block:30px}
+@media(max-width:900px){.cf-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cf-post-grid{grid-template-columns:1fr;gap:14px}.cf-post-card{padding:20px}}
 /* Responsive refinements */
 @media(max-width:980px){.cf-hero-grid{gap:30px}.cf-display-title{font-size:clamp(2.8rem,7vw,4.5rem)}.cf-card-grid,.cf-feature-grid{gap:14px}.cf-payment-panel{gap:24px}}
 @media(max-width:760px){.cf-header-inner{width:calc(100% - 32px);min-height:72px}.cf-header-controls{width:100%;justify-content:space-between;gap:10px}.cforex-primary-nav{order:3;flex:1 0 100%;overflow-x:auto}.cforex-primary-nav ul{justify-content:space-between;flex-wrap:nowrap;gap:13px}.cforex-primary-nav a{font-size:.73rem}.cforex-language-switcher{font-size:.68rem;padding:6px 8px}.cf-theme-toggle{width:36px;height:36px}.cf-hero{padding:64px 18px 58px}.cf-hero-grid{display:flex;flex-direction:column;align-items:stretch}.cf-hero-grid>.wp-block-column{flex-basis:100%!important}.cf-display-title{font-size:clamp(2.65rem,12vw,4.2rem)}.cf-visual-panel{padding:23px}.cf-value-strip{width:calc(100% - 32px);margin-top:0!important;padding:20px}.cf-value-strip .wp-block-columns{display:grid;grid-template-columns:1fr;gap:14px}.cf-section{padding-block:72px}.cf-page-sections{padding-block:36px}.cf-card-grid,.cf-feature-grid{display:grid;grid-template-columns:1fr}.cf-card-grid>.wp-block-column,.cf-feature-grid>.wp-block-column{width:100%}.cf-card{min-height:0}.cf-payment-section{padding-inline:16px}.cf-payment-panel{padding:26px 20px;display:flex;flex-direction:column;align-items:stretch}.cf-payment-panel>.wp-block-column{flex-basis:100%!important}.cf-faq-section>.wp-block-columns{display:flex;flex-direction:column;gap:25px}.cf-faq-section>.wp-block-columns>.wp-block-column{flex-basis:100%!important}.cf-cta-panel{margin-inline:16px!important;align-items:flex-start;flex-direction:column}.cf-page-shell,.cf-product-shell{width:calc(100% - 32px);padding-block:52px}.cf-footer-inner{width:calc(100% - 32px);align-items:flex-start;flex-direction:column;gap:12px}.cf-site-footer{margin-top:60px}}
