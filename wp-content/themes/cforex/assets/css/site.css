@@ -2840,4 +2840,5 @@ html[lang^="fa"] .cf-plan-card__name,html[lang^="fa"] .cf-plan-card__price,body.
 .cf-plan-card.is-unconfigured{border-style:dashed;background:rgba(13,23,36,.48)}
 .cf-plan-grid__shared-note{margin:12px 0 0;color:var(--cf-muted);font-size:.73rem;line-height:1.9}
 .cf-plan-grid__notice{margin:10px 0 0;padding:10px 13px;border:1px solid rgba(226,169,71,.34);border-radius:10px;background:rgba(226,169,71,.07);color:#e4c28a;font-size:.73rem;line-height:1.9}
+.cf-plan-guide-link{margin:14px 0 0;text-align:center;font-size:.82rem;line-height:1.8}.cf-plan-guide-link a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 14px;border:1px solid rgba(90,199,210,.32);border-radius:999px;background:rgba(90,199,210,.07);color:#9edce4;text-decoration:none;font-weight:750}.cf-plan-guide-link a:hover{background:rgba(90,199,210,.14);color:#d7f7fa}
 html[lang^="fa"] .cf-plan-card__duration,html[lang^="fa"] .cf-plan-card__description,html[lang^="fa"] .cf-plan-grid__shared-note,body.cforex-lang-fa .cf-plan-card__duration,body.cforex-lang-fa .cf-plan-card__description,body.cforex-lang-fa .cf-plan-grid__shared-note{letter-spacing:0}
