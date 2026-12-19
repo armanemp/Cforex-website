@@ -83,7 +83,8 @@ jobs:
           grep -q 'data-cf-price-chart' wp-content/themes/cforex/functions.php
           grep -q 'data-cforex-chart-widget' wp-content/themes/cforex/functions.php
           grep -q 'requestAnimationFrame' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'const meanReversion = (liveBar.open - liveBar.close) * 0.018' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const localAnchor = DEMO_RANGE.close' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'restoringForce = clamp' wp-content/themes/cforex/assets/js/site.js
           grep -q 'prefers-reduced-motion' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findMajorSwings' wp-content/themes/cforex/assets/js/site.js
           grep -q 'PIVOT_STRENGTH = 2' wp-content/themes/cforex/assets/js/site.js
