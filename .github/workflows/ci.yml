@@ -91,4 +91,13 @@ jobs:
           grep -q '"slug": "korean"' wp-content/themes/cforex/theme.json
           grep -q '"slug": "thai"' wp-content/themes/cforex/theme.json
           grep -q 'font-size:clamp(16px' wp-content/themes/cforex/assets/css/site.css
+          grep -q "cforex-nav-cta" wp-content/themes/cforex/functions.php
+          grep -q "cforex-nav-cta a" wp-content/themes/cforex/assets/css/site.css
+          grep -q "migrate_marketing_layout" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "filter_marketing_block_tree" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "cf-payment-section" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          ! grep -q 'class="cf-payment-section"' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          ! grep -q "payment_eye" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "return '<!-- wp:shortcode -->' . \\$text" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "cf-page-shell:has(.cf-product-buy-panel)" wp-content/themes/cforex/assets/css/site.css
           echo "CFOREX architecture checks passed"
