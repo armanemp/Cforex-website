@@ -2889,3 +2889,29 @@ body.cforex-lang-fa .cf-chart-signal__copy strong { font-size: .67rem; }
 	.cf-chart-position__item span { font-size: .49rem; }
 	.cf-chart-position__item strong { font-size: .57rem; }
 }
+
+/* Atlas hero expansion: give the chart a genuinely wide canvas without widening every page. */
+.cf-hero {
+	padding-inline: max(24px, calc((100vw - 1480px) / 2));
+}
+.cf-hero > .cf-hero-grid {
+	width: 100% !important;
+	max-width: 1480px !important;
+	margin-inline: auto !important;
+}
+.cf-hero-grid > .wp-block-column:last-child,
+.cf-chart-panel {
+	min-width: 0;
+}
+.cf-chart-panel {
+	width: 100%;
+}
+@media (max-width: 760px) {
+	.cf-hero {
+		padding-inline: 18px;
+	}
+	.cf-hero > .cf-hero-grid {
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+}
