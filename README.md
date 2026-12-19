@@ -1,6 +1,6 @@
-# CFOREX — MT5 Trading Tools
+# CFOREX — CFOREX Atlas MT5 Toolkit
 
-A purpose-built WordPress storefront for one premium MetaTrader 5 tools bundle.
+A purpose-built WordPress storefront for one premium MetaTrader 5 software bundle, currently named **CFOREX Atlas**.
 
 ## Repository layout
 
@@ -16,12 +16,16 @@ docs/                    Setup, payment and deployment documentation
 ## Product and technology decisions
 
 - **Store:** Easy Digital Downloads (EDD 3.3.9+), designed around one bundle download.
-- **Languages:** Polylang; starter languages are Persian (`fa`), English (`en`) and German (`de`).
+- **Languages:** Polylang; curated starter page content is currently Persian (`fa`), English (`en`) and German (`de`). The admin setup supports a broader 21-language set, but a language must have reviewed page, product and checkout translations before it is published.
 - **Payments:** NOWPayments invoices for USDT on Tron (`usdttrc20`), Ethereum (`usdterc20`) and BNB Smart Chain (`usdtbsc`) only.
-- **Theme:** custom WordPress block theme, dark-first premium trading aesthetic, responsive layout and logical CSS for RTL/LTR.
+- **Theme:** custom WordPress block theme with a dark-only storefront, responsive layouts and logical CSS for RTL/LTR.
 - **Admin:** a dedicated Persian RTL dark CFOREX control panel. Other WordPress admin screens remain governed by WordPress and the active admin locale.
 
 The payment gateway is intentionally disabled until the EDD bundle, NOWPayments API key, IPN secret and a public HTTPS callback endpoint are configured. The webhook verifies the NOWPayments HMAC-SHA512 signature and rechecks the payment through the provider API before completing an EDD order.
+
+## Project roadmap
+
+The full phased implementation plan, current-state audit, dependencies, acceptance criteria and launch gates are documented in [docs/ROADMAP.fa.md](docs/ROADMAP.fa.md).
 
 ## Local development
 
@@ -32,7 +36,7 @@ See [docs/SETUP.md](docs/SETUP.md) for the single-clone workflow and Windows/XAM
 - Never commit credentials, private download archives, `.ex5`, `.mq5`, or `.mqh` files.
 - Use HTTPS in staging and production. NOWPayments cannot deliver callbacks to `localhost`.
 - Do not mark an order complete on a browser redirect. Only a verified provider webhook can release paid downloads.
-- The first website iteration uses placeholder bundle information; actual indicator/EA details and deliverable archives will be added after the package is finalized.
+- The product identity is **CFOREX Atlas**. The final indicator/EA specification, validated compatibility details and deliverable archive must be finalized before public launch; placeholder product copy is not release-ready.
 
 ## License
 
