@@ -71,13 +71,13 @@
     };
     const BAR_SECONDS = 300;
     const MAX_HISTORY = 240;
-    const PIVOT_STRENGTH = 3;
-    const MAX_SIGNAL_CONFIRMATION_BARS = 10;
-    const MAX_SIGNAL_MARKERS = 6;
-    const MAX_TP_MARKERS = 5;
-    const MIN_REWARD_RISK = 1.6;
+    const PIVOT_STRENGTH = 2;
+    const MAX_SIGNAL_CONFIRMATION_BARS = 8;
+    const MAX_SIGNAL_MARKERS = 8;
+    const MAX_TP_MARKERS = 6;
+    const MIN_REWARD_RISK = 1.5;
     const MAX_STOP_ATR = 5.5;
-    const SWING_ATR_FACTOR = 2.35;
+    const SWING_ATR_FACTOR = 1.75;
     const SCROLL_SPEED = 0.0075;
     const UP = '#26a69a';
     const DOWN = '#ef5350';
@@ -228,8 +228,19 @@
       if (!liveBar || elapsed <= 0) return;
       const timeScale = Math.sqrt(Math.min(45, elapsed) / 16.67);
       const noise = (nextRandom() - 0.5) * 2;
-      const meanReversion = (liveBar.open - liveBar.close) * 0.035;
-      const nextClose = liveBar.close + noise * 0.14 * timeScale + meanReversion;
+      const momentumStart = bars[Math.max(0, bars.length - 4)];
+      const momentumEnd = bars[bars.length - 1];
+      const momentum = momentumStart && momentumEnd
+        ? clamp(
+          (momentumEnd.close - momentumStart.close) / Math.max(atr * 1.8, 0.8),
+          -1,
+          1
+        )
+        : 0;
+      const directionalDrift = momentum * 0.018 * timeScale;
+      const meanReversion = (liveBar.open - liveBar.close) * 0.018;
+      const nextClose = liveBar.close +
+        noise * 0.13 * timeScale + directionalDrift + meanReversion;
 
       liveBar.close = clamp(nextClose, liveBar.open - 2.2, liveBar.open + 2.2);
       liveBar.high = Math.max(liveBar.high, liveBar.close);
@@ -287,62 +298,96 @@
       return major.slice(-12);
     }
 
-    // Only confirmed pivots followed by a closed-candle structure break can produce a setup.
-    // The setup is rejected unless a protective swing and an opposing swing target both exist.
+    // A pivot is used only after two right-side candles close; entry then needs a one-bar structure break.
+    // This advances the signal without using an unfinished candle or future data.
     function findConfirmedReversalSignals(source, swings) {
       const signals = [];
       swings.forEach((pivot) => {
         const pivotPosition = source.findIndex((bar) => bar.index === pivot.index);
         if (pivotPosition < 0) return;
+
         const pivotBar = source[pivotPosition];
         const pivotAtr = pivot.atr || calculateAtr(source.slice(0, pivotPosition + 1), 14);
         const pivotBody = Math.abs(pivotBar.close - pivotBar.open);
         const rejectionWick = pivot.type === 'high'
           ? pivotBar.high - Math.max(pivotBar.open, pivotBar.close)
           : Math.min(pivotBar.open, pivotBar.close) - pivotBar.low;
-        if (rejectionWick < Math.max(pivotBody * 0.35, pivotAtr * 0.10)) return;
+        if (rejectionWick < Math.max(pivotBody * 0.30, pivotAtr * 0.08)) return;
+
         const firstConfirmation = pivotPosition + PIVOT_STRENGTH;
-        const lastConfirmation = Math.min(source.length - 1, pivotPosition + MAX_SIGNAL_CONFIRMATION_BARS);
+        const lastConfirmation = Math.min(
+          source.length - 1,
+          pivotPosition + MAX_SIGNAL_CONFIRMATION_BARS
+        );
+
         for (let i = firstConfirmation; i <= lastConfirmation; i += 1) {
-          if (i < 2) continue;
+          if (i < 1) continue;
+
           const bar = source[i];
-          const previousTwo = source.slice(i - 2, i);
+          const previousBar = source[i - 1];
           const prefix = source.slice(0, i + 1);
           const confirmationAtr = calculateAtr(prefix, 14);
           const body = Math.abs(bar.close - bar.open);
-          if (body < confirmationAtr * 0.18) continue;
+          if (body < confirmationAtr * 0.12) continue;
+
           let confirmed = false;
           if (pivot.type === 'high') {
-            const brokeLocalSupport = bar.close < Math.min(previousTwo[0].low, previousTwo[1].low);
+            const brokeLocalSupport = bar.close < previousBar.low;
             const extension = pivot.price - bar.close;
-            confirmed = bar.close < bar.open && brokeLocalSupport && extension > 0 && extension <= pivotAtr * 3.3;
+            confirmed = bar.close < bar.open &&
+              brokeLocalSupport &&
+              extension > 0 &&
+              extension <= pivotAtr * 2.6;
           } else {
-            const brokeLocalResistance = bar.close > Math.max(previousTwo[0].high, previousTwo[1].high);
+            const brokeLocalResistance = bar.close > previousBar.high;
             const extension = bar.close - pivot.price;
-            confirmed = bar.close > bar.open && brokeLocalResistance && extension > 0 && extension <= pivotAtr * 3.3;
+            confirmed = bar.close > bar.open &&
+              brokeLocalResistance &&
+              extension > 0 &&
+              extension <= pivotAtr * 2.6;
           }
           if (!confirmed) continue;
-          // Use only an opposite swing that was already confirmed by this candle.
+
+          // The target must be an opposing swing that was already confirmed at this candle.
           const knownSwings = findMajorSwings(prefix);
-          const targetSwing = [...knownSwings].reverse().find(item => item.type !== pivot.type && item.index < pivot.index);
+          const targetSwing = [...knownSwings].reverse().find(
+            (item) => item.type !== pivot.type && item.index < pivot.index
+          );
           if (!targetSwing) continue;
+
           const side = pivot.type === 'high' ? 'sell' : 'buy';
-          const setup = openDemoPosition(bar.close, side, confirmationAtr, pivot, targetSwing, bar.index);
+          const setup = openDemoPosition(
+            bar.close, side, confirmationAtr, pivot, targetSwing, bar.index
+          );
           if (!setup) continue;
+
           const markerOffset = Math.max(confirmationAtr * 0.20, 0.8);
           signals.push({
-            ...setup, type: pivot.type, index: bar.index,
-            price: pivot.type === 'high' ? bar.high + markerOffset : bar.low - markerOffset,
-            pivotIndex: pivot.index, pivotPrice: pivot.price
+            ...setup,
+            type: pivot.type,
+            index: bar.index,
+            price: pivot.type === 'high'
+              ? bar.high + markerOffset
+              : bar.low - markerOffset,
+            pivotIndex: pivot.index,
+            pivotPrice: pivot.price
           });
           break;
         }
       });
-      signals.sort((a,b)=>a.index-b.index);
-      const separated=[];
-      signals.forEach(signal=>{
-        const previous=separated[separated.length-1];
-        if(previous&&previous.side===signal.side&&signal.index-previous.index<PIVOT_STRENGTH*2){separated[separated.length-1]=signal;return}
+
+      signals.sort((a, b) => a.index - b.index);
+      const separated = [];
+      signals.forEach((signal) => {
+        const previous = separated[separated.length - 1];
+        if (
+          previous &&
+          previous.side === signal.side &&
+          signal.index - previous.index < PIVOT_STRENGTH * 2
+        ) {
+          separated[separated.length - 1] = signal;
+          return;
+        }
         separated.push(signal);
       });
       return separated.slice(-16);
@@ -837,6 +882,8 @@
       const visibleBars = bars.filter((bar) => bar.index >= firstVisibleIndex).concat([liveBar]);
       const currentPrice = liveBar.close;
       const visiblePrices = visibleBars.flatMap((bar) => [bar.low, bar.high]);
+      // Keep the fixed structural SL/TP levels inside the visible price scale.
+      if (position) visiblePrices.push(position.stop, position.target);
       const rawLow = Math.min(...visiblePrices);
       const rawHigh = Math.max(...visiblePrices);
       const visibleRange = Math.max(0.5, rawHigh - rawLow);

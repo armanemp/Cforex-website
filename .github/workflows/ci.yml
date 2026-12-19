@@ -63,12 +63,19 @@ jobs:
           grep -q 'data-cf-price-chart' wp-content/themes/cforex/functions.php
           grep -q 'data-cforex-chart-widget' wp-content/themes/cforex/functions.php
           grep -q 'requestAnimationFrame' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const meanReversion = (liveBar.open - liveBar.close) * 0.018' wp-content/themes/cforex/assets/js/site.js
           grep -q 'prefers-reduced-motion' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findMajorSwings' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'PIVOT_STRENGTH = 2' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'SWING_ATR_FACTOR = 1.75' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MIN_REWARD_RISK = 1.5' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const brokeLocalSupport = bar.close < previousBar.low' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const brokeLocalResistance = bar.close > previousBar.high' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const directionalDrift = momentum * 0.018 * timeScale' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawSignalMarker' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findConfirmedReversalSignals' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'MAX_SIGNAL_CONFIRMATION_BARS = 10' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MAX_SIGNAL_CONFIRMATION_BARS = 8' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const stop = isBuy ? stopSwing.price - buffer : stopSwing.price + buffer' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const target = isBuy ? targetSwing.price - buffer : targetSwing.price + buffer' wp-content/themes/cforex/assets/js/site.js
           grep -q 'pendingReversal' wp-content/themes/cforex/assets/js/site.js
@@ -82,7 +89,7 @@ jobs:
           ! grep -q 'structure.swings.forEach' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawPriceRailTags' wp-content/themes/cforex/assets/js/site.js
           grep -q "const label = isSell ? 'SELL' : 'BUY'" wp-content/themes/cforex/assets/js/site.js
-          ! grep -q 'visiblePrices.push(position.stop, position.target)' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'visiblePrices.push(position.stop, position.target)' wp-content/themes/cforex/assets/js/site.js
           grep -q 'stopY >= plotTop && stopY <= plotBottom' wp-content/themes/cforex/assets/js/site.js
           grep -q 'targetY >= plotTop && targetY <= plotBottom' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'trendBias' wp-content/themes/cforex/assets/js/site.js
@@ -123,7 +130,7 @@ jobs:
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.6.1' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.6.2' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'Version: 2.4.4' wp-content/plugins/cforex-core/cforex-core.php
