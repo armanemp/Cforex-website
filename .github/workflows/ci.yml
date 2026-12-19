@@ -77,7 +77,7 @@ jobs:
           ! grep -Eq "^[[:space:]]*'The package includes three indicators" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cf-plan-guide-link' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q 'HTML guide' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'user guide is included with the package' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'Smart Zones' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/includes/class-admin.php
@@ -85,6 +85,14 @@ jobs:
           grep -q "'۱ ساله'" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'نامحدود'" wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cf-plan-card__duration' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'migrate_atlas_customer_facing_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'migrate_atlas_customer_facing_copy' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'cf-plan-card__subtitle' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Choose the plan that suits you' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'Every plan includes the full CFOREX Atlas suite' wp-content/plugins/cforex-core/cforex-core.php
+          ! grep -q 'Price not configured yet' wp-content/plugins/cforex-core/cforex-core.php
+          ! grep -q 'Checkout activates only after EDD' wp-content/plugins/cforex-core/cforex-core.php
+          ! grep -q 'independent expiry timer' wp-content/plugins/cforex-core/cforex-core.php
           grep -Fq 'const regimeAmplitude = 5 + random() * 5' wp-content/themes/cforex/assets/js/site.js
           grep -q 'function createLiveTrend' wp-content/themes/cforex/assets/js/site.js
           grep -q "'2.4.6'" wp-content/plugins/cforex-core/includes/class-site-setup.php
