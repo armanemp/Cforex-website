@@ -44,6 +44,18 @@ function cforex_core_get_settings() {
 	return wp_parse_args( is_array( $settings ) ? $settings : array(), $defaults );
 }
 
+/** Return a localized public-facing string while keeping wp-admin Persian. */
+function cforex_core_public_text( $fa, $en, $de ) {
+	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
+	if ( 'de' === $language ) {
+		return $de;
+	}
+	if ( 'en' === $language ) {
+		return $en;
+	}
+	return $fa;
+}
+
 /** Check if the configured product is a published EDD Download. */
 function cforex_core_bundle_is_ready() {
 	$settings = cforex_core_get_settings();
@@ -170,7 +182,7 @@ function cforex_core_get_bundle_price_html() {
 function cforex_core_product_catalog_shortcode() {
 	$download_id = cforex_core_get_localized_download_id();
 	if ( ! function_exists( 'edd_get_download_price' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
-		return '<div class="cf-contact-card"><p>' . esc_html__( 'اطلاعات محصول در تنظیمات فروشگاه متصل نشده است.', 'cforex-core' ) . '</p></div>';
+		return '<div class="cf-contact-card"><p>' . esc_html( cforex_core_public_text( 'اطلاعات محصول در تنظیمات فروشگاه متصل نشده است.', 'The product is not connected to the store yet.', 'Das Produkt ist noch nicht mit dem Shop verbunden.' ) ) . '</p></div>';
 	}
 	$title = get_the_title( $download_id );
 	$description = get_post_field( 'post_excerpt', $download_id );
@@ -186,7 +198,7 @@ function cforex_core_product_catalog_shortcode() {
 function cforex_core_purchase_panel_shortcode() {
 	$download_id = cforex_core_get_localized_download_id();
 	if ( ! function_exists( 'edd_get_purchase_link' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
-		return '<p class="cf-lead">' . esc_html__( 'برای مشاهده روش خرید، محصول بسته MT5 را در تنظیمات فروشگاه متصل کنید.', 'cforex-core' ) . '</p>';
+		return '<p class="cf-lead">' . esc_html( cforex_core_public_text( 'روش خرید این محصول در حال حاضر در دسترس نیست.', 'Purchase options for this product are currently unavailable.', 'Die Kaufoptionen für dieses Produkt sind derzeit nicht verfügbar.' ) ) . '</p>';
 	}
 	return do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
 }
@@ -196,7 +208,7 @@ function cforex_core_support_email_shortcode() {
 	$settings = cforex_core_get_settings();
 	$email = sanitize_email( $settings['support_email'] );
 	if ( ! $email || ! is_email( $email ) ) {
-		return '<span class="cf-contact-address">' . esc_html__( 'نشانی رسمی پشتیبانی در تنظیمات CFOREX ثبت نشده است.', 'cforex-core' ) . '</span>';
+		return '<span class="cf-contact-address">' . esc_html( cforex_core_public_text( 'نشانی رسمی پشتیبانی در تنظیمات CFOREX ثبت نشده است.', 'The official support email has not been configured.', 'Die offizielle Support-E-Mail wurde noch nicht eingerichtet.' ) ) . '</span>';
 	}
 	return '<a class="cf-contact-address" href="mailto:' . esc_attr( antispambot( $email ) ) . '">' . esc_html( antispambot( $email ) ) . '</a>';
 }
