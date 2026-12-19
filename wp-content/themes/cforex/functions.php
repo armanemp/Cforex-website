@@ -253,8 +253,8 @@ function cforex_theme_hero_chart_shortcode() {
 	$labels = array(
 		'fa' => array(
 			'aria' => 'نمودار نمایشی CFOREX Atlas با کندل‌ها، نقاط سوینگ، نواحی FVG و مدیریت پوزیشن',
-			'demo' => 'شبیه‌سازی', 'price' => 'قیمت نمایشی',
-			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG',
+			'demo' => 'داده آزمایشی', 'price' => 'USD / اونس',
+			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG', 'volume' => 'حجم', 'ema' => 'EMA 20',
 			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز', 'sell' => 'فروش · باز',
 			'stop' => 'حد ضرر', 'trailing' => 'در حال دنبال‌کردن', 'locked' => 'محافظت‌شده',
 			'target' => 'حد سود', 'target_set' => 'هدف تنظیم‌شده',
@@ -262,8 +262,8 @@ function cforex_theme_hero_chart_shortcode() {
 		),
 		'en' => array(
 			'aria' => 'CFOREX Atlas illustrative chart with OHLC candles, swing points, FVG zones and position management',
-			'demo' => 'SIMULATED', 'price' => 'DEMO PRICE',
-			'supply' => 'SUPPLY ZONE', 'demand' => 'DEMAND ZONE', 'fvg' => 'FVG',
+			'demo' => 'DEMO DATA', 'price' => 'USD / OZ',
+			'supply' => 'SUPPLY', 'demand' => 'DEMAND', 'fvg' => 'FVG', 'volume' => 'VOL', 'ema' => 'EMA 20',
 			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN', 'sell' => 'SELL · OPEN',
 			'stop' => 'STOP LOSS', 'trailing' => 'TRAILING', 'locked' => 'PROTECTED',
 			'target' => 'TAKE PROFIT', 'target_set' => 'TARGET SET',
@@ -271,8 +271,8 @@ function cforex_theme_hero_chart_shortcode() {
 		),
 		'de' => array(
 			'aria' => 'CFOREX Atlas Beispieldiagramm mit OHLC-Kerzen, Swing-Punkten, FVG-Zonen und Positionsmanagement',
-			'demo' => 'SIMULIERT', 'price' => 'DEMO-KURS',
-			'supply' => 'ANGEBOTSZONE', 'demand' => 'NACHFRAGEZONE', 'fvg' => 'FVG',
+			'demo' => 'DEMO-DATEN', 'price' => 'USD / OZ',
+			'supply' => 'ANGEBOT', 'demand' => 'NACHFRAGE', 'fvg' => 'FVG', 'volume' => 'VOL', 'ema' => 'EMA 20',
 			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN', 'sell' => 'VERKAUF · OFFEN',
 			'stop' => 'STOP-LOSS', 'trailing' => 'NACHGEZOGEN', 'locked' => 'GESICHERT',
 			'target' => 'TAKE-PROFIT', 'target_set' => 'ZIEL GESETZT',
@@ -290,13 +290,13 @@ function cforex_theme_hero_chart_shortcode() {
 				<span class="cf-chart-brand__platform">METATRADER 5</span>
 			</div>
 			<div class="cf-chart-market">
-				<strong>EURUSD</strong>
-				<span class="cf-chart-timeframe">M5</span>
+				<strong>XAUUSD</strong>
+				<span class="cf-chart-timeframe">M5</span><span class="cf-chart-session" data-cf-session>18 DEC 26 · UTC</span>
 				<span class="cf-chart-demo"><?php echo esc_html( $copy['demo'] ); ?></span>
 			</div>
 			<div class="cf-chart-price">
 				<span><?php echo esc_html( $copy['price'] ); ?></span>
-				<strong data-cf-live-price>1.08420</strong>
+				<strong data-cf-live-price>3,657.75</strong>
 			</div>
 		</div>
 		<div class="cf-chart-stage">
@@ -305,6 +305,8 @@ function cforex_theme_hero_chart_shortcode() {
 				<span><i class="cf-chart-legend__supply"></i><?php echo esc_html( $copy['supply'] ); ?></span>
 				<span><i class="cf-chart-legend__demand"></i><?php echo esc_html( $copy['demand'] ); ?></span>
 				<span><i class="cf-chart-legend__fvg"></i><?php echo esc_html( $copy['fvg'] ); ?></span>
+				<span><i class="cf-chart-legend__volume"></i><?php echo esc_html( $copy['volume'] ); ?></span>
+				<span><i class="cf-chart-legend__ema"></i><?php echo esc_html( $copy['ema'] ); ?></span>
 			</div>
 		</div>
 		<div class="cf-chart-bottom">
@@ -315,11 +317,12 @@ function cforex_theme_hero_chart_shortcode() {
 				</div>
 				<div class="cf-chart-position__item">
 					<span><?php echo esc_html( $copy['stop'] ); ?></span>
-					<strong data-cf-sl-state><?php echo esc_html( $copy['trailing'] ); ?></strong>
+					<strong data-cf-sl-price>3,652.00</strong>
+					<small data-cf-sl-state><?php echo esc_html( $copy['trailing'] ); ?></small>
 				</div>
 				<div class="cf-chart-position__item">
 					<span><?php echo esc_html( $copy['target'] ); ?></span>
-					<strong><?php echo esc_html( $copy['target_set'] ); ?></strong>
+					<strong data-cf-tp-price>3,669.00</strong>
 				</div>
 			</div>
 		</div>
