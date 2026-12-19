@@ -2645,258 +2645,44 @@ body.cforex-lang-fa .cf-page-shell .cf-content-section h2{line-height:1.55;lette
 @media(prefers-reduced-motion:reduce){.cf-card,.cforex-nav-cta a,.cf-button-arrow{transition:none!important}}
 
 
-/* CFOREX Atlas animated hero chart — local simulated data, no external chart service. */
-.cf-hero {
-	padding-inline: max(24px, calc((100vw - 1480px) / 2));
-	padding-block: clamp(58px, 6.8vw, 92px) clamp(52px, 6vw, 78px);
-}
-.cf-hero-grid {
-	width: min(100%, 1480px);
-	max-width: 1480px;
-	margin-inline: auto;
-	gap: clamp(25px, 3.6vw, 58px);
-}
-.cf-hero-grid > .wp-block-column:first-child {
-	flex-basis: 42% !important;
-	min-width: 0;
-}
-.cf-hero-grid > .wp-block-column:last-child {
-	flex-basis: 58% !important;
-	min-width: 0;
-}
-.cf-hero .cf-display-title { max-width: 620px; }
-.cf-visual-panel.cf-chart-panel {
-	padding: 0 !important;
-	border: 0 !important;
-	background: transparent !important;
-	box-shadow: none !important;
-	overflow: visible !important;
-}
-.cf-visual-panel.cf-chart-panel::before { content: none !important; }
-.cf-chart-widget {
-	position: relative;
-	width: 100%;
-	min-width: 0;
-	padding: clamp(12px, 1.55vw, 20px);
-	overflow: hidden;
-	border: 1px solid #2b4057;
-	border-radius: 22px;
-	background:
-		radial-gradient(ellipse at 86% 0, rgba(112,183,255,.10), transparent 38%),
-		linear-gradient(145deg, #121f2e, #0b1420 72%);
-	box-shadow: 0 24px 70px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.035);
-	color: #edf4fb;
-	text-align: start;
-}
-.cf-chart-topbar {
-	display: grid;
-	grid-template-columns: minmax(0,1fr) auto auto;
-	align-items: center;
-	gap: 16px;
-	padding: 3px 2px 14px;
-	border-bottom: 1px solid rgba(135,158,183,.16);
-}
-.cf-chart-brand { display: grid; gap: 3px; min-width: 0; }
-.cf-chart-brand__name {
-	color: #f3f6fb;
-	font-size: .83rem;
-	font-weight: 850;
-	letter-spacing: .04em;
-	white-space: nowrap;
-}
-.cf-chart-brand__name b { color: #c7f36b; }
-.cf-chart-brand__platform {
-	color: #7f91a7;
-	font-size: .56rem;
-	font-weight: 800;
-	letter-spacing: .13em;
-}
-.cf-chart-market { display: flex; align-items: center; gap: 8px; direction: ltr; white-space: nowrap; }
-.cf-chart-market strong { color: #f3f6fb; font-size: .88rem; font-weight: 850; }
-.cf-chart-timeframe {
-	padding: 4px 7px;
-	border: 1px solid #34495f;
-	border-radius: 6px;
-	color: #aab9ca;
-	font-size: .65rem;
-	font-weight: 800;
-}
-.cf-chart-demo {
-	padding: 5px 8px;
-	border: 1px solid rgba(199,243,107,.28);
-	border-radius: 999px;
-	background: rgba(199,243,107,.09);
-	color: #d7ff83;
-	font-size: .57rem;
-	font-weight: 850;
-	letter-spacing: .07em;
-}
-.cf-chart-price { display: grid; justify-items: end; gap: 2px; direction: ltr; }
-.cf-chart-price span { color: #7f91a7; font-size: .55rem; font-weight: 750; letter-spacing: .08em; }
-.cf-chart-price strong {
-	color: #d7ff83;
-	font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-	font-size: .95rem;
-	font-weight: 750;
-	font-variant-numeric: tabular-nums;
-}
-.cf-chart-stage {
-	position: relative;
-	height: clamp(270px, 30vw, 354px);
-	min-width: 0;
-	margin-top: 9px;
-	overflow: hidden;
-	border-radius: 12px;
-	background: #0b1420;
-	direction: ltr;
-}
-.cf-chart-stage canvas { display: block; width: 100%; height: 100%; }
-.cf-chart-legend {
-	position: absolute;
-	inset-inline-end: 10px;
-	inset-block-start: 9px;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 7px 12px;
-	color: #92a4b8;
-	font-size: .58rem;
-	font-weight: 700;
-	pointer-events: none;
-}
-.cf-chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.cf-chart-legend i { width: 7px; height: 7px; border-radius: 2px; }
-.cf-chart-legend__supply { background: #70b7ff; }
-.cf-chart-legend__demand { background: #c7f36b; }
-.cf-chart-legend__fvg { background: #ae85ff; }
-.cf-chart-bottom {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 9px;
-	margin-top: 11px;
-}
-.cf-chart-position {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	align-items: center;
-	width: 100%;
-	min-width: 0;
-	gap: 5px;
-	padding: 11px 10px;
-	border: 1px solid rgba(135,158,183,.17);
-	border-radius: 11px;
-	background: rgba(17,30,44,.78);
-}
-.cf-chart-position__item { display: grid; min-width: 0; gap: 4px; padding-inline: 5px; }
-.cf-chart-position__item + .cf-chart-position__item { border-inline-start: 1px solid rgba(135,158,183,.16); }
-.cf-chart-position__item span {
-	overflow: hidden;
-	color: #8193a8;
-	font-size: .54rem;
-	font-weight: 750;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-.cf-chart-position__item strong {
-	overflow: hidden;
-	color: #d5e0ec;
-	font-size: .63rem;
-	font-weight: 850;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-.cf-chart-position__item--primary strong { color: #c7f36b; }
-html[lang^="fa"] .cf-chart-widget,
-body.cforex-lang-fa .cf-chart-widget { font-family: Vazirmatn, Tahoma, sans-serif; }
-html[lang^="fa"] .cf-chart-brand__name,
-body.cforex-lang-fa .cf-chart-brand__name { letter-spacing: 0; }
-@media (max-width: 1120px) {
-	.cf-hero-grid { gap: 26px; }
-	.cf-hero-grid > .wp-block-column:first-child { flex-basis: 40% !important; }
-	.cf-hero-grid > .wp-block-column:last-child { flex-basis: 60% !important; }
-	.cf-chart-bottom { grid-template-columns: 1fr; }
-}
-@media (max-width: 760px) {
-	.cf-hero { padding: 58px 18px 54px; }
-	.cf-hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 27px; }
-	.cf-hero-grid > .wp-block-column:first-child,
-	.cf-hero-grid > .wp-block-column:last-child { flex-basis: 100% !important; width: 100%; }
-	.cf-chart-widget { padding: 12px; border-radius: 18px; }
-	.cf-chart-topbar { grid-template-columns: minmax(0,1fr) auto; gap: 9px 12px; }
-	.cf-chart-brand { grid-column: 1; }
-	.cf-chart-market { grid-column: 1; grid-row: 2; justify-self: start; }
-	.cf-chart-price { grid-column: 2; grid-row: 1 / span 2; }
-	.cf-chart-stage { height: 285px; }
-	.cf-chart-bottom { grid-template-columns: 1fr; }
-	.cf-chart-position { min-height: 59px; }
-}
-@media (max-width: 390px) {
-	.cf-chart-stage { height: 255px; }
-	.cf-chart-market { gap: 6px; }
-	.cf-chart-position__item { padding-inline: 3px; }
-	.cf-chart-position__item span { font-size: .49rem; }
-	.cf-chart-position__item strong { font-size: .57rem; }
-}
-
-/* Atlas hero expansion: give the chart a genuinely wide canvas without widening every page. */
-.cf-hero {
-	padding-inline: max(24px, calc((100vw - 1480px) / 2));
-}
-.cf-hero > .cf-hero-grid {
-	width: 100% !important;
-	max-width: 1480px !important;
-	margin-inline: auto !important;
-}
-.cf-hero-grid > .wp-block-column:last-child,
-.cf-chart-panel {
-	min-width: 0;
-}
-.cf-chart-panel {
-	width: 100%;
-}
-@media (max-width: 760px) {
-	.cf-hero {
-		padding-inline: 18px;
-	}
-	.cf-hero > .cf-hero-grid {
-		width: 100% !important;
-		max-width: 100% !important;
-	}
-}
-
-
-/* Atlas chart refinement: balanced inner spacing, a reserved price rail and cleaner overlays. */
-.cf-chart-widget { padding: clamp(16px, 1.8vw, 22px); }
-.cf-chart-topbar { gap: 12px; padding: 2px 4px 16px; }
-.cf-chart-stage {
-  height: clamp(300px, 32vw, 380px);
-  margin-top: 14px;
-  border: 1px solid rgba(135,158,183,.12);
-  border-radius: 14px;
-  background: #0a131e;
-}
-.cf-chart-legend {
-  inset-inline-end: 11px;
-  inset-block-start: 10px;
-  gap: 7px 11px;
-  padding: 5px 8px;
-  border: 1px solid rgba(135,158,183,.13);
-  border-radius: 8px;
-  background: rgba(7,14,23,.74);
-  backdrop-filter: blur(6px);
-}
-.cf-chart-bottom { gap: 12px; margin-top: 14px; }
-.cf-chart-position { gap: 8px; padding: 13px 14px; }
-.cf-chart-position__item { gap: 5px; padding-inline: 7px; }
-.cf-chart-position__item strong { font-variant-numeric: tabular-nums; }
-.cf-chart-position__item--primary strong.is-sell { color: #ff985f; }
-@media (max-width: 760px) {
-  .cf-chart-widget { padding: 13px; }
-  .cf-chart-topbar { gap: 9px 11px; padding-bottom: 13px; }
-  .cf-chart-stage { height: 282px; margin-top: 12px; }
-  .cf-chart-legend { inset-inline-end: 7px; inset-block-start: 7px; gap: 6px 8px; padding: 4px 6px; }
-  .cf-chart-position { padding: 12px 9px; }
-}
-@media (max-width: 390px) {
-  .cf-chart-stage { height: 260px; }
-  .cf-chart-position__item { padding-inline: 3px; }
-}
+/* CFOREX Atlas professional XAUUSD chart. */
+.cf-visual-panel.cf-chart-panel{position:relative;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.cf-visual-panel.cf-chart-panel::before,.cf-visual-panel.cf-chart-panel::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
+.cf-chart-widget{position:relative;width:100%;min-width:0;padding:clamp(15px,1.8vw,22px);overflow:hidden;border:1px solid rgba(135,158,183,.22);border-radius:20px;background:radial-gradient(ellipse at 86% 0,rgba(76,145,193,.10),transparent 38%),linear-gradient(145deg,#101d2b 0%,#09121d 74%);box-shadow:0 25px 72px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.035);color:#e8f0f7;text-align:start}
+.cf-chart-topbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:1px 2px 14px;border-bottom:1px solid rgba(135,158,183,.16)}
+.cf-chart-brand{display:grid;gap:4px;min-width:0}
+.cf-chart-brand__name{color:#f0f5fa;font-size:.82rem;font-weight:850;letter-spacing:.04em;white-space:nowrap}
+.cf-chart-brand__name b{color:#c7f36b}
+.cf-chart-brand__platform{color:#8193a7;font-size:.55rem;font-weight:800;letter-spacing:.13em}
+.cf-chart-market{display:flex;align-items:center;gap:8px;min-width:0;direction:ltr;white-space:nowrap}
+.cf-chart-market strong{color:#f2f6fa;font-size:.9rem;font-weight:900}
+.cf-chart-timeframe{padding:4px 7px;border:1px solid rgba(145,166,190,.25);border-radius:6px;background:rgba(255,255,255,.025);color:#b7c5d3;font-size:.62rem;font-weight:850}
+.cf-chart-session{color:#7f91a5;font-size:.57rem;font-weight:700}
+.cf-chart-demo{padding:5px 8px;border:1px solid rgba(199,243,107,.25);border-radius:999px;background:rgba(199,243,107,.075);color:#c9ef8e;font-size:.56rem;font-weight:850;letter-spacing:.055em}
+.cf-chart-price{display:grid;justify-items:end;gap:3px;direction:ltr}
+.cf-chart-price span{color:#8497ab;font-size:.54rem;font-weight:800;letter-spacing:.08em}
+.cf-chart-price strong{color:#d3ecf8;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.98rem;font-weight:800;font-variant-numeric:tabular-nums}
+.cf-chart-stage{position:relative;height:clamp(320px,33vw,390px);min-width:0;margin-top:12px;overflow:hidden;border:1px solid rgba(135,158,183,.11);border-radius:13px;background:#09121d;direction:ltr;touch-action:pan-y}
+.cf-chart-stage canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.cf-chart-legend{position:absolute;inset-inline-end:10px;inset-block-start:7px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 10px;max-width:72%;padding:5px 7px;border:1px solid rgba(135,158,183,.12);border-radius:7px;background:rgba(7,14,23,.74);color:#91a3b7;font-size:.55rem;font-weight:750;pointer-events:none;backdrop-filter:blur(7px)}
+.cf-chart-legend span{display:inline-flex;align-items:center;gap:5px}
+.cf-chart-legend i{width:7px;height:7px;border-radius:2px}
+.cf-chart-legend__supply{background:#ffad62}
+.cf-chart-legend__demand{background:#32c5d2}
+.cf-chart-legend__fvg{background:#a78bfa}
+.cf-chart-legend__volume{background:#7f91a7}
+.cf-chart-legend__ema{background:#f4be5d}
+.cf-chart-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+.cf-chart-position{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;width:100%;min-width:0;gap:6px;padding:12px 10px;border:1px solid rgba(135,158,183,.16);border-radius:11px;background:rgba(14,26,39,.88)}
+.cf-chart-position__item{display:grid;align-content:center;min-width:0;gap:4px;padding-inline:8px}
+.cf-chart-position__item+.cf-chart-position__item{border-inline-start:1px solid rgba(135,158,183,.14)}
+.cf-chart-position__item span{overflow:hidden;color:#8396aa;font-size:.53rem;font-weight:800;letter-spacing:.04em;text-overflow:ellipsis;white-space:nowrap}
+.cf-chart-position__item strong{overflow:hidden;color:#dce7f0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.68rem;font-weight:850;font-variant-numeric:tabular-nums;text-overflow:ellipsis;white-space:nowrap}
+.cf-chart-position__item small{color:#8396aa;font-size:.5rem;font-weight:750}
+.cf-chart-position__item--primary strong{color:#32c5d2;font-family:Inter,Arial,sans-serif}
+.cf-chart-position__item--primary strong.is-sell{color:#ffad62}
+html[lang^="fa"] .cf-chart-widget,body.cforex-lang-fa .cf-chart-widget{font-family:Vazirmatn,Tahoma,sans-serif}
+html[lang^="fa"] .cf-chart-brand__name,body.cforex-lang-fa .cf-chart-brand__name{letter-spacing:0}
+@media(max-width:1120px){.cf-chart-topbar{gap:10px}.cf-chart-session{display:none}}
+@media(max-width:760px){.cf-chart-widget{padding:12px;border-radius:17px}.cf-chart-topbar{grid-template-columns:minmax(0,1fr) auto;gap:9px 10px;padding-bottom:12px}.cf-chart-brand{grid-column:1;grid-row:1}.cf-chart-market{grid-column:1;grid-row:2;justify-self:start;flex-wrap:wrap}.cf-chart-price{grid-column:2;grid-row:1/span 2}.cf-chart-stage{height:315px;margin-top:10px}.cf-chart-legend{max-width:76%;gap:5px 8px;inset-inline-end:6px;inset-block-start:6px}.cf-chart-position{padding:11px 6px;gap:3px}.cf-chart-position__item{padding-inline:5px}}
+@media(max-width:420px){.cf-chart-widget{padding:10px}.cf-chart-brand__name{font-size:.76rem}.cf-chart-brand__platform{font-size:.5rem}.cf-chart-market{gap:6px}.cf-chart-demo{font-size:.5rem;padding:4px 6px}.cf-chart-price strong{font-size:.88rem}.cf-chart-stage{height:295px}.cf-chart-position__item{padding-inline:3px}.cf-chart-position__item span{font-size:.48rem}.cf-chart-position__item strong{font-size:.58rem}.cf-chart-position__item small{font-size:.46rem}}
