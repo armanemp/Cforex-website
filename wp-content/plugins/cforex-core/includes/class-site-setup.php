@@ -175,15 +175,14 @@ class CFOREX_Site_Setup {
 		$blocks = array();
 
 		$blocks[] = '<!-- wp:group {"align":"full","className":"cf-hero","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull cf-hero">';
-		$blocks[] = '<!-- wp:columns {"verticalAlignment":"center","className":"cf-hero-grid"} --><div class="wp-block-columns are-vertically-aligned-center cf-hero-grid"><!-- wp:column {"verticalAlignment":"center","width":"54%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:54%">';
+		$blocks[] = '<!-- wp:columns {"verticalAlignment":"center","className":"cf-hero-grid"} --><div class="wp-block-columns are-vertically-aligned-center cf-hero-grid"><!-- wp:column {"verticalAlignment":"center","width":"42%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:42%">';
 		$blocks[] = self::paragraph( $copy['eyebrow'], 'cf-eyebrow' );
 		$blocks[] = self::heading( $copy['headline'], 1, 'cf-display-title' );
 		$blocks[] = self::paragraph( $copy['intro'], 'cf-lead' );
 		$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $u['cta_button'] ) . '<span class="cf-button-arrow" aria-hidden="true">↗</span></a></div><!-- /wp:button --><!-- wp:button {"className":"is-style-outline cf-button-outline"} --><div class="wp-block-button is-style-outline cf-button-outline"><a class="wp-block-button__link wp-element-button" href="#features">' . esc_html( $u['button_features'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons -->';
 		$blocks[] = '<!-- wp:group {"className":"cf-hero-tags","layout":{"type":"flex","flexWrap":"wrap"}} --><div class="wp-block-group cf-hero-tags">' . self::paragraph( $u['hero_tag_1'], 'cf-hero-tag' ) . self::paragraph( $u['hero_tag_2'], 'cf-hero-tag' ) . self::paragraph( $u['hero_tag_3'], 'cf-hero-tag' ) . '</div><!-- /wp:group -->' . self::paragraph( $u['hero_note'], 'cf-hero-note' ) . '</div><!-- /wp:column -->';
-		$blocks[] = '<!-- wp:column {"verticalAlignment":"center","width":"46%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:46%"><!-- wp:group {"className":"cf-visual-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-visual-panel"><div class="cf-visual-panel__top"><span class="cf-visual-brand">CFOREX <b>ATLAS</b></span><span class="cf-visual-status"><i></i> ' . esc_html( $u['visual_kicker'] ) . '</span></div><div class="cf-visual-orbit" aria-hidden="true"><span class="cf-visual-orbit__ring cf-visual-orbit__ring--one"></span><span class="cf-visual-orbit__ring cf-visual-orbit__ring--two"></span><span class="cf-visual-orbit__core">C</span><span class="cf-visual-orbit__node cf-visual-orbit__node--one"></span><span class="cf-visual-orbit__node cf-visual-orbit__node--two"></span></div>' . self::heading( $u['visual_title'], 3, 'cf-visual-title' ) . '<!-- wp:columns {"className":"cf-visual-metrics"} --><div class="wp-block-columns cf-visual-metrics"><!-- wp:column --><div class="wp-block-column"><div class="cf-visual-module"><span class="cf-visual-module__index">01</span>' . self::paragraph( $u['metric_1'], 'cf-metric-label' ) . self::heading( $u['metric_title_1'], 4 ) . '</div></div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column"><div class="cf-visual-module cf-visual-module--accent"><span class="cf-visual-module__index">02</span>' . self::paragraph( $u['metric_2'], 'cf-metric-label' ) . self::heading( $u['metric_title_2'], 4 ) . '</div></div><!-- /wp:column --></div><!-- /wp:columns -->' . self::paragraph( $u['visual_foot'], 'cf-visual-foot' ) . '</div><!-- /wp:group --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
-
-		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-value-strip"><!-- wp:columns --><div class="wp-block-columns">';
+		$blocks[] = '<!-- wp:column {"verticalAlignment":"center","width":"58%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:58%"><!-- wp:group {"className":"cf-visual-panel cf-chart-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-visual-panel cf-chart-panel"><!-- wp:shortcode -->[cforex_hero_chart]<!-- /wp:shortcode --></div><!-- /wp:group --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
+$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-value-strip"><!-- wp:columns --><div class="wp-block-columns">';
 		$value_labels = array( $u['value_1'], $u['value_2'], $u['value_3'] );
 		foreach ( $value_labels as $index => $value_label ) {
 			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:paragraph {"className":"cf-value-number"} --><p class="cf-value-number">' . esc_html( sprintf( '%02d', $index + 1 ) ) . '</p><!-- /wp:paragraph -->' . self::heading( $value_label, 4 ) . '</div><!-- /wp:column -->';
@@ -509,6 +508,112 @@ class CFOREX_Site_Setup {
 		);
 	}
 
+
+
+	/**
+	 * Replace the original decorative hero orbit with the animated chart on managed home pages.
+	 * Only the known theme-generated visual block is replaced; page copy and user-authored blocks stay intact.
+	 */
+	private static function replace_legacy_hero_visual_block( $block, &$replaced ) {
+		$class_name = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+		if (
+			! $replaced &&
+			isset( $block['blockName'] ) &&
+			'core/group' === $block['blockName'] &&
+			false !== strpos( $class_name, 'cf-visual-panel' )
+		) {
+			$serialized = serialize_blocks( array( $block ) );
+			if ( false !== strpos( $serialized, 'cf-visual-orbit' ) && false !== strpos( $serialized, 'cf-visual-module' ) ) {
+				$replaced = true;
+				return array(
+					'blockName'    => 'core/group',
+					'attrs'        => array(
+						'className' => 'cf-visual-panel cf-chart-panel',
+						'layout'    => array( 'type' => 'constrained' ),
+					),
+					'innerBlocks'  => array(
+						array(
+							'blockName'    => 'core/shortcode',
+							'attrs'        => array(),
+							'innerBlocks'  => array(),
+							'innerHTML'    => '[cforex_hero_chart]',
+							'innerContent' => array( '[cforex_hero_chart]' ),
+						),
+					),
+					'innerHTML'    => '<div class="wp-block-group cf-visual-panel cf-chart-panel">',
+					'innerContent' => array(
+						'<div class="wp-block-group cf-visual-panel cf-chart-panel">',
+						null,
+						'</div>',
+					),
+				);
+			}
+		}
+
+		if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+			foreach ( $block['innerBlocks'] as $index => $child ) {
+				$block['innerBlocks'][ $index ] = self::replace_legacy_hero_visual_block( $child, $replaced );
+			}
+		}
+		return $block;
+	}
+
+	/** One-time, page-safe migration for the CFOREX Atlas animated hero chart. */
+	public static function migrate_hero_chart() {
+		$version = '2.4.0';
+		if ( get_option( 'cforex_core_hero_chart_version' ) === $version ) {
+			return;
+		}
+		$map = self::get_page_map();
+		if ( empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) {
+			return;
+		}
+
+		$migrated = 0;
+		$failed   = false;
+		foreach ( $map as $language_pages ) {
+			if ( ! is_array( $language_pages ) || empty( $language_pages['home'] ) ) {
+				continue;
+			}
+			$page_id = absint( $language_pages['home'] );
+			$post    = get_post( $page_id );
+			if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
+				continue;
+			}
+			if ( false !== strpos( $post->post_content, '[cforex_hero_chart]' ) ) {
+				update_post_meta( $page_id, '_cforex_core_hero_chart_version', $version );
+				continue;
+			}
+
+			$blocks   = parse_blocks( $post->post_content );
+			$replaced = false;
+			foreach ( $blocks as $index => $block ) {
+				$blocks[ $index ] = self::replace_legacy_hero_visual_block( $block, $replaced );
+			}
+			if ( ! $replaced ) {
+				continue;
+			}
+
+			$result = wp_update_post(
+				array(
+					'ID'           => $page_id,
+					'post_content' => serialize_blocks( $blocks ),
+				),
+				true
+			);
+			if ( is_wp_error( $result ) ) {
+				$failed = true;
+				continue;
+			}
+			update_post_meta( $page_id, '_cforex_core_hero_chart_version', $version );
+			$migrated++;
+		}
+
+		if ( ! $failed ) {
+			update_option( 'cforex_core_hero_chart_version', $version, false );
+			update_option( 'cforex_core_hero_chart_migration', array( 'updated_home_pages' => $migrated ), false );
+		}
+	}
 
 	/** Migrate managed starter pages and the configured single digital bundle to the CFOREX Atlas identity. */
 	public static function migrate_atlas_branding() {
