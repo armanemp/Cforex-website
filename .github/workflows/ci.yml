@@ -55,6 +55,9 @@ jobs:
           grep -q 'drawSwingMarker' wp-content/themes/cforex/assets/js/site.js
           grep -q 'cforex_core_get_bundle_variable_prices' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'migrate_atlas_suite_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "'2.4.6'" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "price_id=" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "cf-plan-grid" wp-content/themes/cforex/assets/css/site.css
           test -f wp-content/themes/cforex/templates/page-legal.html
           grep -q 'wp:post-content' wp-content/themes/cforex/templates/page-wide.html
           ! grep -q 'cforex_homepage' wp-content/themes/cforex/templates/front-page.html
@@ -145,10 +148,10 @@ jobs:
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.6.4' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.6.5' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.4.4' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.4.5' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
