@@ -214,5 +214,21 @@
         }
       }
     }
-  }
+  },
+  "customTemplates": [
+    {
+      "name": "page-wide",
+      "title": "CFOREX — Wide Page",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "page-legal",
+      "title": "CFOREX — Legal Document",
+      "postTypes": [
+        "page"
+      ]
+    }
+  ]
 }
