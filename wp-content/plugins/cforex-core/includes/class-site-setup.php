@@ -525,7 +525,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			return $content;
 		}
 
-		$pattern = '/<div\\b(?=[^>]*\\bclass\\s*=\\s*(["\\'])[^"\\']*\\bcf-visual-panel\\b[^"\\']*\\1)[^>]*>/i';
+		$pattern = '/<div[^>]*class="[^"]*cf-visual-panel[^"]*"[^>]*>/i';
 		if ( ! preg_match( $pattern, $content, $opening, PREG_OFFSET_CAPTURE ) ) {
 			return $content;
 		}
@@ -534,7 +534,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		$opening_offset = $opening[0][1];
 		$depth          = 0;
 		$visual_end     = false;
-		if ( preg_match_all( '/<\\/?div\\b[^>]*>/i', $content, $div_tags, PREG_OFFSET_CAPTURE, $opening_offset ) ) {
+		if ( preg_match_all( '/<\/?div[^>]*>/i', $content, $div_tags, PREG_OFFSET_CAPTURE, $opening_offset ) ) {
 			foreach ( $div_tags[0] as $tag_match ) {
 				$tag = $tag_match[0];
 				if ( 0 === stripos( $tag, '</div' ) ) {
@@ -543,7 +543,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 						$visual_end = $tag_match[1] + strlen( $tag );
 						break;
 					}
-				} elseif ( ! preg_match( '/\\/\\s*>$/', $tag ) ) {
+				} else {
 					$depth++;
 				}
 			}
