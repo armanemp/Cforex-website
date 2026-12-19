@@ -457,8 +457,10 @@
           : makeCandle(index));
       }
       const visibleCandles = candles.filter((candle) => candle.index >= startIndex);
-      const pivots = findPivots(candles);
-      const fvgZones = findFvgZones(candles);
+      // Structural signals use closed candles only; the live candle must not repaint swings or FVGs.
+      const confirmedCandles = candles.slice(0, -1);
+      const pivots = findPivots(confirmedCandles);
+      const fvgZones = findFvgZones(confirmedCandles);
       const latestHigh = pivots.highs[pivots.highs.length - 1];
       const latestLow = pivots.lows[pivots.lows.length - 1];
       const latestPivot = !latestHigh ? latestLow
