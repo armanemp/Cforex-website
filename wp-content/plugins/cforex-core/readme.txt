@@ -3,7 +3,7 @@ Contributors: cforex
 Tags: easy-digital-downloads, polylang, usdt, nowpayments, rtl
 Requires at least: 6.8
 Requires PHP: 8.0
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPL-2.0-or-later
 
 CFOREX admin dashboard and verified USDT payment integration for the CFOREX MT5 bundle.
