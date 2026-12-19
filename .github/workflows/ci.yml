@@ -36,6 +36,9 @@ jobs:
       - name: Synthetic chart candle distribution
         run: node tests/chart-candle-model.js
 
+      - name: Major swing and signal-quality regression
+        run: node tests/chart-major-swings.js
+
       - name: JavaScript syntax
         run: node --check wp-content/themes/cforex/assets/js/site.js
 
