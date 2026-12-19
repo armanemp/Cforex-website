@@ -205,7 +205,7 @@ class CFOREX_Site_Setup {
 		}
 		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
 
-		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-faq-section","layout":{"type":"constrained"}} --><div id="faq" class="wp-block-group alignwide cf-section cf-faq-section"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"width":"34%"} --><div class="wp-block-column" style="flex-basis:34%">' . self::paragraph( $u['faq_eye'], 'cf-eyebrow' ) . self::heading( $u['faq_title'], 2 ) . self::paragraph( $language === 'fa' ? 'اطلاعات کاربردی درباره محصول، پرداخت و دریافت فایل‌ها.' : ( 'de' === $language ? 'Informationen zu Produkt, Zahlung und Download.' : 'Practical information about the product, payment and downloads.' ) ) . '</div><!-- /wp:column --><!-- wp:column {"width":"66%"} --><div class="wp-block-column" style="flex-basis:66%">';
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-faq-section","layout":{"type":"constrained"}} --><div id="faq" class="wp-block-group alignwide cf-section cf-faq-section"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"width":"34%"} --><div class="wp-block-column" style="flex-basis:34%">' . self::paragraph( $u['faq_eye'], 'cf-eyebrow' ) . self::heading( $u['faq_title'], 2 ) . self::paragraph( $language === 'fa' ? 'پاسخ کوتاه به پرسش‌های پیش از خرید و استفاده از محصول.' : ( 'de' === $language ? 'Klare Antworten vor dem Kauf und zur Nutzung des Produkts.' : 'Clear answers before purchase and while getting started.' ) ) . '</div><!-- /wp:column --><!-- wp:column {"width":"66%"} --><div class="wp-block-column" style="flex-basis:66%">';
 		for ( $index = 1; $index <= 4; $index++ ) {
 			$blocks[] = '<!-- wp:details --><details class="wp-block-details"><summary>' . esc_html( $u[ 'q' . $index ] ) . '</summary>' . self::paragraph( $u[ 'a' . $index ] ) . '</details><!-- /wp:details -->';
 		}
@@ -361,11 +361,77 @@ class CFOREX_Site_Setup {
 	}
 
 	/**
-	 * Remove sales-page clutter from CFOREX-managed home and FAQ pages only.
-	 * User-authored pages and unrelated Gutenberg blocks are left untouched.
+	 * Recursively remove one specific CFOREX marketing block while keeping Gutenberg's
+	 * innerContent placeholders in sync. Only pages marked as CFOREX-managed are touched.
+	 */
+	private static function filter_marketing_block_tree( $block, $mode, &$removed, $network_questions ) {
+		$class_name = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+		$serialized = serialize_blocks( array( $block ) );
+		$remove_block = 'home' === $mode && false !== strpos( $class_name, 'cf-payment-section' );
+
+		if ( 'faq' === $mode && false !== strpos( $class_name, 'cf-content-section' ) ) {
+			foreach ( $network_questions as $question ) {
+				if ( false !== strpos( $serialized, $question ) ) {
+					$remove_block = true;
+					break;
+				}
+			}
+		}
+		if ( $remove_block ) {
+			$removed++;
+			return null;
+		}
+
+		$children = isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ? $block['innerBlocks'] : array();
+		if ( ! empty( $children ) ) {
+			$old_content = isset( $block['innerContent'] ) && is_array( $block['innerContent'] ) ? $block['innerContent'] : array();
+			$new_children = array();
+			$new_content = array();
+			$child_index = 0;
+
+			if ( empty( $old_content ) ) {
+				foreach ( $children as $child ) {
+					$filtered_child = self::filter_marketing_block_tree( $child, $mode, $removed, $network_questions );
+					if ( null !== $filtered_child ) {
+						$new_children[] = $filtered_child;
+					}
+				}
+			} else {
+				foreach ( $old_content as $chunk ) {
+					if ( null !== $chunk ) {
+						$new_content[] = $chunk;
+						continue;
+					}
+					if ( isset( $children[ $child_index ] ) ) {
+						$filtered_child = self::filter_marketing_block_tree( $children[ $child_index ], $mode, $removed, $network_questions );
+						if ( null !== $filtered_child ) {
+							$new_children[] = $filtered_child;
+							$new_content[] = null;
+						}
+					}
+					$child_index++;
+				}
+				// Preserve any child that did not have a placeholder in malformed legacy markup.
+				while ( isset( $children[ $child_index ] ) ) {
+					$filtered_child = self::filter_marketing_block_tree( $children[ $child_index ], $mode, $removed, $network_questions );
+					if ( null !== $filtered_child ) {
+						$new_children[] = $filtered_child;
+					}
+					$child_index++;
+				}
+				$block['innerContent'] = $new_content;
+			}
+			$block['innerBlocks'] = $new_children;
+		}
+		return $block;
+	}
+
+	/**
+	 * Remove the unnecessary payment-network explainer from managed sales pages.
+	 * The checkout itself retains payment instructions where they are actually needed.
 	 */
 	public static function migrate_marketing_layout() {
-		$version = '2.2.1';
+		$version = '2.2.2';
 		if ( get_option( 'cforex_core_marketing_layout_version' ) === $version ) {
 			return;
 		}
@@ -373,47 +439,34 @@ class CFOREX_Site_Setup {
 		if ( ! is_array( $map ) || empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) {
 			return;
 		}
-		$removed_home = 0;
-		$removed_faq  = 0;
 		$network_questions = array(
 			'چه شبکه‌هایی برای پرداخت تتر پشتیبانی می‌شوند؟',
 			'Which USDT networks are supported?',
 			'Welche USDT-Netzwerke werden unterstützt?',
 		);
+		$removed_home = 0;
+		$removed_faq  = 0;
 
-		foreach ( $map as $language => $pages ) {
-			if ( ! is_array( $pages ) ) {
+		foreach ( $map as $language_pages ) {
+			if ( ! is_array( $language_pages ) ) {
 				continue;
 			}
 			foreach ( array( 'home', 'faq' ) as $key ) {
-				if ( empty( $pages[ $key ] ) ) {
+				if ( empty( $language_pages[ $key ] ) ) {
 					continue;
 				}
-				$page_id = absint( $pages[ $key ] );
+				$page_id = absint( $language_pages[ $key ] );
 				$post = get_post( $page_id );
 				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
 					continue;
 				}
-				$blocks = parse_blocks( $post->post_content );
-				$filtered = array();
 				$removed = 0;
-				foreach ( $blocks as $block ) {
-					$class_name = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
-					$serialized = serialize_blocks( array( $block ) );
-					$remove_block = 'home' === $key && false !== strpos( $class_name, 'cf-payment-section' );
-					if ( 'faq' === $key && false !== strpos( $class_name, 'cf-content-section' ) ) {
-						foreach ( $network_questions as $question ) {
-							if ( false !== strpos( $serialized, $question ) ) {
-								$remove_block = true;
-								break;
-							}
-						}
+				$filtered = array();
+				foreach ( parse_blocks( $post->post_content ) as $block ) {
+					$filtered_block = self::filter_marketing_block_tree( $block, $key, $removed, $network_questions );
+					if ( null !== $filtered_block ) {
+						$filtered[] = $filtered_block;
 					}
-					if ( $remove_block ) {
-						$removed++;
-						continue;
-					}
-					$filtered[] = $block;
 				}
 				if ( $removed ) {
 					wp_update_post(
@@ -430,11 +483,7 @@ class CFOREX_Site_Setup {
 				}
 			}
 		}
-		update_option(
-			'cforex_core_marketing_layout_version',
-			$version,
-			false
-		);
+		update_option( 'cforex_core_marketing_layout_version', $version, false );
 		update_option(
 			'cforex_core_marketing_layout_migration',
 			array( 'home_sections_removed' => $removed_home, 'faq_sections_removed' => $removed_faq ),
