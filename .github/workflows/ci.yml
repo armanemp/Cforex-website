@@ -87,15 +87,15 @@ jobs:
           grep -q 'targetY >= plotTop && targetY <= plotBottom' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'trendBias' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'recentTrend' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'const regimeMove = regimeDirection \\* 0.35' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const regimeMove = regimeDirection * 0.35' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const bodyNoise = (' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'const meanReversion = (3654.5 - open) \\* 0.045' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const meanReversion = (3654.5 - open) * 0.045' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SCROLL_SPEED = 0.0075' wp-content/themes/cforex/assets/js/site.js
           grep -q 'step = clamp(plotWidth / 35, 9, 17)' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const scaleEase = elapsed > 0' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'regimeBarsRemaining = 3 + Math.floor(random() \\* 5)' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'regimeBarsRemaining = 3 + Math.floor(random() * 5)' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const DEMO_RANGE' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'const open = previousClose + (random() - 0.5) \\* 0.16' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const open = previousClose + (random() - 0.5) * 0.16' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'interpolatePath' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'randomAt' wp-content/themes/cforex/assets/js/site.js
           grep -q 'Math.max(1, Math.abs(closeY - openY))' wp-content/themes/cforex/assets/js/site.js
