@@ -52,7 +52,7 @@ function cforex_theme_assets() {
 	wp_enqueue_style(
 		'cforex-theme',
 		get_theme_file_uri( 'assets/css/site.css' ),
-		array( 'cforex-font-inter', 'cforex-font-vazirmatn' ),
+		array( 'cforex-font-inter', 'cforex-font-vazirmatn', 'cforex-regional-fonts' ),
 		$css_ver
 	);
 	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $js_ver, true );
@@ -99,6 +99,27 @@ function cforex_theme_admin_typography() {
 		.wp-admin input[type="search"], .wp-admin input[type="url"], .wp-admin input[type="number"],
 		.wp-admin select, .wp-admin textarea { min-height: 36px; font-size: 14px; }
 		.wp-admin .button { min-height: 34px; padding-inline: 12px; font-weight: 600; }
+		.wp-admin .cforex-admin-wrap, .wp-admin .cforex-admin-wrap button,
+		.wp-admin .cforex-admin-wrap input, .wp-admin .cforex-admin-wrap select,
+		.wp-admin .cforex-admin-wrap textarea, .wp-admin .cforex-admin-wrap table {
+			font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+			font-size: 14px;
+			line-height: 1.8;
+		}
+		.wp-admin .cforex-admin-wrap .cforex-admin-hero h1 { font-size: 27px; line-height: 1.5; }
+		.wp-admin .cforex-admin-wrap .cforex-admin-hero p:not(.cforex-admin-kicker),
+		.wp-admin .cforex-admin-wrap .cforex-panel-heading p,
+		.wp-admin .cforex-admin-wrap .cforex-admin-steps small,
+		.wp-admin .cforex-admin-wrap .cforex-quick-links small,
+		.wp-admin .cforex-admin-wrap .cforex-warning,
+		.wp-admin .cforex-admin-wrap .cforex-notice { font-size: 13px; line-height: 1.85; }
+		.wp-admin .cforex-admin-wrap .cforex-status-card__top,
+		.wp-admin .cforex-admin-wrap .cforex-status-card strong,
+		.wp-admin .cforex-admin-wrap .cforex-field label,
+		.wp-admin .cforex-admin-wrap .cforex-page-table { font-size: 13px; }
+		.wp-admin .cforex-admin-wrap .cforex-status-card small,
+		.wp-admin .cforex-admin-wrap .cforex-field small,
+		.wp-admin .cforex-admin-wrap .cforex-form-footer span { font-size: 12px; line-height: 1.8; }
 		.wp-admin code, .wp-admin pre, .wp-admin kbd, .wp-admin samp { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 	';
 	wp_add_inline_style( 'cforex-admin-fonts', $css );
