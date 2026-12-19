@@ -87,7 +87,7 @@
     let lastFrame = 0;
     let lastDomPaint = 0;
     let scrollOffset = 0;
-    let randomState = 0x6d2b79f5;
+    let randomState = (Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0;
     let isVisible = true;
     let isPageVisible = document.visibilityState !== 'hidden';
     let isRunning = false;
@@ -139,8 +139,11 @@
       const bodyHigh = Math.max(open, close);
       const bodyLow = Math.min(open, close);
       const body = Math.abs(close - open);
-      const upperWick = 0.55 + random() * 2.2 + body * 0.22;
-      const lowerWick = 0.55 + random() * 2.2 + body * 0.22;
+      const wickVolatility = 0.82 + random() * 0.72;
+      const upperSpike = random() < 0.055 ? 0.65 + random() * 1.65 : 0;
+      const lowerSpike = random() < 0.055 ? 0.65 + random() * 1.65 : 0;
+      const upperWick = (0.16 + random() * 1.35) * wickVolatility + upperSpike + body * 0.16;
+      const lowerWick = (0.16 + random() * 1.35) * wickVolatility + lowerSpike + body * 0.16;
       const high = bodyHigh + upperWick;
       const low = bodyLow - lowerWick;
 
@@ -157,49 +160,89 @@
     function buildHistory() {
       const result = [];
       const startTime = Math.floor(Date.UTC(2026, 11, 19, 7, 0, 0) / 1000);
-      let randomState = 1291;
+      let randomState = (Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0;
       const random = () => {
         randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
         return randomState / 4294967296;
       };
 
-      // Larger alternating impulse/pullback legs; no fixed range or central anchor.
+      // Directional regimes shape the broad market path; candle colour is driven
+      // by volatility, short memory, pullbacks and rejection candles independently.
       let previousClose = DEMO_START_PRICE;
-      let previousDirection = 0;
-      let legDirection = 1;
-      let legBarsLeft = 0;
-      let legDrift = 0.8;
-      let legVolatility = 1;
+      let previousRegime = 0;
+      let regimeDirection = 1;
+      let regimeBarsLeft = 0;
+      let regimeDrift = 0.35;
+      let regimeVolatility = 1.3;
+      let previousReturn = 0;
+      let previousCandleDirection = 0;
+      let sameDirectionRun = 0;
 
       for (let index = 0; index < 190; index += 1) {
-        if (legBarsLeft <= 0) {
-          legDirection = previousDirection === 0
-            ? (random() < 0.58 ? 1 : -1)
-            : (random() < 0.55 ? -previousDirection : previousDirection);
-          const legLength = 14 + Math.floor(random() * 17);
-          legBarsLeft = legLength;
-          const legAmplitude = 18 + random() * 16;
-          legDrift = legAmplitude / legLength;
-          legVolatility = 0.85 + random() * 0.55;
-          previousDirection = legDirection;
+        if (regimeBarsLeft <= 0) {
+          regimeDirection = previousRegime === 0
+            ? (random() < 0.5 ? 1 : -1)
+            : (random() < 0.62 ? -previousRegime : previousRegime);
+          const regimeLength = 11 + Math.floor(random() * 12);
+          regimeBarsLeft = regimeLength;
+          const regimeAmplitude = 5 + random() * 5;
+          regimeDrift = regimeAmplitude / regimeLength;
+          regimeVolatility = 1.0 + random() * 0.65;
+          previousRegime = regimeDirection;
         }
 
-        const open = previousClose + (random() - 0.5) * 0.35;
+        // A small opening variation avoids mechanically identical bars while
+        // preserving continuity between neighbouring candles.
+        const open = previousClose + (random() - 0.5) * 0.12;
         const shock = (
           random() + random() + random() + random() + random() + random() - 3
-        ) * 1.65 * legVolatility;
-        const impulse = legDirection * legDrift * (0.78 + random() * 0.48);
-        const pullback = random() < 0.20
-          ? -legDirection * (0.8 + random() * 2.2)
+        ) * 2.05 * regimeVolatility;
+        const shortMemory = clamp(previousReturn * 0.075, -0.22, 0.22);
+        const ordinaryPullback = random() < 0.14
+          ? -regimeDirection * (0.55 + random() * 1.20)
           : 0;
-        const close = open + impulse + shock + pullback;
 
+        // After a run of same-colour candles, increase the probability and size
+        // of a counter candle. It is a soft pressure, never a forced alternation.
+        let correctionPressure = 0;
+        if (sameDirectionRun >= 3 && random() < 0.65) {
+          correctionPressure -= previousCandleDirection * (0.65 + random() * 1.10);
+        }
+        if (sameDirectionRun >= 6 && random() < 0.85) {
+          correctionPressure -= previousCandleDirection * (0.35 + random() * 0.55);
+        }
+
+        let candleMove = regimeDirection * regimeDrift * (0.60 + random() * 0.80) +
+          shock + shortMemory + ordinaryPullback + correctionPressure;
+
+        // Small real bodies (near-doji candles) and occasional news-like impulses
+        // make the OHLC sequence less uniform without changing the trend regime.
+        if (random() < 0.035) {
+          candleMove = (candleMove >= 0 ? 1 : -1) * (0.025 + random() * 0.10);
+        }
+        if (random() < 0.018) {
+          candleMove += (random() < 0.5 ? -1 : 1) * (1.4 + random() * 2.0);
+        }
+
+        const close = open + candleMove;
         const bar = makeClosedBar(
           index, open, close, startTime + index * BAR_SECONDS, random
         );
         result.push(bar);
         previousClose = close;
-        legBarsLeft -= 1;
+        previousReturn = candleMove;
+        regimeBarsLeft -= 1;
+
+        const candleDirection = close > open ? 1 : (close < open ? -1 : 0);
+        if (candleDirection !== 0 && candleDirection === previousCandleDirection) {
+          sameDirectionRun += 1;
+        } else if (candleDirection !== 0) {
+          sameDirectionRun = 1;
+          previousCandleDirection = candleDirection;
+        } else {
+          sameDirectionRun = 0;
+          previousCandleDirection = 0;
+        }
       }
 
       return result;
@@ -223,13 +266,13 @@
       const momentum = recent && latest ? latest.close - recent.close : 0;
       const momentumDirection = Math.abs(momentum) > 0.25 ? Math.sign(momentum) : (nextRandom() < 0.5 ? 1 : -1);
       const previousDirection = liveTrend ? liveTrend.direction : momentumDirection;
-      const direction = nextRandom() < 0.56 ? previousDirection : -previousDirection;
+      const direction = nextRandom() < 0.62 ? -previousDirection : previousDirection;
 
       return {
         direction,
-        barsRemaining: 18 + Math.floor(nextRandom() * 13),
-        step: 0.018 + nextRandom() * 0.009,
-        volatility: 0.9 + nextRandom() * 0.35
+        barsRemaining: 12 + Math.floor(nextRandom() * 11),
+        step: 0.0025 + nextRandom() * 0.0020,
+        volatility: 1.0 + nextRandom() * 0.42
       };
     }
 
@@ -241,14 +284,15 @@
       const noiseScale = Math.sqrt(frameScale);
       const noise = nextRandom() + nextRandom() + nextRandom() + nextRandom() - 2;
       const directionalMove = liveTrend.direction * liveTrend.step * frameScale;
-      const randomMove = noise * 0.11 * liveTrend.volatility * noiseScale;
-      const pullback = nextRandom() < 0.0025 * frameScale
-        ? -liveTrend.direction * (0.20 + nextRandom() * 0.42)
+      const randomMove = noise * 0.15 * liveTrend.volatility * noiseScale;
+      const pullback = nextRandom() < 0.006 * frameScale
+        ? -liveTrend.direction * (0.10 + nextRandom() * 0.28)
         : 0;
       const nextClose = liveBar.close + directionalMove + randomMove + pullback;
-      const maxCandleMove = Math.max(8, atr * 3.2);
+      const maxCandleMove = Math.max(5, atr * 2.8);
 
-      // Only cap an exceptional single-candle excursion; consecutive candles can trend freely.
+      // Intrabar noise competes with the regime bias; candles can close against
+      // the broader trend, while multi-candle price structure remains visible.
       liveBar.close = clamp(
         nextClose,
         liveBar.open - maxCandleMove,
