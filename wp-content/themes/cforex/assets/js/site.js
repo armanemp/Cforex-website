@@ -58,7 +58,7 @@
     const stopOutput = root.querySelector('[data-cf-sl-state]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const initialHead = 56;
-    const entryPrice = priceAt(initialHead - 11);
+    const entryPrice = priceAt(initialHead - 25);
     let headIndex = initialHead;
     let scrollOffset = 0;
     let bestPrice = priceAt(initialHead);
