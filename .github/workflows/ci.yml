@@ -74,4 +74,14 @@ jobs:
           grep -q "cforex_core_get_success_url" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "cforex_footer_links" wp-content/themes/cforex/functions.php
           grep -q "cforex_footer_copy" wp-content/themes/cforex/parts/footer.html
+          grep -q "cforex_core_geo_preferred_language" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "HTTP_CF_IPCOUNTRY" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "cforex_setup_recommended_languages" wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q "'slug' => 'zh'" wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q "'slug' => 'ar'" wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q "cforex-language-menu-item" wp-content/themes/cforex/functions.php
+          grep -q "cforex-regional-fonts" wp-content/themes/cforex/functions.php
+          grep -q "Noto+Sans+Devanagari" wp-content/themes/cforex/assets/css/editor.css
+          grep -q '"slug": "arabic"' wp-content/themes/cforex/theme.json
+          grep -q 'font-size:clamp(16px' wp-content/themes/cforex/assets/css/site.css
           echo "CFOREX architecture checks passed"
