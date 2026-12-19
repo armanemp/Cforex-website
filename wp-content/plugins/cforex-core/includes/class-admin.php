@@ -161,18 +161,32 @@ class CFOREX_Admin {
 		}
 		$notice = sanitize_key( wp_unslash( $_GET['cforex_notice'] ) );
 		$messages = array(
-			'pages-created'   => 'ساختار صفحه‌ها بررسی شد. صفحه‌های موجود حفظ شدند و فقط موارد جدید ایجاد شدند.',
-			'business-saved'  => 'اطلاعات کسب‌وکار ذخیره شد.',
-			'payments-saved'  => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
-			'payment-blocked' => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
-			'languages-created' => 'زبان‌های پیشنهادی بررسی و اضافه شدند؛ صفحه‌های بدون ترجمه به‌صورت پیش‌نویس ساخته شدند.',
-			'languages-failed' => 'بخشی از زبان‌ها اضافه نشدند. نسخه Polylang و دسترسی REST API را بررسی کن.',
+			'pages-created'             => 'ساختار صفحه‌ها بررسی شد. صفحه‌های موجود حفظ شدند و فقط موارد جدید ایجاد شدند.',
+			'business-saved'            => 'اطلاعات کسب‌وکار ذخیره شد.',
+			'payments-saved'            => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
+			'payment-blocked'           => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
+			'languages-created'         => 'زبان‌های پیشنهادی بررسی و اضافه شدند؛ صفحه‌های بدون ترجمه به‌صورت پیش‌نویس ساخته شدند.',
+			'languages-failed'          => 'بخشی از زبان‌ها اضافه نشدند. نسخه Polylang و دسترسی REST API را بررسی کن.',
 			'languages-api-unavailable' => 'برای افزودن خودکار زبان‌ها، نسخه Polylang 3.7 یا بالاتر لازم است.',
-			'languages-polylang-missing' => 'ابتدا Polylang را نصب و فعال کن.',
+			'languages-polylang-missing'=> 'ابتدا Polylang را نصب و فعال کن.',
 		);
-		if ( isset( $messages[ $notice ] ) ) {
-			echo '<div class="cforex-notice cforex-notice--success"><span class="dashicons dashicons-yes-alt"></span>' . esc_html( $messages[ $notice ] ) . '</div>';
+		if ( ! isset( $messages[ $notice ] ) ) {
+			return;
 		}
+
+		$notice_type = in_array( $notice, array( 'payment-blocked', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing' ), true ) ? 'warning' : 'success';
+		if ( 'languages-created' === $notice ) {
+			$stats = get_transient( 'cforex_languages_setup_stats' );
+			if ( is_array( $stats ) ) {
+				$messages[ $notice ] .= ' تعداد زبان‌های جدید: ' . absint( $stats['added'] ) . '.';
+				if ( ! empty( $stats['failed'] ) ) {
+					$messages[ $notice ] .= ' تعداد موارد ناموفق: ' . absint( $stats['failed'] ) . '.';
+				}
+				delete_transient( 'cforex_languages_setup_stats' );
+			}
+		}
+		$icon = 'warning' === $notice_type ? 'dashicons-warning' : 'dashicons-yes-alt';
+		echo '<div class="cforex-notice cforex-notice--' . esc_attr( $notice_type ) . '"><span class="dashicons ' . esc_attr( $icon ) . '"></span>' . esc_html( $messages[ $notice ] ) . '</div>';
 	}
 
 	private function status_card( $label, $value, $ready, $description ) {
