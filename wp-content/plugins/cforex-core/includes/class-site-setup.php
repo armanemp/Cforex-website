@@ -519,8 +519,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		if (
 			! is_string( $content ) ||
 			false !== strpos( $content, '[cforex_hero_chart]' ) ||
-			false === strpos( $content, 'cf-visual-panel' ) ||
-			( false === strpos( $content, 'cf-visual-orbit' ) && false === strpos( $content, 'cf-visual-module' ) )
+			false === strpos( $content, 'cf-visual-panel' )
 		) {
 			return $content;
 		}
