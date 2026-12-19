@@ -81,3 +81,15 @@ body.wp-admin.locale-fa-ir .cforex-admin-wrap :where(*:not(code):not(pre):not(kb
 body.wp-admin.locale-ar .cforex-admin-wrap,
 body.wp-admin.locale-ar .cforex-admin-wrap :where(*:not(code):not(pre):not(kbd):not(samp)) { font-family:"Noto Sans Arabic","Vazirmatn","Inter",Tahoma,sans-serif; letter-spacing:0; }
 body.wp-admin .cforex-admin-wrap :where(code,pre,kbd,samp) { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+
+
+/* Suggested launch pricing and one-click product setup */
+.cforex-price-suggestions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.cforex-price-suggestions>div{display:grid;gap:6px;min-width:0;padding:17px;border:1px solid #2c4056;border-radius:14px;background:linear-gradient(145deg,#111f2e,#0c1723)}
+.cforex-price-suggestions b{color:#9db0c5;font-size:11px;font-weight:700}
+.cforex-price-suggestions strong{color:#f4f7fc;font-size:25px;line-height:1.2;letter-spacing:-.04em}
+.cforex-price-suggestions small{color:#8ea2b8;font-size:10px}
+.cforex-admin-action-form{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+.cforex-admin-action-form>span{max-width:560px;color:#91a3b8;font-size:11px;line-height:1.9}
+.cforex-admin-wrap .cforex-side-copy{font-size:11px;line-height:1.9}
+@media(max-width:650px){.cforex-price-suggestions{grid-template-columns:1fr}.cforex-admin-action-form{align-items:flex-start;flex-direction:column}}
