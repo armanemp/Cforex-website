@@ -1439,3 +1439,65 @@ body.cforex-lang-fa .cf-card h3{
 @media(prefers-reduced-motion:reduce){
 	.cf-card,.cf-theme-toggle,.cf-language-chevron,.cf-mobile-menu-icon i,.cf-button-arrow{transition:none!important}
 }
+
+/* Legacy seeded homepages receive the same visual treatment until their blocks are edited. */
+.cf-visual-panel:not(:has(.cf-visual-orbit)){
+	padding-top:26px;
+	background:
+		radial-gradient(circle at 50% 38%,rgba(199,243,107,.11),transparent 27%),
+		radial-gradient(ellipse at 82% 18%,rgba(112,183,255,.15),transparent 38%),
+		linear-gradient(145deg,rgba(25,42,61,.96),rgba(10,19,31,.98) 72%);
+}
+.cf-visual-panel:not(:has(.cf-visual-orbit))::after{
+	position:absolute;
+	inset-block-start:82px;
+	inset-inline-start:50%;
+	z-index:0;
+	display:grid;
+	place-items:center;
+	width:122px;
+	height:122px;
+	border:1px solid rgba(199,243,107,.22);
+	border-radius:50%;
+	background:
+		radial-gradient(circle,rgba(199,243,107,.17),rgba(112,183,255,.055) 58%,transparent 60%);
+	box-shadow:0 0 0 18px rgba(112,183,255,.025),0 0 0 38px rgba(199,243,107,.018);
+	color:rgba(233,250,203,.88);
+	font-size:2.8rem;
+	font-weight:900;
+	content:"C";
+	transform:translateX(-50%);
+	pointer-events:none;
+}
+.cf-visual-panel:not(:has(.cf-visual-orbit)) .cf-visual-kicker{
+	position:relative;
+	z-index:1;
+	display:table;
+	margin:0 auto 165px;
+	padding:6px 10px;
+	border:1px solid rgba(199,243,107,.2);
+	border-radius:999px;
+	background:rgba(7,15,25,.55);
+	color:#c7f36b;
+	font-size:.62rem;
+	letter-spacing:.1em;
+}
+.cf-visual-panel:not(:has(.cf-visual-orbit)) .cf-visual-title{
+	position:relative;
+	z-index:1;
+	margin:0 auto 20px!important;
+	text-align:center;
+}
+.cf-visual-panel:not(:has(.cf-visual-orbit)) .cf-visual-metrics>.wp-block-column{
+	padding:14px 13px;
+	border:1px solid rgba(149,176,207,.2);
+	border-radius:16px;
+	background:rgba(6,14,24,.47);
+}
+.cf-visual-panel:not(:has(.cf-visual-orbit)) .cf-visual-metrics h4{
+	font-size:.9rem;
+	line-height:1.55;
+}
+.cf-visual-panel:not(:has(.cf-visual-orbit)) .cf-visual-foot{
+	margin-top:18px!important;
+}
