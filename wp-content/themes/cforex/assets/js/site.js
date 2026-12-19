@@ -72,10 +72,12 @@
     };
     const BAR_SECONDS = 300;
     const MAX_HISTORY = 240;
-    const PIVOT_STRENGTH = 4;
+    const PIVOT_STRENGTH = 3;
     const MAX_SIGNAL_CONFIRMATION_BARS = 10;
-    const MAX_SIGNAL_AGE_BARS = 42;
-    const MAX_SIGNAL_MARKERS = 4;
+    const MAX_SIGNAL_MARKERS = 6;
+    const MAX_TP_MARKERS = 5;
+    const MIN_REWARD_RISK = 1.6;
+    const MAX_STOP_ATR = 5.5;
     const SWING_ATR_FACTOR = 2.35;
     const SCROLL_SPEED = 0.024;
     const UP = '#26a69a';
@@ -101,7 +103,12 @@
     let liveBar = null;
     let atr = 2.8;
     let position = null;
-    let structure = { swings: [], signals: [], gaps: [], supply: null, demand: null, latestPivot: null, latestSignal: null };
+    let pendingReversal = null;
+    let signalMarkers = [];
+    let tpMarkers = [];
+    let historyReplayed = false;
+    let lastSeenSignalIndex = -1;
+    let structure = { swings: [], signals: [], gaps: [], supply: null, demand: null, latestPivot: null };
 
     function clamp(value, minimum, maximum) {
       return Math.max(minimum, Math.min(maximum, value));
@@ -236,62 +243,54 @@
       return count ? sum / count : 2.8;
     }
 
-    function findMajorSwings(source, averageRange) {
+    function findMajorSwings(source) {
       const candidates = [];
       for (let i = PIVOT_STRENGTH; i < source.length - PIVOT_STRENGTH; i += 1) {
         const bar = source[i];
+        const pivotAtr = calculateAtr(source.slice(0, i + 1), 14);
         let isHigh = true;
         let isLow = true;
-
         for (let offset = 1; offset <= PIVOT_STRENGTH; offset += 1) {
           // Resolve equal-price plateaus consistently: retain the last candle in the plateau.
           if (bar.high < source[i - offset].high || bar.high <= source[i + offset].high) isHigh = false;
           if (bar.low > source[i - offset].low || bar.low >= source[i + offset].low) isLow = false;
           if (!isHigh && !isLow) break;
         }
-
         if (isHigh && isLow) {
           if (bar.close >= bar.open) isLow = false;
           else isHigh = false;
         }
-        if (isHigh) candidates.push({ type: 'high', index: bar.index, price: bar.high });
-        if (isLow) candidates.push({ type: 'low', index: bar.index, price: bar.low });
+        if (isHigh) candidates.push({ type: 'high', index: bar.index, price: bar.high, atr: pivotAtr });
+        if (isLow) candidates.push({ type: 'low', index: bar.index, price: bar.low, atr: pivotAtr });
       }
-
-      const minimumReversal = Math.max(averageRange * SWING_ATR_FACTOR, 2.4);
       const major = [];
       candidates.forEach((pivot) => {
         const previous = major[major.length - 1];
-        if (!previous) {
-          major.push(pivot);
-          return;
-        }
+        if (!previous) { major.push(pivot); return; }
         if (pivot.type === previous.type) {
-          const moreExtreme = pivot.type === 'high'
-            ? pivot.price > previous.price
-            : pivot.price < previous.price;
+          const moreExtreme = pivot.type === 'high' ? pivot.price > previous.price : pivot.price < previous.price;
           if (moreExtreme) major[major.length - 1] = pivot;
           return;
         }
+        const minimumReversal = Math.max(pivot.atr * SWING_ATR_FACTOR, 2.4);
         if (Math.abs(pivot.price - previous.price) >= minimumReversal) major.push(pivot);
       });
-      return major.slice(-8);
+      return major.slice(-12);
     }
 
-    // Signals are emitted only after the pivot and its reversal candle are fully closed.
-    // The marker is placed on the confirmation candle, never back-painted onto the pivot.
+    // Only confirmed pivots followed by a closed-candle structure break can produce a setup.
+    // The setup is rejected unless a protective swing and an opposing swing target both exist.
     function findConfirmedReversalSignals(source, swings) {
       const signals = [];
       swings.forEach((pivot) => {
         const pivotPosition = source.findIndex((bar) => bar.index === pivot.index);
         if (pivotPosition < 0) return;
         const pivotBar = source[pivotPosition];
-        const pivotAtr = calculateAtr(source.slice(0, pivotPosition + 1), 14);
+        const pivotAtr = pivot.atr || calculateAtr(source.slice(0, pivotPosition + 1), 14);
         const pivotBody = Math.abs(pivotBar.close - pivotBar.open);
         const rejectionWick = pivot.type === 'high'
           ? pivotBar.high - Math.max(pivotBar.open, pivotBar.close)
           : Math.min(pivotBar.open, pivotBar.close) - pivotBar.low;
-        // A meaningful wick rejection filters weak or indecisive turning points.
         if (rejectionWick < Math.max(pivotBody * 0.35, pivotAtr * 0.10)) return;
         const firstConfirmation = pivotPosition + PIVOT_STRENGTH;
         const lastConfirmation = Math.min(source.length - 1, pivotPosition + MAX_SIGNAL_CONFIRMATION_BARS);
@@ -299,8 +298,10 @@
           if (i < 2) continue;
           const bar = source[i];
           const previousTwo = source.slice(i - 2, i);
+          const prefix = source.slice(0, i + 1);
+          const confirmationAtr = calculateAtr(prefix, 14);
           const body = Math.abs(bar.close - bar.open);
-          if (body < pivotAtr * 0.18) continue;
+          if (body < confirmationAtr * 0.18) continue;
           let confirmed = false;
           if (pivot.type === 'high') {
             const brokeLocalSupport = bar.close < Math.min(previousTwo[0].low, previousTwo[1].low);
@@ -312,29 +313,30 @@
             confirmed = bar.close > bar.open && brokeLocalResistance && extension > 0 && extension <= pivotAtr * 3.3;
           }
           if (!confirmed) continue;
-          const markerOffset = Math.max(pivotAtr * 0.20, 0.8);
+          // Use only an opposite swing that was already confirmed by this candle.
+          const knownSwings = findMajorSwings(prefix);
+          const targetSwing = [...knownSwings].reverse().find(item => item.type !== pivot.type && item.index < pivot.index);
+          if (!targetSwing) continue;
+          const side = pivot.type === 'high' ? 'sell' : 'buy';
+          const setup = openDemoPosition(bar.close, side, confirmationAtr, pivot, targetSwing, bar.index);
+          if (!setup) continue;
+          const markerOffset = Math.max(confirmationAtr * 0.20, 0.8);
           signals.push({
-            type: pivot.type,
-            side: pivot.type === 'high' ? 'sell' : 'buy',
-            index: bar.index,
+            ...setup, type: pivot.type, index: bar.index,
             price: pivot.type === 'high' ? bar.high + markerOffset : bar.low - markerOffset,
-            pivotIndex: pivot.index,
-            pivotPrice: pivot.price
+            pivotIndex: pivot.index, pivotPrice: pivot.price
           });
           break;
         }
       });
-      signals.sort((a, b) => a.index - b.index);
-      const separated = [];
-      signals.forEach((signal) => {
-        const previous = separated[separated.length - 1];
-        if (previous && previous.side === signal.side && signal.index - previous.index < PIVOT_STRENGTH * 2) {
-          separated[separated.length - 1] = signal;
-          return;
-        }
+      signals.sort((a,b)=>a.index-b.index);
+      const separated=[];
+      signals.forEach(signal=>{
+        const previous=separated[separated.length-1];
+        if(previous&&previous.side===signal.side&&signal.index-previous.index<PIVOT_STRENGTH*2){separated[separated.length-1]=signal;return}
         separated.push(signal);
       });
-      return separated.slice(-MAX_SIGNAL_MARKERS);
+      return separated.slice(-16);
     }
 
     function findFvgZones(source, averageRange) {
@@ -385,84 +387,147 @@
       return zones.slice(-5);
     }
 
-    function openDemoPosition(entry, side, averageRange, swing, barIndex) {
+    function openDemoPosition(entry, side, averageRange, stopSwing, targetSwing, barIndex, bufferOverride) {
+      if (!stopSwing || !targetSwing) return null;
       const isBuy = side === 'buy';
-      const buffer = Math.max(averageRange * 0.22, 0.8);
-      const fallbackRisk = Math.max(averageRange * 1.2, 3.5);
-      const structuralStop = swing
-        ? (isBuy ? swing.price - buffer : swing.price + buffer)
-        : NaN;
-      const structuralRisk = isBuy ? entry - structuralStop : structuralStop - entry;
-      const useStructure = Number.isFinite(structuralRisk) &&
-        structuralRisk >= averageRange * 0.7 &&
-        structuralRisk <= averageRange * 3.2;
-      const riskDistance = useStructure ? structuralRisk : fallbackRisk;
-      const stop = isBuy ? entry - riskDistance : entry + riskDistance;
-      const target = isBuy ? entry + riskDistance * 2 : entry - riskDistance * 2;
-
+      const buffer = Number.isFinite(bufferOverride) ? bufferOverride : Math.max(averageRange * 0.42, 1.2);
+      const stop = isBuy ? stopSwing.price - buffer : stopSwing.price + buffer;
+      const target = isBuy ? targetSwing.price - buffer : targetSwing.price + buffer;
+      const riskDistance = isBuy ? entry - stop : stop - entry;
+      const rewardDistance = isBuy ? target - entry : entry - target;
+      const rewardRisk = riskDistance > 0 ? rewardDistance / riskDistance : 0;
+      // No arbitrary fallback stop: if structure cannot support the setup, do not signal.
+      if (!Number.isFinite(stop) || !Number.isFinite(target) ||
+          riskDistance < Math.max(averageRange * 0.55, 1) ||
+          riskDistance > averageRange * MAX_STOP_ATR ||
+          rewardDistance <= 0 || rewardRisk < MIN_REWARD_RISK) return null;
       return {
-        side,
-        entry,
-        initialStop: stop,
-        stop,
-        target,
-        best: entry,
-        trailDistance: Math.max(riskDistance * 0.85, averageRange * 0.9),
-        openedBar: barIndex
+        side, entry, stop, target,
+        stopSwing: { type: stopSwing.type, index: stopSwing.index, price: stopSwing.price },
+        targetSwing: { type: targetSwing.type, index: targetSwing.index, price: targetSwing.price },
+        buffer, averageRange, rewardRisk, openedBar: barIndex
       };
+    }
+
+    function positionFromSignal(signal) {
+      return {
+        side: signal.side, entry: signal.entry, stop: signal.stop, target: signal.target,
+        stopSwing: signal.stopSwing, targetSwing: signal.targetSwing,
+        buffer: signal.buffer, averageRange: signal.averageRange,
+        rewardRisk: signal.rewardRisk, openedBar: signal.openedBar
+      };
+    }
+
+    function recordSignalMarker(signal, kind) {
+      signalMarkers.push({ index: signal.index, type: signal.type, side: signal.side, price: signal.price, kind: kind || 'entry' });
+      signalMarkers = signalMarkers.slice(-MAX_SIGNAL_MARKERS);
+    }
+
+    function recordTakeProfitMarker(bar, level, type) {
+      tpMarkers.push({ index: bar.index, price: level, type });
+      tpMarkers = tpMarkers.slice(-MAX_TP_MARKERS);
+    }
+
+    function tryPendingReversal(bar) {
+      if (!pendingReversal || !bar) return false;
+      const pending = pendingReversal;
+      const age = bar.index - pending.createdBar;
+      if (age < 0) return false;
+      if (age > 6) { pendingReversal = null; return false; }
+      const isSell = pending.side === 'sell';
+      const invalidated = isSell
+        ? bar.high >= pending.stopSwing.price + pending.buffer
+        : bar.low <= pending.stopSwing.price - pending.buffer;
+      if (invalidated) { pendingReversal = null; return false; }
+      const body = Math.abs(bar.close - bar.open);
+      const hasBody = body >= pending.averageRange * 0.18;
+      const rejected = isSell
+        ? bar.close < bar.open && bar.close < pending.level - pending.averageRange * 0.03
+        : bar.close > bar.open && bar.close > pending.level + pending.averageRange * 0.03;
+      if (!hasBody || !rejected) return false;
+      const nextPosition = openDemoPosition(
+        bar.close, pending.side, pending.averageRange,
+        pending.stopSwing, pending.targetSwing, bar.index, pending.buffer
+      );
+      pendingReversal = null;
+      if (!nextPosition) return false;
+      position = nextPosition;
+      const markerOffset = Math.max(pending.averageRange * 0.20, 0.8);
+      recordSignalMarker({
+        index: bar.index, type: isSell ? 'high' : 'low', side: pending.side,
+        price: isSell ? bar.high + markerOffset : bar.low - markerOffset
+      }, 'tp-reversal');
+      return true;
+    }
+
+    function advancePosition(bar) {
+      if (!bar) return;
+      if (!position) {
+        if (pendingReversal) tryPendingReversal(bar);
+        return;
+      }
+      if (bar.index <= position.openedBar) return;
+      const current = position;
+      const isBuy = current.side === 'buy';
+      const stopTouched = isBuy ? bar.low <= current.stop : bar.high >= current.stop;
+      const targetTouched = isBuy ? bar.high >= current.target : bar.low <= current.target;
+      // If both levels were crossed inside one OHLC candle, stop wins conservatively.
+      if (stopTouched) { position = null; pendingReversal = null; return; }
+      if (targetTouched) {
+        const reverseSide = isBuy ? 'sell' : 'buy';
+        recordTakeProfitMarker(bar, current.target, isBuy ? 'high' : 'low');
+        position = null;
+        pendingReversal = {
+          side: reverseSide, level: current.target,
+          stopSwing: current.targetSwing, targetSwing: current.stopSwing,
+          buffer: current.buffer, averageRange: current.averageRange,
+          createdBar: bar.index
+        };
+        // Same-candle reversal is allowed only if price rejects the target in that candle.
+        tryPendingReversal(bar);
+      }
+    }
+
+    function seedHistoricalCycle(signals) {
+      position = null; pendingReversal = null; signalMarkers = []; tpMarkers = [];
+      const signalByIndex = new Map();
+      signals.forEach(signal => signalByIndex.set(signal.index, signal));
+      bars.forEach(bar => {
+        if (position || pendingReversal) advancePosition(bar);
+        if (!position && !pendingReversal) {
+          const signal = signalByIndex.get(bar.index);
+          if (signal) { position = positionFromSignal(signal); recordSignalMarker(signal, 'entry'); }
+        }
+      });
+      lastSeenSignalIndex = signals.reduce((latest,signal)=>Math.max(latest,signal.index),lastSeenSignalIndex);
+      historyReplayed = true;
     }
 
     function refreshStructure() {
       atr = calculateAtr(bars, 14);
-      const swings = findMajorSwings(bars, atr);
+      const swings = findMajorSwings(bars);
       const signals = findConfirmedReversalSignals(bars, swings);
       const gaps = findFvgZones(bars, atr);
-      const latestHigh = [...swings].reverse().find((pivot) => pivot.type === 'high') || null;
-      const latestLow = [...swings].reverse().find((pivot) => pivot.type === 'low') || null;
-      const latestPivot = swings[swings.length - 1] || null;
-      const newestSignal = signals[signals.length - 1] || null;
-      const latestSignal = newestSignal && liveBar.index - newestSignal.index <= MAX_SIGNAL_AGE_BARS ? newestSignal : null;
-      structure = {
-        swings, signals, gaps, latestPivot, latestSignal,
-        supply: latestHigh ? { price: latestHigh.price, index: latestHigh.index } : null,
-        demand: latestLow ? { price: latestLow.price, index: latestLow.index } : null
-      };
-      const desiredSide = latestSignal ? latestSignal.side : (position ? position.side : 'buy');
-      const referenceSwing = desiredSide === 'buy' ? latestLow : latestHigh;
-      if (!position || desiredSide !== position.side) {
-        position = openDemoPosition(liveBar.close, desiredSide, atr, referenceSwing, liveBar.index);
-      }
-    }
-
-    function advancePosition(bar) {
-      if (!position || !bar) return;
-      const isBuy = position.side === 'buy';
-
-      // Use the entire candle range. If both levels are touched in one sample candle,
-      // treat the stop as first (conservative, deterministic ordering).
-      if (bar.index > position.openedBar) {
-        const stopTouched = isBuy ? bar.low <= position.stop : bar.high >= position.stop;
-        const targetTouched = isBuy ? bar.high >= position.target : bar.low <= position.target;
-        if (stopTouched || targetTouched) {
-          const desiredSide = structure.latestSignal ? structure.latestSignal.side : position.side;
-          const swing = desiredSide === 'buy' ? structure.demand : structure.supply;
-          position = openDemoPosition(bar.close, desiredSide, atr, swing, bar.index);
-          return;
-        }
-      }
-
-      const minimumGap = Math.max(0.7, atr * 0.16);
-      if (isBuy) {
-        position.best = Math.max(position.best, bar.high);
-        const candidate = Math.max(position.initialStop, position.best - position.trailDistance);
-        const safeCandidate = Math.min(candidate, bar.close - minimumGap);
-        position.stop = Math.max(position.stop, safeCandidate);
+      const latestHigh = [...swings].reverse().find(pivot=>pivot.type==='high') || null;
+      const latestLow = [...swings].reverse().find(pivot=>pivot.type==='low') || null;
+      const latestPivot = swings[swings.length-1] || null;
+      if (!historyReplayed) {
+        seedHistoricalCycle(signals);
       } else {
-        position.best = Math.min(position.best, bar.low);
-        const candidate = Math.min(position.initialStop, position.best + position.trailDistance);
-        const safeCandidate = Math.max(candidate, bar.close + minimumGap);
-        position.stop = Math.min(position.stop, safeCandidate);
+        const freshSignals = signals.filter(signal=>signal.index>lastSeenSignalIndex);
+        freshSignals.forEach(signal=>{
+          if (!position && !pendingReversal) {
+            position = positionFromSignal(signal);
+            recordSignalMarker(signal,'entry');
+          }
+          lastSeenSignalIndex = Math.max(lastSeenSignalIndex,signal.index);
+        });
       }
+      structure = {
+        swings, signals: signalMarkers, gaps, latestPivot,
+        supply: latestHigh ? {price:latestHigh.price,index:latestHigh.index} : null,
+        demand: latestLow ? {price:latestLow.price,index:latestLow.index} : null
+      };
     }
 
     function niceStep(value) {
@@ -567,6 +632,23 @@
         ctx.closePath();
         ctx.fill();
       }
+      ctx.restore();
+    }
+
+    function drawTakeProfitMarker(x, y, plotTop, plotBottom) {
+      if (x < chartBounds.plotLeft + 5 || x > chartBounds.plotRight - 5 ||
+          y < plotTop + 8 || y > plotBottom - 8) return;
+      ctx.save();
+      ctx.fillStyle = TEAL;
+      ctx.strokeStyle = '#07121b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y);
+      ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.font = '700 7px Inter, Arial, sans-serif';
+      ctx.textAlign = 'left'; ctx.fillStyle = TEAL;
+      ctx.fillText('TP', x + 7, y + 2);
       ctx.restore();
     }
 
@@ -727,8 +809,10 @@
       const firstVisibleIndex = liveBar.index - visibleSlotCount + 1;
       const visibleBars = bars.filter((bar) => bar.index >= firstVisibleIndex).concat([liveBar]);
       const currentPrice = liveBar.close;
-      const rawLow = Math.min(...visibleBars.map((bar) => bar.low), position.stop, position.target);
-      const rawHigh = Math.max(...visibleBars.map((bar) => bar.high), position.stop, position.target);
+      const visiblePrices = visibleBars.flatMap((bar) => [bar.low, bar.high]);
+      if (position) visiblePrices.push(position.stop, position.target);
+      const rawLow = Math.min(...visiblePrices);
+      const rawHigh = Math.max(...visiblePrices);
       const padding = Math.max(atr * 1.05, (rawHigh - rawLow) * 0.075, 1.1);
       const minimumPrice = rawLow - padding;
       const maximumPrice = rawHigh + padding;
@@ -778,11 +862,13 @@
       drawFvgZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawCandles(visibleBars, xFor, yFor, step, plotLeft, plotRight);
 
-      structure.signals.forEach((signal) => {
+      signalMarkers.forEach((signal) => {
         const x = xFor(signal.index);
-        if (x >= plotLeft && x <= plotRight) {
-          drawSwingArrow(x, yFor(signal.price), signal.type, plotTop, plotBottom);
-        }
+        if (x >= plotLeft && x <= plotRight) drawSwingArrow(x, yFor(signal.price), signal.type, plotTop, plotBottom);
+      });
+      tpMarkers.forEach((marker) => {
+        const x = xFor(marker.index);
+        if (x >= plotLeft && x <= plotRight) drawTakeProfitMarker(x, yFor(marker.price), plotTop, plotBottom);
       });
 
       const currentY = yFor(currentPrice);
@@ -797,30 +883,27 @@
       ctx.setLineDash([]);
       ctx.restore();
 
-      const isBuy = position.side === 'buy';
-      const stopY = yFor(position.stop);
-      const targetY = yFor(position.target);
-      ctx.save();
-      ctx.lineWidth = 1.35;
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = ORANGE;
-      ctx.beginPath();
-      ctx.moveTo(plotLeft, stopY);
-      ctx.lineTo(plotRight, stopY);
-      ctx.stroke();
-      ctx.strokeStyle = TEAL;
-      ctx.beginPath();
-      ctx.moveTo(plotLeft, targetY);
-      ctx.lineTo(plotRight, targetY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      const positionedTags = drawPriceRailTags([
-        { label: formatPrice(currentPrice), color: '#c4e1f8', y: currentY },
-        { label: 'SL ' + formatPrice(position.stop), color: ORANGE, y: stopY },
-        { label: 'TP ' + formatPrice(position.target), color: TEAL, y: targetY }
+      const isBuy = position ? position.side === 'buy' : false;
+      let positionedTags = drawPriceRailTags([
+        { label: formatPrice(currentPrice), color: '#c4e1f8', y: currentY }
       ], axisX, axisWidth, plotTop, plotBottom, plotRight);
+      if (position) {
+        const stopY = yFor(position.stop);
+        const targetY = yFor(position.target);
+        ctx.save();
+        ctx.lineWidth = 1.35;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = ORANGE;
+        ctx.beginPath(); ctx.moveTo(plotLeft, stopY); ctx.lineTo(plotRight, stopY); ctx.stroke();
+        ctx.strokeStyle = TEAL;
+        ctx.beginPath(); ctx.moveTo(plotLeft, targetY); ctx.lineTo(plotRight, targetY); ctx.stroke();
+        ctx.setLineDash([]); ctx.restore();
+        positionedTags = drawPriceRailTags([
+          { label: formatPrice(currentPrice), color: '#c4e1f8', y: currentY },
+          { label: 'SL ' + formatPrice(position.stop), color: ORANGE, y: stopY },
+          { label: 'TP ' + formatPrice(position.target), color: TEAL, y: targetY }
+        ], axisX, axisWidth, plotTop, plotBottom, plotRight);
+      }
 
       ctx.save();
       ctx.font = '9px Inter, Arial, sans-serif';
@@ -868,15 +951,14 @@
       if (timestamp - lastDomPaint > 80) {
         if (priceOutput) priceOutput.textContent = formatPrice(currentPrice);
         if (sideOutput) {
-          sideOutput.textContent = isBuy ? root.dataset.buyLabel : root.dataset.sellLabel;
-          sideOutput.classList.toggle('is-sell', !isBuy);
+          sideOutput.textContent = position
+            ? (isBuy ? root.dataset.buyLabel : root.dataset.sellLabel)
+            : root.dataset.waitingLabel;
+          sideOutput.classList.toggle('is-sell', Boolean(position) && !isBuy);
         }
-        if (slOutput) slOutput.textContent = formatPrice(position.stop);
-        if (tpOutput) tpOutput.textContent = formatPrice(position.target);
-        if (slStateOutput) {
-          const protectedStop = isBuy ? position.stop >= position.entry : position.stop <= position.entry;
-          slStateOutput.textContent = protectedStop ? root.dataset.lockedLabel : root.dataset.trailingLabel;
-        }
+        if (slOutput) slOutput.textContent = position ? formatPrice(position.stop) : '—';
+        if (tpOutput) tpOutput.textContent = position ? formatPrice(position.target) : '—';
+        if (slStateOutput) slStateOutput.textContent = position ? root.dataset.fixedLabel : root.dataset.waitingLabel;
         if (sessionOutput) sessionOutput.textContent = formatSession(liveBar.time);
         lastDomPaint = timestamp;
       }

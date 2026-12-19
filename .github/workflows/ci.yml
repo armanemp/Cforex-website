@@ -69,6 +69,14 @@ jobs:
           grep -q 'drawSwingArrow' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findConfirmedReversalSignals' wp-content/themes/cforex/assets/js/site.js
           grep -q 'MAX_SIGNAL_CONFIRMATION_BARS = 10' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'const stop = isBuy ? stopSwing.price - buffer : stopSwing.price + buffer' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'const target = isBuy ? targetSwing.price - buffer : targetSwing.price + buffer' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'pendingReversal' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'recordTakeProfitMarker' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'function tryPendingReversal' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'trailDistance' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'position.best' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'FIXED · BEHIND SWING' wp-content/themes/cforex/functions.php
           grep -q 'structure.signals.forEach' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'structure.swings.forEach' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawPriceRailTags' wp-content/themes/cforex/assets/js/site.js
@@ -77,7 +85,6 @@ jobs:
           grep -q 'const open = previousClose' wp-content/themes/cforex/assets/js/site.js
           grep -q 'bar.low <= position.stop' wp-content/themes/cforex/assets/js/site.js
           grep -q 'bar.high >= position.target' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'riskDistance \* 2' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'drawVolume' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'drawEma' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'volumeHeight' wp-content/themes/cforex/assets/js/site.js

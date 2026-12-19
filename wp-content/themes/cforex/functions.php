@@ -274,35 +274,35 @@ function cforex_theme_hero_chart_shortcode() {
 			'aria' => 'نمودار نمایشی CFOREX Atlas با کندل‌ها، نقاط سوینگ، نواحی FVG و مدیریت پوزیشن',
 			'demo' => 'داده آزمایشی', 'price' => 'USD / اونس',
 			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG',
-			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز', 'sell' => 'فروش · باز',
-			'stop' => 'حد ضرر', 'trailing' => 'در حال دنبال‌کردن', 'locked' => 'محافظت‌شده',
-			'target' => 'حد سود', 'target_set' => 'هدف تنظیم‌شده',
-			'screen_reader' => 'نمودار نمونه با داده‌های آزمایشی، کندل‌های OHLC، فلش‌های نقاط سوینگ های و لو، نواحی عرضه و تقاضا، شکاف ارزش منصفانه و یک پوزیشن فرضی با حد ضرر متحرک و حد سود.',
+			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز', 'sell' => 'فروش · باز', 'waiting' => 'انتظار برای سیگنال',
+			'stop' => 'حد ضرر ثابت', 'fixed' => 'ثابت · پشت سوینگ',
+			'target' => 'حد سود', 'target_set' => 'هدف ساختاری',
+			'screen_reader' => 'نمودار نمونه با داده‌های آزمایشی، سیگنال برگشت تأییدشده، حد ضرر ثابت پشت سوینگ، حد سود روی سوینگ مقابل و تأیید برگشت پس از برخورد به هدف.',
 		),
 		'en' => array(
-			'aria' => 'CFOREX Atlas illustrative chart with OHLC candles, swing points, FVG zones and position management',
+			'aria' => 'CFOREX Atlas illustrative chart with confirmed reversal signals, fixed swing stops and structural take-profit levels',
 			'demo' => 'DEMO DATA', 'price' => 'USD / OZ',
 			'supply' => 'SUPPLY', 'demand' => 'DEMAND', 'fvg' => 'FVG',
-			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN', 'sell' => 'SELL · OPEN',
-			'stop' => 'STOP LOSS', 'trailing' => 'TRAILING', 'locked' => 'PROTECTED',
-			'target' => 'TAKE PROFIT', 'target_set' => 'TARGET SET',
-			'screen_reader' => 'Illustrative chart using sample OHLC candles, swing-high and swing-low arrows, supply and demand zones, fair-value gaps and a hypothetical position with a managed stop-loss and take-profit.',
+			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN', 'sell' => 'SELL · OPEN', 'waiting' => 'WAITING FOR SIGNAL',
+			'stop' => 'FIXED STOP LOSS', 'fixed' => 'FIXED · BEHIND SWING',
+			'target' => 'TAKE PROFIT', 'target_set' => 'STRUCTURAL TARGET',
+			'screen_reader' => 'Illustrative sample chart with confirmed reversal entries, a fixed stop behind the swing, take-profit at the opposing swing and a confirmed reversal after the target is reached.',
 		),
 		'de' => array(
-			'aria' => 'CFOREX Atlas Beispieldiagramm mit OHLC-Kerzen, Swing-Punkten, FVG-Zonen und Positionsmanagement',
+			'aria' => 'CFOREX Atlas Beispieldiagramm mit bestätigten Umkehrsignalen, festem Swing-Stop und strukturellem Take-Profit',
 			'demo' => 'DEMO-DATEN', 'price' => 'USD / OZ',
 			'supply' => 'ANGEBOT', 'demand' => 'NACHFRAGE', 'fvg' => 'FVG',
-			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN', 'sell' => 'VERKAUF · OFFEN',
-			'stop' => 'STOP-LOSS', 'trailing' => 'NACHGEZOGEN', 'locked' => 'GESICHERT',
-			'target' => 'TAKE-PROFIT', 'target_set' => 'ZIEL GESETZT',
-			'screen_reader' => 'Beispiel mit OHLC-Testdaten, Swing-High- und Swing-Low-Pfeilen, Angebots- und Nachfragezonen, Fair-Value-Gaps und einer hypothetischen Position mit Stop-Loss und Take-Profit.',
+			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN', 'sell' => 'VERKAUF · OFFEN', 'waiting' => 'WARTE AUF SIGNAL',
+			'stop' => 'FESTER STOP-LOSS', 'fixed' => 'FEST · HINTER DEM SWING',
+			'target' => 'TAKE-PROFIT', 'target_set' => 'STRUKTURELLES ZIEL',
+			'screen_reader' => 'Beispieldaten mit bestätigten Umkehrsignalen, festem Stop hinter dem Swing, Take-Profit am gegenüberliegenden Swing und bestätigter Umkehr nach Erreichen des Ziels.',
 		),
 	);
 	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 
 	ob_start();
 	?>
-	<div class="cf-chart-widget" data-cforex-chart-widget data-buy-label="<?php echo esc_attr( $copy['buy'] ); ?>" data-sell-label="<?php echo esc_attr( $copy['sell'] ); ?>" data-trailing-label="<?php echo esc_attr( $copy['trailing'] ); ?>" data-locked-label="<?php echo esc_attr( $copy['locked'] ); ?>" role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
+	<div class="cf-chart-widget" data-cforex-chart-widget data-buy-label="<?php echo esc_attr( $copy['buy'] ); ?>" data-sell-label="<?php echo esc_attr( $copy['sell'] ); ?>" data-waiting-label="<?php echo esc_attr( $copy['waiting'] ); ?>" data-fixed-label="<?php echo esc_attr( $copy['fixed'] ); ?>" role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
 		<div class="cf-chart-topbar">
 			<div class="cf-chart-brand">
 				<span class="cf-chart-brand__name">CFOREX <b>ATLAS</b></span>
@@ -335,7 +335,7 @@ function cforex_theme_hero_chart_shortcode() {
 				<div class="cf-chart-position__item">
 					<span><?php echo esc_html( $copy['stop'] ); ?></span>
 					<strong data-cf-sl-price>—</strong>
-					<small data-cf-sl-state><?php echo esc_html( $copy['trailing'] ); ?></small>
+					<small data-cf-sl-state><?php echo esc_html( $copy['fixed'] ); ?></small>
 				</div>
 				<div class="cf-chart-position__item">
 					<span><?php echo esc_html( $copy['target'] ); ?></span>
