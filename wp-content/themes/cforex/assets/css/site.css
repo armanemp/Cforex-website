@@ -2686,3 +2686,25 @@ html[lang^="fa"] .cf-chart-brand__name,body.cforex-lang-fa .cf-chart-brand__name
 @media(max-width:1120px){.cf-chart-topbar{gap:10px}.cf-chart-session{display:none}}
 @media(max-width:760px){.cf-chart-widget{padding:12px;border-radius:17px}.cf-chart-topbar{grid-template-columns:minmax(0,1fr) auto;gap:9px 10px;padding-bottom:12px}.cf-chart-brand{grid-column:1;grid-row:1}.cf-chart-market{grid-column:1;grid-row:2;justify-self:start;flex-wrap:wrap}.cf-chart-price{grid-column:2;grid-row:1/span 2}.cf-chart-stage{height:315px;margin-top:10px}.cf-chart-legend{max-width:76%;gap:5px 8px;inset-inline-end:6px;inset-block-start:6px}.cf-chart-position{padding:11px 6px;gap:3px}.cf-chart-position__item{padding-inline:5px}}
 @media(max-width:420px){.cf-chart-widget{padding:10px}.cf-chart-brand__name{font-size:.76rem}.cf-chart-brand__platform{font-size:.5rem}.cf-chart-market{gap:6px}.cf-chart-demo{font-size:.5rem;padding:4px 6px}.cf-chart-price strong{font-size:.88rem}.cf-chart-stage{height:295px}.cf-chart-position__item{padding-inline:3px}.cf-chart-position__item span{font-size:.48rem}.cf-chart-position__item strong{font-size:.58rem}.cf-chart-position__item small{font-size:.46rem}}
+
+/* Preserve the wide Atlas hero container independently from chart internals. */
+.cf-hero {
+  padding-inline: max(24px, calc((100vw - 1480px) / 2));
+}
+.cf-hero > .cf-hero-grid {
+  width: 100% !important;
+  max-width: 1480px !important;
+  margin-inline: auto !important;
+}
+.cf-hero-grid > .wp-block-column:last-child,
+.cf-chart-panel {
+  min-width: 0;
+}
+.cf-chart-panel { width: 100%; }
+@media (max-width: 760px) {
+  .cf-hero { padding-inline: 18px; }
+  .cf-hero > .cf-hero-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
