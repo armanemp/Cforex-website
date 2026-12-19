@@ -79,7 +79,7 @@
     const MIN_REWARD_RISK = 1.6;
     const MAX_STOP_ATR = 5.5;
     const SWING_ATR_FACTOR = 2.35;
-    const SCROLL_SPEED = 0.024;
+    const SCROLL_SPEED = 0.0075;
     const UP = '#26a69a';
     const DOWN = '#ef5350';
     const TEAL = '#32c5d2';
@@ -173,11 +173,17 @@
       const startTime = Math.floor(Date.UTC(2026, 11, 18, 7, 0, 0) / 1000);
       const anchors = [
         { index: 0, price: SESSION_OHLC.open },
-        { index: 25, price: 3703.80 },
+        { index: 14, price: 3701.00 },
+        { index: 28, price: 3685.00 },
         { index: 40, price: SESSION_OHLC.high - 1.15 },
-        { index: 88, price: 3680.40 },
+        { index: 60, price: 3692.00 },
+        { index: 78, price: 3708.00 },
+        { index: 98, price: 3670.00 },
+        { index: 116, price: 3695.00 },
         { index: 126, price: 3650.20 },
+        { index: 140, price: 3672.00 },
         { index: 151, price: SESSION_OHLC.low + 1.25 },
+        { index: 170, price: 3655.00 },
         { index: 189, price: SESSION_OHLC.close }
       ];
       let previousClose = SESSION_OHLC.open;
@@ -219,10 +225,15 @@
       if (!liveBar || elapsed <= 0) return;
       const timeScale = Math.sqrt(Math.min(45, elapsed) / 16.67);
       const noise = (nextRandom() - 0.5) * 2;
-      const gentleReversion = (liveBar.open - liveBar.close) * 0.012;
-      const nextClose = liveBar.close + noise * 0.24 * timeScale + gentleReversion;
+      const trendStart = Math.max(0, bars.length - 6);
+      const recentTrend = bars.length > 1
+        ? (bars[bars.length - 1].close - bars[trendStart].close) / Math.max(1, bars.length - 1 - trendStart)
+        : 0;
+      const trendBias = clamp(recentTrend * 0.025, -0.035, 0.035);
+      const gentleReversion = (liveBar.open - liveBar.close) * 0.006;
+      const nextClose = liveBar.close + noise * 0.12 * timeScale + trendBias * timeScale + gentleReversion;
 
-      liveBar.close = clamp(nextClose, liveBar.open - 3.8, liveBar.open + 3.8);
+      liveBar.close = clamp(nextClose, liveBar.open - 3.2, liveBar.open + 3.2);
       liveBar.high = Math.max(liveBar.high, liveBar.close);
       liveBar.low = Math.min(liveBar.low, liveBar.close);
     }
@@ -594,44 +605,59 @@
       return placed;
     }
 
-    function drawSwingArrow(x, y, type, plotTop, plotBottom) {
-      const isHigh = type === 'high';
+    function drawSignalMarker(x, y, type, plotTop, plotBottom) {
+      const isSell = type === 'high';
       if (x < chartBounds.plotLeft + 5 || x > chartBounds.plotRight - 5) return;
-      // Keep arrowheads visible even when the swing forms close to the chart boundary.
-      const markerY = clamp(y, plotTop + 26, plotBottom - 26);
-      const color = isHigh ? ORANGE : TEAL;
+      const color = isSell ? ORANGE : TEAL;
+      const markerY = clamp(y, plotTop + 29, plotBottom - 29);
+      const label = isSell ? 'SELL' : 'BUY';
+      const labelWidth = 38;
+      const labelX = clamp(x + 10, chartBounds.plotLeft + 3, chartBounds.plotRight - labelWidth - 3);
+      const labelY = clamp(isSell ? markerY - 29 : markerY + 13, plotTop + 3, plotBottom - 20);
+
       ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
-      ctx.lineWidth = 2.7;
+      ctx.lineWidth = 2.8;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.shadowColor = color;
-      ctx.shadowBlur = 5;
+      ctx.shadowBlur = 6;
 
-      if (isHigh) {
+      if (isSell) {
         ctx.beginPath();
-        ctx.moveTo(x, markerY - 22);
-        ctx.lineTo(x, markerY - 8);
+        ctx.moveTo(x, markerY - 26);
+        ctx.lineTo(x, markerY - 9);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(x - 6, markerY - 10);
+        ctx.moveTo(x - 7, markerY - 11);
         ctx.lineTo(x, markerY);
-        ctx.lineTo(x + 6, markerY - 10);
+        ctx.lineTo(x + 7, markerY - 11);
         ctx.closePath();
         ctx.fill();
       } else {
         ctx.beginPath();
-        ctx.moveTo(x, markerY + 22);
-        ctx.lineTo(x, markerY + 8);
+        ctx.moveTo(x, markerY + 26);
+        ctx.lineTo(x, markerY + 9);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(x - 6, markerY + 10);
+        ctx.moveTo(x - 7, markerY + 11);
         ctx.lineTo(x, markerY);
-        ctx.lineTo(x + 6, markerY + 10);
+        ctx.lineTo(x + 7, markerY + 11);
         ctx.closePath();
         ctx.fill();
       }
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(5,12,20,.96)';
+      ctx.fillRect(labelX, labelY, labelWidth, 17);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(labelX + 0.5, labelY + 0.5, labelWidth - 1, 16);
+      ctx.fillStyle = color;
+      ctx.font = '800 8px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, labelX + labelWidth / 2, labelY + 11.5);
       ctx.restore();
     }
 
@@ -717,7 +743,7 @@
     }
 
     function drawCandles(source, xFor, yFor, step, plotLeft, plotRight) {
-      const candleWidth = Math.max(3.8, Math.min(8.8, step * 0.68));
+      const candleWidth = Math.max(4.5, Math.min(9.4, step * 0.82));
       source.forEach((bar) => {
         const x = xFor(bar.index);
         if (x < plotLeft - step || x > plotRight + step) return;
@@ -729,7 +755,7 @@
         const openY = yFor(bar.open);
         const closeY = yFor(bar.close);
         const bodyTop = Math.min(openY, closeY);
-        const bodyHeight = Math.max(1.5, Math.abs(closeY - openY));
+        const bodyHeight = Math.max(2, Math.abs(closeY - openY));
 
         ctx.strokeStyle = wickColor;
         ctx.lineWidth = 1.15;
@@ -810,10 +836,10 @@
       const visibleBars = bars.filter((bar) => bar.index >= firstVisibleIndex).concat([liveBar]);
       const currentPrice = liveBar.close;
       const visiblePrices = visibleBars.flatMap((bar) => [bar.low, bar.high]);
-      if (position) visiblePrices.push(position.stop, position.target);
       const rawLow = Math.min(...visiblePrices);
       const rawHigh = Math.max(...visiblePrices);
-      const padding = Math.max(atr * 1.05, (rawHigh - rawLow) * 0.075, 1.1);
+      const visibleRange = Math.max(0.5, rawHigh - rawLow);
+      const padding = Math.max(atr * 1.25, visibleRange * 0.12, 1.4);
       const minimumPrice = rawLow - padding;
       const maximumPrice = rawHigh + padding;
       const priceRange = Math.max(0.5, maximumPrice - minimumPrice);
@@ -864,7 +890,7 @@
 
       signalMarkers.forEach((signal) => {
         const x = xFor(signal.index);
-        if (x >= plotLeft && x <= plotRight) drawSwingArrow(x, yFor(signal.price), signal.type, plotTop, plotBottom);
+        if (x >= plotLeft && x <= plotRight) drawSignalMarker(x, yFor(signal.price), signal.type, plotTop, plotBottom);
       });
       tpMarkers.forEach((marker) => {
         const x = xFor(marker.index);
@@ -884,26 +910,31 @@
       ctx.restore();
 
       const isBuy = position ? position.side === 'buy' : false;
-      let positionedTags = drawPriceRailTags([
+      const positionTags = [
         { label: formatPrice(currentPrice), color: '#c4e1f8', y: currentY }
-      ], axisX, axisWidth, plotTop, plotBottom, plotRight);
+      ];
       if (position) {
         const stopY = yFor(position.stop);
         const targetY = yFor(position.target);
         ctx.save();
         ctx.lineWidth = 1.35;
         ctx.setLineDash([5, 4]);
-        ctx.strokeStyle = ORANGE;
-        ctx.beginPath(); ctx.moveTo(plotLeft, stopY); ctx.lineTo(plotRight, stopY); ctx.stroke();
-        ctx.strokeStyle = TEAL;
-        ctx.beginPath(); ctx.moveTo(plotLeft, targetY); ctx.lineTo(plotRight, targetY); ctx.stroke();
-        ctx.setLineDash([]); ctx.restore();
-        positionedTags = drawPriceRailTags([
-          { label: formatPrice(currentPrice), color: '#c4e1f8', y: currentY },
-          { label: 'SL ' + formatPrice(position.stop), color: ORANGE, y: stopY },
-          { label: 'TP ' + formatPrice(position.target), color: TEAL, y: targetY }
-        ], axisX, axisWidth, plotTop, plotBottom, plotRight);
+        if (stopY >= plotTop && stopY <= plotBottom) {
+          ctx.strokeStyle = ORANGE;
+          ctx.beginPath(); ctx.moveTo(plotLeft, stopY); ctx.lineTo(plotRight, stopY); ctx.stroke();
+          positionTags.push({ label: 'SL ' + formatPrice(position.stop), color: ORANGE, y: stopY });
+        }
+        if (targetY >= plotTop && targetY <= plotBottom) {
+          ctx.strokeStyle = TEAL;
+          ctx.beginPath(); ctx.moveTo(plotLeft, targetY); ctx.lineTo(plotRight, targetY); ctx.stroke();
+          positionTags.push({ label: 'TP ' + formatPrice(position.target), color: TEAL, y: targetY });
+        }
+        ctx.setLineDash([]);
+        ctx.restore();
       }
+      const positionedTags = drawPriceRailTags(
+        positionTags, axisX, axisWidth, plotTop, plotBottom, plotRight
+      );
 
       ctx.save();
       ctx.font = '9px Inter, Arial, sans-serif';
