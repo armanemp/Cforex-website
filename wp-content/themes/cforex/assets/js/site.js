@@ -62,17 +62,23 @@
     const DEMO_START_PRICE = 3650.25;
     const BAR_SECONDS = 300;
     const MAX_HISTORY = 240;
-    const PIVOT_STRENGTH = 2;
-    const MAX_SIGNAL_CONFIRMATION_BARS = 8;
+    // Major structure is deliberately slower than minor candle noise.
+    const PIVOT_STRENGTH = 3;
+    const MIN_MAJOR_SWING_BARS = 8;
+    const MIN_MAJOR_SWING_DISTANCE = 5.5;
+    const MAX_SIGNAL_CONFIRMATION_BARS = 12;
     const MAX_SIGNAL_MARKERS = 8;
     const MAX_TP_MARKERS = 6;
     const MIN_REWARD_RISK = 1.5;
     const MAX_STOP_ATR = 5.5;
-    const SWING_ATR_FACTOR = 1.75;
-    const STRUCTURE_BIAS_ATR_FACTOR = 0.08;
-    const MIN_SIGNAL_GAP_BARS = 8;
-    const MIN_SAME_SIDE_SIGNAL_GAP_BARS = 48;
-    const CHOCH_CONFIRMATION_ATR = 0.08;
+    const SWING_ATR_FACTOR = 1.9;
+    const STRUCTURE_BIAS_ATR_FACTOR = 0.12;
+    const MIN_SIGNAL_GAP_BARS = 12;
+    const MIN_SAME_SIDE_SIGNAL_GAP_BARS = 36;
+    const SIGNAL_BREAK_LOOKBACK = 3;
+    const SIGNAL_BODY_ATR_FACTOR = 0.22;
+    const SIGNAL_MIN_EXTENSION_ATR = 0.20;
+    const SIGNAL_MAX_EXTENSION_ATR = 2.4;
     const SCROLL_SPEED = 0.0075;
     const UP = '#26a69a';
     const DOWN = '#ef5350';
@@ -326,12 +332,14 @@
         const pivotAtr = calculateAtr(source.slice(0, i + 1), 14);
         let isHigh = true;
         let isLow = true;
+
         for (let offset = 1; offset <= PIVOT_STRENGTH; offset += 1) {
-          // Resolve equal-price plateaus consistently: retain the last candle in the plateau.
+          // A pivot is not known until all three candles on its right have closed.
           if (bar.high < source[i - offset].high || bar.high <= source[i + offset].high) isHigh = false;
           if (bar.low > source[i - offset].low || bar.low >= source[i + offset].low) isLow = false;
           if (!isHigh && !isLow) break;
         }
+
         if (isHigh && isLow) {
           if (bar.close >= bar.open) isLow = false;
           else isHigh = false;
@@ -339,29 +347,49 @@
         if (isHigh) candidates.push({ type: 'high', index: bar.index, price: bar.high, atr: pivotAtr });
         if (isLow) candidates.push({ type: 'low', index: bar.index, price: bar.low, atr: pivotAtr });
       }
+
+      // Alternating ATR-sized pivots form a ZigZag structure. A same-side,
+      // more-extreme candidate extends the active leg; small counter-swings
+      // are ignored instead of being promoted to major structure.
       const major = [];
       candidates.forEach((pivot) => {
         const previous = major[major.length - 1];
-        if (!previous) { major.push(pivot); return; }
+        if (!previous) {
+          major.push(pivot);
+          return;
+        }
+
         if (pivot.type === previous.type) {
-          const moreExtreme = pivot.type === 'high' ? pivot.price > previous.price : pivot.price < previous.price;
+          const moreExtreme = pivot.type === 'high'
+            ? pivot.price > previous.price
+            : pivot.price < previous.price;
           if (moreExtreme) major[major.length - 1] = pivot;
           return;
         }
-        const minimumReversal = Math.max(pivot.atr * SWING_ATR_FACTOR, 2.4);
-        if (Math.abs(pivot.price - previous.price) >= minimumReversal) major.push(pivot);
+
+        if (pivot.index - previous.index < MIN_MAJOR_SWING_BARS) return;
+        const referenceAtr = Math.max(previous.atr || 0, pivot.atr || 0);
+        const minimumReversal = Math.max(
+          referenceAtr * SWING_ATR_FACTOR,
+          MIN_MAJOR_SWING_DISTANCE
+        );
+        if (Math.abs(pivot.price - previous.price) >= minimumReversal) {
+          major.push(pivot);
+        }
       });
-      return major.slice(-12);
+
+      // A lone first fractal is not enough evidence to call a major swing.
+      return major.length >= 2 ? major.slice(-12) : [];
     }
 
-    // Direction is confirmed only when both recent swing highs and lows agree.
+    // Direction is directional only when both recent highs and lows confirm it.
     function getMarketBias(source, knownSwings) {
       const swings = Array.isArray(knownSwings) ? knownSwings : findMajorSwings(source);
       const highs = swings.filter((pivot) => pivot.type === 'high');
       const lows = swings.filter((pivot) => pivot.type === 'low');
       if (highs.length < 2 || lows.length < 2) return 'neutral';
 
-      const margin = Math.max(calculateAtr(source, 14) * STRUCTURE_BIAS_ATR_FACTOR, 0.20);
+      const margin = Math.max(calculateAtr(source, 14) * STRUCTURE_BIAS_ATR_FACTOR, 0.25);
       const previousHigh = highs[highs.length - 2];
       const latestHigh = highs[highs.length - 1];
       const previousLow = lows[lows.length - 2];
@@ -377,8 +405,9 @@
       return 'neutral';
     }
 
-    // A pivot is used only after two right-side candles close; entry then needs a one-bar structure break.
-    // This advances the signal without using an unfinished candle or future data.
+    // Signals are emitted only from a confirmed major HL in a bullish structure
+    // or a confirmed major LH in a bearish structure. Neutral/counter-trend
+    // entries are intentionally suppressed.
     function findConfirmedReversalSignals(source, swings) {
       const signals = [];
       swings.forEach((pivot) => {
@@ -391,7 +420,7 @@
         const rejectionWick = pivot.type === 'high'
           ? pivotBar.high - Math.max(pivotBar.open, pivotBar.close)
           : Math.min(pivotBar.open, pivotBar.close) - pivotBar.low;
-        if (rejectionWick < Math.max(pivotBody * 0.30, pivotAtr * 0.08)) return;
+        if (rejectionWick < Math.max(pivotBody * 0.45, pivotAtr * 0.12)) return;
 
         const firstConfirmation = pivotPosition + PIVOT_STRENGTH;
         const lastConfirmation = Math.min(
@@ -400,74 +429,66 @@
         );
 
         for (let i = firstConfirmation; i <= lastConfirmation; i += 1) {
-          if (i < 1) continue;
-
           const bar = source[i];
-          const previousBar = source[i - 1];
           const prefix = source.slice(0, i + 1);
           const confirmationAtr = calculateAtr(prefix, 14);
           const body = Math.abs(bar.close - bar.open);
-          if (body < confirmationAtr * 0.12) continue;
+          if (body < confirmationAtr * SIGNAL_BODY_ATR_FACTOR) continue;
 
-          let confirmed = false;
-          if (pivot.type === 'high') {
-            const brokeLocalSupport = bar.close < previousBar.low;
-            const extension = pivot.price - bar.close;
-            confirmed = bar.close < bar.open &&
-              brokeLocalSupport &&
-              extension > 0 &&
-              extension <= pivotAtr * 2.6;
-          } else {
-            const brokeLocalResistance = bar.close > previousBar.high;
-            const extension = bar.close - pivot.price;
-            confirmed = bar.close > bar.open &&
-              brokeLocalResistance &&
-              extension > 0 &&
-              extension <= pivotAtr * 2.6;
-          }
-          if (!confirmed) continue;
-
-          // The target must be an opposing swing that was already confirmed at this candle.
+          // Recompute the structure using data available at this exact candle.
+          // This prevents a future-confirmed pivot from backdating an entry.
           const knownSwings = findMajorSwings(prefix);
-          let targetSwing = [...knownSwings].reverse().find(
-            (item) => item.type !== pivot.type && item.index < pivot.index
+          const confirmedPivot = knownSwings.find(
+            (item) => item.type === pivot.type && item.index === pivot.index
           );
-          if (!targetSwing) continue;
+          if (!confirmedPivot) continue;
 
           const side = pivot.type === 'high' ? 'sell' : 'buy';
           const marketBias = getMarketBias(prefix, knownSwings);
-          const latestHigh = [...knownSwings].reverse().find((item) => item.type === 'high');
-          const latestLow = [...knownSwings].reverse().find((item) => item.type === 'low');
+          if (marketBias !== (side === 'buy' ? 'bullish' : 'bearish')) continue;
 
-          if (marketBias === 'bullish') {
-            if (side === 'buy') {
-              // In an uptrend, buy only the latest confirmed higher-low pullback.
-              if (!latestLow || latestLow.index !== pivot.index) continue;
-            } else {
-              // Counter-trend sells need a close below the latest structural higher low.
-              if (!latestLow || bar.close >= latestLow.price - confirmationAtr * CHOCH_CONFIRMATION_ATR) continue;
-              const targetBuffer = Math.max(confirmationAtr * 0.42, 1.2);
-              const counterTrendTarget = [...knownSwings].reverse().find(
-                (item) => item.type === 'low' && item.price + targetBuffer < bar.close
-              );
-              if (!counterTrendTarget) continue;
-              targetSwing = counterTrendTarget;
-            }
-          } else if (marketBias === 'bearish') {
-            if (side === 'sell') {
-              // In a downtrend, sell only the latest confirmed lower-high pullback.
-              if (!latestHigh || latestHigh.index !== pivot.index) continue;
-            } else {
-              // Counter-trend buys need a close above the latest structural lower high.
-              if (!latestHigh || bar.close <= latestHigh.price + confirmationAtr * CHOCH_CONFIRMATION_ATR) continue;
-              const targetBuffer = Math.max(confirmationAtr * 0.42, 1.2);
-              const counterTrendTarget = [...knownSwings].reverse().find(
-                (item) => item.type === 'high' && item.price - targetBuffer > bar.close
-              );
-              if (!counterTrendTarget) continue;
-              targetSwing = counterTrendTarget;
-            }
+          const sameSideSwings = knownSwings.filter((item) => item.type === pivot.type);
+          if (sameSideSwings.length < 2) continue;
+          const latestSameSide = sameSideSwings[sameSideSwings.length - 1];
+          const previousSameSide = sameSideSwings[sameSideSwings.length - 2];
+          if (latestSameSide.index !== pivot.index) continue;
+
+          const structureMargin = Math.max(
+            confirmationAtr * STRUCTURE_BIAS_ATR_FACTOR,
+            0.25
+          );
+          if (side === 'buy' &&
+              latestSameSide.price <= previousSameSide.price + structureMargin) continue;
+          if (side === 'sell' &&
+              latestSameSide.price >= previousSameSide.price - structureMargin) continue;
+
+          const previousBars = prefix.slice(-SIGNAL_BREAK_LOOKBACK - 1, -1);
+          if (previousBars.length !== SIGNAL_BREAK_LOOKBACK) continue;
+
+          let confirmed = false;
+          if (side === 'sell') {
+            const localSupport = Math.min(...previousBars.map((item) => item.low));
+            const extension = pivot.price - bar.close;
+            confirmed = bar.close < bar.open &&
+              bar.close < localSupport - confirmationAtr * 0.08 &&
+              extension >= Math.max(pivotAtr * SIGNAL_MIN_EXTENSION_ATR, 0.65) &&
+              extension <= pivotAtr * SIGNAL_MAX_EXTENSION_ATR;
+          } else {
+            const localResistance = Math.max(...previousBars.map((item) => item.high));
+            const extension = bar.close - pivot.price;
+            confirmed = bar.close > bar.open &&
+              bar.close > localResistance + confirmationAtr * 0.08 &&
+              extension >= Math.max(pivotAtr * SIGNAL_MIN_EXTENSION_ATR, 0.65) &&
+              extension <= pivotAtr * SIGNAL_MAX_EXTENSION_ATR;
           }
+          if (!confirmed) continue;
+
+          // The opposing major swing must predate the pivot and provide a valid
+          // structural target. Stops remain fixed beyond the signal's own swing.
+          const targetSwing = [...knownSwings].reverse().find(
+            (item) => item.type !== pivot.type && item.index < pivot.index
+          );
+          if (!targetSwing) continue;
 
           const setup = openDemoPosition(
             bar.close, side, confirmationAtr, pivot, targetSwing, bar.index
@@ -492,15 +513,18 @@
       signals.sort((a, b) => a.index - b.index);
       const separated = [];
       signals.forEach((signal) => {
+        if (separated.some((item) => item.pivotIndex === signal.pivotIndex)) return;
         const previous = separated[separated.length - 1];
         const gap = previous ? signal.index - previous.index : Infinity;
         if (previous && gap < MIN_SIGNAL_GAP_BARS) return;
-        if (previous && previous.side === signal.side) return;
-        const lastSameSideIndex = separated.reduce((latest, item) => item.side === signal.side ? Math.max(latest, item.index) : latest, -Infinity);
+        const lastSameSideIndex = separated.reduce(
+          (latest, item) => item.side === signal.side ? Math.max(latest, item.index) : latest,
+          -Infinity
+        );
         if (signal.index - lastSameSideIndex < MIN_SAME_SIDE_SIGNAL_GAP_BARS) return;
         separated.push(signal);
       });
-      return separated.slice(-16);
+      return separated.slice(-12);
     }
 
     function findFvgZones(source, averageRange) {
@@ -1002,7 +1026,49 @@
       });
     }
 
-    function drawSwingMarker(x, y, type, plotTop, plotBottom) {
+    function getSwingStructureLabel(pivot, swings) {
+      const previous = [...swings].reverse().find(
+        (item) => item.type === pivot.type && item.index < pivot.index
+      );
+      if (!previous) return pivot.type === 'high' ? 'SH' : 'SL';
+
+      const margin = Math.max(
+        (pivot.atr || 0) * STRUCTURE_BIAS_ATR_FACTOR,
+        0.25
+      );
+      const difference = pivot.price - previous.price;
+      if (pivot.type === 'high') {
+        if (difference > margin) return 'HH';
+        if (difference < -margin) return 'LH';
+        return 'EQH';
+      }
+      if (difference > margin) return 'HL';
+      if (difference < -margin) return 'LL';
+      return 'EQL';
+    }
+
+    function drawSwingPath(pivots, xFor, yFor, plotLeft, plotRight) {
+      const points = (pivots || []).slice(-8).map((pivot) => ({
+        x: xFor(pivot.index),
+        y: yFor(pivot.price)
+      })).filter((point) => point.x >= plotLeft - 24 && point.x <= plotRight + 24);
+      if (points.length < 2) return;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(86, 190, 186, .38)';
+      ctx.lineWidth = 1.35;
+      ctx.setLineDash([3, 4]);
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      points.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSwingMarker(x, y, type, plotTop, plotBottom, label) {
       if (x < chartBounds.plotLeft + 3 || x > chartBounds.plotRight - 3) return;
       const isHigh = type === 'high';
       const color = isHigh ? '#e66b70' : '#48c49d';
@@ -1028,6 +1094,17 @@
         ctx.lineTo(x + 4, markerY + 7);
       }
       ctx.stroke();
+
+      if (label) {
+        ctx.font = '700 9px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, .9)';
+        ctx.shadowBlur = 3;
+        ctx.fillText(label, x, isHigh
+          ? Math.max(plotTop + 8, markerY - 19)
+          : Math.min(plotBottom - 8, markerY + 19));
+      }
       ctx.restore();
     }
 
@@ -1222,9 +1299,13 @@
       drawFvgZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawCandles(visibleBars, xFor, yFor, step, plotLeft, plotRight);
 
+      drawSwingPath(structure.swings || [], xFor, yFor, plotLeft, plotRight);
       (structure.swings || []).forEach((pivot) => {
         const x = xFor(pivot.index);
-        if (x >= plotLeft && x <= plotRight) drawSwingMarker(x, yFor(pivot.price), pivot.type, plotTop, plotBottom);
+        if (x >= plotLeft && x <= plotRight) {
+          const label = getSwingStructureLabel(pivot, structure.swings || []);
+          drawSwingMarker(x, yFor(pivot.price), pivot.type, plotTop, plotBottom, label);
+        }
       });
       signalMarkers.forEach((signal) => {
         const x = xFor(signal.index);
