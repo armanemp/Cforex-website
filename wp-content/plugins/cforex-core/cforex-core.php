@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.1.1
+ * Version: 2.2.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.1.1' );
+define( 'CFOREX_CORE_VERSION', '2.2.0' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -24,6 +24,101 @@ require_once CFOREX_CORE_PATH . 'includes/class-polylang-bridge.php';
 require_once CFOREX_CORE_PATH . 'includes/class-nowpayments-gateway.php';
 require_once CFOREX_CORE_PATH . 'includes/class-site-setup.php';
 require_once CFOREX_CORE_PATH . 'includes/class-admin.php';
+
+/**
+ * Map visitor countries to the CFOREX language set.
+ * Countries with multiple commonly used languages are deliberately left to browser preference.
+ */
+function cforex_core_country_language_map() {
+	return array(
+		'fa' => array( 'IR', 'AF' ),
+		'de' => array( 'DE', 'AT', 'CH', 'LI' ),
+		'es' => array( 'ES', 'MX', 'AR', 'BO', 'CL', 'CO', 'CR', 'CU', 'DO', 'EC', 'GT', 'HN', 'NI', 'PA', 'PE', 'PR', 'PY', 'SV', 'UY', 'VE' ),
+		'fr' => array( 'FR', 'BE', 'LU', 'MC', 'SN', 'CI', 'ML', 'BF', 'NE', 'TG', 'BJ', 'CD', 'CG', 'GA', 'GN', 'MG' ),
+		'pt' => array( 'BR', 'PT', 'AO', 'MZ' ),
+		'ar' => array( 'SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'YE', 'IQ', 'JO', 'LB', 'SY', 'PS', 'EG', 'MA', 'DZ', 'TN', 'LY', 'SD', 'MR' ),
+		'ru' => array( 'RU', 'BY', 'KZ', 'KG' ),
+		'zh' => array( 'CN', 'SG' ),
+		'ja' => array( 'JP' ),
+		'tr' => array( 'TR' ),
+		'it' => array( 'IT', 'SM', 'VA' ),
+		'hi' => array( 'IN' ),
+		'id' => array( 'ID' ),
+		'nl' => array( 'NL' ),
+		'pl' => array( 'PL' ),
+	);
+}
+
+/** Read the country code from a trusted edge header or a locally configured GeoIP database. */
+function cforex_core_detect_visitor_country() {
+	$country = '';
+	if ( isset( $_SERVER['HTTP_CF_IPCOUNTRY'] ) ) {
+		$country = strtoupper( sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_IPCOUNTRY'] ) ) );
+	}
+	if ( ! preg_match( '/^[A-Z]{2}$/', $country ) || in_array( $country, array( 'XX', 'T1' ), true ) ) {
+		$country = '';
+	}
+
+	if ( ! $country && function_exists( 'geoip_detect2_get_info_from_current_ip' ) ) {
+		$location = geoip_detect2_get_info_from_current_ip();
+		if ( is_object( $location ) && isset( $location->country ) && is_object( $location->country ) && ! empty( $location->country->isoCode ) ) {
+			$candidate = strtoupper( sanitize_text_field( $location->country->isoCode ) );
+			if ( preg_match( '/^[A-Z]{2}$/', $candidate ) ) {
+				$country = $candidate;
+			}
+		}
+	}
+	return $country;
+}
+
+/**
+ * Prefer the IP-derived language only for a first homepage visit.
+ * Polylang's own language cookie records manual choice and always wins on return visits.
+ */
+function cforex_core_geo_preferred_language( $preferred_language ) {
+	if ( is_admin() || ! function_exists( 'pll_languages_list' ) ) {
+		return $preferred_language;
+	}
+
+	$cookie_name = defined( 'PLL_COOKIE' ) ? PLL_COOKIE : 'pll_language';
+	if ( $cookie_name && isset( $_COOKIE[ $cookie_name ] ) && '' !== (string) $_COOKIE[ $cookie_name ] ) {
+		return $preferred_language;
+	}
+
+	$country = cforex_core_detect_visitor_country();
+	if ( ! $country ) {
+		return $preferred_language;
+	}
+
+	$detected_language = '';
+	foreach ( cforex_core_country_language_map() as $language => $countries ) {
+		if ( in_array( $country, $countries, true ) ) {
+			$detected_language = $language;
+			break;
+		}
+	}
+	if ( ! $detected_language ) {
+		return $preferred_language;
+	}
+
+	$active_languages = pll_languages_list( array( 'fields' => 'slug' ) );
+	if ( ! is_array( $active_languages ) || ! in_array( $detected_language, $active_languages, true ) ) {
+		return $preferred_language;
+	}
+
+	// Never redirect a visitor to a language whose homepage is still an untranslated draft.
+	$page_map = CFOREX_Site_Setup::get_page_map();
+	$home_id  = ! empty( $page_map[ $detected_language ]['home'] ) ? absint( $page_map[ $detected_language ]['home'] ) : 0;
+	if ( ! $home_id && absint( get_option( 'page_on_front' ) ) && function_exists( 'pll_get_post' ) ) {
+		$home_id = absint( pll_get_post( absint( get_option( 'page_on_front' ) ), $detected_language ) );
+	}
+	if ( ! $home_id || 'publish' !== get_post_status( $home_id ) ) {
+		return $preferred_language;
+	}
+
+	return $detected_language;
+}
+add_filter( 'pll_preferred_language', 'cforex_core_geo_preferred_language', 20 );
 
 /** Return normalized settings with secure, non-public defaults. */
 function cforex_core_get_settings() {
