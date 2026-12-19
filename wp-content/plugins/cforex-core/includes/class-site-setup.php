@@ -143,7 +143,7 @@ class CFOREX_Site_Setup {
 				'q4' => 'آیا سود معاملات تضمین می‌شود؟', 'a4' => 'خیر. معامله‌گری با ریسک همراه است و هیچ ابزار نرم‌افزاری سود یا نتیجه معاملاتی را تضمین نمی‌کند.',
 			'cta_title' => 'جریان معاملاتی خود را منظم‌تر کنید', 'cta_text' => 'مجموعه ابزارهای CFOREX برای متاتریدر ۵ را در قالب یک بسته کامل بررسی کنید.',
 			'cta_button' => 'مشاهده بسته کامل', 'button_features' => 'آشنایی با ویژگی‌ها',
-			'visual_kicker' => 'محیط کاری CFOREX', 'visual_title' => 'تحلیل و اجرا در یک محیط', 'metric_1' => 'تحلیل تکنیکال', 'metric_2' => 'معامله خودکار', 'visual_foot' => 'مجموعه هماهنگ ابزارها برای MetaTrader 5',
+			'visual_kicker' => 'محیط کاری CFOREX', 'visual_title' => 'تحلیل و اجرا در یک محیط', 'metric_1' => 'تحلیل تکنیکال', 'metric_2' => 'معامله خودکار', 'value_1' => 'متاتریدر ۵', 'value_2' => 'اندیکاتورها', 'value_3' => 'اکسپرت معاملاتی', 'visual_foot' => 'مجموعه هماهنگ ابزارها برای MetaTrader 5',
 		),
 			'en' => array(
 				'features_eye' => 'A COORDINATED TOOLKIT', 'features_title' => 'Purposeful tools for a more considered workflow',
@@ -161,7 +161,7 @@ class CFOREX_Site_Setup {
 			'q4' => 'Are trading profits guaranteed?', 'a4' => 'No. Trading involves risk, and no software tool can guarantee profits or trading outcomes.',
 			'cta_title' => 'Bring more structure to your trading workflow', 'cta_text' => 'Explore the complete CFOREX toolkit for MetaTrader 5 in one integrated package.',
 			'cta_button' => 'Explore the complete bundle', 'button_features' => 'Explore the features',
-			'visual_kicker' => 'CFOREX WORKSPACE', 'visual_title' => 'Analysis and execution in one environment', 'metric_1' => 'TECHNICAL ANALYSIS', 'metric_2' => 'AUTOMATED TRADING', 'visual_foot' => 'A coordinated collection of tools for MetaTrader 5',
+			'visual_kicker' => 'CFOREX WORKSPACE', 'visual_title' => 'Analysis and execution in one environment', 'metric_1' => 'TECHNICAL ANALYSIS', 'metric_2' => 'AUTOMATED TRADING', 'value_1' => 'MetaTrader 5', 'value_2' => 'Indicators', 'value_3' => 'Expert Advisor', 'visual_foot' => 'A coordinated collection of tools for MetaTrader 5',
 		),
 			'de' => array(
 				'features_eye' => 'EIN ABGESTIMMTES TOOLKIT', 'features_title' => 'Gezielte Werkzeuge für einen klaren Workflow',
@@ -179,7 +179,7 @@ class CFOREX_Site_Setup {
 			'q4' => 'Sind Handelsgewinne garantiert?', 'a4' => 'Nein. Trading ist mit Risiken verbunden, und kein Softwarewerkzeug kann Gewinne oder Handelsergebnisse garantieren.',
 			'cta_title' => 'Bringen Sie mehr Struktur in Ihren Trading-Workflow', 'cta_text' => 'Entdecken Sie das vollständige CFOREX-Toolkit für MetaTrader 5 in einem integrierten Paket.',
 			'cta_button' => 'Komplettes Bundle entdecken', 'button_features' => 'Funktionen entdecken',
-			'visual_kicker' => 'CFOREX WORKSPACE', 'visual_title' => 'Analyse und Ausführung in einer Umgebung', 'metric_1' => 'TECHNISCHE ANALYSE', 'metric_2' => 'AUTOMATISIERTER HANDEL', 'visual_foot' => 'Ein abgestimmtes Toolkit für MetaTrader 5',
+			'visual_kicker' => 'CFOREX WORKSPACE', 'visual_title' => 'Analyse und Ausführung in einer Umgebung', 'metric_1' => 'TECHNISCHE ANALYSE', 'metric_2' => 'AUTOMATISIERTER HANDEL', 'value_1' => 'MetaTrader 5', 'value_2' => 'Indikatoren', 'value_3' => 'Expert Advisor', 'visual_foot' => 'Ein abgestimmtes Toolkit für MetaTrader 5',
 		),
 		);
 		$u = isset( $ui[ $language ] ) ? $ui[ $language ] : $ui['en'];
@@ -191,11 +191,11 @@ class CFOREX_Site_Setup {
 		$blocks[] = self::paragraph( $copy['eyebrow'], 'cf-eyebrow' );
 		$blocks[] = self::heading( $copy['headline'], 1, 'cf-display-title' );
 		$blocks[] = self::paragraph( $copy['intro'], 'cf-lead' );
-		$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $u['cta_button'] ) . '</a></div><!-- /wp:button --><!-- wp:button {"className":"is-style-outline cf-button-outline"} --><div class="wp-block-button is-style-outline cf-button-outline"><a class="wp-block-button__link wp-element-button" href="#features">' . esc_html( $u['button_features'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons --><p class="cf-hero-note">' . esc_html( $u['visual_foot'] ) . '</p></div><!-- /wp:column -->';
+		$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $u['cta_button'] ) . '</a></div><!-- /wp:button --><!-- wp:button {"className":"is-style-outline cf-button-outline"} --><div class="wp-block-button is-style-outline cf-button-outline"><a class="wp-block-button__link wp-element-button" href="#features">' . esc_html( $u['button_features'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons -->' . self::paragraph( $u['visual_foot'], 'cf-hero-note' ) . '</div><!-- /wp:column -->';
 		$blocks[] = '<!-- wp:column {"verticalAlignment":"center","width":"46%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:46%"><!-- wp:group {"className":"cf-visual-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-visual-panel">' . self::paragraph( $u['visual_kicker'], 'cf-visual-kicker' ) . self::heading( $u['visual_title'], 3, 'cf-visual-title' ) . '<!-- wp:columns {"className":"cf-visual-metrics"} --><div class="wp-block-columns cf-visual-metrics"><!-- wp:column --><div class="wp-block-column">' . self::paragraph( $u['metric_1'], 'cf-metric-label' ) . self::heading( 'Indicators', 4 ) . '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column">' . self::paragraph( $u['metric_2'], 'cf-metric-label' ) . self::heading( 'Expert Advisor', 4 ) . '</div><!-- /wp:column --></div><!-- /wp:columns -->' . self::paragraph( $u['visual_foot'], 'cf-visual-foot' ) . '</div><!-- /wp:group --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
 
 		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-value-strip"><!-- wp:columns --><div class="wp-block-columns">';
-		$value_labels = array( 'MetaTrader 5', 'Indicators', 'Expert Advisor' );
+		$value_labels = array( $u['value_1'], $u['value_2'], $u['value_3'] );
 		foreach ( $value_labels as $index => $value_label ) {
 			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:paragraph {"className":"cf-value-number"} --><p class="cf-value-number">' . esc_html( sprintf( '%02d', $index + 1 ) ) . '</p><!-- /wp:paragraph -->' . self::heading( $value_label, 4 ) . '</div><!-- /wp:column -->';
 		}
@@ -309,7 +309,7 @@ class CFOREX_Site_Setup {
 		$drafts = 0;
 		$translations = array();
 
-		$page_order = array( 'shop', 'product', 'about', 'installation', 'faq', 'contact', 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint', 'home' );
+		$page_order = array( 'product', 'shop', 'about', 'installation', 'faq', 'contact', 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint', 'home' );
 		foreach ( $page_order as $key ) {
 			$definition = $definitions[ $key ];
 			$page_ids = array();
