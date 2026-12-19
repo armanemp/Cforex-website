@@ -58,6 +58,10 @@ jobs:
           grep -q "'raw'.*=> true" wp-content/themes/cforex/functions.php
           grep -q 'cf-language-options' wp-content/themes/cforex/functions.php
           grep -q 'data-cforex-menu-toggle' wp-content/themes/cforex/functions.php
+          grep -Fq "add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );" wp-content/themes/cforex/functions.php
+          ! grep -q 'data-cforex-theme-toggle' wp-content/themes/cforex/parts/header.html
+          ! grep -q 'data-cforex-theme-toggle' wp-content/themes/cforex/assets/js/site.js
+          ! grep -Fq ':root[data-cforex-theme="light"]' wp-content/themes/cforex/assets/css/site.css
           grep -q 'migrate_position_manager_copy' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'POSITION MANAGEMENT' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'CFOREX_Site_Setup::create_pages' wp-content/plugins/cforex-core/cforex-core.php
@@ -94,6 +98,8 @@ jobs:
           grep -q "cforex-nav-cta" wp-content/themes/cforex/functions.php
           grep -q "cforex-nav-cta a" wp-content/themes/cforex/assets/css/site.css
           grep -q "migrate_marketing_layout" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "migrate_atlas_branding" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "CFOREX Atlas" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "filter_marketing_block_tree" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "cf-payment-section" wp-content/plugins/cforex-core/includes/class-site-setup.php
           ! grep -q 'class="cf-payment-section"' wp-content/plugins/cforex-core/includes/class-site-setup.php
