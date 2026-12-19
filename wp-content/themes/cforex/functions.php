@@ -255,7 +255,7 @@ function cforex_theme_hero_chart_shortcode() {
 			'aria' => 'نمودار نمایشی CFOREX Atlas با کندل‌ها، نقاط سوینگ، نواحی FVG و مدیریت پوزیشن',
 			'demo' => 'شبیه‌سازی', 'price' => 'قیمت نمایشی',
 			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG',
-			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز',
+			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز', 'sell' => 'فروش · باز',
 			'stop' => 'حد ضرر', 'trailing' => 'در حال دنبال‌کردن', 'locked' => 'محافظت‌شده',
 			'target' => 'حد سود', 'target_set' => 'هدف تنظیم‌شده',
 			'screen_reader' => 'نمودار نمونه با داده‌های شبیه‌سازی‌شده، کندل‌های OHLC، فلش‌های نقاط سوینگ های و لو، نواحی عرضه و تقاضا، شکاف ارزش منصفانه و یک پوزیشن فرضی با حد ضرر متحرک و حد سود.',
@@ -264,7 +264,7 @@ function cforex_theme_hero_chart_shortcode() {
 			'aria' => 'CFOREX Atlas illustrative chart with OHLC candles, swing points, FVG zones and position management',
 			'demo' => 'SIMULATED', 'price' => 'DEMO PRICE',
 			'supply' => 'SUPPLY ZONE', 'demand' => 'DEMAND ZONE', 'fvg' => 'FVG',
-			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN',
+			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN', 'sell' => 'SELL · OPEN',
 			'stop' => 'STOP LOSS', 'trailing' => 'TRAILING', 'locked' => 'PROTECTED',
 			'target' => 'TAKE PROFIT', 'target_set' => 'TARGET SET',
 			'screen_reader' => 'Illustrative chart using simulated OHLC candles, swing-high and swing-low arrows, supply and demand zones, fair-value gaps and a hypothetical position with a managed stop-loss and take-profit.',
@@ -273,7 +273,7 @@ function cforex_theme_hero_chart_shortcode() {
 			'aria' => 'CFOREX Atlas Beispieldiagramm mit OHLC-Kerzen, Swing-Punkten, FVG-Zonen und Positionsmanagement',
 			'demo' => 'SIMULIERT', 'price' => 'DEMO-KURS',
 			'supply' => 'ANGEBOTSZONE', 'demand' => 'NACHFRAGEZONE', 'fvg' => 'FVG',
-			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN',
+			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN', 'sell' => 'VERKAUF · OFFEN',
 			'stop' => 'STOP-LOSS', 'trailing' => 'NACHGEZOGEN', 'locked' => 'GESICHERT',
 			'target' => 'TAKE-PROFIT', 'target_set' => 'ZIEL GESETZT',
 			'screen_reader' => 'Beispiel mit simulierten OHLC-Kerzen, Swing-High- und Swing-Low-Pfeilen, Angebots- und Nachfragezonen, Fair-Value-Gaps und einer hypothetischen Position mit Stop-Loss und Take-Profit.',
@@ -283,7 +283,7 @@ function cforex_theme_hero_chart_shortcode() {
 
 	ob_start();
 	?>
-	<div class="cf-chart-widget" data-cforex-chart-widget data-trailing-label="<?php echo esc_attr( $copy['trailing'] ); ?>" data-locked-label="<?php echo esc_attr( $copy['locked'] ); ?>" role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
+	<div class="cf-chart-widget" data-cforex-chart-widget data-buy-label="<?php echo esc_attr( $copy['buy'] ); ?>" data-sell-label="<?php echo esc_attr( $copy['sell'] ); ?>" data-trailing-label="<?php echo esc_attr( $copy['trailing'] ); ?>" data-locked-label="<?php echo esc_attr( $copy['locked'] ); ?>" role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
 		<div class="cf-chart-topbar">
 			<div class="cf-chart-brand">
 				<span class="cf-chart-brand__name">CFOREX <b>ATLAS</b></span>
@@ -311,7 +311,7 @@ function cforex_theme_hero_chart_shortcode() {
 			<div class="cf-chart-position">
 				<div class="cf-chart-position__item cf-chart-position__item--primary">
 					<span><?php echo esc_html( $copy['position'] ); ?></span>
-					<strong><?php echo esc_html( $copy['buy'] ); ?></strong>
+					<strong data-cf-position-side><?php echo esc_html( $copy['buy'] ); ?></strong>
 				</div>
 				<div class="cf-chart-position__item">
 					<span><?php echo esc_html( $copy['stop'] ); ?></span>
