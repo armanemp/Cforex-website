@@ -75,6 +75,13 @@ function cforex_theme_body_classes( $classes ) {
 }
 add_filter( 'body_class', 'cforex_theme_body_classes' );
 
+/** Resolve the storefront language without changing the WordPress dashboard locale. */
+function cforex_theme_language() {
+	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
+	$language = $language ? sanitize_key( $language ) : 'fa';
+	return in_array( $language, array( 'fa', 'en', 'de' ), true ) ? $language : 'en';
+}
+
 /** Resolve a CFOREX-managed page for the active public language. */
 function cforex_theme_page_url( $page_key, $fallback = '' ) {
 	$language = cforex_theme_language();
@@ -168,8 +175,8 @@ function cforex_theme_footer_links() {
 }
 add_shortcode( 'cforex_footer_links', 'cforex_theme_footer_links' );
 
-/** Localized copyright descriptor for the site footer. */
-function cforex_theme_footer_copy() {
+/** Return the localized copy dictionary used by the editable homepage renderer. */
+function cforex_theme_home_copy() {
 	$copy = array(
 		'en' => array(
 			'eyebrow' => 'CFOREX · METATRADER 5 TOOLKIT', 'title_a' => 'A more structured', 'title_b' => 'way to trade.',
@@ -259,8 +266,21 @@ function cforex_theme_footer_copy() {
 			'footer_note' => 'CFOREX bietet Trading-Software, keine Anlageberatung.', 'summary_value' => 'Indikatoren + Expert Advisor', 'summary_detail' => 'Ein integriertes Produkt · MetaTrader 5',
 		),
 	);
-	return isset( $copy[ $language ] ) ? $copy[ $language ] : $copy['en'];
+		return isset( $copy[ $language ] ) ? $copy[ $language ] : $copy['en'];
 }
+
+/** Render a compact copyright line in the public storefront language. */
+function cforex_theme_footer_copy() {
+	$language = cforex_theme_language();
+	$messages = array(
+		'fa' => 'تمامی حقوق محفوظ است.',
+		'en' => 'All rights reserved.',
+		'de' => 'Alle Rechte vorbehalten.',
+	);
+	$message = isset( $messages[ $language ] ) ? $messages[ $language ] : $messages['en'];
+	return '<p class="footer-copy">© ' . esc_html( wp_date( 'Y' ) ) . ' CFOREX. ' . esc_html( $message ) . '</p>';
+}
+add_shortcode( 'cforex_footer_copy', 'cforex_theme_footer_copy' );
 
 /** Render the complete CFOREX product landing page. */
 function cforex_render_homepage() {
