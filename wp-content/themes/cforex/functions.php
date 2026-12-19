@@ -351,6 +351,78 @@ function cforex_theme_hero_chart_shortcode() {
 }
 add_shortcode( 'cforex_hero_chart', 'cforex_theme_hero_chart_shortcode' );
 
+/**
+ * Replace the known decorative Atlas-era hero panel with the live-rendered chart.
+ * This is a front-end fallback for pages whose stored Gutenberg content could not
+ * be migrated automatically. It runs before do_blocks()/do_shortcode().
+ */
+function cforex_theme_replace_legacy_hero_markup( $content ) {
+	if (
+		! is_string( $content ) ||
+		false !== strpos( $content, '[cforex_hero_chart]' ) ||
+		false === strpos( $content, 'cf-visual-panel' ) ||
+		( false === strpos( $content, 'cf-visual-orbit' ) && false === strpos( $content, 'cf-visual-module' ) )
+	) {
+		return $content;
+	}
+
+	$pattern = '/<div\\b(?=[^>]*\\bclass\\s*=\\s*(["\\'])[^"\\']*\\bcf-visual-panel\\b[^"\\']*\\1)[^>]*>/i';
+	if ( ! preg_match( $pattern, $content, $opening, PREG_OFFSET_CAPTURE ) ) {
+		return $content;
+	}
+
+	$opening_offset = $opening[0][1];
+	$depth          = 0;
+	$visual_end     = false;
+	if ( preg_match_all( '/<\\/?div\\b[^>]*>/i', $content, $div_tags, PREG_OFFSET_CAPTURE, $opening_offset ) ) {
+		foreach ( $div_tags[0] as $tag_match ) {
+			$tag = $tag_match[0];
+			if ( 0 === stripos( $tag, '</div' ) ) {
+				$depth--;
+				if ( 0 === $depth ) {
+					$visual_end = $tag_match[1] + strlen( $tag );
+					break;
+				}
+			} elseif ( ! preg_match( '/\\/\\s*>$/', $tag ) ) {
+				$depth++;
+			}
+		}
+	}
+	if ( false === $visual_end ) {
+		return $content;
+	}
+
+	$prefix         = substr( $content, 0, $opening_offset );
+	$block_start    = strrpos( $prefix, '<!-- wp:group' );
+	$block_open_end = false === $block_start ? false : strpos( $content, '-->', $block_start );
+	if ( false === $block_open_end || $block_open_end >= $opening_offset ) {
+		return $content;
+	}
+	$block_comment = substr( $content, $block_start, $block_open_end + 3 - $block_start );
+	if ( false === strpos( $block_comment, 'cf-visual-panel' ) ) {
+		return $content;
+	}
+
+	$close_comment = strpos( $content, '<!-- /wp:group -->', $visual_end );
+	if ( false === $close_comment ) {
+		return $content;
+	}
+	$block_end = $close_comment + strlen( '<!-- /wp:group -->' );
+	$replacement = '<!-- wp:group {"className":"cf-visual-panel cf-chart-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-visual-panel cf-chart-panel"><!-- wp:shortcode -->[cforex_hero_chart]<!-- /wp:shortcode --></div><!-- /wp:group -->';
+
+	return substr( $content, 0, $block_start ) . $replacement . substr( $content, $block_end );
+}
+
+/** Render the chart in the real homepage even if the one-time DB migration is pending. */
+function cforex_theme_frontpage_hero_chart_fallback( $content ) {
+	if ( is_admin() || is_feed() || ! is_front_page() || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	return cforex_theme_replace_legacy_hero_markup( $content );
+}
+add_filter( 'the_content', 'cforex_theme_frontpage_hero_chart_fallback', 8 );
+
+
 
 
 /** Accessible mobile menu control with labels in the active public language. */
