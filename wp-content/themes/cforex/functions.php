@@ -84,7 +84,7 @@ add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
 /** Improve WordPress administration typography without altering the user's dashboard language. */
 function cforex_theme_admin_typography() {
-	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap';
+	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap';
 	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '2.2.0' );
 	$css = '
 		body.wp-admin, .wp-admin #wpwrap, .wp-admin button, .wp-admin input, .wp-admin select, .wp-admin textarea,
@@ -346,6 +346,19 @@ function cforex_theme_footer_links() {
 		'fa' => array( 'حریم خصوصی', 'شرایط استفاده', 'بازپرداخت', 'بیانیه ریسک', 'تماس' ),
 		'en' => array( 'Privacy', 'Terms', 'Refunds', 'Risk disclosure', 'Contact' ),
 		'de' => array( 'Datenschutz', 'AGB', 'Erstattung', 'Risikohinweis', 'Kontakt' ),
+		'es' => array( 'Privacidad', 'Términos', 'Reembolsos', 'Aviso de riesgo', 'Contacto' ),
+		'fr' => array( 'Confidentialité', 'Conditions', 'Remboursements', 'Avis de risque', 'Contact' ),
+		'pt' => array( 'Privacidade', 'Termos', 'Reembolsos', 'Aviso de risco', 'Contato' ),
+		'ar' => array( 'الخصوصية', 'الشروط', 'استرداد الأموال', 'إخلاء المخاطر', 'اتصل بنا' ),
+		'ru' => array( 'Конфиденциальность', 'Условия', 'Возврат', 'Предупреждение о рисках', 'Контакты' ),
+		'zh' => array( '隐私政策', '使用条款', '退款', '风险披露', '联系' ),
+		'ja' => array( 'プライバシー', '利用規約', '返金', 'リスク開示', 'お問い合わせ' ),
+		'tr' => array( 'Gizlilik', 'Şartlar', 'İadeler', 'Risk bildirimi', 'İletişim' ),
+		'it' => array( 'Privacy', 'Termini', 'Rimborsi', 'Informativa sui rischi', 'Contatti' ),
+		'hi' => array( 'गोपनीयता', 'शर्तें', 'रिफंड', 'जोखिम प्रकटीकरण', 'संपर्क' ),
+		'id' => array( 'Privasi', 'Ketentuan', 'Pengembalian dana', 'Pengungkapan risiko', 'Kontak' ),
+		'nl' => array( 'Privacy', 'Voorwaarden', 'Terugbetalingen', 'Risicowaarschuwing', 'Contact' ),
+		'pl' => array( 'Prywatność', 'Warunki', 'Zwroty', 'Informacja o ryzyku', 'Kontakt' ),
 	);
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 	$keys = array( 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'contact' );
@@ -368,9 +381,11 @@ add_shortcode( 'cforex_footer_links', 'cforex_theme_footer_links' );
 function cforex_theme_footer_copy() {
 	$language = cforex_theme_language();
 	$messages = array(
-		'fa' => 'تمامی حقوق محفوظ است.',
-		'en' => 'All rights reserved.',
-		'de' => 'Alle Rechte vorbehalten.',
+		'fa' => 'تمامی حقوق محفوظ است.', 'en' => 'All rights reserved.', 'de' => 'Alle Rechte vorbehalten.',
+		'es' => 'Todos los derechos reservados.', 'fr' => 'Tous droits réservés.', 'pt' => 'Todos os direitos reservados.',
+		'ar' => 'جميع الحقوق محفوظة.', 'ru' => 'Все права защищены.', 'zh' => '版权所有。', 'ja' => '無断転載を禁じます。',
+		'tr' => 'Tüm hakları saklıdır.', 'it' => 'Tutti i diritti riservati.', 'hi' => 'सर्वाधिकार सुरक्षित।',
+		'id' => 'Hak cipta dilindungi.', 'nl' => 'Alle rechten voorbehouden.', 'pl' => 'Wszelkie prawa zastrzeżone.',
 	);
 	$message = isset( $messages[ $language ] ) ? $messages[ $language ] : $messages['en'];
 	return '<p class="footer-copy">© ' . esc_html( wp_date( 'Y' ) ) . ' CFOREX. ' . esc_html( $message ) . '</p>';
@@ -381,11 +396,13 @@ add_shortcode( 'cforex_footer_copy', 'cforex_theme_footer_copy' );
 function cforex_theme_footer_tagline() {
 	$language = cforex_theme_language();
 	$messages = array(
-		'fa' => 'ابزارهای تخصصی برای MetaTrader 5',
-		'en' => 'Specialist tools for MetaTrader 5',
-		'de' => 'Spezialisierte Tools für MetaTrader 5',
+		'fa' => 'ابزارهای تخصصی برای MetaTrader 5', 'en' => 'Specialist tools for MetaTrader 5', 'de' => 'Spezialisierte Tools für MetaTrader 5',
+		'es' => 'Herramientas especializadas para MetaTrader 5', 'fr' => 'Outils spécialisés pour MetaTrader 5', 'pt' => 'Ferramentas especializadas para MetaTrader 5',
+		'ar' => 'أدوات متخصصة لمنصة MetaTrader 5', 'ru' => 'Специализированные инструменты для MetaTrader 5', 'zh' => 'MetaTrader 5 专业工具', 'ja' => 'MetaTrader 5 専門ツール',
+		'tr' => 'MetaTrader 5 için uzman araçlar', 'it' => 'Strumenti specializzati per MetaTrader 5', 'hi' => 'MetaTrader 5 के लिए विशेष टूल',
+		'id' => 'Alat khusus untuk MetaTrader 5', 'nl' => 'Gespecialiseerde tools voor MetaTrader 5', 'pl' => 'Specjalistyczne narzędzia dla MetaTrader 5',
 	);
-	$message = isset( $messages[ $language ] ) ? $messages[ $language ] : $messages['fa'];
+	$message = isset( $messages[ $language ] ) ? $messages[ $language ] : $messages['en'];
 	return '<p class="cf-footer-tagline">' . esc_html( $message ) . '</p>';
 }
 add_shortcode( 'cforex_footer_tagline', 'cforex_theme_footer_tagline' );
