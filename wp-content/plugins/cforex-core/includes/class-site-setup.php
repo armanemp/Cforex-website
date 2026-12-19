@@ -33,9 +33,9 @@ class CFOREX_Site_Setup {
 			'shop' => array(
 				'status' => 'publish',
 				'slugs' => array( 'fa' => 'shop', 'en' => 'shop-en', 'de' => 'shop' ),
-				'fa' => array( 'title' => 'فروشگاه CFOREX Atlas', 'eyebrow' => 'فروشگاه رسمی', 'headline' => 'سه انتخاب ساده برای CFOREX Atlas', 'intro' => 'مدت دسترسی دلخواهتان را انتخاب کنید و از مجموعهٔ کامل ابزارهای CFOREX Atlas در MetaTrader 5 استفاده کنید.', 'sections' => array( array( 'title' => 'سه پلن، یک مجموعهٔ کامل', 'text' => 'هر سه پلن شامل مجموعهٔ کامل ابزارهای CFOREX Atlas هستند؛ تفاوت آن‌ها در مدت دسترسی است.' ) ), 'cta' => 'انتخاب پلن', 'risk' => 'برای اطلاع از محتویات، شرایط استفاده و جزئیات فنی، صفحه محصول را پیش از خرید مطالعه کنید.' ),
-				'en' => array( 'title' => 'CFOREX Atlas Store', 'eyebrow' => 'OFFICIAL STORE', 'headline' => 'Choose your CFOREX Atlas plan', 'intro' => 'Select the access term that suits you and get the complete CFOREX Atlas toolkit for MetaTrader 5.', 'sections' => array( array( 'title' => 'Three plans. One complete toolkit.', 'text' => 'Every plan includes the full CFOREX Atlas suite. The only difference is the access term.' ) ), 'cta' => 'Choose a plan', 'risk' => 'Review the product contents, usage terms and technical details before placing an order.' ),
-				'de' => array( 'title' => 'CFOREX Atlas Shop', 'eyebrow' => 'OFFIZIELLER SHOP', 'headline' => 'Wählen Sie Ihren CFOREX Atlas Tarif', 'intro' => 'Wählen Sie die passende Laufzeit und nutzen Sie das komplette CFOREX-Atlas-Toolkit für MetaTrader 5.', 'sections' => array( array( 'title' => 'Drei Tarife. Ein komplettes Toolkit.', 'text' => 'Jeder Tarif enthält das vollständige CFOREX-Atlas-Toolkit. Der Unterschied liegt ausschließlich in der Zugriffsdauer.' ) ), 'cta' => 'Tarif auswählen', 'risk' => 'Lesen Sie vor einer Bestellung den Lieferumfang, die Nutzungsbedingungen und die technischen Details.' ),
+				'fa' => array( 'title' => 'فروشگاه CFOREX Atlas', 'eyebrow' => 'فروشگاه رسمی', 'headline' => 'سه انتخاب ساده برای CFOREX Atlas', 'intro' => 'مدت دسترسی دلخواهتان را انتخاب کنید و از مجموعهٔ کامل ابزارهای CFOREX Atlas در MetaTrader 5 استفاده کنید.', 'sections' => array( array( 'title' => 'سه پلن، یک مجموعهٔ کامل', 'text' => 'هر سه پلن شامل مجموعهٔ کامل ابزارهای CFOREX Atlas هستند؛ تفاوت آن‌ها در مدت دسترسی است.' ) ), 'cta' => 'انتخاب پلن', 'risk' => '' ),
+				'en' => array( 'title' => 'CFOREX Atlas Store', 'eyebrow' => 'OFFICIAL STORE', 'headline' => 'Choose your CFOREX Atlas plan', 'intro' => 'Select the access term that suits you and get the complete CFOREX Atlas toolkit for MetaTrader 5.', 'sections' => array( array( 'title' => 'Three plans. One complete toolkit.', 'text' => 'Every plan includes the full CFOREX Atlas suite. The only difference is the access term.' ) ), 'cta' => 'Choose a plan', 'risk' => '' ),
+				'de' => array( 'title' => 'CFOREX Atlas Shop', 'eyebrow' => 'OFFIZIELLER SHOP', 'headline' => 'Wählen Sie Ihren CFOREX Atlas Tarif', 'intro' => 'Wählen Sie die passende Laufzeit und nutzen Sie das komplette CFOREX-Atlas-Toolkit für MetaTrader 5.', 'sections' => array( array( 'title' => 'Drei Tarife. Ein komplettes Toolkit.', 'text' => 'Jeder Tarif enthält das vollständige CFOREX-Atlas-Toolkit. Der Unterschied liegt ausschließlich in der Zugriffsdauer.' ) ), 'cta' => 'Tarif auswählen', 'risk' => '' ),
 			),
 			'about' => array(
 				'status' => 'publish',
@@ -1283,16 +1283,19 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
             'سه بسته دسترسی مستقل' => 'سه پلن، یک مجموعهٔ کامل',
             'سه اندیکاتور مستقل Market Signals، Smart Zones و Candle Timer به‌همراه اکسپرت مستقل Position Manager M1 در بسته‌های یک‌ماهه، یک‌ساله و نامحدود ارائه می‌شوند. Market Signals، Smart Zones و Position Manager هرکدام تایمر مستقل دارند؛ Candle Timer بدون انقضا است.' => 'هر سه پلن شامل مجموعهٔ کامل ابزارهای CFOREX Atlas هستند؛ تفاوت آن‌ها در مدت دسترسی است.',
             'مشاهده مشخصات محصول' => 'انتخاب پلن',
+            'برای اطلاع از محتویات، شرایط استفاده و جزئیات فنی، صفحه محصول را پیش از خرید مطالعه کنید.' => '',
             'The CFOREX Atlas MT5 suite' => 'Choose your CFOREX Atlas plan',
             'Explore three independent MT5 indicators and one independent Position Manager M1 EA in monthly, annual and lifetime packages. Market Signals, Smart Zones and Position Manager each have a separate expiry timer; Candle Timer is perpetual in every plan.' => 'Select the access term that suits you and get the complete CFOREX Atlas toolkit for MetaTrader 5.',
             'Three independent access plans' => 'Three plans. One complete toolkit.',
             'Three standalone indicators—Market Signals, Smart Zones and Candle Timer—plus the standalone Position Manager M1 EA are offered in monthly, annual and lifetime packages. Market Signals, Smart Zones and Position Manager each have an independent expiry timer; Candle Timer is perpetual.' => 'Every plan includes the full CFOREX Atlas suite. The only difference is the access term.',
             'View product details' => 'Choose a plan',
+            'Review the product contents, usage terms and technical details before placing an order.' => '',
             'Das CFOREX Atlas MT5-Toolkit' => 'Wählen Sie Ihren CFOREX Atlas Tarif',
             'Drei unabhängige MT5-Indikatoren und ein unabhängiger Position Manager M1 in Monats-, Jahres- und Lifetime-Paketen. Market Signals, Smart Zones und Position Manager haben jeweils einen eigenen Ablauf-Timer; Candle Timer bleibt dauerhaft verfügbar.' => 'Wählen Sie die passende Laufzeit und nutzen Sie das komplette CFOREX-Atlas-Toolkit für MetaTrader 5.',
             'Drei unabhängige Zugriffspakete' => 'Drei Tarife. Ein komplettes Toolkit.',
             'Drei eigenständige Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der eigenständige Position Manager M1 werden in Monats-, Jahres- und Lifetime-Paketen angeboten. Market Signals, Smart Zones und Position Manager besitzen jeweils einen unabhängigen Ablauf-Timer; Candle Timer ist dauerhaft verfügbar.' => 'Jeder Tarif enthält das vollständige CFOREX-Atlas-Toolkit. Der Unterschied liegt ausschließlich in der Zugriffsdauer.',
             'Produktdetails ansehen' => 'Tarif auswählen',
+            'Lesen Sie vor einer Bestellung den Lieferumfang, die Nutzungsbedingungen und die technischen Details.' => '',
         );
 
         $needs_retry = false;
