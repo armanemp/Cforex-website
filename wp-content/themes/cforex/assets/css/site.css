@@ -2652,7 +2652,6 @@ body.cforex-lang-fa .cf-page-shell .cf-content-section h2{line-height:1.55;lette
 .cf-chart-stage{position:relative;height:clamp(320px,33vw,390px);min-width:0;margin-top:0;overflow:hidden;border:1px solid rgba(135,158,183,.11);border-radius:13px;background:#09121d;direction:ltr;touch-action:pan-y}
 .cf-chart-stage canvas{display:block;width:100%;height:100%;cursor:crosshair}
 html[lang^="fa"] .cf-chart-widget,body.cforex-lang-fa .cf-chart-widget{font-family:Vazirmatn,Tahoma,sans-serif}
-html[lang^="fa"] .cf-chart-brand__name,body.cforex-lang-fa .cf-chart-brand__name{letter-spacing:0}
 @media(max-width:760px){.cf-chart-widget{padding:12px;border-radius:17px}.cf-chart-stage{height:315px;margin-top:0}}
 @media(max-width:420px){.cf-chart-widget{padding:10px}.cf-chart-stage{height:295px}}
 
@@ -2782,16 +2781,12 @@ body :where(input,select,textarea,button) {
   font-synthesis: none;
   font-kerning: normal;
 }
-body :where(.cf-chart-price strong,code,kbd,samp) {
+body :where(code,kbd,samp) {
   font-variant-numeric: lining-nums tabular-nums;
 }
 body.cforex-lang-fa .cf-chart-widget,
 html[lang^="fa"] body .cf-chart-widget {
   font-family: var(--cf-font-rtl);
-}
-body.cforex-lang-fa .cf-chart-brand__name,
-html[lang^="fa"] body .cf-chart-brand__name {
-  letter-spacing: 0;
 }
 
 
@@ -2812,13 +2807,11 @@ body.cforex-lang-fa :where(.cf-site-header,.cf-main,.cf-site-footer) :where(*:no
 html[lang^="fa"] body :where(.cf-site-header,.cf-main,.cf-site-footer) :where(*:not(code):not(pre):not(kbd):not(samp)) { font-family:var(--cf-font-rtl); letter-spacing:0; }
 body.cforex-lang-ar :where(.cf-site-header,.cf-main,.cf-site-footer) :where(*:not(code):not(pre):not(kbd):not(samp)),
 html[lang^="ar"] body :where(.cf-site-header,.cf-main,.cf-site-footer) :where(*:not(code):not(pre):not(kbd):not(samp)) { font-family:var(--cf-font-arabic); letter-spacing:0; }
-body.cforex-lang-fa :where(.cf-chart-price strong,code,kbd,samp),
-body.cforex-lang-ar :where(.cf-chart-price strong,code,kbd,samp) { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:lining-nums tabular-nums; }
+body.cforex-lang-fa :where(code,kbd,samp),
+body.cforex-lang-ar :where(code,kbd,samp) { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:lining-nums tabular-nums; }
 
 
 /* CFOREX Atlas: screenshot-aligned structure/trigger layer and EDD access plans. */
-.cf-chart-legend__ob{background:#32c5d2}
-.cf-chart-legend__breaker{background:#ef5350}
 .cf-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0;padding:0;list-style:none}
 .cf-plan-card{display:flex;min-width:0;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border:1px solid rgba(135,158,183,.2);border-radius:16px;background:linear-gradient(145deg,rgba(23,38,56,.82),rgba(12,21,33,.88))}
 .cf-plan-card__top{display:flex;min-height:54px;flex-direction:column;gap:8px}
@@ -2837,7 +2830,6 @@ html[lang^="fa"] .cf-plan-card__name,html[lang^="fa"] .cf-plan-card__price,body.
 @media(max-width:900px){.cf-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.cf-plan-grid{grid-template-columns:1fr;gap:9px}.cf-plan-card{padding:14px}.cf-plan-card__top{min-height:0;flex-direction:row;align-items:center;justify-content:space-between}}
 
-.cf-chart-legend__swing{background:#ffad62}
 
 
 /* Three independent CFOREX Atlas access plans. */
