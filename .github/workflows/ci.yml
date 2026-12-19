@@ -47,6 +47,11 @@ jobs:
           test -f wp-content/plugins/cforex-core/cforex-core.php
           test -f wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'wp:post-content' wp-content/themes/cforex/templates/front-page.html
+          test -f wp-content/themes/cforex/templates/page-legal.html
+          grep -q 'wp:post-content' wp-content/themes/cforex/templates/page-wide.html
+          ! grep -q 'cforex_homepage' wp-content/themes/cforex/templates/front-page.html
+          grep -q 'register_block_pattern_category' wp-content/themes/cforex/functions.php
+          grep -q 'cforex_theme_language_attributes' wp-content/themes/cforex/functions.php
           grep -q 'CFOREX_Site_Setup::create_pages' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "usdttrc20" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
           grep -q "usdterc20" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
