@@ -2670,8 +2670,6 @@ body.cforex-lang-fa .cf-page-shell .cf-content-section h2{line-height:1.55;lette
 .cf-chart-legend__supply{background:#ffad62}
 .cf-chart-legend__demand{background:#32c5d2}
 .cf-chart-legend__fvg{background:#a78bfa}
-.cf-chart-legend__volume{background:#7f91a7}
-.cf-chart-legend__ema{background:#f4be5d}
 .cf-chart-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
 .cf-chart-position{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;width:100%;min-width:0;gap:6px;padding:12px 10px;border:1px solid rgba(135,158,183,.16);border-radius:11px;background:rgba(14,26,39,.88)}
 .cf-chart-position__item{display:grid;align-content:center;min-width:0;gap:4px;padding-inline:8px}
@@ -2707,4 +2705,120 @@ html[lang^="fa"] .cf-chart-brand__name,body.cforex-lang-fa .cf-chart-brand__name
     width: 100% !important;
     max-width: 100% !important;
   }
+}
+
+
+/* Atlas hero layout: prioritize the chart and keep the editorial copy close. */
+.cf-hero {
+  padding-inline: max(22px, calc((100vw - 1540px) / 2)) !important;
+}
+.cf-hero > .cf-hero-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr) !important;
+  gap: clamp(12px, 1.6vw, 24px) !important;
+  width: 100% !important;
+  max-width: 1540px !important;
+  margin-inline: auto !important;
+}
+.cf-hero-grid > .wp-block-column:first-child {
+  max-width: 620px !important;
+  min-width: 0;
+}
+.cf-hero-grid > .wp-block-column:last-child,
+.cf-chart-panel {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+}
+.cf-chart-stage { height: clamp(350px, 36vw, 430px); }
+.cf-chart-widget { width: 100%; }
+@media (max-width: 1120px) and (min-width: 901px) {
+  .cf-hero > .cf-hero-grid {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
+    gap: 14px !important;
+  }
+  .cf-chart-stage { height: 360px; }
+}
+@media (max-width: 900px) {
+  .cf-hero > .cf-hero-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px !important;
+    width: min(100%, 920px) !important;
+  }
+  .cf-hero-grid > .wp-block-column:first-child { max-width: 800px !important; }
+  .cf-hero-grid > .wp-block-column:last-child,
+  .cf-chart-panel { max-width: none !important; }
+}
+@media (max-width: 760px) { .cf-chart-stage { height: 330px; } }
+@media (max-width: 420px) { .cf-chart-stage { height: 300px; } }
+
+/* One consistent type system for storefront, RTL copy, forms and numerals. */
+:root {
+  --cf-font-latin: "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cf-font-rtl: "Vazirmatn", "Inter", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+  --cf-font-arabic: "Noto Sans Arabic", "Vazirmatn", "Inter", Tahoma, sans-serif;
+  --cf-font-hindi: "Noto Sans Devanagari", "Inter", sans-serif;
+  --cf-font-chinese: "Noto Sans SC", "Inter", sans-serif;
+  --cf-font-japanese: "Noto Sans JP", "Inter", sans-serif;
+  --cf-font-korean: "Noto Sans KR", "Inter", sans-serif;
+  --cf-font-thai: "Noto Sans Thai", "Inter", sans-serif;
+}
+html {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body,
+body :where(button, input, select, textarea) {
+  font-family: var(--cf-font-latin);
+}
+body.cforex-lang-fa,
+html[lang^="fa"] body {
+  font-family: var(--cf-font-rtl);
+  letter-spacing: 0;
+}
+body.cforex-lang-ar,
+html[lang^="ar"] body {
+  font-family: var(--cf-font-arabic);
+  letter-spacing: 0;
+}
+body.cforex-lang-hi { font-family: var(--cf-font-hindi); }
+body.cforex-lang-zh { font-family: var(--cf-font-chinese); }
+body.cforex-lang-ja { font-family: var(--cf-font-japanese); }
+body.cforex-lang-ko { font-family: var(--cf-font-korean); }
+body.cforex-lang-th { font-family: var(--cf-font-thai); }
+body.cforex-lang-fa :where(h1,h2,h3,h4,h5,h6,.wp-block-heading,.cf-display-title,.cf-eyebrow,.cf-lead),
+html[lang^="fa"] body :where(h1,h2,h3,h4,h5,h6,.wp-block-heading,.cf-display-title,.cf-eyebrow,.cf-lead),
+body.cforex-lang-ar :where(h1,h2,h3,h4,h5,h6,.wp-block-heading,.cf-display-title,.cf-eyebrow,.cf-lead),
+html[lang^="ar"] body :where(h1,h2,h3,h4,h5,h6,.wp-block-heading,.cf-display-title,.cf-eyebrow,.cf-lead) {
+  letter-spacing: 0 !important;
+  line-height: 1.65;
+  font-synthesis: none;
+}
+body.cforex-lang-fa :where(p,li,a,button,input,select,textarea,label,summary,.cf-chart-position__item),
+html[lang^="fa"] body :where(p,li,a,button,input,select,textarea,label,summary,.cf-chart-position__item) {
+  font-family: var(--cf-font-rtl);
+  letter-spacing: 0;
+}
+body.cforex-lang-ar :where(p,li,a,button,input,select,textarea,label,summary,.cf-chart-position__item),
+html[lang^="ar"] body :where(p,li,a,button,input,select,textarea,label,summary,.cf-chart-position__item) {
+  font-family: var(--cf-font-arabic);
+  letter-spacing: 0;
+}
+body :where(input,select,textarea,button) {
+  font-synthesis: none;
+  font-kerning: normal;
+}
+body :where(.cf-chart-price strong,.cf-chart-position__item strong,code,kbd,samp) {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+body.cforex-lang-fa .cf-chart-widget,
+html[lang^="fa"] body .cf-chart-widget {
+  font-family: var(--cf-font-rtl);
+}
+body.cforex-lang-fa .cf-chart-brand__name,
+html[lang^="fa"] body .cf-chart-brand__name {
+  letter-spacing: 0;
 }
