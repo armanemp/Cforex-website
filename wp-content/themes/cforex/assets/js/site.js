@@ -55,10 +55,6 @@
     canvas.dataset.initialized = 'true';
 
     const priceOutput = root.querySelector('[data-cf-live-price]');
-    const sideOutput = root.querySelector('[data-cf-position-side]');
-    const slOutput = root.querySelector('[data-cf-sl-price]');
-    const slStateOutput = root.querySelector('[data-cf-sl-state]');
-    const tpOutput = root.querySelector('[data-cf-tp-price]');
     const sessionOutput = root.querySelector('[data-cf-session]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -78,6 +74,10 @@
     const MIN_REWARD_RISK = 1.5;
     const MAX_STOP_ATR = 5.5;
     const SWING_ATR_FACTOR = 1.75;
+    const STRUCTURE_BIAS_ATR_FACTOR = 0.08;
+    const MIN_SIGNAL_GAP_BARS = 8;
+    const MIN_SAME_SIDE_SIGNAL_GAP_BARS = 18;
+    const CHOCH_CONFIRMATION_ATR = 0.08;
     const SCROLL_SPEED = 0.0075;
     const UP = '#26a69a';
     const DOWN = '#ef5350';
@@ -298,6 +298,29 @@
       return major.slice(-12);
     }
 
+    // Direction is confirmed only when both recent swing highs and lows agree.
+    function getMarketBias(source, knownSwings) {
+      const swings = Array.isArray(knownSwings) ? knownSwings : findMajorSwings(source);
+      const highs = swings.filter((pivot) => pivot.type === 'high');
+      const lows = swings.filter((pivot) => pivot.type === 'low');
+      if (highs.length < 2 || lows.length < 2) return 'neutral';
+
+      const margin = Math.max(calculateAtr(source, 14) * STRUCTURE_BIAS_ATR_FACTOR, 0.20);
+      const previousHigh = highs[highs.length - 2];
+      const latestHigh = highs[highs.length - 1];
+      const previousLow = lows[lows.length - 2];
+      const latestLow = lows[lows.length - 1];
+
+      const higherHigh = latestHigh.price > previousHigh.price + margin;
+      const higherLow = latestLow.price > previousLow.price + margin;
+      const lowerHigh = latestHigh.price < previousHigh.price - margin;
+      const lowerLow = latestLow.price < previousLow.price - margin;
+
+      if (higherHigh && higherLow) return 'bullish';
+      if (lowerHigh && lowerLow) return 'bearish';
+      return 'neutral';
+    }
+
     // A pivot is used only after two right-side candles close; entry then needs a one-bar structure break.
     // This advances the signal without using an unfinished candle or future data.
     function findConfirmedReversalSignals(source, swings) {
@@ -356,6 +379,28 @@
           if (!targetSwing) continue;
 
           const side = pivot.type === 'high' ? 'sell' : 'buy';
+          const marketBias = getMarketBias(prefix, knownSwings);
+          const latestHigh = [...knownSwings].reverse().find((item) => item.type === 'high');
+          const latestLow = [...knownSwings].reverse().find((item) => item.type === 'low');
+
+          if (marketBias === 'bullish') {
+            if (side === 'buy') {
+              // In an uptrend, buy only the latest confirmed higher-low pullback.
+              if (!latestLow || latestLow.index !== pivot.index) continue;
+            } else {
+              // Counter-trend sells need a close below the latest structural higher low.
+              if (!latestLow || bar.close >= latestLow.price - confirmationAtr * CHOCH_CONFIRMATION_ATR) continue;
+            }
+          } else if (marketBias === 'bearish') {
+            if (side === 'sell') {
+              // In a downtrend, sell only the latest confirmed lower-high pullback.
+              if (!latestHigh || latestHigh.index !== pivot.index) continue;
+            } else {
+              // Counter-trend buys need a close above the latest structural lower high.
+              if (!latestHigh || bar.close <= latestHigh.price + confirmationAtr * CHOCH_CONFIRMATION_ATR) continue;
+            }
+          }
+
           const setup = openDemoPosition(
             bar.close, side, confirmationAtr, pivot, targetSwing, bar.index
           );
@@ -380,14 +425,9 @@
       const separated = [];
       signals.forEach((signal) => {
         const previous = separated[separated.length - 1];
-        if (
-          previous &&
-          previous.side === signal.side &&
-          signal.index - previous.index < PIVOT_STRENGTH * 2
-        ) {
-          separated[separated.length - 1] = signal;
-          return;
-        }
+        const gap = previous ? signal.index - previous.index : Infinity;
+        if (previous && gap < MIN_SIGNAL_GAP_BARS) return;
+        if (previous && previous.side === signal.side && gap < MIN_SAME_SIDE_SIGNAL_GAP_BARS) return;
         separated.push(signal);
       });
       return separated.slice(-16);
@@ -969,7 +1009,6 @@
       ctx.setLineDash([]);
       ctx.restore();
 
-      const isBuy = position ? position.side === 'buy' : false;
       const positionTags = [
         { label: formatPrice(currentPrice), color: '#c4e1f8', y: currentY }
       ];
@@ -1041,15 +1080,6 @@
 
       if (timestamp - lastDomPaint > 80) {
         if (priceOutput) priceOutput.textContent = formatPrice(currentPrice);
-        if (sideOutput) {
-          sideOutput.textContent = position
-            ? (isBuy ? root.dataset.buyLabel : root.dataset.sellLabel)
-            : root.dataset.waitingLabel;
-          sideOutput.classList.toggle('is-sell', Boolean(position) && !isBuy);
-        }
-        if (slOutput) slOutput.textContent = position ? formatPrice(position.stop) : '—';
-        if (tpOutput) tpOutput.textContent = position ? formatPrice(position.target) : '—';
-        if (slStateOutput) slStateOutput.textContent = position ? root.dataset.fixedLabel : root.dataset.waitingLabel;
         if (sessionOutput) sessionOutput.textContent = formatSession(liveBar.time);
         lastDomPaint = timestamp;
       }

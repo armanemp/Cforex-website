@@ -2670,20 +2670,11 @@ body.cforex-lang-fa .cf-page-shell .cf-content-section h2{line-height:1.55;lette
 .cf-chart-legend__supply{background:#ffad62}
 .cf-chart-legend__demand{background:#32c5d2}
 .cf-chart-legend__fvg{background:#a78bfa}
-.cf-chart-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
-.cf-chart-position{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;width:100%;min-width:0;gap:6px;padding:12px 10px;border:1px solid rgba(135,158,183,.16);border-radius:11px;background:rgba(14,26,39,.88)}
-.cf-chart-position__item{display:grid;align-content:center;min-width:0;gap:4px;padding-inline:8px}
-.cf-chart-position__item+.cf-chart-position__item{border-inline-start:1px solid rgba(135,158,183,.14)}
-.cf-chart-position__item span{overflow:hidden;color:#8396aa;font-size:.53rem;font-weight:800;letter-spacing:.04em;text-overflow:ellipsis;white-space:nowrap}
-.cf-chart-position__item strong{overflow:hidden;color:#dce7f0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.68rem;font-weight:850;font-variant-numeric:tabular-nums;text-overflow:ellipsis;white-space:nowrap}
-.cf-chart-position__item small{color:#8396aa;font-size:.5rem;font-weight:750}
-.cf-chart-position__item--primary strong{color:#32c5d2;font-family:Inter,Arial,sans-serif}
-.cf-chart-position__item--primary strong.is-sell{color:#ffad62}
 html[lang^="fa"] .cf-chart-widget,body.cforex-lang-fa .cf-chart-widget{font-family:Vazirmatn,Tahoma,sans-serif}
 html[lang^="fa"] .cf-chart-brand__name,body.cforex-lang-fa .cf-chart-brand__name{letter-spacing:0}
 @media(max-width:1120px){.cf-chart-topbar{gap:10px}.cf-chart-session{display:none}}
-@media(max-width:760px){.cf-chart-widget{padding:12px;border-radius:17px}.cf-chart-topbar{grid-template-columns:minmax(0,1fr) auto;gap:9px 10px;padding-bottom:12px}.cf-chart-brand{grid-column:1;grid-row:1}.cf-chart-market{grid-column:1;grid-row:2;justify-self:start;flex-wrap:wrap}.cf-chart-price{grid-column:2;grid-row:1/span 2}.cf-chart-stage{height:315px;margin-top:10px}.cf-chart-legend{max-width:76%;gap:5px 8px;inset-inline-end:6px;inset-block-start:6px}.cf-chart-position{padding:11px 6px;gap:3px}.cf-chart-position__item{padding-inline:5px}}
-@media(max-width:420px){.cf-chart-widget{padding:10px}.cf-chart-brand__name{font-size:.76rem}.cf-chart-brand__platform{font-size:.5rem}.cf-chart-market{gap:6px}.cf-chart-demo{font-size:.5rem;padding:4px 6px}.cf-chart-price strong{font-size:.88rem}.cf-chart-stage{height:295px}.cf-chart-position__item{padding-inline:3px}.cf-chart-position__item span{font-size:.48rem}.cf-chart-position__item strong{font-size:.58rem}.cf-chart-position__item small{font-size:.46rem}}
+@media(max-width:760px){.cf-chart-widget{padding:12px;border-radius:17px}.cf-chart-topbar{grid-template-columns:minmax(0,1fr) auto;gap:9px 10px;padding-bottom:12px}.cf-chart-brand{grid-column:1;grid-row:1}.cf-chart-market{grid-column:1;grid-row:2;justify-self:start;flex-wrap:wrap}.cf-chart-price{grid-column:2;grid-row:1/span 2}.cf-chart-stage{height:315px;margin-top:10px}.cf-chart-legend{max-width:76%;gap:5px 8px;inset-inline-end:6px;inset-block-start:6px}}
+@media(max-width:420px){.cf-chart-widget{padding:10px}.cf-chart-brand__name{font-size:.76rem}.cf-chart-brand__platform{font-size:.5rem}.cf-chart-market{gap:6px}.cf-chart-demo{font-size:.5rem;padding:4px 6px}.cf-chart-price strong{font-size:.88rem}.cf-chart-stage{height:295px}}
 
 /* Preserve the wide Atlas hero container independently from chart internals. */
 .cf-hero {
@@ -2797,13 +2788,13 @@ html[lang^="ar"] body :where(h1,h2,h3,h4,h5,h6,.wp-block-heading,.cf-display-tit
   line-height: 1.65;
   font-synthesis: none;
 }
-body.cforex-lang-fa :where(p,li,a,button,input,select,textarea,label,summary,.cf-chart-position__item),
-html[lang^="fa"] body :where(p,li,a,button,input,select,textarea,label,summary,.cf-chart-position__item) {
+body.cforex-lang-fa :where(p,li,a,button,input,select,textarea,label,summary),
+html[lang^="fa"] body :where(p,li,a,button,input,select,textarea,label,summary) {
   font-family: var(--cf-font-rtl);
   letter-spacing: 0;
 }
-body.cforex-lang-ar :where(p,li,a,button,input,select,textarea,label,summary,.cf-chart-position__item),
-html[lang^="ar"] body :where(p,li,a,button,input,select,textarea,label,summary,.cf-chart-position__item) {
+body.cforex-lang-ar :where(p,li,a,button,input,select,textarea,label,summary),
+html[lang^="ar"] body :where(p,li,a,button,input,select,textarea,label,summary) {
   font-family: var(--cf-font-arabic);
   letter-spacing: 0;
 }
@@ -2811,7 +2802,7 @@ body :where(input,select,textarea,button) {
   font-synthesis: none;
   font-kerning: normal;
 }
-body :where(.cf-chart-price strong,.cf-chart-position__item strong,code,kbd,samp) {
+body :where(.cf-chart-price strong,code,kbd,samp) {
   font-variant-numeric: lining-nums tabular-nums;
 }
 body.cforex-lang-fa .cf-chart-widget,
@@ -2841,5 +2832,5 @@ body.cforex-lang-fa :where(.cf-site-header,.cf-main,.cf-site-footer) :where(*:no
 html[lang^="fa"] body :where(.cf-site-header,.cf-main,.cf-site-footer) :where(*:not(code):not(pre):not(kbd):not(samp)) { font-family:var(--cf-font-rtl); letter-spacing:0; }
 body.cforex-lang-ar :where(.cf-site-header,.cf-main,.cf-site-footer) :where(*:not(code):not(pre):not(kbd):not(samp)),
 html[lang^="ar"] body :where(.cf-site-header,.cf-main,.cf-site-footer) :where(*:not(code):not(pre):not(kbd):not(samp)) { font-family:var(--cf-font-arabic); letter-spacing:0; }
-body.cforex-lang-fa :where(.cf-chart-price strong,.cf-chart-position__item strong,code,kbd,samp),
-body.cforex-lang-ar :where(.cf-chart-price strong,.cf-chart-position__item strong,code,kbd,samp) { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:lining-nums tabular-nums; }
+body.cforex-lang-fa :where(.cf-chart-price strong,code,kbd,samp),
+body.cforex-lang-ar :where(.cf-chart-price strong,code,kbd,samp) { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:lining-nums tabular-nums; }
