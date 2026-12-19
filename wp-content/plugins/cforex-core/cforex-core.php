@@ -150,7 +150,7 @@ function cforex_core_get_bundle_url() {
 function cforex_core_get_bundle_price_html() {
 	$download_id = cforex_core_get_localized_download_id();
 	if ( ! function_exists( 'edd_get_download_price' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
-		return '<span>—</span>';
+		return '';
 	}
 	$price = edd_get_download_price( $download_id );
 	if ( function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' ) ) {

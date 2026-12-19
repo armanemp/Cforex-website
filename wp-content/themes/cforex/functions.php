@@ -25,10 +25,48 @@ add_action( 'after_setup_theme', 'cforex_theme_setup' );
 /** Enqueue the theme design system. */
 function cforex_theme_assets() {
 	$version = wp_get_theme()->get( 'Version' );
-	wp_enqueue_style( 'cforex-theme', get_theme_file_uri( 'assets/css/site.css' ), array(), $version );
+
+	// A Latin UI family and a native Persian typeface keep all storefront languages consistent.
+	wp_enqueue_style(
+		'cforex-font-inter',
+		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap',
+		array(),
+		null
+	);
+	wp_enqueue_style(
+		'cforex-font-vazirmatn',
+		'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css',
+		array(),
+		'33.003'
+	);
+	wp_enqueue_style(
+		'cforex-theme',
+		get_theme_file_uri( 'assets/css/site.css' ),
+		array( 'cforex-font-inter', 'cforex-font-vazirmatn' ),
+		$version
+	);
 	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $version, true );
 }
 add_action( 'wp_enqueue_scripts', 'cforex_theme_assets' );
+
+/** Establish early connections to the font providers without changing wp-admin typography. */
+function cforex_theme_font_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' === $relation_type ) {
+		$urls[] = array(
+			'href' => 'https://fonts.googleapis.com',
+		);
+		$urls[] = array(
+			'href'        => 'https://fonts.gstatic.com',
+			'crossorigin' => 'anonymous',
+		);
+		$urls[] = array(
+			'href'        => 'https://cdn.jsdelivr.net',
+			'crossorigin' => 'anonymous',
+		);
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
 /** Add semantic body classes without forcing text direction. */
 function cforex_theme_body_classes( $classes ) {
@@ -120,123 +158,92 @@ add_shortcode( 'cforex_footer_links', 'cforex_theme_footer_links' );
 /** Localized copyright descriptor for the site footer. */
 function cforex_theme_footer_copy() {
 	$copy = array(
-		'fa' => '© CFOREX · ابزارهای معاملاتی متاتریدر ۵',
-		'en' => '© CFOREX · Trading tools for MetaTrader 5',
-		'de' => '© CFOREX · Trading-Tools für MetaTrader 5',
-	);
-	$language = cforex_theme_language();
-	return '<p class="footer-copy">' . esc_html( isset( $copy[ $language ] ) ? $copy[ $language ] : $copy['en'] ) . '</p>';
-}
-add_shortcode( 'cforex_footer_copy', 'cforex_theme_footer_copy' );
-
-/** Resolve the active storefront language. */
-function cforex_theme_language() {
-	if ( function_exists( 'pll_current_language' ) ) {
-		$language = pll_current_language( 'slug' );
-		if ( $language ) {
-			return $language;
-		}
-	}
-	$locale = determine_locale();
-	if ( 0 === strpos( $locale, 'fa' ) ) {
-		return 'fa';
-	}
-	if ( 0 === strpos( $locale, 'de' ) ) {
-		return 'de';
-	}
-	return 'en';
-}
-
-/** Localized landing-page copy. Content is intentionally provisional until the MT5 bundle is finalized. */
-function cforex_theme_home_copy() {
-	$language = cforex_theme_language();
-	$copy = array(
 		'en' => array(
-			'eyebrow' => 'THE CFOREX TRADING TOOLKIT', 'title_a' => 'Trade with a clearer', 'title_b' => 'technical edge.',
-			'intro' => 'A focused toolkit for MetaTrader 5 traders: a coordinated collection of indicators and one Expert Advisor, built to bring your chart workflow together.',
-			'primary' => 'Explore the bundle', 'secondary' => 'What is included', 'status' => 'Built for MetaTrader 5',
-			'visual_label' => 'TRADING WORKSPACE', 'visual_caption' => 'A cleaner view of your market workflow', 'market' => 'MARKET STRUCTURE', 'trend' => 'Trend context', 'signal' => 'Signal tools', 'risk' => 'Risk framework', 'ready' => 'Toolkit preview',
-			'metric_one' => 'One unified bundle', 'metric_two' => 'Indicators + Expert Advisor', 'metric_three' => 'Designed for MT5',
-			'card_one_tag' => 'INDICATORS', 'card_two_tag' => 'AUTOMATION', 'card_three_tag' => 'RELEASES', 'bundle_label' => 'CFOREX · MT5 COMPLETE BUNDLE',
-			'chip_one' => 'MetaTrader 5', 'chip_two' => 'EXPERT ADVISOR', 'chip_three' => 'VERSIONED',
-			'products_eyebrow' => 'ONE TOOLKIT. ONE WORKFLOW.', 'products_title' => 'Everything in one focused package.',
-			'products_intro' => 'The final package contents and version notes will be published here as development is completed. No hidden add-ons or separate purchases.',
-			'indicator_title' => 'Indicator collection', 'indicator_text' => 'A coordinated set of chart tools designed to work together in one MetaTrader 5 environment.',
-			'ea_title' => 'Expert Advisor', 'ea_text' => 'One automated trading component, with its final operating rules and safeguards documented before release.',
-			'updates_title' => 'Future updates', 'updates_text' => 'Bundle versioning and release notes will be provided with each published update.',
-			'features_eyebrow' => 'DESIGNED FOR REAL WORKFLOWS', 'features_title' => 'Purposeful tools. Clear information.',
-			'feature_one_title' => 'A coherent toolkit', 'feature_one_text' => 'Indicators and the Expert Advisor are presented as one product, with consistent setup and documentation.',
-			'feature_two_title' => 'Transparent delivery', 'feature_two_text' => 'A single checkout, a clear order record and protected downloads after payment verification.',
-			'feature_three_title' => 'Built for your platform', 'feature_three_text' => 'The product is designed for MetaTrader 5. Compatibility details will be listed with the finished release.',
-			'payment_eyebrow' => 'CRYPTO CHECKOUT', 'payment_title' => 'Pay in USDT. Choose your network.',
-			'payment_text' => 'Checkout will offer three clearly separated Tether networks. Always select the same network in your wallet as the one selected at checkout.',
+			'eyebrow' => 'CFOREX · METATRADER 5 TOOLKIT', 'title_a' => 'A more structured', 'title_b' => 'way to trade.',
+			'intro' => 'Bring chart analysis and execution into one MT5 workflow with a coordinated suite of trading indicators and a dedicated Expert Advisor.',
+			'primary' => 'Get the complete bundle', 'view_bundle' => 'Explore the bundle', 'secondary' => 'Explore what is included', 'status' => 'Designed for MetaTrader 5',
+			'visual_label' => 'MARKET ANALYSIS WORKSPACE', 'visual_caption' => 'A unified view of your trading workflow', 'market' => 'MARKET STRUCTURE', 'trend' => 'Trend context', 'signal' => 'Analysis tools', 'risk' => 'Trading framework', 'ready' => 'Integrated MT5 toolkit',
+			'trust_secondary' => 'Indicators and one Expert Advisor', 'metric_one' => 'One complete bundle', 'metric_two' => 'Indicators + Expert Advisor', 'metric_three' => 'MetaTrader 5',
+			'card_one_tag' => 'INDICATORS', 'card_two_tag' => 'AUTOMATION', 'card_three_tag' => 'ONE PRODUCT', 'bundle_label' => 'CFOREX · COMPLETE MT5 BUNDLE',
+			'chip_one' => 'MetaTrader 5', 'chip_two' => 'EXPERT ADVISOR', 'chip_three' => 'INTEGRATED PACKAGE',
+			'products_eyebrow' => 'ONE COMPLETE MT5 TOOLKIT', 'products_title' => 'Analysis tools and automation, brought together.',
+			'products_intro' => 'A complete MetaTrader 5 package combining a coordinated indicator suite and one Expert Advisor. The components are brought together in one product for a consistent trading workflow.',
+			'indicator_title' => 'Indicator suite', 'indicator_text' => 'A coordinated collection of technical-analysis tools designed to bring essential chart analysis into one MetaTrader 5 environment.',
+			'ea_title' => 'Expert Advisor', 'ea_text' => 'A dedicated automated-trading component designed to complement the indicator suite within the same MetaTrader 5 workflow.',
+			'updates_title' => 'One complete package', 'updates_text' => 'The complete toolkit is offered as one product, with a straightforward purchase and protected digital delivery.',
+			'features_eyebrow' => 'BUILT AS ONE ECOSYSTEM', 'features_title' => 'A coherent toolkit for MetaTrader 5.',
+			'feature_one_title' => 'Coordinated by design', 'feature_one_text' => 'The indicators and Expert Advisor are assembled into one product, with a consistent setup and a unified MT5 workflow.',
+			'feature_two_title' => 'Secure digital delivery', 'feature_two_text' => 'Orders are recorded by the store and download access is granted after payment verification.',
+			'feature_three_title' => 'Made for MetaTrader 5', 'feature_three_text' => 'Keep chart analysis and automated trading tools within the MetaTrader 5 platform you already use.',
+			'payment_eyebrow' => 'USDT CHECKOUT', 'payment_title' => 'Pay in USDT. Select your network.',
+			'payment_text' => 'Choose Tether on TRON, Ethereum or BNB Smart Chain at checkout. Before sending, make sure your wallet uses the exact network shown on the payment invoice.',
 			'network_tron' => 'TRON · TRC20', 'network_eth' => 'ETHEREUM · ERC20', 'network_bsc' => 'BNB SMART CHAIN · BEP20',
-			'payment_note' => 'Payments are verified server-to-server before any download is released.',
-			'faq_eyebrow' => 'GOOD TO KNOW', 'faq_title' => 'A few quick answers.',
-			'faq_q1' => 'What do I receive?', 'faq_a1' => 'One downloadable package containing the finalized MT5 indicators and Expert Advisor. The full inventory will appear here before sales open.',
-			'faq_q2' => 'Which platform is supported?', 'faq_a2' => 'MetaTrader 5. The final product page will specify supported terminal builds, broker conditions and installation steps.',
-			'faq_q3' => 'How does USDT payment work?', 'faq_a3' => 'Choose TRC20, ERC20 or BSC at checkout, complete the invoice, then wait for the blockchain payment to be verified. Do not send a different token or use a different network.',
-			'faq_q4' => 'Is this financial advice or a profit guarantee?', 'faq_a4' => 'No. Trading involves substantial risk. Tools do not guarantee results, and past performance does not predict future outcomes.',
-			'cta_title' => 'Build a more deliberate trading workflow.', 'cta_text' => 'The CFOREX MT5 bundle is being prepared. Product details and the release version will be published here before checkout opens.',
-			'footer_note' => 'Tools for analysis — not a promise of performance.', 'soon' => 'Bundle details coming soon',
+			'payment_note' => 'Downloads are released only after the payment has been verified.',
+			'faq_eyebrow' => 'PRODUCT & PURCHASE', 'faq_title' => 'Questions, answered.',
+			'faq_q1' => 'What is included in the CFOREX bundle?', 'faq_a1' => 'The bundle brings together the CFOREX indicator suite and one Expert Advisor for MetaTrader 5, delivered as one complete digital product.',
+			'faq_q2' => 'Which platform do I need?', 'faq_a2' => 'The tools are designed for MetaTrader 5. Product documentation covers installation and the essential steps for getting started.',
+			'faq_q3' => 'How do I pay with USDT?', 'faq_a3' => 'Select TRC20, ERC20 or BNB Smart Chain (BEP20) at checkout, then pay the invoice using the same network in your wallet. Sending through a different network or with a different asset may result in a loss of funds.',
+			'faq_q4' => 'Does CFOREX guarantee trading profits?', 'faq_a4' => 'No. Trading involves substantial risk. CFOREX provides software tools, not investment advice or guaranteed outcomes. Past performance does not predict future results.',
+			'cta_title' => 'Bring more structure to your trading workflow.', 'cta_text' => 'Explore the CFOREX MT5 toolkit: a coordinated indicator suite and one Expert Advisor, combined in a single complete product.',
+			'footer_note' => 'CFOREX provides trading software, not investment advice.', 'summary_value' => 'Indicators + Expert Advisor', 'summary_detail' => 'One integrated product · MetaTrader 5',
 		),
 		'fa' => array(
-			'eyebrow' => 'مجموعه ابزارهای معاملاتی CFOREX', 'title_a' => 'با دیدی شفاف‌تر', 'title_b' => 'در بازار معامله کنید.',
-			'intro' => 'یک مجموعه متمرکز برای معامله‌گران متاتریدر ۵؛ شامل چند اندیکاتور هماهنگ و یک اکسپرت، برای منظم‌تر کردن جریان تحلیل و معامله.',
-			'primary' => 'مشاهده بسته ابزارها', 'secondary' => 'محتویات بسته', 'status' => 'طراحی‌شده برای MetaTrader 5',
-			'visual_label' => 'محیط تحلیل بازار', 'visual_caption' => 'نمایی منظم‌تر از جریان کاری شما', 'market' => 'ساختار بازار', 'trend' => 'بررسی روند', 'signal' => 'ابزارهای سیگنال', 'risk' => 'چارچوب مدیریت ریسک', 'ready' => 'پیش‌نمایش مجموعه',
-			'metric_one' => 'یک بسته یکپارچه', 'metric_two' => 'اندیکاتورها + اکسپرت', 'metric_three' => 'ویژه متاتریدر ۵',
-			'card_one_tag' => 'اندیکاتورها', 'card_two_tag' => 'اتوماسیون', 'card_three_tag' => 'به‌روزرسانی‌ها', 'bundle_label' => 'بسته جامع CFOREX برای MT5',
-			'chip_one' => 'متاتریدر ۵', 'chip_two' => 'اکسپرت معاملاتی', 'chip_three' => 'دارای نسخه‌بندی',
-			'products_eyebrow' => 'یک مجموعه، یک جریان کاری', 'products_title' => 'همه ابزارها در یک بسته متمرکز.',
-			'products_intro' => 'فهرست نهایی ابزارها و شماره نسخه هم‌زمان با تکمیل توسعه در همین صفحه منتشر می‌شود. هیچ افزونه پنهان یا خرید جداگانه‌ای در نظر گرفته نشده است.',
-			'indicator_title' => 'مجموعه اندیکاتورها', 'indicator_text' => 'چند ابزار نموداری هماهنگ که برای استفاده در یک محیط متاتریدر ۵ طراحی می‌شوند.',
-			'ea_title' => 'اکسپرت معاملاتی', 'ea_text' => 'یک جزء معاملاتی خودکار که قوانین عملکرد و سازوکارهای حفاظتی آن پیش از انتشار مستند خواهد شد.',
-			'updates_title' => 'به‌روزرسانی‌های آینده', 'updates_text' => 'شماره نسخه و گزارش تغییرات همراه هر به‌روزرسانی منتشر خواهد شد.',
-			'features_eyebrow' => 'برای جریان کاری واقعی طراحی شده', 'features_title' => 'ابزارهای هدفمند، اطلاعات شفاف.',
-			'feature_one_title' => 'مجموعه‌ای هماهنگ', 'feature_one_text' => 'اندیکاتورها و اکسپرت به‌عنوان یک محصول واحد با راه‌اندازی و مستندات هماهنگ ارائه می‌شوند.',
-			'feature_two_title' => 'تحویل شفاف', 'feature_two_text' => 'یک تسویه‌حساب، سابقه سفارش مشخص و دانلود محافظت‌شده پس از تأیید پرداخت.',
-			'feature_three_title' => 'ویژه پلتفرم شما', 'feature_three_text' => 'این محصول برای MetaTrader 5 طراحی شده است. جزئیات سازگاری در نسخه نهایی اعلام می‌شود.',
-			'payment_eyebrow' => 'پرداخت رمزارزی', 'payment_title' => 'پرداخت با تتر؛ انتخاب شبکه با شماست.',
-			'payment_text' => 'در تسویه‌حساب سه شبکه مجزا برای تتر نمایش داده می‌شود. حتماً شبکه انتخابی کیف پول شما با شبکه انتخابی در سایت یکسان باشد.',
-			'network_tron' => 'ترون · TRC20', 'network_eth' => 'اتریوم · ERC20', 'network_bsc' => 'بایننس اسمارت چین · BEP20',
-			'payment_note' => 'فایل دانلودی فقط پس از تأیید پرداخت از سمت سرور آزاد می‌شود.',
-			'faq_eyebrow' => 'پیش از خرید بدانید', 'faq_title' => 'پاسخ چند پرسش مهم.',
-			'faq_q1' => 'چه چیزی دریافت می‌کنم؟', 'faq_a1' => 'یک بسته قابل دانلود شامل اندیکاتورهای نهایی MT5 و اکسپرت. فهرست دقیق محتویات پیش از آغاز فروش در همین صفحه قرار می‌گیرد.',
-			'faq_q2' => 'از چه پلتفرمی پشتیبانی می‌شود؟', 'faq_a2' => 'MetaTrader 5. نسخه نهایی، بیلدهای پشتیبانی‌شده، شرایط بروکر و مراحل نصب را مشخص می‌کند.',
-			'faq_q3' => 'پرداخت با تتر چگونه است؟', 'faq_a3' => 'در تسویه‌حساب TRC20 یا ERC20 یا BSC را انتخاب می‌کنید، فاکتور را پرداخت می‌کنید و منتظر تأیید تراکنش می‌مانید. از توکن یا شبکه دیگری استفاده نکنید.',
-			'faq_q4' => 'آیا سود یا توصیه مالی تضمین می‌شود؟', 'faq_a4' => 'خیر. معامله‌گری ریسک قابل‌توجهی دارد. ابزارها نتیجه را تضمین نمی‌کنند و عملکرد گذشته تضمینی برای آینده نیست.',
-			'cta_title' => 'جریان معاملاتی منظم‌تری بسازید.', 'cta_text' => 'بسته CFOREX برای متاتریدر ۵ در حال آماده‌سازی است. جزئیات محصول و نسخه انتشار پیش از فعال شدن خرید اعلام می‌شود.',
-			'footer_note' => 'ابزارهایی برای تحلیل؛ نه وعده سود.', 'soon' => 'جزئیات بسته به‌زودی منتشر می‌شود',
+			'eyebrow' => 'CFOREX · مجموعه ابزارهای متاتریدر ۵', 'title_a' => 'تحلیل منسجم‌تر،', 'title_b' => 'معامله هدفمندتر.',
+			'intro' => 'مجموعه‌ای یکپارچه برای متاتریدر ۵ که ابزارهای تحلیل نمودار و یک اکسپرت معاملاتی را در قالب یک بسته کامل گرد هم می‌آورد.',
+			'primary' => 'دریافت بسته کامل', 'view_bundle' => 'مشاهده بسته', 'secondary' => 'آشنایی با محتویات', 'status' => 'طراحی‌شده برای MetaTrader 5',
+			'visual_label' => 'محیط تحلیل بازار', 'visual_caption' => 'نمایی یکپارچه از جریان تحلیل و معامله', 'market' => 'ساختار بازار', 'trend' => 'بررسی روند', 'signal' => 'ابزارهای تحلیل', 'risk' => 'چارچوب معاملاتی', 'ready' => 'مجموعه یکپارچه MT5',
+			'trust_secondary' => 'مجموعه اندیکاتورها و یک اکسپرت', 'metric_one' => 'یک بسته کامل', 'metric_two' => 'اندیکاتورها و اکسپرت', 'metric_three' => 'ویژه متاتریدر ۵',
+			'card_one_tag' => 'اندیکاتورها', 'card_two_tag' => 'معامله خودکار', 'card_three_tag' => 'یک محصول کامل', 'bundle_label' => 'بسته جامع CFOREX برای MT5',
+			'chip_one' => 'متاتریدر ۵', 'chip_two' => 'اکسپرت معاملاتی', 'chip_three' => 'بسته یکپارچه',
+			'products_eyebrow' => 'یک مجموعه کامل برای MT5', 'products_title' => 'ابزارهای تحلیل و معامله خودکار، در کنار هم.',
+			'products_intro' => 'بسته کامل CFOREX برای متاتریدر ۵، مجموعه‌ای هماهنگ از اندیکاتورها را در کنار یک اکسپرت معاملاتی ارائه می‌کند؛ یک محصول یکپارچه برای تجربه‌ای منظم‌تر در تحلیل و معامله.',
+			'indicator_title' => 'مجموعه اندیکاتورها', 'indicator_text' => 'مجموعه‌ای هماهنگ از ابزارهای تحلیل تکنیکال که ابزارهای ضروری بررسی نمودار را در یک محیط متاتریدر ۵ گرد هم می‌آورد.',
+			'ea_title' => 'اکسپرت معاملاتی', 'ea_text' => 'اکسپرت معاملاتی اختصاصی که در کنار مجموعه اندیکاتورها، قابلیت معامله خودکار را در همان محیط متاتریدر ۵ فراهم می‌کند.',
+			'updates_title' => 'یک بسته کامل', 'updates_text' => 'تمام اجزای مجموعه در قالب یک محصول واحد ارائه می‌شوند؛ با فرایند خرید مشخص و تحویل دیجیتال محافظت‌شده.',
+			'features_eyebrow' => 'یک مجموعه هماهنگ', 'features_title' => 'ابزارهای یکپارچه برای متاتریدر ۵.',
+			'feature_one_title' => 'هماهنگ در طراحی', 'feature_one_text' => 'اندیکاتورها و اکسپرت در قالب یک محصول واحد و با ساختار و راه‌اندازی هماهنگ برای MT5 ارائه شده‌اند.',
+			'feature_two_title' => 'تحویل دیجیتال امن', 'feature_two_text' => 'سفارش‌ها در فروشگاه ثبت می‌شوند و دسترسی به فایل‌ها پس از تأیید پرداخت فراهم خواهد شد.',
+			'feature_three_title' => 'ویژه MetaTrader 5', 'feature_three_text' => 'ابزارهای تحلیل نمودار و معامله خودکار را در همان پلتفرم MetaTrader 5 در اختیار داشته باشید.',
+			'payment_eyebrow' => 'پرداخت با تتر', 'payment_title' => 'پرداخت با USDT؛ انتخاب شبکه با شماست.',
+			'payment_text' => 'در زمان پرداخت می‌توانید تتر را روی شبکه ترون، اتریوم یا BNB Smart Chain انتخاب کنید. پیش از ارسال، شبکه کیف پول را با شبکه درج‌شده در فاکتور تطبیق دهید.',
+			'network_tron' => 'ترون · TRC20', 'network_eth' => 'اتریوم · ERC20', 'network_bsc' => 'BNB اسمارت چین · BEP20',
+			'payment_note' => 'دسترسی به فایل‌ها فقط پس از تأیید پرداخت فعال می‌شود.',
+			'faq_eyebrow' => 'محصول و خرید', 'faq_title' => 'پاسخ پرسش‌های شما.',
+			'faq_q1' => 'در بسته CFOREX چه چیزهایی وجود دارد؟', 'faq_a1' => 'این بسته شامل مجموعه اندیکاتورهای CFOREX و یک اکسپرت معاملاتی برای متاتریدر ۵ است که به‌صورت یک محصول دیجیتال کامل ارائه می‌شود.',
+			'faq_q2' => 'برای استفاده به چه پلتفرمی نیاز دارم؟', 'faq_a2' => 'ابزارها برای MetaTrader 5 طراحی شده‌اند. راهنمای محصول، مراحل نصب و شروع استفاده را توضیح می‌دهد.',
+			'faq_q3' => 'پرداخت با تتر چگونه انجام می‌شود؟', 'faq_a3' => 'در زمان پرداخت یکی از شبکه‌های TRC20، ERC20 یا BNB Smart Chain (BEP20) را انتخاب کنید و فاکتور را با همان شبکه در کیف پول خود بپردازید. ارسال دارایی با شبکه یا ارز اشتباه ممکن است باعث از دست رفتن وجه شود.',
+			'faq_q4' => 'آیا CFOREX سود معاملات را تضمین می‌کند؟', 'faq_a4' => 'خیر. معامله‌گری با ریسک قابل‌توجه همراه است. CFOREX ابزار نرم‌افزاری ارائه می‌کند، نه توصیه سرمایه‌گذاری یا تضمین نتیجه. عملکرد گذشته تضمینی برای نتایج آینده نیست.',
+			'cta_title' => 'جریان معاملاتی خود را منظم‌تر کنید.', 'cta_text' => 'مجموعه CFOREX برای متاتریدر ۵ را بررسی کنید؛ مجموعه‌ای هماهنگ از اندیکاتورها و یک اکسپرت معاملاتی در قالب یک محصول کامل.',
+			'footer_note' => 'CFOREX ارائه‌دهنده ابزار نرم‌افزاری است، نه توصیه سرمایه‌گذاری.', 'summary_value' => 'اندیکاتورها + اکسپرت معاملاتی', 'summary_detail' => 'یک محصول یکپارچه · متاتریدر ۵',
 		),
 		'de' => array(
-			'eyebrow' => 'DAS CFOREX TRADING-TOOLKIT', 'title_a' => 'Mit mehr Klarheit', 'title_b' => 'am Markt handeln.',
-			'intro' => 'Ein fokussiertes Toolkit für MetaTrader-5-Trader: eine abgestimmte Sammlung von Indikatoren und ein Expert Advisor für einen strukturierten Chart-Workflow.',
-			'primary' => 'Bundle ansehen', 'secondary' => 'Inhalte ansehen', 'status' => 'Für MetaTrader 5 entwickelt',
-			'visual_label' => 'TRADING-ARBEITSPLATZ', 'visual_caption' => 'Ein übersichtlicherer Markt-Workflow', 'market' => 'Marktstruktur', 'trend' => 'Trendkontext', 'signal' => 'Signalwerkzeuge', 'risk' => 'Risikokonzept', 'ready' => 'Toolkit-Vorschau',
-			'metric_one' => 'Ein integriertes Bundle', 'metric_two' => 'Indikatoren + Expert Advisor', 'metric_three' => 'Für MT5 entwickelt',
-			'card_one_tag' => 'INDIKATOREN', 'card_two_tag' => 'AUTOMATISIERUNG', 'card_three_tag' => 'UPDATES', 'bundle_label' => 'CFOREX · MT5 KOMPLETT-BUNDLE',
-			'chip_one' => 'MetaTrader 5', 'chip_two' => 'EXPERT ADVISOR', 'chip_three' => 'VERSIONIERT',
-			'products_eyebrow' => 'EIN TOOLKIT. EIN WORKFLOW.', 'products_title' => 'Alles in einem fokussierten Paket.',
-			'products_intro' => 'Die endgültigen Paketbestandteile und Versionshinweise werden nach Abschluss der Entwicklung hier veröffentlicht. Keine versteckten Add-ons oder Einzelkäufe.',
-			'indicator_title' => 'Indikatorensammlung', 'indicator_text' => 'Eine abgestimmte Auswahl von Chart-Werkzeugen für eine gemeinsame MetaTrader-5-Umgebung.',
-			'ea_title' => 'Expert Advisor', 'ea_text' => 'Eine automatisierte Handelskomponente mit vor der Veröffentlichung dokumentierten Regeln und Schutzmechanismen.',
-			'updates_title' => 'Zukünftige Updates', 'updates_text' => 'Versionsnummern und Änderungsprotokolle werden mit jeder Aktualisierung bereitgestellt.',
-			'features_eyebrow' => 'FÜR ECHTE WORKFLOWS ENTWICKELT', 'features_title' => 'Gezielte Werkzeuge. Klare Informationen.',
-			'feature_one_title' => 'Ein abgestimmtes Toolkit', 'feature_one_text' => 'Indikatoren und Expert Advisor werden als ein Produkt mit einheitlicher Einrichtung und Dokumentation angeboten.',
-			'feature_two_title' => 'Transparente Lieferung', 'feature_two_text' => 'Ein Checkout, ein eindeutiger Bestellnachweis und geschützte Downloads nach Zahlungsprüfung.',
-			'feature_three_title' => 'Für Ihre Plattform', 'feature_three_text' => 'Das Produkt ist für MetaTrader 5 konzipiert. Kompatibilitätsdetails folgen mit der fertigen Version.',
-			'payment_eyebrow' => 'KRYPTOWÄHRUNGS-CHECKOUT', 'payment_title' => 'Mit USDT bezahlen. Netzwerk auswählen.',
-			'payment_text' => 'Der Checkout bietet drei getrennte Tether-Netzwerke. Verwenden Sie in Ihrer Wallet unbedingt dasselbe Netzwerk wie im Checkout.',
+			'eyebrow' => 'CFOREX · METATRADER-5-TOOLKIT', 'title_a' => 'Strukturierter', 'title_b' => 'am Markt handeln.',
+			'intro' => 'Verbinden Sie Chartanalyse und Handelsausführung in einem MT5-Workflow – mit einem abgestimmten Indikatorenpaket und einem Expert Advisor.',
+			'primary' => 'Komplettes Bundle kaufen', 'view_bundle' => 'Bundle entdecken', 'secondary' => 'Inhalte ansehen', 'status' => 'Für MetaTrader 5 entwickelt',
+			'visual_label' => 'MARKTANALYSE-ARBEITSPLATZ', 'visual_caption' => 'Ein integrierter Blick auf Ihren Trading-Workflow', 'market' => 'MARKTSTRUKTUR', 'trend' => 'Trendkontext', 'signal' => 'Analysetools', 'risk' => 'Trading-Rahmen', 'ready' => 'Integriertes MT5-Toolkit',
+			'trust_secondary' => 'Indikatoren und ein Expert Advisor', 'metric_one' => 'Ein komplettes Bundle', 'metric_two' => 'Indikatoren + Expert Advisor', 'metric_three' => 'MetaTrader 5',
+			'card_one_tag' => 'INDIKATOREN', 'card_two_tag' => 'AUTOMATISIERUNG', 'card_three_tag' => 'EIN PRODUKT', 'bundle_label' => 'CFOREX · KOMPLETTES MT5-BUNDLE',
+			'chip_one' => 'MetaTrader 5', 'chip_two' => 'EXPERT ADVISOR', 'chip_three' => 'INTEGRIERTES PAKET',
+			'products_eyebrow' => 'EIN KOMPLETTES MT5-TOOLKIT', 'products_title' => 'Analyse und Automatisierung in einem Paket.',
+			'products_intro' => 'Das vollständige CFOREX-Paket für MetaTrader 5 vereint eine abgestimmte Indikatorensammlung und einen Expert Advisor in einem Produkt – für einen klar strukturierten Trading-Workflow.',
+			'indicator_title' => 'Indikatorenpaket', 'indicator_text' => 'Eine abgestimmte Sammlung technischer Analysewerkzeuge, die wichtige Chartanalysen in einer MetaTrader-5-Umgebung zusammenführt.',
+			'ea_title' => 'Expert Advisor', 'ea_text' => 'Ein dedizierter Expert Advisor, der das Indikatorenpaket ergänzt und automatisierte Handelsfunktionen in derselben MetaTrader-5-Umgebung bereitstellt.',
+			'updates_title' => 'Ein vollständiges Paket', 'updates_text' => 'Das gesamte Toolkit wird als ein Produkt angeboten – mit einem klaren Kaufprozess und geschützter digitaler Bereitstellung.',
+			'features_eyebrow' => 'EIN ABGESTIMMTES ÖKOSYSTEM', 'features_title' => 'Ein durchdachtes Toolkit für MetaTrader 5.',
+			'feature_one_title' => 'Aufeinander abgestimmt', 'feature_one_text' => 'Indikatoren und Expert Advisor sind als ein Produkt mit einheitlicher Struktur und einem abgestimmten MT5-Workflow zusammengestellt.',
+			'feature_two_title' => 'Sichere digitale Bereitstellung', 'feature_two_text' => 'Bestellungen werden im Shop verwaltet. Der Download wird nach erfolgreicher Zahlungsprüfung freigeschaltet.',
+			'feature_three_title' => 'Für MetaTrader 5', 'feature_three_text' => 'Chartanalyse und automatisierte Handelswerkzeuge innerhalb der MetaTrader-5-Plattform, die Sie bereits verwenden.',
+			'payment_eyebrow' => 'USDT-ZAHLUNG', 'payment_title' => 'Mit USDT bezahlen. Netzwerk auswählen.',
+			'payment_text' => 'Wählen Sie Tether auf TRON, Ethereum oder BNB Smart Chain. Achten Sie vor dem Senden darauf, dass das Wallet-Netzwerk exakt mit dem Zahlungsbeleg übereinstimmt.',
 			'network_tron' => 'TRON · TRC20', 'network_eth' => 'ETHEREUM · ERC20', 'network_bsc' => 'BNB SMART CHAIN · BEP20',
-			'payment_note' => 'Downloads werden erst nach serverseitiger Zahlungsbestätigung freigegeben.',
-			'faq_eyebrow' => 'GUT ZU WISSEN', 'faq_title' => 'Häufige Fragen.',
-			'faq_q1' => 'Was erhalte ich?', 'faq_a1' => 'Ein Download-Paket mit den fertigen MT5-Indikatoren und dem Expert Advisor. Die vollständige Liste wird vor Verkaufsstart veröffentlicht.',
-			'faq_q2' => 'Welche Plattform wird unterstützt?', 'faq_a2' => 'MetaTrader 5. Die fertige Produktseite nennt unterstützte Terminal-Builds, Brokerbedingungen und Installationsschritte.',
-			'faq_q3' => 'Wie funktioniert die USDT-Zahlung?', 'faq_a3' => 'Wählen Sie TRC20, ERC20 oder BSC im Checkout, bezahlen Sie die Rechnung und warten Sie auf die Blockchain-Bestätigung. Verwenden Sie kein anderes Netzwerk oder Asset.',
-			'faq_q4' => 'Gibt es eine Gewinn- oder Anlageberatungsgarantie?', 'faq_a4' => 'Nein. Handel ist mit erheblichen Risiken verbunden. Werkzeuge garantieren keine Ergebnisse; vergangene Leistungen sind kein Indikator für zukünftige Ergebnisse.',
-			'cta_title' => 'Gestalten Sie Ihren Trading-Workflow bewusster.', 'cta_text' => 'Das CFOREX-MT5-Bundle wird vorbereitet. Produktdetails und Release-Version werden vor Aktivierung des Checkouts veröffentlicht.',
-			'footer_note' => 'Werkzeuge zur Analyse — keine Performance-Versprechen.', 'soon' => 'Bundle-Details folgen in Kürze',
+			'payment_note' => 'Downloads werden erst nach erfolgreicher Zahlungsprüfung freigeschaltet.',
+			'faq_eyebrow' => 'PRODUKT & KAUF', 'faq_title' => 'Häufige Fragen. Klar beantwortet.',
+			'faq_q1' => 'Was ist im CFOREX-Bundle enthalten?', 'faq_a1' => 'Das Bundle umfasst das CFOREX-Indikatorenpaket und einen Expert Advisor für MetaTrader 5 – zusammen als ein vollständiges digitales Produkt.',
+			'faq_q2' => 'Welche Plattform benötige ich?', 'faq_a2' => 'Die Tools sind für MetaTrader 5 entwickelt. Die Produktdokumentation erläutert Installation und erste Schritte.',
+			'faq_q3' => 'Wie bezahle ich mit USDT?', 'faq_a3' => 'Wählen Sie im Checkout TRC20, ERC20 oder BNB Smart Chain (BEP20) und bezahlen Sie mit demselben Netzwerk in Ihrer Wallet. Eine Zahlung mit einem anderen Netzwerk oder Asset kann zum Verlust der Mittel führen.',
+			'faq_q4' => 'Garantiert CFOREX Handelsgewinne?', 'faq_a4' => 'Nein. Der Handel ist mit erheblichen Risiken verbunden. CFOREX stellt Softwarewerkzeuge bereit, keine Anlageberatung und keine garantierten Ergebnisse. Vergangene Leistungen sind kein Indikator für zukünftige Ergebnisse.',
+			'cta_title' => 'Bringen Sie mehr Struktur in Ihren Trading-Workflow.', 'cta_text' => 'Entdecken Sie das CFOREX-MT5-Toolkit: ein abgestimmtes Indikatorenpaket und ein Expert Advisor – vereint in einem vollständigen Produkt.',
+			'footer_note' => 'CFOREX bietet Trading-Software, keine Anlageberatung.', 'summary_value' => 'Indikatoren + Expert Advisor', 'summary_detail' => 'Ein integriertes Produkt · MetaTrader 5',
 		),
 	);
 	return isset( $copy[ $language ] ) ? $copy[ $language ] : $copy['en'];
@@ -246,7 +253,9 @@ function cforex_theme_home_copy() {
 function cforex_render_homepage() {
 	$t = cforex_theme_home_copy();
 	$buy_url = function_exists( 'cforex_core_get_bundle_url' ) ? cforex_core_get_bundle_url() : '#bundle';
-	$price_html = function_exists( 'cforex_core_get_bundle_price_html' ) ? cforex_core_get_bundle_price_html() : '<span>—</span>';
+	$price_html = function_exists( 'cforex_core_get_bundle_price_html' ) ? cforex_core_get_bundle_price_html() : '';
+	$purchase_available = '#bundle' !== $buy_url && '' !== trim( wp_strip_all_tags( $price_html ) );
+	$primary_label = $purchase_available ? $t['primary'] : $t['view_bundle'];
 	ob_start();
 	?>
 	<main id="main-content" class="cforex-home">
@@ -256,10 +265,10 @@ function cforex_render_homepage() {
 				<h1 id="cforex-hero-title"><?php echo esc_html( $t['title_a'] ); ?><br><span><?php echo esc_html( $t['title_b'] ); ?></span></h1>
 				<p class="hero__intro"><?php echo esc_html( $t['intro'] ); ?></p>
 				<div class="hero__actions">
-					<a class="button button--primary" href="<?php echo esc_url( $buy_url ); ?>"><?php echo esc_html( $t['primary'] ); ?><span aria-hidden="true">↗</span></a>
+					<a class="button button--primary" href="<?php echo esc_url( $buy_url ); ?>"><?php echo esc_html( $primary_label ); ?><span aria-hidden="true">↗</span></a>
 					<a class="button button--ghost" href="#bundle"><?php echo esc_html( $t['secondary'] ); ?></a>
 				</div>
-				<div class="hero__trust"><span class="trust-mark">✳</span><span><?php echo esc_html( $t['status'] ); ?></span><span class="trust-divider"></span><span><?php echo esc_html( $t['soon'] ); ?></span></div>
+				<div class="hero__trust"><span class="trust-mark">✳</span><span><?php echo esc_html( $t['status'] ); ?></span><span class="trust-divider"></span><span><?php echo esc_html( $t['trust_secondary'] ); ?></span></div>
 			</div>
 			<div class="hero__visual" aria-label="<?php echo esc_attr( $t['visual_caption'] ); ?>">
 				<div class="visual-glow"></div>
@@ -296,7 +305,7 @@ function cforex_render_homepage() {
 				<article class="bundle-card"><div class="bundle-card__number">02 / <?php echo esc_html( $t['card_two_tag'] ); ?></div><div class="bundle-icon bundle-icon--bot"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="13" width="32" height="25" rx="8"/><path d="M24 13V7m-5 0h10M16 25h.01M32 25h.01M18 32h12"/></svg></div><h3><?php echo esc_html( $t['ea_title'] ); ?></h3><p><?php echo esc_html( $t['ea_text'] ); ?></p><span class="bundle-card__tag"><?php echo esc_html( $t['chip_two'] ); ?></span></article>
 				<article class="bundle-card"><div class="bundle-card__number">03 / <?php echo esc_html( $t['card_three_tag'] ); ?></div><div class="bundle-icon bundle-icon--update"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M39 21a15 15 0 0 0-26-8L8 18m0-9v9h9M9 27a15 15 0 0 0 26 8l5-5m0 9v-9h-9"/></svg></div><h3><?php echo esc_html( $t['updates_title'] ); ?></h3><p><?php echo esc_html( $t['updates_text'] ); ?></p><span class="bundle-card__tag"><?php echo esc_html( $t['chip_three'] ); ?></span></article>
 			</div>
-			<div class="bundle-summary"><div><span class="bundle-summary__label"><?php echo esc_html( $t['bundle_label'] ); ?></span><strong><?php echo wp_kses_post( $price_html ); ?></strong><small><?php echo esc_html( $t['soon'] ); ?></small></div><a class="button button--primary" href="<?php echo esc_url( $buy_url ); ?>"><?php echo esc_html( $t['primary'] ); ?><span aria-hidden="true">↗</span></a></div>
+			<div class="bundle-summary"><div><span class="bundle-summary__label"><?php echo esc_html( $t['bundle_label'] ); ?></span><strong><?php echo $purchase_available ? wp_kses_post( $price_html ) : esc_html( $t['summary_value'] ); ?></strong><small><?php echo esc_html( $t['summary_detail'] ); ?></small></div><a class="button button--primary" href="<?php echo esc_url( $buy_url ); ?>"><?php echo esc_html( $primary_label ); ?><span aria-hidden="true">↗</span></a></div>
 		</section>
 
 		<section id="features" class="section feature-section"><div class="shell"><div class="section-heading section-heading--center"><p class="eyebrow"><?php echo esc_html( $t['features_eyebrow'] ); ?></p><h2><?php echo esc_html( $t['features_title'] ); ?></h2></div><div class="feature-grid">
@@ -314,7 +323,7 @@ function cforex_render_homepage() {
 			<details><summary><?php echo esc_html( $t['faq_q4'] ); ?><span>+</span></summary><p><?php echo esc_html( $t['faq_a4'] ); ?></p></details>
 		</div></section>
 
-		<section class="section shell final-cta"><div class="final-cta__inner"><div><p class="eyebrow"><?php echo esc_html( $t['eyebrow'] ); ?></p><h2><?php echo esc_html( $t['cta_title'] ); ?></h2><p><?php echo esc_html( $t['cta_text'] ); ?></p></div><a class="button button--primary" href="<?php echo esc_url( $buy_url ); ?>"><?php echo esc_html( $t['primary'] ); ?><span aria-hidden="true">↗</span></a></div></section>
+		<section class="section shell final-cta"><div class="final-cta__inner"><div><p class="eyebrow"><?php echo esc_html( $t['eyebrow'] ); ?></p><h2><?php echo esc_html( $t['cta_title'] ); ?></h2><p><?php echo esc_html( $t['cta_text'] ); ?></p></div><a class="button button--primary" href="<?php echo esc_url( $buy_url ); ?>"><?php echo esc_html( $primary_label ); ?><span aria-hidden="true">↗</span></a></div></section>
 		<p class="risk-disclaimer shell"><?php echo esc_html( $t['footer_note'] ); ?> <?php echo esc_html( $t['faq_a4'] ); ?></p>
 	</main>
 	<?php
