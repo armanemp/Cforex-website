@@ -431,7 +431,7 @@ class CFOREX_Site_Setup {
 	 * The checkout itself retains payment instructions where they are actually needed.
 	 */
 	public static function migrate_marketing_layout() {
-		$version = '2.2.2';
+		$version = '2.2.3';
 		if ( get_option( 'cforex_core_marketing_layout_version' ) === $version ) {
 			return;
 		}
@@ -451,13 +451,31 @@ class CFOREX_Site_Setup {
 			if ( ! is_array( $language_pages ) ) {
 				continue;
 			}
-			foreach ( array( 'home', 'faq' ) as $key ) {
+			foreach ( array( 'home', 'faq', 'shop' ) as $key ) {
 				if ( empty( $language_pages[ $key ] ) ) {
 					continue;
 				}
 				$page_id = absint( $language_pages[ $key ] );
 				$post = get_post( $page_id );
 				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
+					continue;
+				}
+				if ( 'shop' === $key ) {
+					$updated_content = preg_replace(
+						'~(<div class="wp-block-group cf-product-buy-panel">.*?<!-- wp:shortcode -->)\\[cforex_support_email\\](<!-- /wp:shortcode -->)~s',
+						'$1[cforex_product_catalog]$2',
+						$post->post_content,
+						-1,
+						$replaced
+					);
+					if ( $replaced && $updated_content ) {
+						wp_update_post(
+							array(
+								'ID'           => $page_id,
+								'post_content' => $updated_content,
+							)
+						);
+					}
 					continue;
 				}
 				$removed = 0;
