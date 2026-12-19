@@ -354,13 +354,18 @@ class CFOREX_Admin {
 			array( 'name' => 'Bahasa Indonesia', 'slug' => 'id', 'locale' => 'id_ID', 'is_rtl' => false, 'flag_code' => 'id', 'term_group' => 13, 'no_default_cat' => true ),
 			array( 'name' => 'Nederlands', 'slug' => 'nl', 'locale' => 'nl_NL', 'is_rtl' => false, 'flag_code' => 'nl', 'term_group' => 14, 'no_default_cat' => true ),
 			array( 'name' => 'Polski', 'slug' => 'pl', 'locale' => 'pl_PL', 'is_rtl' => false, 'flag_code' => 'pl', 'term_group' => 15, 'no_default_cat' => true ),
+			array( 'name' => '한국어', 'slug' => 'ko', 'locale' => 'ko_KR', 'is_rtl' => false, 'flag_code' => 'kr', 'term_group' => 16, 'no_default_cat' => true ),
+			array( 'name' => 'Tiếng Việt', 'slug' => 'vi', 'locale' => 'vi', 'is_rtl' => false, 'flag_code' => 'vn', 'term_group' => 17, 'no_default_cat' => true ),
+			array( 'name' => 'ไทย', 'slug' => 'th', 'locale' => 'th', 'is_rtl' => false, 'flag_code' => 'th', 'term_group' => 18, 'no_default_cat' => true ),
+			array( 'name' => 'Bahasa Melayu', 'slug' => 'ms', 'locale' => 'ms_MY', 'is_rtl' => false, 'flag_code' => 'my', 'term_group' => 19, 'no_default_cat' => true ),
+			array( 'name' => 'Українська', 'slug' => 'uk', 'locale' => 'uk', 'is_rtl' => false, 'flag_code' => 'ua', 'term_group' => 20, 'no_default_cat' => true ),
 		);
 	}
 
 	private function render_languages() {
 		$active = function_exists( 'pll_languages_list' );
 		$languages = $active ? pll_languages_list( array( 'fields' => 'slug' ) ) : array();
-		$recommended_names = array( 'fa' => 'فارسی', 'en' => 'English', 'de' => 'Deutsch', 'es' => 'Español', 'fr' => 'Français', 'pt' => 'Português', 'ar' => 'العربية', 'ru' => 'Русский', 'zh' => '简体中文', 'ja' => '日本語', 'tr' => 'Türkçe', 'it' => 'Italiano', 'hi' => 'हिन्दी', 'id' => 'Bahasa Indonesia', 'nl' => 'Nederlands', 'pl' => 'Polski' );
+		$recommended_names = array( 'fa' => 'فارسی', 'en' => 'English', 'de' => 'Deutsch', 'es' => 'Español', 'fr' => 'Français', 'pt' => 'Português', 'ar' => 'العربية', 'ru' => 'Русский', 'zh' => '简体中文', 'ja' => '日本語', 'tr' => 'Türkçe', 'it' => 'Italiano', 'hi' => 'हिन्दी', 'id' => 'Bahasa Indonesia', 'nl' => 'Nederlands', 'pl' => 'Polski', 'ko' => '한국어', 'vi' => 'Tiếng Việt', 'th' => 'ไทย', 'ms' => 'Bahasa Melayu', 'uk' => 'Українська' );
 		?>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
