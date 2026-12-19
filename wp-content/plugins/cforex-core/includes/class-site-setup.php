@@ -513,7 +513,10 @@ class CFOREX_Site_Setup {
 	/** Migrate managed starter pages and the configured single digital bundle to the CFOREX Atlas identity. */
 	public static function migrate_atlas_branding() {
 		$version = '2.3.0';
-		if ( get_option( 'cforex_core_atlas_branding_version' ) === $version ) return;
+		if ( get_option( 'cforex_core_atlas_branding_version' ) === $version ) {
+			self::migrate_atlas_download_name();
+			return;
+		}
 		$map = self::get_page_map();
 		if ( ! is_array( $map ) || empty( $map ) ) return;
 		$replace = array(
@@ -587,25 +590,37 @@ class CFOREX_Site_Setup {
 				if ( $changed ) wp_update_post( $args );
 			}
 		}
-		// The single configured EDD bundle and any localized copies receive the selected name.
-		if ( function_exists( 'cforex_core_get_settings' ) ) {
-			$settings = cforex_core_get_settings();
-			$download_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
-			$ids = array();
-			if ( $download_id && 'download' === get_post_type( $download_id ) ) {
-				$ids[] = $download_id;
-				if ( function_exists( 'pll_languages_list' ) && function_exists( 'pll_get_post' ) ) {
-					foreach ( (array) pll_languages_list( array( 'fields' => 'slug' ) ) as $lang ) {
-						$translated = absint( pll_get_post( $download_id, $lang ) );
-						if ( $translated && 'download' === get_post_type( $translated ) ) $ids[] = $translated;
-					}
-				}
-				foreach ( array_unique( $ids ) as $id ) {
-					if ( 'CFOREX Atlas' !== get_the_title( $id ) ) wp_update_post( array( 'ID' => $id, 'post_title' => 'CFOREX Atlas' ) );
+		self::migrate_atlas_download_name();
+		update_option( 'cforex_core_atlas_branding_version', $version, false );
+	}
+
+
+	/** Rename the configured EDD download when it exists, even if EDD is configured after page setup. */
+	private static function migrate_atlas_download_name() {
+		$version = '2.3.0';
+		if ( get_option( 'cforex_core_atlas_download_name_version' ) === $version || ! function_exists( 'cforex_core_get_settings' ) ) {
+			return;
+		}
+		$settings = cforex_core_get_settings();
+		$download_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
+		if ( ! $download_id || 'download' !== get_post_type( $download_id ) ) {
+			return;
+		}
+		$ids = array( $download_id );
+		if ( function_exists( 'pll_languages_list' ) && function_exists( 'pll_get_post' ) ) {
+			foreach ( (array) pll_languages_list( array( 'fields' => 'slug' ) ) as $language ) {
+				$translated_id = absint( pll_get_post( $download_id, $language ) );
+				if ( $translated_id && 'download' === get_post_type( $translated_id ) ) {
+					$ids[] = $translated_id;
 				}
 			}
 		}
-		update_option( 'cforex_core_atlas_branding_version', $version, false );
+		foreach ( array_unique( $ids ) as $id ) {
+			if ( 'CFOREX Atlas' !== get_the_title( $id ) ) {
+				wp_update_post( array( 'ID' => $id, 'post_title' => 'CFOREX Atlas' ) );
+			}
+		}
+		update_option( 'cforex_core_atlas_download_name_version', $version, false );
 	}
 
 	/** Create or repair pages without overwriting existing page content. */
