@@ -39,7 +39,8 @@ jobs:
       - name: Verify essential architecture
         shell: bash
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'status=$?; echo "Architecture check failed at line ${LINENO}: ${BASH_COMMAND}" >&2; exit "$status"' ERR
           test -f wp-content/themes/cforex/style.css
           test -f wp-content/themes/cforex/templates/front-page.html
           test -f wp-content/themes/cforex/templates/index.html
