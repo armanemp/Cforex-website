@@ -1241,7 +1241,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
     /** Refresh only the known CFOREX product/store sales copy; preserve all other page edits. */
     public static function migrate_atlas_customer_facing_copy() {
-        $version = '2.5.0';
+        $version = '2.6.0';
         if ( get_option( 'cforex_core_customer_copy_version' ) === $version ) {
             return;
         }
@@ -1296,6 +1296,9 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
             'Drei eigenständige Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der eigenständige Position Manager M1 werden in Monats-, Jahres- und Lifetime-Paketen angeboten. Market Signals, Smart Zones und Position Manager besitzen jeweils einen unabhängigen Ablauf-Timer; Candle Timer ist dauerhaft verfügbar.' => 'Jeder Tarif enthält das vollständige CFOREX-Atlas-Toolkit. Der Unterschied liegt ausschließlich in der Zugriffsdauer.',
             'Produktdetails ansehen' => 'Tarif auswählen',
             'Lesen Sie vor einer Bestellung den Lieferumfang, die Nutzungsbedingungen und die technischen Details.' => '',
+            'Market Signals برای خواندن ساختار سوینگ و موقعیت‌های برگشتی؛ Smart Zones برای نمایش نواحی مهم بازار؛ Candle Timer برای دنبال‌کردن زمان کندل؛ و Position Manager M1 برای مدیریت پوزیشن‌های باز طراحی شده‌اند.' => 'چهار ابزار CFOREX Atlas شامل Market Signals، Smart Zones، Candle Timer و Position Manager M1 برای MetaTrader 5.',
+            'Market Signals helps you read major swing structure and reversal opportunities; Smart Zones highlights important market areas; Candle Timer tracks the candle countdown; and Position Manager M1 helps manage open positions.' => 'Market Signals, Smart Zones, Candle Timer and Position Manager M1 — four specialist tools for MetaTrader 5.',
+            'Market Signals unterstützt die Analyse wichtiger Swing-Strukturen und möglicher Umkehrpunkte; Smart Zones hebt relevante Marktbereiche hervor; Candle Timer zeigt den Kerzen-Countdown; und Position Manager M1 unterstützt die Verwaltung offener Positionen.' => 'Market Signals, Smart Zones, Candle Timer und Position Manager M1 – vier spezialisierte Tools für MetaTrader 5.',
         );
 
         $needs_retry = false;
@@ -1428,6 +1431,36 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
             update_option( 'cforex_core_atlas_repair_numbered_copy_version', $version, false );
         }
     }
+
+	/** Ensure EDD's canonical checkout, receipt and customer history pages exist. Existing pages are never overwritten. */
+	public static function ensure_edd_store_pages() {
+		if ( ! function_exists( 'edd_get_option' ) || ! function_exists( 'edd_update_option' ) ) return;
+		$definitions = array(
+			'purchase_page' => array( 'slug' => 'checkout', 'title' => 'Checkout', 'content' => '[download_checkout]' ),
+			'success_page' => array( 'slug' => 'order-confirmation', 'title' => 'Order confirmation', 'content' => '[edd_receipt]' ),
+			'purchase_history_page' => array( 'slug' => 'purchase-history', 'title' => 'Purchase history', 'content' => '[purchase_history]' ),
+		);
+		$default_language = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
+		foreach ( $definitions as $option_key => $definition ) {
+			$existing_id = absint( edd_get_option( $option_key, 0 ) );
+			if ( $existing_id && 'page' === get_post_type( $existing_id ) && 'publish' === get_post_status( $existing_id ) ) continue;
+			$page = get_page_by_path( $definition['slug'], OBJECT, 'page' );
+			$page_id = $page instanceof WP_Post ? absint( $page->ID ) : 0;
+			if ( ! $page_id ) {
+				$page_id = wp_insert_post( array(
+					'post_type' => 'page',
+					'post_status' => 'publish',
+					'post_title' => $definition['title'],
+					'post_name' => $definition['slug'],
+					'post_content' => $definition['content'],
+					'meta_input' => array( '_cforex_edd_page' => $option_key ),
+				), true );
+			}
+			if ( is_wp_error( $page_id ) || ! $page_id ) continue;
+			if ( function_exists( 'pll_set_post_language' ) && $default_language ) pll_set_post_language( absint( $page_id ), $default_language );
+			edd_update_option( $option_key, absint( $page_id ) );
+		}
+	}
 
 	/** Expose page map for dashboard links. */
 	public static function get_page_map() {
