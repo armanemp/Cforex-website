@@ -344,11 +344,17 @@ function cforex_core_bundle_plan_files_are_ready( $download_id ) {
 	$prices = cforex_core_get_bundle_variable_prices( $download_id );
 	$files = get_post_meta( $download_id, 'edd_download_files', true );
 	if ( ! is_array( $files ) || empty( $files ) ) return false;
+	$assigned_files = array();
 	foreach ( array_keys( $prices ) as $price_id ) {
 		$assigned = false;
 		foreach ( $files as $file ) {
 			if ( ! is_array( $file ) || ! isset( $file['condition'] ) || (string) $price_id !== (string) $file['condition'] ) continue;
-			if ( ! empty( $file['file'] ) || ! empty( $file['attachment_id'] ) ) { $assigned = true; break; }
+			if ( empty( $file['file'] ) && empty( $file['attachment_id'] ) ) continue;
+			$file_reference = ! empty( $file['file'] ) ? trim( (string) $file['file'] ) : 'attachment:' . absint( $file['attachment_id'] );
+			if ( isset( $assigned_files[ $file_reference ] ) ) return false;
+			$assigned_files[ $file_reference ] = true;
+			$assigned = true;
+			break;
 		}
 		if ( ! $assigned ) return false;
 	}
