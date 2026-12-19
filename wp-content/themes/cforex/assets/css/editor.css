@@ -1,6 +1,6 @@
 @import url("https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap");
 @import url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap");
 body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, sans-serif; }
 .editor-styles-wrapper { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, sans-serif; line-height: 1.7; }
 .editor-styles-wrapper:lang(fa), .editor-styles-wrapper[lang^="fa"] { font-family: "Vazirmatn", Tahoma, sans-serif; line-height: 1.9; }
@@ -41,6 +41,16 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
 .editor-styles-wrapper[lang^="ja"] {
 	font-family: "Noto Sans JP", "Inter", sans-serif;
 	line-height: 1.85;
+}
+.editor-styles-wrapper:lang(ko),
+.editor-styles-wrapper[lang^="ko"] {
+	font-family: "Noto Sans KR", "Inter", sans-serif;
+	line-height: 1.85;
+}
+.editor-styles-wrapper:lang(th),
+.editor-styles-wrapper[lang^="th"] {
+	font-family: "Noto Sans Thai", "Inter", sans-serif;
+	line-height: 1.9;
 }
 .editor-styles-wrapper p,
 .editor-styles-wrapper li { font-size: 1rem; line-height: 1.9; }
