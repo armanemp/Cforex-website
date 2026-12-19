@@ -30,6 +30,9 @@ jobs:
           set -euo pipefail
           find wp-content -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
 
+      - name: JavaScript syntax
+        run: node --check wp-content/themes/cforex/assets/js/site.js
+
       - name: Validate theme.json
         run: php -r '$j=json_decode(file_get_contents("wp-content/themes/cforex/theme.json"), true); if (!is_array($j) || json_last_error() !== JSON_ERROR_NONE) { fwrite(STDERR, "Invalid theme.json\n"); exit(1); } echo "theme.json valid\n";'
 
@@ -52,6 +55,11 @@ jobs:
           ! grep -q 'cforex_homepage' wp-content/themes/cforex/templates/front-page.html
           grep -q 'register_block_pattern_category' wp-content/themes/cforex/functions.php
           grep -q 'cforex_theme_language_attributes' wp-content/themes/cforex/functions.php
+          grep -q "'raw'.*=> true" wp-content/themes/cforex/functions.php
+          grep -q 'cf-language-options' wp-content/themes/cforex/functions.php
+          grep -q 'data-cforex-menu-toggle' wp-content/themes/cforex/functions.php
+          grep -q 'migrate_position_manager_copy' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'POSITION MANAGEMENT' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'CFOREX_Site_Setup::create_pages' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "usdttrc20" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
           grep -q "usdterc20" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
