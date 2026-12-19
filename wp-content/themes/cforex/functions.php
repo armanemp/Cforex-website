@@ -44,6 +44,12 @@ function cforex_theme_assets() {
 		'33.003'
 	);
 	wp_enqueue_style(
+		'cforex-regional-fonts',
+		'https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap',
+		array(),
+		null
+	);
+	wp_enqueue_style(
 		'cforex-theme',
 		get_theme_file_uri( 'assets/css/site.css' ),
 		array( 'cforex-font-inter', 'cforex-font-vazirmatn' ),
@@ -64,10 +70,40 @@ function cforex_theme_font_resource_hints( $urls, $relation_type ) {
 			'href'        => 'https://cdn.jsdelivr.net',
 			'crossorigin' => 'anonymous',
 		);
+		$urls[] = array(
+			'href'        => 'https://fonts.googleapis.com',
+		);
+		$urls[] = array(
+			'href'        => 'https://fonts.gstatic.com',
+			'crossorigin' => 'anonymous',
+		);
 	}
 	return $urls;
 }
 add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
+
+/** Improve WordPress administration typography without altering the user's dashboard language. */
+function cforex_theme_admin_typography() {
+	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap';
+	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '2.2.0' );
+	$css = '
+		body.wp-admin, .wp-admin #wpwrap, .wp-admin button, .wp-admin input, .wp-admin select, .wp-admin textarea,
+		.wp-admin .button, .wp-admin .notice, .wp-admin .wrap, .wp-admin .components-editor-notices__snackbar {
+			font-family: Inter, Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+			font-size: 14px;
+			line-height: 1.65;
+		}
+		.wp-admin .wrap > h1, .wp-admin .wrap > h2 { font-weight: 750; letter-spacing: -.025em; }
+		.wp-admin .wrap > h1 { font-size: 26px; line-height: 1.35; }
+		.wp-admin input[type="text"], .wp-admin input[type="email"], .wp-admin input[type="password"],
+		.wp-admin input[type="search"], .wp-admin input[type="url"], .wp-admin input[type="number"],
+		.wp-admin select, .wp-admin textarea { min-height: 36px; font-size: 14px; }
+		.wp-admin .button { min-height: 34px; padding-inline: 12px; font-weight: 600; }
+		.wp-admin code, .wp-admin pre, .wp-admin kbd, .wp-admin samp { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+	';
+	wp_add_inline_style( 'cforex-admin-fonts', $css );
+}
+add_action( 'admin_enqueue_scripts', 'cforex_theme_admin_typography', 20 );
 
 /** Add semantic body classes without forcing text direction. */
 function cforex_theme_body_classes( $classes ) {
@@ -80,24 +116,32 @@ add_filter( 'body_class', 'cforex_theme_body_classes' );
 /** Resolve the storefront language without changing the WordPress dashboard locale. */
 function cforex_theme_language() {
 	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
+	if ( ! $language && function_exists( 'pll_default_language' ) ) {
+		$language = pll_default_language( 'slug' );
+	}
 	$language = $language ? sanitize_key( $language ) : 'fa';
-	return in_array( $language, array( 'fa', 'en', 'de' ), true ) ? $language : 'en';
+	return preg_match( '/^[a-z][a-z0-9_-]*$/', $language ) ? $language : 'fa';
 }
 
 /** Set the public document language and direction without changing wp-admin. */
 function cforex_theme_language_attributes( $output ) {
-	if ( is_admin() || function_exists( 'pll_current_language' ) ) {
+	if ( is_admin() ) {
 		return $output;
 	}
 
-	$attributes = array(
-		'fa' => 'lang="fa-IR" dir="rtl"',
-		'en' => 'lang="en-US" dir="ltr"',
-		'de' => 'lang="de-DE" dir="ltr"',
-	);
-
 	$language = cforex_theme_language();
-	return isset( $attributes[ $language ] ) ? $attributes[ $language ] : $attributes['fa'];
+	$locale   = function_exists( 'pll_current_language' ) ? pll_current_language( 'locale' ) : '';
+	$locales  = array(
+		'fa' => 'fa_IR', 'en' => 'en_US', 'de' => 'de_DE', 'es' => 'es_ES',
+		'fr' => 'fr_FR', 'pt' => 'pt_BR', 'ar' => 'ar', 'ru' => 'ru_RU',
+		'zh' => 'zh_CN', 'ja' => 'ja', 'tr' => 'tr_TR', 'it' => 'it_IT',
+		'hi' => 'hi_IN', 'id' => 'id_ID', 'nl' => 'nl_NL', 'pl' => 'pl_PL',
+	);
+	$locale = $locale ? $locale : ( isset( $locales[ $language ] ) ? $locales[ $language ] : $language );
+	$locale = str_replace( '_', '-', sanitize_text_field( $locale ) );
+	$direction = in_array( $language, array( 'fa', 'ar' ), true ) ? 'rtl' : 'ltr';
+
+	return 'lang="' . esc_attr( $locale ) . '" dir="' . esc_attr( $direction ) . '"';
 }
 add_filter( 'language_attributes', 'cforex_theme_language_attributes', 20 );
 
@@ -122,8 +166,21 @@ function cforex_theme_navigation() {
 	$language = cforex_theme_language();
 	$labels = array(
 		'fa' => array( 'خانه', 'بسته ابزارها', 'ویژگی‌ها', 'پرداخت', 'سؤالات' ),
-		'de' => array( 'Startseite', 'Bundle', 'Vorteile', 'Zahlung', 'FAQ' ),
-		'en' => array( 'Home', 'Bundle', 'Features', 'Payment', 'FAQ' ),
+		'en' => array( 'Home', 'Toolkit', 'Features', 'Payment', 'FAQ' ),
+		'de' => array( 'Startseite', 'Paket', 'Vorteile', 'Zahlung', 'FAQ' ),
+		'es' => array( 'Inicio', 'Paquete', 'Ventajas', 'Pago', 'Preguntas' ),
+		'fr' => array( 'Accueil', 'Pack', 'Atouts', 'Paiement', 'FAQ' ),
+		'pt' => array( 'Início', 'Pacote', 'Recursos', 'Pagamento', 'FAQ' ),
+		'ar' => array( 'الرئيسية', 'الحزمة', 'المميزات', 'الدفع', 'الأسئلة' ),
+		'ru' => array( 'Главная', 'Комплект', 'Преимущества', 'Оплата', 'Вопросы' ),
+		'zh' => array( '首页', '工具套装', '功能', '付款', '常见问题' ),
+		'ja' => array( 'ホーム', 'ツール一式', '機能', 'お支払い', 'FAQ' ),
+		'tr' => array( 'Ana sayfa', 'Paket', 'Özellikler', 'Ödeme', 'SSS' ),
+		'it' => array( 'Home', 'Pacchetto', 'Vantaggi', 'Pagamento', 'FAQ' ),
+		'hi' => array( 'होम', 'टूलकिट', 'विशेषताएँ', 'भुगतान', 'सामान्य प्रश्न' ),
+		'id' => array( 'Beranda', 'Paket', 'Fitur', 'Pembayaran', 'FAQ' ),
+		'nl' => array( 'Home', 'Pakket', 'Functies', 'Betaling', 'Veelgestelde vragen' ),
+		'pl' => array( 'Strona główna', 'Pakiet', 'Funkcje', 'Płatność', 'FAQ' ),
 	);
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 	$home = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
@@ -140,6 +197,10 @@ function cforex_theme_navigation() {
 	foreach ( $links as $link ) {
 		$html .= '<li><a href="' . esc_url( $link[0] ) . '">' . esc_html( $link[1] ) . '</a></li>';
 	}
+	$language_menu = cforex_theme_language_switcher();
+	if ( $language_menu ) {
+		$html .= '<li class="cforex-language-menu-item">' . $language_menu . '</li>';
+	}
 	$html .= '</ul></nav>';
 	return $html;
 }
@@ -149,9 +210,14 @@ add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );
 function cforex_theme_mobile_menu_toggle() {
 	$language = cforex_theme_language();
 	$labels = array(
-		'fa' => array( 'باز کردن منو', 'بستن منو' ),
-		'en' => array( 'Open menu', 'Close menu' ),
-		'de' => array( 'Menü öffnen', 'Menü schließen' ),
+		'fa' => array( 'باز کردن منو', 'بستن منو' ), 'en' => array( 'Open menu', 'Close menu' ),
+		'de' => array( 'Menü öffnen', 'Menü schließen' ), 'es' => array( 'Abrir menú', 'Cerrar menú' ),
+		'fr' => array( 'Ouvrir le menu', 'Fermer le menu' ), 'pt' => array( 'Abrir menu', 'Fechar menu' ),
+		'ar' => array( 'فتح القائمة', 'إغلاق القائمة' ), 'ru' => array( 'Открыть меню', 'Закрыть меню' ),
+		'zh' => array( '打开菜单', '关闭菜单' ), 'ja' => array( 'メニューを開く', 'メニューを閉じる' ),
+		'tr' => array( 'Menüyü aç', 'Menüyü kapat' ), 'it' => array( 'Apri menu', 'Chiudi menu' ),
+		'hi' => array( 'मेनू खोलें', 'मेनू बंद करें' ), 'id' => array( 'Buka menu', 'Tutup menu' ),
+		'nl' => array( 'Menu openen', 'Menu sluiten' ), 'pl' => array( 'Otwórz menu', 'Zamknij menu' ),
 	);
 	$label = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 
@@ -159,6 +225,18 @@ function cforex_theme_mobile_menu_toggle() {
 }
 add_shortcode( 'cforex_mobile_menu_toggle', 'cforex_theme_mobile_menu_toggle' );
 
+
+/** Hide languages whose managed homepage is still an untranslated draft. */
+function cforex_theme_language_is_public( $slug ) {
+	if ( ! class_exists( 'CFOREX_Site_Setup' ) ) {
+		return true;
+	}
+	$map = CFOREX_Site_Setup::get_page_map();
+	if ( empty( $map[ $slug ]['home'] ) ) {
+		return true;
+	}
+	return 'publish' === get_post_status( absint( $map[ $slug ]['home'] ) );
+}
 
 /** Render an accessible, page-aware language menu using Polylang's raw API. */
 function cforex_theme_language_switcher() {
@@ -178,11 +256,7 @@ function cforex_theme_language_switcher() {
 	}
 
 	$current_slug = cforex_theme_language();
-	$names        = array(
-		'fa' => 'فارسی',
-		'en' => 'English',
-		'de' => 'Deutsch',
-	);
+	$names        = array( 'fa' => 'فارسی', 'en' => 'English', 'de' => 'Deutsch' );
 	$current_name = isset( $names[ $current_slug ] ) ? $names[ $current_slug ] : strtoupper( $current_slug );
 	$items_html   = '';
 
@@ -192,7 +266,7 @@ function cforex_theme_language_switcher() {
 		}
 
 		$slug = sanitize_key( ! empty( $language['slug'] ) ? $language['slug'] : $slug );
-		if ( ! $slug ) {
+		if ( ! $slug || ( $slug !== $current_slug && ! cforex_theme_language_is_public( $slug ) ) ) {
 			continue;
 		}
 
@@ -226,7 +300,14 @@ function cforex_theme_language_switcher() {
 		return '';
 	}
 
-	$label = cforex_theme_language() === 'fa' ? 'انتخاب زبان' : ( cforex_theme_language() === 'de' ? 'Sprache wählen' : 'Choose language' );
+	$labels = array(
+		'fa' => 'انتخاب زبان', 'en' => 'Choose language', 'de' => 'Sprache wählen',
+		'es' => 'Elegir idioma', 'fr' => 'Choisir la langue', 'pt' => 'Selecionar idioma',
+		'ar' => 'اختر اللغة', 'ru' => 'Выбрать язык', 'zh' => '选择语言', 'ja' => '言語を選択',
+		'tr' => 'Dil seçin', 'it' => 'Scegli la lingua', 'hi' => 'भाषा चुनें',
+		'id' => 'Pilih bahasa', 'nl' => 'Kies taal', 'pl' => 'Wybierz język',
+	);
+	$label = isset( $labels[ $current_slug ] ) ? $labels[ $current_slug ] : $labels['en'];
 	$html  = '<details class="cforex-language-switcher">';
 	$html .= '<summary aria-label="' . esc_attr( $label ) . '"><span class="cf-language-current-code">' . esc_html( strtoupper( $current_slug ) ) . '</span><span class="cf-language-current-name">' . esc_html( $current_name ) . '</span><svg class="cf-language-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>';
 	$html .= '<ul class="cf-language-options">' . $items_html . '</ul>';
