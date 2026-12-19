@@ -99,7 +99,7 @@ jobs:
           grep -Fq 'targetSwing = counterTrendTarget' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const brokeLocalSupport = bar.close < previousBar.low' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const brokeLocalResistance = bar.close > previousBar.high' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'const shortMemory = clamp(previousReturn * 0.06, -0.12, 0.12)' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const shortMemory = clamp(previousReturn * 0.06, -0.12, 0.12)' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawSignalMarker' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findConfirmedReversalSignals' wp-content/themes/cforex/assets/js/site.js
