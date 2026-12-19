@@ -145,6 +145,20 @@ function cforex_theme_navigation() {
 }
 add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );
 
+/** Accessible mobile menu control with labels in the active public language. */
+function cforex_theme_mobile_menu_toggle() {
+	$language = cforex_theme_language();
+	$labels = array(
+		'fa' => array( 'باز کردن منو', 'بستن منو' ),
+		'en' => array( 'Open menu', 'Close menu' ),
+		'de' => array( 'Menü öffnen', 'Menü schließen' ),
+	);
+	$label = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
+
+	return '<button type="button" class="cf-mobile-menu-toggle" data-cforex-menu-toggle data-open-label="' . esc_attr( $label[0] ) . '" data-close-label="' . esc_attr( $label[1] ) . '" aria-expanded="false" aria-controls="cforex-header-menu" aria-label="' . esc_attr( $label[0] ) . '"><span class="cf-mobile-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="screen-reader-text">' . esc_html( $label[0] ) . '</span></button>';
+}
+add_shortcode( 'cforex_mobile_menu_toggle', 'cforex_theme_mobile_menu_toggle' );
+
 
 /** Render an accessible, page-aware language menu using Polylang's raw API. */
 function cforex_theme_language_switcher() {
