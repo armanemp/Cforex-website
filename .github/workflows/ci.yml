@@ -65,27 +65,35 @@ jobs:
           grep -q 'requestAnimationFrame' wp-content/themes/cforex/assets/js/site.js
           grep -q 'prefers-reduced-motion' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findMajorSwings' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'findFvg' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawSwingArrow' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'drawVolume' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawPriceRailTags' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'SCROLL_SPEED=0.024' wp-content/themes/cforex/assets/js/site.js
-          grep -q "latestPivot.type==='high'?'sell':'buy'" wp-content/themes/cforex/assets/js/site.js
+          grep -q 'SCROLL_SPEED = 0.024' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'SESSION_OHLC' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'const open = previousClose' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'bar.low <= position.stop' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'bar.high >= position.target' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'riskDistance \* 2' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'drawVolume' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'drawEma' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'volumeHeight' wp-content/themes/cforex/assets/js/site.js
           grep -q 'XAUUSD' wp-content/themes/cforex/functions.php
           grep -q 'DEMO DATA' wp-content/themes/cforex/functions.php
           grep -q 'cf-visual-panel.cf-chart-panel::after' wp-content/themes/cforex/assets/css/site.css
-          grep -q 'cf-chart-legend__volume' wp-content/themes/cforex/functions.php
-          grep -q 'cf-chart-legend__ema' wp-content/themes/cforex/functions.php
+          ! grep -q 'cf-chart-legend__volume' wp-content/themes/cforex/functions.php
+          ! grep -q 'cf-chart-legend__ema' wp-content/themes/cforex/functions.php
           grep -q 'data-cf-sl-price' wp-content/themes/cforex/functions.php
           grep -q 'data-cf-tp-price' wp-content/themes/cforex/functions.php
-          ! grep -q '<strong>EURUSD</strong>' wp-content/themes/cforex/functions.php
+          grep -q 'grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr)' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'max-width: 1540px' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'Vazirmatn.*, "Inter"' wp-content/themes/cforex/assets/css/site.css
           grep -q 'migrate_hero_chart' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_hero_chart' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_block' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.5.5' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.5.6' wp-content/themes/cforex/style.css
           grep -q 'Version: 2.4.3' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
