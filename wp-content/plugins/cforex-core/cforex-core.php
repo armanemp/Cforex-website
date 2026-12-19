@@ -409,7 +409,6 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 	$guide_note = cforex_core_public_text( 'راهنمای نصب همراه بسته ارائه می‌شود.', 'An installation guide is included.', 'Eine Installationsanleitung ist enthalten.' );
 	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'پلن‌های CFOREX Atlas', 'CFOREX Atlas plans', 'CFOREX Atlas-Tarife' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p><p class="cf-plan-guide-link">' . esc_html( $guide_note ) . '</p></section>';
 }
-}
 
 /** Render the configured product catalogue card. */
 function cforex_core_product_catalog_shortcode() {
