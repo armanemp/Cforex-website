@@ -2862,3 +2862,41 @@ body.cforex-lang-fa .cf-chart-brand__name { letter-spacing: 0; }
 		max-width: 100% !important;
 	}
 }
+
+
+/* Atlas chart refinement: balanced inner spacing, a reserved price rail and cleaner overlays. */
+.cf-chart-widget { padding: clamp(16px, 1.8vw, 22px); }
+.cf-chart-topbar { gap: 12px; padding: 2px 4px 16px; }
+.cf-chart-stage {
+  height: clamp(300px, 32vw, 380px);
+  margin-top: 14px;
+  border: 1px solid rgba(135,158,183,.12);
+  border-radius: 14px;
+  background: #0a131e;
+}
+.cf-chart-legend {
+  inset-inline-end: 11px;
+  inset-block-start: 10px;
+  gap: 7px 11px;
+  padding: 5px 8px;
+  border: 1px solid rgba(135,158,183,.13);
+  border-radius: 8px;
+  background: rgba(7,14,23,.74);
+  backdrop-filter: blur(6px);
+}
+.cf-chart-bottom { gap: 12px; margin-top: 14px; }
+.cf-chart-position { gap: 8px; padding: 13px 14px; }
+.cf-chart-position__item { gap: 5px; padding-inline: 7px; }
+.cf-chart-position__item strong { font-variant-numeric: tabular-nums; }
+.cf-chart-position__item--primary strong.is-sell { color: #ff985f; }
+@media (max-width: 760px) {
+  .cf-chart-widget { padding: 13px; }
+  .cf-chart-topbar { gap: 9px 11px; padding-bottom: 13px; }
+  .cf-chart-stage { height: 282px; margin-top: 12px; }
+  .cf-chart-legend { inset-inline-end: 7px; inset-block-start: 7px; gap: 6px 8px; padding: 4px 6px; }
+  .cf-chart-position { padding: 12px 9px; }
+}
+@media (max-width: 390px) {
+  .cf-chart-stage { height: 260px; }
+  .cf-chart-position__item { padding-inline: 3px; }
+}
