@@ -71,7 +71,11 @@ jobs:
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
           grep -q 'Version: 2.5.0' wp-content/themes/cforex/style.css
-          grep -q 'Version: 2.4.0' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.4.1' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "'2.4.1'" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "get_option( 'page_on_front' )" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "pending_page_ids" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "completed'          => true" wp-content/plugins/cforex-core/includes/class-site-setup.php
           ! grep -q 'data-cforex-theme-toggle' wp-content/themes/cforex/parts/header.html
           ! grep -q 'data-cforex-theme-toggle' wp-content/themes/cforex/assets/js/site.js
           ! grep -Fq ':root[data-cforex-theme="light"]' wp-content/themes/cforex/assets/css/site.css
