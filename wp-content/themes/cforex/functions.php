@@ -247,6 +247,111 @@ function cforex_theme_navigation() {
 }
 add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );
 
+/** Render the animated, explicitly simulated CFOREX Atlas hero chart. */
+function cforex_theme_hero_chart_shortcode() {
+	$language = cforex_theme_language();
+	$labels = array(
+		'fa' => array(
+			'aria' => 'نمودار نمایشی CFOREX Atlas با سیگنال‌ها و مدیریت پوزیشن',
+			'demo' => 'شبیه‌سازی', 'price' => 'قیمت نمایشی',
+			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا',
+			'swing' => 'برگشت سوینگ', 'swing_note' => 'سیگنال برگشت ساختار',
+			'entry' => 'تأیید ورود', 'entry_note' => 'فلش تأیید ورود',
+			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز',
+			'stop' => 'حد ضرر', 'trailing' => 'در حال دنبال‌کردن', 'locked' => 'محافظت‌شده',
+			'target' => 'حد سود', 'target_set' => 'هدف تنظیم‌شده',
+			'disclaimer' => 'این چارت صرفاً نمایشی و مبتنی بر داده‌های شبیه‌سازی‌شده است؛ قیمت، سیگنال یا معامله زنده را نمایش نمی‌دهد.',
+			'screen_reader' => 'نمایش نمونه از کندل‌ها، ناحیه عرضه و تقاضا، سیگنال برگشت سوینگ، فلش تأیید ورود و یک پوزیشن فرضی که حد ضرر آن دنبال و حد سود آن مشخص شده است.',
+		),
+		'en' => array(
+			'aria' => 'CFOREX Atlas animated illustrative chart with signals and position management',
+			'demo' => 'SIMULATED', 'price' => 'DEMO PRICE',
+			'supply' => 'SUPPLY ZONE', 'demand' => 'DEMAND ZONE',
+			'swing' => 'SWING REVERSAL', 'swing_note' => 'Reversal signal',
+			'entry' => 'ENTRY CONFIRMED', 'entry_note' => 'Confirmation arrow',
+			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN',
+			'stop' => 'STOP LOSS', 'trailing' => 'TRAILING', 'locked' => 'PROTECTED',
+			'target' => 'TAKE PROFIT', 'target_set' => 'TARGET SET',
+			'disclaimer' => 'Illustrative chart using simulated data only. It does not show live prices, live signals or executed trades.',
+			'screen_reader' => 'Illustration of moving candles, supply and demand zones, a swing-reversal signal, an entry-confirmation arrow and a hypothetical position with a trailing stop-loss and a take-profit target.',
+		),
+		'de' => array(
+			'aria' => 'Animiertes CFOREX Atlas Beispieldiagramm mit Signalen und Positionsmanagement',
+			'demo' => 'SIMULIERT', 'price' => 'DEMO-KURS',
+			'supply' => 'ANGEBOTSZONE', 'demand' => 'NACHFRAGEZONE',
+			'swing' => 'SWING-UMKEHR', 'swing_note' => 'Umkehrsignal',
+			'entry' => 'EINSTIEG BESTÄTIGT', 'entry_note' => 'Bestätigungs-Pfeil',
+			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN',
+			'stop' => 'STOP-LOSS', 'trailing' => 'NACHGEZOGEN', 'locked' => 'GESICHERT',
+			'target' => 'TAKE-PROFIT', 'target_set' => 'ZIEL GESETZT',
+			'disclaimer' => 'Nur eine beispielhafte Darstellung mit simulierten Daten. Keine Live-Kurse, Live-Signale oder ausgeführten Trades.',
+			'screen_reader' => 'Beispiel mit laufenden Kerzen, Angebots- und Nachfragezonen, Swing-Umkehrsignal, Einstiegsbestätigung und einer hypothetischen Position mit nachgezogenem Stop-Loss und Take-Profit-Ziel.',
+		),
+	);
+	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
+
+	ob_start();
+	?>
+	<div class="cf-chart-widget" data-cforex-chart-widget data-trailing-label="<?php echo esc_attr( $copy['trailing'] ); ?>" data-locked-label="<?php echo esc_attr( $copy['locked'] ); ?>" role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
+		<div class="cf-chart-topbar">
+			<div class="cf-chart-brand">
+				<span class="cf-chart-brand__name">CFOREX <b>ATLAS</b></span>
+				<span class="cf-chart-brand__platform">METATRADER 5</span>
+			</div>
+			<div class="cf-chart-market">
+				<strong>EURUSD</strong>
+				<span class="cf-chart-timeframe">M5</span>
+				<span class="cf-chart-demo"><?php echo esc_html( $copy['demo'] ); ?></span>
+			</div>
+			<div class="cf-chart-price">
+				<span><?php echo esc_html( $copy['price'] ); ?></span>
+				<strong data-cf-live-price>1.08420</strong>
+			</div>
+		</div>
+		<div class="cf-chart-stage">
+			<canvas data-cf-price-chart aria-hidden="true"></canvas>
+			<div class="cf-chart-stage__watermark" aria-hidden="true">CFOREX ATLAS</div>
+			<div class="cf-chart-legend" aria-hidden="true">
+				<span><i class="cf-chart-legend__supply"></i><?php echo esc_html( $copy['supply'] ); ?></span>
+				<span><i class="cf-chart-legend__demand"></i><?php echo esc_html( $copy['demand'] ); ?></span>
+			</div>
+		</div>
+		<div class="cf-chart-bottom">
+			<div class="cf-chart-signal-chain">
+				<div class="cf-chart-signal">
+					<span class="cf-chart-signal__icon cf-chart-signal__icon--swing" aria-hidden="true">↗</span>
+					<span class="cf-chart-signal__copy"><strong><?php echo esc_html( $copy['swing'] ); ?></strong><small><?php echo esc_html( $copy['swing_note'] ); ?></small></span>
+				</div>
+				<span class="cf-chart-signal-arrow" aria-hidden="true">→</span>
+				<div class="cf-chart-signal">
+					<span class="cf-chart-signal__icon cf-chart-signal__icon--entry" aria-hidden="true">↑</span>
+					<span class="cf-chart-signal__copy"><strong><?php echo esc_html( $copy['entry'] ); ?></strong><small><?php echo esc_html( $copy['entry_note'] ); ?></small></span>
+				</div>
+			</div>
+			<div class="cf-chart-position">
+				<div class="cf-chart-position__item cf-chart-position__item--primary">
+					<span><?php echo esc_html( $copy['position'] ); ?></span>
+					<strong><?php echo esc_html( $copy['buy'] ); ?></strong>
+				</div>
+				<div class="cf-chart-position__item">
+					<span><?php echo esc_html( $copy['stop'] ); ?></span>
+					<strong data-cf-sl-state><?php echo esc_html( $copy['trailing'] ); ?></strong>
+				</div>
+				<div class="cf-chart-position__item">
+					<span><?php echo esc_html( $copy['target'] ); ?></span>
+					<strong><?php echo esc_html( $copy['target_set'] ); ?></strong>
+				</div>
+			</div>
+		</div>
+		<p class="cf-chart-disclaimer"><?php echo esc_html( $copy['disclaimer'] ); ?></p>
+		<span class="screen-reader-text"><?php echo esc_html( $copy['screen_reader'] ); ?></span>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+add_shortcode( 'cforex_hero_chart', 'cforex_theme_hero_chart_shortcode' );
+
+
 
 /** Accessible mobile menu control with labels in the active public language. */
 function cforex_theme_mobile_menu_toggle() {
