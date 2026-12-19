@@ -560,26 +560,53 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 	/** One-time, page-safe migration for the CFOREX Atlas animated hero chart. */
 	public static function migrate_hero_chart() {
-		$version = '2.4.0';
+		$version = '2.4.1';
 		if ( get_option( 'cforex_core_hero_chart_version' ) === $version ) {
 			return;
 		}
-		$map = self::get_page_map();
-		if ( empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) {
+		if ( ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) {
 			return;
 		}
 
+		/*
+		 * Use the page map and the actual WordPress front-page setting. Some older
+		 * pages were mapped by slug but never received the private managed-page
+		 * marker, so that marker must not be a prerequisite for this signature-
+		 * based replacement.
+		 */
+		$page_ids = array();
+		$map      = self::get_page_map();
+		if ( is_array( $map ) ) {
+			foreach ( $map as $language_pages ) {
+				if ( is_array( $language_pages ) && ! empty( $language_pages['home'] ) ) {
+					$page_id = absint( $language_pages['home'] );
+					if ( $page_id ) {
+						$page_ids[ $page_id ] = $page_id;
+					}
+				}
+			}
+		}
+		$front_page_id = absint( get_option( 'page_on_front' ) );
+		if ( $front_page_id ) {
+			$page_ids[ $front_page_id ] = $front_page_id;
+		}
+		if ( empty( $page_ids ) ) {
+			return;
+		}
+
+		$checked  = 0;
 		$migrated = 0;
 		$failed   = false;
-		foreach ( $map as $language_pages ) {
-			if ( ! is_array( $language_pages ) || empty( $language_pages['home'] ) ) {
+		$pending  = array();
+
+		foreach ( array_values( $page_ids ) as $page_id ) {
+			$post = get_post( $page_id );
+			if ( ! $post instanceof WP_Post || 'page' !== $post->post_type ) {
+				$pending[] = $page_id;
 				continue;
 			}
-			$page_id = absint( $language_pages['home'] );
-			$post    = get_post( $page_id );
-			if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
-				continue;
-			}
+			$checked++;
+
 			if ( false !== strpos( $post->post_content, '[cforex_hero_chart]' ) ) {
 				update_post_meta( $page_id, '_cforex_core_hero_chart_version', $version );
 				continue;
@@ -591,6 +618,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				$blocks[ $index ] = self::replace_legacy_hero_visual_block( $block, $replaced );
 			}
 			if ( ! $replaced ) {
+				$pending[] = $page_id;
 				continue;
 			}
 
@@ -601,18 +629,51 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				),
 				true
 			);
-			if ( is_wp_error( $result ) ) {
-				$failed = true;
+			if ( is_wp_error( $result ) || ! $result ) {
+				$failed   = true;
+				$pending[] = $page_id;
 				continue;
 			}
+
+			$updated_post = get_post( $page_id );
+			if ( ! $updated_post instanceof WP_Post || false === strpos( $updated_post->post_content, '[cforex_hero_chart]' ) ) {
+				$failed   = true;
+				$pending[] = $page_id;
+				continue;
+			}
+
 			update_post_meta( $page_id, '_cforex_core_hero_chart_version', $version );
 			$migrated++;
 		}
 
-		if ( ! $failed ) {
+		$pending = array_values( array_unique( $pending ) );
+		if ( $checked > 0 && ! $failed && empty( $pending ) ) {
 			update_option( 'cforex_core_hero_chart_version', $version, false );
-			update_option( 'cforex_core_hero_chart_migration', array( 'updated_home_pages' => $migrated ), false );
+			update_option(
+				'cforex_core_hero_chart_migration',
+				array(
+					'updated_home_pages' => $migrated,
+					'checked_home_pages' => $checked,
+					'completed'          => true,
+				),
+				false
+			);
+			return;
 		}
+
+		// Keep the migration retryable; never mark it complete when a homepage
+		// still lacks the chart shortcode or could not be updated.
+		update_option(
+			'cforex_core_hero_chart_migration',
+			array(
+				'updated_home_pages' => $migrated,
+				'checked_home_pages' => $checked,
+				'pending_page_ids'   => $pending,
+				'completed'          => false,
+				'last_attempt'       => current_time( 'mysql', true ),
+			),
+			false
+		);
 	}
 
 	/** Migrate managed starter pages and the configured single digital bundle to the CFOREX Atlas identity. */
