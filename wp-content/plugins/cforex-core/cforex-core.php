@@ -373,7 +373,7 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 	foreach ( $plans as $index => $plan ) {
 		$price_html = '<span class="cf-plan-card__pending">' . esc_html( $pending_label ) . '</span>';
 		$button_html = '';
-		$card_class = 'cf-plan-card is-unconfigured';
+		$card_class = 'cf-plan-card is-coming-soon';
 
 		if ( $ready ) {
 			$price_id = $price_ids[ $index ];
