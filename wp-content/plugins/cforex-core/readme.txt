@@ -3,7 +3,7 @@ Contributors: cforex
 Tags: easy-digital-downloads, polylang, usdt, nowpayments, rtl
 Requires at least: 6.8
 Requires PHP: 8.0
-Stable tag: 2.4.6
+Stable tag: 2.4.8
 License: GPL-2.0-or-later
 
 CFOREX admin dashboard and verified USDT payment integration for the CFOREX MT5 bundle.
@@ -18,6 +18,7 @@ CFOREX admin dashboard and verified USDT payment integration for the CFOREX MT5 
 * NOWPayments hosted invoice creation and signed IPN verification using HMAC-SHA512.
 * Queued server-to-server status, order, amount, price-currency and network verification before completing an order.
 * Duplicate notification handling; non-finished payments never release protected downloads.
+* One-time repair migration restores numbered homepage cards damaged by the previous copy migration's malformed numeric replacement key.
 
 == Dependencies ==
 

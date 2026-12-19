@@ -63,7 +63,6 @@
       open: 3650.25,
       high: 3665.80,
       low: 3638.40,
-      close: 3657.75
     };
     const BAR_SECONDS = 300;
     const MAX_HISTORY = 240;
@@ -100,6 +99,7 @@
     let chartBounds = null;
     let bars = [];
     let liveBar = null;
+    let liveTrend = null;
     let atr = 2.8;
     let position = null;
     let pendingReversal = null;
@@ -161,49 +161,65 @@
     function buildHistory() {
       const result = [];
       const startTime = Math.floor(Date.UTC(2026, 11, 19, 7, 0, 0) / 1000);
-      let randomState = 16248;
+      let randomState = 2259;
       const random = () => {
         randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
         return randomState / 4294967296;
       };
 
-      // A damped stochastic process replaces the old multi-bar directional regime.
-      // There is no persistent up/down switch and no constant directional offset.
-      const anchorPrice = DEMO_RANGE.close;
+      // Build alternating impulse/pullback legs with variable duration and range.
+      // Unlike the previous anchored model, price is not pulled back into a tiny band.
       let previousClose = DEMO_RANGE.open;
-      let previousReturn = 0;
-      let volatilityFactor = 1;
+      let previousDirection = 0;
+      let legDirection = 1;
+      let legLength = 1;
+      let legBarsLeft = 0;
+      let legDrift = 0.4;
+      let legVolatility = 1;
 
       for (let index = 0; index < 190; index += 1) {
-        const open = previousClose + (random() - 0.5) * 0.14;
-        volatilityFactor = clamp(
-          volatilityFactor + (random() - 0.5) * 0.09 + (1 - volatilityFactor) * 0.05,
-          0.78,
-          1.30
-        );
+        if (legBarsLeft <= 0) {
+          legDirection = previousDirection === 0
+            ? (random() < 0.58 ? 1 : -1)
+            : (random() < 0.78 ? -previousDirection : previousDirection);
+          legLength = 11 + Math.floor(random() * 16);
+          legBarsLeft = legLength;
+          const legAmplitude = 5.0 + random() * 4.5;
+          legDrift = legAmplitude / legLength;
+          legVolatility = 0.72 + random() * 0.70;
+          previousDirection = legDirection;
+        }
 
-        // Sum-of-uniforms gives a bell-shaped shock; weak return memory prevents
-        // mechanical alternation while avoiding the positive-feedback trend run.
+        const open = previousClose + (random() - 0.5) * 0.18;
         const shock = (
           random() + random() + random() + random() + random() + random() - 3
-        ) * 2.15 * volatilityFactor;
-        const shortMemory = clamp(previousReturn * 0.06, -0.12, 0.12);
-        const meanReversion = clamp((anchorPrice - open) * 0.055, -0.70, 0.70);
+        ) * 1.1 * legVolatility;
+        const impulse = legDirection * legDrift * (0.70 + random() * 0.60);
+        const pullback = random() < 0.22
+          ? -legDirection * (0.65 + random() * 1.10)
+          : 0;
         let close = clamp(
-          open + meanReversion + shortMemory + shock,
-          DEMO_RANGE.low + 0.65,
-          DEMO_RANGE.high - 0.65
+          open + impulse + shock + pullback,
+          DEMO_RANGE.low + 0.8,
+          DEMO_RANGE.high - 0.8
         );
 
-        // The deterministic endpoint matches the displayed quote without a ramp.
-        if (index === 189) close = DEMO_RANGE.close;
+        // Turn the next leg when a structural edge is reached; never pin price to
+        // the centre quote or force the final candle to a predetermined value.
+        if (close >= DEMO_RANGE.high - 1.2 && legDirection > 0) {
+          close = DEMO_RANGE.high - 1.2;
+          legBarsLeft = 1;
+        } else if (close <= DEMO_RANGE.low + 1.2 && legDirection < 0) {
+          close = DEMO_RANGE.low + 1.2;
+          legBarsLeft = 1;
+        }
 
         const bar = makeClosedBar(
           index, open, close, startTime + index * BAR_SECONDS, random
         );
         result.push(bar);
-        previousReturn = close - open;
         previousClose = close;
+        legBarsLeft -= 1;
       }
 
       return result;
@@ -221,25 +237,44 @@
       };
     }
 
+    function createLiveTrend() {
+      const recent = bars[Math.max(0, bars.length - 12)];
+      const latest = bars[bars.length - 1];
+      const momentum = recent && latest ? latest.close - recent.close : 0;
+      const momentumDirection = Math.abs(momentum) > 0.25 ? Math.sign(momentum) : (nextRandom() < 0.5 ? 1 : -1);
+      const previousDirection = liveTrend ? liveTrend.direction : momentumDirection;
+      const direction = liveTrend
+        ? (nextRandom() < 0.78 ? -previousDirection : previousDirection)
+        : (nextRandom() < 0.58 ? previousDirection : -previousDirection);
+
+      return {
+        direction,
+        barsRemaining: 6 + Math.floor(nextRandom() * 7),
+        step: 0.08 + nextRandom() * 0.03,
+        volatility: 0.8 + nextRandom() * 0.30
+      };
+    }
+
     function updateLiveBar(elapsed) {
       if (!liveBar || elapsed <= 0) return;
+      if (!liveTrend) liveTrend = createLiveTrend();
+
       const timeScale = Math.sqrt(Math.min(45, elapsed) / 16.67);
       const noise = nextRandom() + nextRandom() + nextRandom() + nextRandom() - 2;
-      const localAnchor = DEMO_RANGE.close;
-      const restoringForce = clamp(
-        (localAnchor - liveBar.close) * 0.012,
-        -0.07,
-        0.07
-      );
-      // No previous-candle momentum is fed back into the live price. A bounded
-      // Ornstein-Uhlenbeck-style pull keeps the forming candle from running away.
+      const directionalMove = liveTrend.direction * liveTrend.step;
+      const randomMove = noise * 0.14 * liveTrend.volatility;
+      const pullback = nextRandom() < 0.018
+        ? -liveTrend.direction * (0.18 + nextRandom() * 0.26)
+        : 0;
       const nextClose = liveBar.close +
-        noise * 0.18 * timeScale + restoringForce * timeScale;
+        (directionalMove + randomMove + pullback) * timeScale;
+      const lowerLimit = Math.max(DEMO_RANGE.low + 0.65, liveBar.open - 2.65);
+      const upperLimit = Math.min(DEMO_RANGE.high - 0.65, liveBar.open + 2.65);
 
-      liveBar.close = clamp(nextClose, liveBar.open - 1.65, liveBar.open + 1.65);
-      const wickNoise = nextRandom() * 0.025;
-      liveBar.high = Math.max(liveBar.high, liveBar.close + wickNoise);
-      liveBar.low = Math.min(liveBar.low, liveBar.close - wickNoise);
+      liveBar.close = clamp(nextClose, lowerLimit, upperLimit);
+      const wickNoise = nextRandom() * 0.045;
+      liveBar.high = Math.min(DEMO_RANGE.high, Math.max(liveBar.high, liveBar.close + wickNoise));
+      liveBar.low = Math.max(DEMO_RANGE.low, Math.min(liveBar.low, liveBar.close - wickNoise));
     }
 
     function calculateAtr(source, period) {
@@ -1080,6 +1115,12 @@
         advancePosition(completedBar);
         bars.push(completedBar);
         if (bars.length > MAX_HISTORY) bars.shift();
+        if (liveTrend) liveTrend.barsRemaining -= 1;
+        const reachedUpperEdge = completedBar.close >= DEMO_RANGE.high - 1.7 && liveTrend && liveTrend.direction > 0;
+        const reachedLowerEdge = completedBar.close <= DEMO_RANGE.low + 1.7 && liveTrend && liveTrend.direction < 0;
+        if (!liveTrend || liveTrend.barsRemaining <= 0 || reachedUpperEdge || reachedLowerEdge) {
+          liveTrend = createLiveTrend();
+        }
         liveBar = createLiveBar(bars[bars.length - 1]);
         refreshStructure();
       }
@@ -1295,6 +1336,7 @@
     }
 
     bars = buildHistory();
+    liveTrend = createLiveTrend();
     liveBar = createLiveBar(bars[bars.length - 1]);
     refreshStructure();
     resize();

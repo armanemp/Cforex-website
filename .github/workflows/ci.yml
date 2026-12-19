@@ -60,6 +60,10 @@ jobs:
           grep -q 'migrate_atlas_suite_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'migrate_atlas_independent_plans_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'migrate_atlas_independent_plans_copy' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'migrate_atlas_repair_numbered_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'migrate_atlas_repair_numbered_copy' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "\$version = '2.4.8'" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          ! grep -Eq "^[[:space:]]*'The package includes three indicators" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/includes/class-admin.php
@@ -67,8 +71,8 @@ jobs:
           grep -q "'۱ ساله'" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'نامحدود'" wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cf-plan-card__duration' wp-content/themes/cforex/assets/css/site.css
-          grep -q 'volatilityFactor' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'restoringForce = clamp' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const legAmplitude = 5.0 + random() * 4.5' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'function createLiveTrend' wp-content/themes/cforex/assets/js/site.js
           grep -q "'2.4.6'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "price_id=" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "cf-plan-grid" wp-content/themes/cforex/assets/css/site.css
@@ -85,8 +89,8 @@ jobs:
           grep -q 'data-cf-price-chart' wp-content/themes/cforex/functions.php
           grep -q 'data-cforex-chart-widget' wp-content/themes/cforex/functions.php
           grep -q 'requestAnimationFrame' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'const localAnchor = DEMO_RANGE.close' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'restoringForce = clamp' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'step: 0.08 + nextRandom() * 0.03' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const directionalMove = liveTrend.direction * liveTrend.step' wp-content/themes/cforex/assets/js/site.js
           grep -q 'prefers-reduced-motion' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findMajorSwings' wp-content/themes/cforex/assets/js/site.js
           grep -q 'PIVOT_STRENGTH = 2' wp-content/themes/cforex/assets/js/site.js
@@ -101,7 +105,7 @@ jobs:
           grep -Fq 'targetSwing = counterTrendTarget' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const brokeLocalSupport = bar.close < previousBar.low' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const brokeLocalResistance = bar.close > previousBar.high' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'const shortMemory = clamp(previousReturn * 0.06, -0.12, 0.12)' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const impulse = legDirection * legDrift * (0.70 + random() * 0.60)' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawSignalMarker' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findConfirmedReversalSignals' wp-content/themes/cforex/assets/js/site.js
@@ -129,15 +133,15 @@ jobs:
           grep -q 'targetY >= plotTop && targetY <= plotBottom' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'trendBias' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'recentTrend' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'const meanReversion = clamp((anchorPrice - open) * 0.055, -0.70, 0.70)' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'let randomState = 2259' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const shock = (' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'const anchorPrice = DEMO_RANGE.close' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'anchorPrice\|localAnchor\|restoringForce\|shortMemory\|volatilityFactor' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SCROLL_SPEED = 0.0075' wp-content/themes/cforex/assets/js/site.js
           grep -q 'step = clamp(plotWidth / 35, 9, 17)' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const scaleEase = elapsed > 0' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'regimeDirection\|regimeBarsRemaining\|directionalDrift' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const DEMO_RANGE' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'const open = previousClose + (random() - 0.5) * 0.14' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const open = previousClose + (random() - 0.5) * 0.18' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'interpolatePath' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'randomAt' wp-content/themes/cforex/assets/js/site.js
           grep -q 'Math.max(1, Math.abs(closeY - openY))' wp-content/themes/cforex/assets/js/site.js
@@ -163,10 +167,10 @@ jobs:
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.6.6' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.6.7' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.4.6' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.4.8' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php

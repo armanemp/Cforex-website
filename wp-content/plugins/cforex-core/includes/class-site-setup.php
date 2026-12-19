@@ -1211,7 +1211,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 		$replacements = array(
 			'بسته شامل سه اندیکاتور Market Signals، Smart Zones و Candle Timer به‌همراه اکسپرت Position Manager M1 و راهنمای نصب است. اکسپرت برای مدیریت پوزیشن‌های موجود است و معامله جدید باز نمی‌کند.' => 'بسته شامل سه اندیکاتور مستقل Market Signals، Smart Zones و Candle Timer و یک اکسپرت مستقل Position Manager M1 است؛ هیچ‌کدام برای محاسبات یا اجرا به ابزار دیگر وابسته نیستند. تایمر فقط در Market Signals و Position Manager قرار دارد: بسته یک‌ماهه ۳۰ روز و بسته یک‌ساله ۳۶۵ روز از اولین اجرای همان ابزار؛ بسته نامحدود بدون انقضا است. Smart Zones و Candle Timer در هر سه بسته بدون انقضا هستند. اکسپرت فقط پوزیشن‌های موجود را مدیریت می‌کند و معامله جدید باز نمی‌کند.',
-			'The package includes three indicators—Market Signals, Smart Zones and Candle Timer—plus the Position Manager M1 EA and setup documentation. The EA manages existing positions; it does not open trades autonomously.',
 			'محصولات CFOREX نرم‌افزارهای دیجیتال برای MetaTrader 5 هستند. دامنه مجوز، تعداد حساب‌ها یا دستگاه‌های مجاز، محدودیت‌های انتقال و شرایط به‌روزرسانی باید در مجوز محصول نهایی مشخص شوند.' => 'CFOREX Atlas شامل سه اندیکاتور مستقل و یک اکسپرت مستقل برای MetaTrader 5 است. بسته یک‌ماهه ۳۰ روز و بسته یک‌ساله ۳۶۵ روز از اولین اجرای جداگانه هر یک از دو ابزار Market Signals و Position Manager اعتبار دارد. بسته نامحدود برای هر چهار ابزار تاریخ انقضا ندارد؛ Smart Zones و Candle Timer نیز در همه پلن‌ها بدون انقضا هستند. فعال‌سازی این دو ابزار زمان‌دار به Login و Server حساب MT5 متصل و محلی است و به ارتباط دائمی با سرور CFOREX نیاز ندارد. این سازوکار آفلاین DRM غیرقابل‌دستکاری را تضمین نمی‌کند. شرایط نهایی مجوز باید پیش از انتشار حقوقی بازبینی شود.',
 			'CFOREX products are digital software tools for MetaTrader 5. The final licence must specify its scope, permitted accounts or devices, transfer restrictions and update terms.' => 'CFOREX Atlas contains three standalone indicators and one standalone Expert Advisor for MetaTrader 5. The monthly plan lasts 30 days and the annual plan 365 days from the separate first launch of each of the two timed tools, Market Signals and Position Manager. The lifetime plan has no expiry for any of the four tools; Smart Zones and Candle Timer are unmetered in every plan. Activation for the two timed tools is local and bound to the MT5 account login and broker server; it does not require a continuous CFOREX server connection. This offline mechanism is not tamper-proof DRM. The final licence terms must be legally reviewed before publication.',
 			'CFOREX-Produkte sind digitale Softwarewerkzeuge für MetaTrader 5. Die endgültige Lizenz muss Umfang, zulässige Konten oder Geräte, Übertragungsbeschränkungen und Aktualisierungsbedingungen festlegen.' => 'CFOREX Atlas umfasst drei eigenständige Indikatoren und einen eigenständigen Expert Advisor für MetaTrader 5. Das Monats-Paket gilt 30 Tage und das Jahres-Paket 365 Tage ab dem separaten ersten Start jedes der beiden zeitbegrenzten Tools Market Signals und Position Manager. Das Lifetime-Paket hat für alle vier Tools kein Ablaufdatum; Smart Zones und Candle Timer laufen in keinem Tarif ab. Die Aktivierung der beiden zeitbegrenzten Tools ist lokal und an MT5-Konto-Login sowie Broker-Server gebunden; eine dauerhafte Verbindung zu einem CFOREX-Server ist nicht erforderlich. Dieser Offline-Mechanismus ist kein manipulationssicheres DRM. Die endgültigen Lizenzbedingungen müssen vor Veröffentlichung rechtlich geprüft werden.',
@@ -1237,6 +1236,56 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 		update_option( 'cforex_core_atlas_independent_plans_copy_migration', array( 'updated_pages' => $updated ), false );
 		update_option( 'cforex_core_atlas_independent_plans_copy_version', $version, false );
+	}
+
+	/** Reverse the accidental zero-to-English replacement from the old copy migration. */
+	public static function migrate_atlas_repair_numbered_copy() {
+		$version = '2.4.8';
+		if ( get_option( 'cforex_core_atlas_repair_numbered_copy_version' ) === $version ) {
+			return;
+		}
+		$map = self::get_page_map();
+		if ( ! is_array( $map ) || empty( $map ) ) {
+			return;
+		}
+
+		$dash = '(?:—|–|-|&mdash;|&#0*8212;|&#x0*2014;)';
+		$pattern = '/(?:The\\s+package\\s+)?includes\\s+three\\s+indicators' . $dash .
+			'\\s*Market Signals,\\s*Smart Zones\\s+and\\s+Candle Timer' . $dash .
+			'\\s*plus\\s+the\\s+Position Manager M1 EA\\s+and\\s+setup documentation\\.' .
+			'\\s*The EA manages existing positions;\\s*it does not open trades autonomously\\./iu';
+
+		$updated = 0;
+		$needs_retry = false;
+		foreach ( $map as $language_pages ) {
+			if ( ! is_array( $language_pages ) ) {
+				continue;
+			}
+			foreach ( array( 'home', 'product', 'shop', 'terms' ) as $key ) {
+				if ( empty( $language_pages[ $key ] ) ) {
+					continue;
+				}
+				$page_id = absint( $language_pages[ $key ] );
+				$post = get_post( $page_id );
+				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
+					continue;
+				}
+
+				$content = preg_replace( $pattern, '0', $post->post_content );
+				if ( is_string( $content ) && $content !== $post->post_content ) {
+					$result = wp_update_post( array( 'ID' => $page_id, 'post_content' => $content ), true );
+					if ( is_wp_error( $result ) ) {
+						$needs_retry = true;
+					} else {
+						$updated++;
+					}
+				}
+			}
+		}
+		if ( ! $needs_retry ) {
+			update_option( 'cforex_core_atlas_repair_numbered_copy_migration', array( 'updated_pages' => $updated ), false );
+			update_option( 'cforex_core_atlas_repair_numbered_copy_version', $version, false );
+		}
 	}
 
 	/** Expose page map for dashboard links. */
