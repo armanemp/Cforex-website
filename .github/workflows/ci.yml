@@ -220,5 +220,7 @@ jobs:
           ! grep -q 'class="cf-payment-section"' wp-content/plugins/cforex-core/includes/class-site-setup.php
           ! grep -q "payment_eye" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -Fq "cforex_product_catalog]" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q "cf-page-shell:has(.cf-product-buy-panel)" wp-content/themes/cforex/assets/css/site.css
+          grep -q 'cf-plan-grid' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Multi-option purchase mode' wp-content/plugins/cforex-core/includes/class-admin.php
           echo "CFOREX architecture checks passed"

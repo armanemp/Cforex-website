@@ -252,19 +252,23 @@ function cforex_core_get_success_url() {
 	return $page_id ? get_permalink( $page_id ) : edd_get_success_page_uri();
 }
 
-/** Public helper used by a core Button block or the purchase-panel shortcode. */
+/** Resolve the product page so every purchase path requires an explicit plan choice. */
 function cforex_core_get_bundle_url() {
-	$download_id = cforex_core_get_localized_download_id();
-	if ( ! function_exists( 'edd_get_checkout_uri' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
-		return home_url( '/product/' );
+	$page_map = get_option( 'cforex_core_page_map', array() );
+	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : '';
+	$default_language = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : 'fa';
+	$product_page_id = 0;
+
+	if ( is_array( $page_map ) ) {
+		if ( $language && ! empty( $page_map[ $language ]['product'] ) ) {
+			$product_page_id = absint( $page_map[ $language ]['product'] );
+		}
+		if ( ! $product_page_id && $default_language && ! empty( $page_map[ $default_language ]['product'] ) ) {
+			$product_page_id = absint( $page_map[ $default_language ]['product'] );
+		}
 	}
-	return add_query_arg(
-		array(
-			'edd_action'  => 'add_to_cart',
-			'download_id' => $download_id,
-		),
-		cforex_core_get_checkout_url()
-	);
+
+	return $product_page_id ? get_permalink( $product_page_id ) : home_url( '/product/' );
 }
 
 /** Return the real EDD price; never display a fabricated placeholder. */
