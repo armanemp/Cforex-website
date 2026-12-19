@@ -62,12 +62,11 @@
     const sessionOutput = root.querySelector('[data-cf-session]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    // Verified XAU/USD daily reference for 18 Dec 2026: USD per troy ounce.
-    // The 5-minute sequence below is generated sample data constrained to these session levels.
-    const SESSION_OHLC = {
-      open: 3691.08,
-      high: 3712.43,
-      low: 3628.07,
+    // Seeded illustrative XAU/USD range only; this is not broker or historical market data.
+    const DEMO_RANGE = {
+      open: 3650.25,
+      high: 3665.80,
+      low: 3638.40,
       close: 3657.75
     };
     const BAR_SECONDS = 300;
@@ -116,10 +115,6 @@
       return Math.max(minimum, Math.min(maximum, value));
     }
 
-    function randomAt(index, salt) {
-      const raw = Math.sin(index * 127.1 + salt * 311.7) * 43758.5453123;
-      return raw - Math.floor(raw);
-    }
 
     function nextRandom() {
       randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
@@ -143,82 +138,73 @@
         ' ' + String(date.getUTCFullYear()).slice(-2) + ' · UTC';
     }
 
-    function interpolatePath(index, anchors) {
-      for (let i = 1; i < anchors.length; i += 1) {
-        if (index > anchors[i].index) continue;
-        const left = anchors[i - 1];
-        const right = anchors[i];
-        const ratio = (index - left.index) / (right.index - left.index);
-        return left.price + (right.price - left.price) * ratio;
-      }
-      return anchors[anchors.length - 1].price;
-    }
 
-    function makeClosedBar(index, open, close, time) {
+    function makeClosedBar(index, open, close, time, random) {
       const bodyHigh = Math.max(open, close);
       const bodyLow = Math.min(open, close);
-      let upperWick = 0.18 + randomAt(index, 2) * 1.25;
-      let lowerWick = 0.18 + randomAt(index, 3) * 1.35;
-      // Shape a few confirmed rejection candles in the illustrative feed.
-      if (index === 151) lowerWick = Math.max(lowerWick, 1.9);
-      if (index === 166) upperWick = Math.min(upperWick, 0.55);
-      if (index === 178) lowerWick = Math.max(lowerWick, 1.8);
-      let high = Math.min(SESSION_OHLC.high, bodyHigh + upperWick);
-      let low = Math.max(SESSION_OHLC.low, bodyLow - lowerWick);
+      const body = Math.abs(close - open);
+      const upperWick = 0.24 + random() * 1.35 + body * 0.22;
+      const lowerWick = 0.24 + random() * 1.35 + body * 0.22;
+      const high = Math.min(DEMO_RANGE.high, bodyHigh + upperWick);
+      const low = Math.max(DEMO_RANGE.low, bodyLow - lowerWick);
 
-      if (index === 40) high = SESSION_OHLC.high;
-      if (index === 151) low = SESSION_OHLC.low;
-      high = Math.max(high, bodyHigh);
-      low = Math.min(low, bodyLow);
-
-      return { index, time, open, high, low, close };
+      return {
+        index,
+        time,
+        open,
+        high: Math.max(high, bodyHigh),
+        low: Math.min(low, bodyLow),
+        close
+      };
     }
 
     function buildHistory() {
       const result = [];
       const startTime = Math.floor(Date.UTC(2026, 11, 18, 7, 0, 0) / 1000);
-      const anchors = [
-        { index: 0, price: SESSION_OHLC.open },
-        { index: 14, price: 3701.00 },
-        { index: 28, price: 3685.00 },
-        { index: 40, price: SESSION_OHLC.high - 1.15 },
-        { index: 60, price: 3692.00 },
-        { index: 78, price: 3708.00 },
-        { index: 98, price: 3670.00 },
-        { index: 116, price: 3695.00 },
-        { index: 126, price: 3650.20 },
-        { index: 140, price: 3672.00 },
-        { index: 151, price: SESSION_OHLC.low + 1.95 },
-        { index: 155, price: 3639.00 },
-        { index: 156, price: 3642.00 },
-        { index: 165, price: 3672.00 },
-        { index: 166, price: 3668.00 },
-        { index: 177, price: 3630.20 },
-        { index: 178, price: 3631.50 },
-        { index: 189, price: SESSION_OHLC.close }
-      ];
-      let previousClose = SESSION_OHLC.open;
+      let randomState = 488;
+      const random = () => {
+        randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+        return randomState / 4294967296;
+      };
+
+      let previousClose = DEMO_RANGE.open;
+      let regimeDirection = 1;
+      let regimeBarsRemaining = 0;
 
       for (let index = 0; index < 190; index += 1) {
-        const pathPrice = interpolatePath(index, anchors);
-        const texture = Math.sin(index * 0.71) * 0.82 +
-          Math.sin(index * 0.21 + 1.1) * 0.55 +
-          (randomAt(index, 11) - 0.5) * 1.65;
-        let close = clamp(pathPrice + texture, SESSION_OHLC.low + 0.55, SESSION_OHLC.high - 0.55);
+        if (regimeBarsRemaining <= 0) {
+          regimeDirection = random() < 0.5 ? -1 : 1;
+          regimeBarsRemaining = 3 + Math.floor(random() * 5);
+        }
+        regimeBarsRemaining -= 1;
 
-        if (index === 40) close = SESSION_OHLC.high - 1.15;
-        if (index === 151) close = SESSION_OHLC.low + 1.95;
-        if (index === 155) close = 3639.00;
-        if (index === 156) close = 3642.00;
-        if (index === 165) close = 3672.00;
-        if (index === 166) close = 3668.00;
-        if (index === 177) close = 3630.20;
-        if (index === 178) close = 3631.50;
-        if (index === 189) close = SESSION_OHLC.close;
+        // Small inter-bar opening gaps and independent candle noise avoid Heikin-Ashi-like smoothing.
+        const open = previousClose + (random() - 0.5) * 0.16;
+        const bodyNoise = (
+          random() + random() + random() + random() - 2
+        ) * 2.7;
+        const meanReversion = (3654.5 - open) * 0.045;
+        const regimeMove = regimeDirection * 0.35;
+        let close = clamp(
+          open + meanReversion + regimeMove + bodyNoise,
+          DEMO_RANGE.low + 0.65,
+          DEMO_RANGE.high - 0.65
+        );
 
-        // Every M5 candle opens exactly where the previous candle closed: no random price gaps.
-        const open = previousClose;
-        const bar = makeClosedBar(index, open, close, startTime + index * BAR_SECONDS);
+        // Ease the last few sample bars toward the displayed reference close.
+        if (index > 181) {
+          const weight = (index - 181) / 8;
+          close = clamp(
+            close + (DEMO_RANGE.close - close) * weight * 0.22,
+            DEMO_RANGE.low + 0.65,
+            DEMO_RANGE.high - 0.65
+          );
+        }
+        if (index === 189) close = DEMO_RANGE.close;
+
+        const bar = makeClosedBar(
+          index, open, close, startTime + index * BAR_SECONDS, random
+        );
         result.push(bar);
         previousClose = close;
       }
@@ -242,15 +228,10 @@
       if (!liveBar || elapsed <= 0) return;
       const timeScale = Math.sqrt(Math.min(45, elapsed) / 16.67);
       const noise = (nextRandom() - 0.5) * 2;
-      const trendStart = Math.max(0, bars.length - 6);
-      const recentTrend = bars.length > 1
-        ? (bars[bars.length - 1].close - bars[trendStart].close) / Math.max(1, bars.length - 1 - trendStart)
-        : 0;
-      const trendBias = clamp(recentTrend * 0.025, -0.035, 0.035);
-      const gentleReversion = (liveBar.open - liveBar.close) * 0.006;
-      const nextClose = liveBar.close + noise * 0.12 * timeScale + trendBias * timeScale + gentleReversion;
+      const meanReversion = (liveBar.open - liveBar.close) * 0.035;
+      const nextClose = liveBar.close + noise * 0.14 * timeScale + meanReversion;
 
-      liveBar.close = clamp(nextClose, liveBar.open - 3.2, liveBar.open + 3.2);
+      liveBar.close = clamp(nextClose, liveBar.open - 2.2, liveBar.open + 2.2);
       liveBar.high = Math.max(liveBar.high, liveBar.close);
       liveBar.low = Math.min(liveBar.low, liveBar.close);
     }
@@ -764,15 +745,18 @@
       source.forEach((bar) => {
         const x = xFor(bar.index);
         if (x < plotLeft - step || x > plotRight + step) return;
-        const bullish = bar.close >= bar.open;
-        const color = bullish ? UP : DOWN;
-        const wickColor = bullish ? 'rgba(68,190,174,.96)' : 'rgba(239,83,80,.96)';
+        const bullish = bar.close > bar.open;
+        const bearish = bar.close < bar.open;
+        const color = bullish ? UP : (bearish ? DOWN : '#8998a8');
+        const wickColor = bullish
+          ? 'rgba(68,190,174,.96)'
+          : (bearish ? 'rgba(239,83,80,.96)' : 'rgba(137,152,168,.96)');
         const highY = yFor(bar.high);
         const lowY = yFor(bar.low);
         const openY = yFor(bar.open);
         const closeY = yFor(bar.close);
         const bodyTop = Math.min(openY, closeY);
-        const bodyHeight = Math.max(2.2, Math.abs(closeY - openY));
+        const bodyHeight = Math.max(1, Math.abs(closeY - openY));
 
         ctx.strokeStyle = wickColor;
         ctx.lineWidth = 1.15;
