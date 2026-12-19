@@ -78,6 +78,26 @@
           "slug": "persian",
           "fontFamily": "\"Vazirmatn\", Tahoma, \"Segoe UI\", sans-serif",
           "name": "Vazirmatn Persian"
+        },
+        {
+          "slug": "arabic",
+          "fontFamily": "\"Noto Sans Arabic\", \"Vazirmatn\", Tahoma, sans-serif",
+          "name": "Noto Sans Arabic"
+        },
+        {
+          "slug": "devanagari",
+          "fontFamily": "\"Noto Sans Devanagari\", Inter, sans-serif",
+          "name": "Noto Sans Devanagari"
+        },
+        {
+          "slug": "chinese",
+          "fontFamily": "\"Noto Sans SC\", Inter, sans-serif",
+          "name": "Noto Sans Simplified Chinese"
+        },
+        {
+          "slug": "japanese",
+          "fontFamily": "\"Noto Sans JP\", Inter, sans-serif",
+          "name": "Noto Sans Japanese"
         }
       ],
       "fontSizes": [
@@ -89,22 +109,22 @@
         {
           "slug": "medium",
           "size": "1rem",
-          "name": "Medium"
+          "name": "Body"
         },
         {
           "slug": "large",
-          "size": "1.25rem",
+          "size": "1.125rem",
           "name": "Large"
         },
         {
           "slug": "x-large",
-          "size": "clamp(2rem, 4vw, 3.5rem)",
-          "name": "X-Large"
+          "size": "clamp(1.75rem, 3.5vw, 2.75rem)",
+          "name": "Heading"
         },
         {
           "slug": "xx-large",
-          "size": "clamp(2.6rem, 6vw, 5.4rem)",
-          "name": "XX-Large"
+          "size": "clamp(2.35rem, 5.5vw, 4.8rem)",
+          "name": "Display"
         }
       ]
     },
