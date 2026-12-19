@@ -22,6 +22,7 @@ class CFOREX_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
 		add_action( 'admin_post_cforex_save_payments', array( $this, 'save_payments' ) );
+		add_action( 'admin_post_cforex_create_bundle_product', array( $this, 'create_bundle_product' ) );
 		add_action( 'admin_post_cforex_create_pages', array( $this, 'create_pages' ) );
 		add_action( 'admin_post_cforex_setup_recommended_languages', array( $this, 'setup_recommended_languages' ) );
 	}
@@ -119,12 +120,63 @@ class CFOREX_Admin {
 		$settings['business_name']       = isset( $_POST['business_name'] ) ? sanitize_text_field( wp_unslash( $_POST['business_name'] ) ) : '';
 		$settings['legal_name']          = isset( $_POST['legal_name'] ) ? sanitize_text_field( wp_unslash( $_POST['legal_name'] ) ) : '';
 		$settings['support_email']       = isset( $_POST['support_email'] ) ? sanitize_email( wp_unslash( $_POST['support_email'] ) ) : '';
+		$youtube_url = isset( $_POST['youtube_url'] ) ? esc_url_raw( wp_unslash( $_POST['youtube_url'] ) ) : '';
+		$youtube_host = strtolower( (string) wp_parse_url( $youtube_url, PHP_URL_HOST ) );
+		$settings['youtube_url'] = in_array( $youtube_host, array( 'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be' ), true ) ? $youtube_url : 'https://www.youtube.com/results?search_query=CFOREX+Atlas';
 		$settings['registered_address']  = isset( $_POST['registered_address'] ) ? sanitize_textarea_field( wp_unslash( $_POST['registered_address'] ) ) : '';
 		$settings['business_country']    = isset( $_POST['business_country'] ) ? sanitize_text_field( wp_unslash( $_POST['business_country'] ) ) : '';
 		$settings['registration_number'] = isset( $_POST['registration_number'] ) ? sanitize_text_field( wp_unslash( $_POST['registration_number'] ) ) : '';
 		$settings['vat_number']          = isset( $_POST['vat_number'] ) ? sanitize_text_field( wp_unslash( $_POST['vat_number'] ) ) : '';
 		update_option( 'cforex_core_settings', $settings, false );
 		$this->redirect( 'business', 'business-saved' );
+	}
+
+	/** Create the single EDD product and its three named, zero-priced placeholders. */
+	public function create_bundle_product() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
+		}
+		check_admin_referer( 'cforex_create_bundle_product' );
+		if ( ! function_exists( 'edd_get_currency' ) || ! post_type_exists( 'download' ) ) {
+			$this->redirect( 'payments', 'edd-missing' );
+		}
+		$settings = cforex_core_get_settings();
+		$existing_id = absint( $settings['download_id'] );
+		if ( $existing_id && 'download' === get_post_type( $existing_id ) ) {
+			$this->redirect( 'payments', 'bundle-exists' );
+		}
+		$download_id = wp_insert_post(
+			array(
+				'post_type' => 'download',
+				'post_status' => 'publish',
+				'post_title' => 'CFOREX Atlas',
+				'post_name' => 'cforex-atlas-mt5-suite',
+				'post_excerpt' => 'The complete CFOREX Atlas toolkit for MetaTrader 5.',
+				'post_content' => 'CFOREX Atlas combines four specialist tools for MetaTrader 5: Market Signals, Smart Zones, Candle Timer and Position Manager M1.',
+			),
+			true
+		);
+		if ( is_wp_error( $download_id ) || ! $download_id ) {
+			$this->redirect( 'payments', 'bundle-create-failed' );
+		}
+		$variable_prices = array(
+			0 => array( 'name' => '1 month', 'amount' => '0.00', 'index' => 0 ),
+			1 => array( 'name' => '1 year', 'amount' => '0.00', 'index' => 1 ),
+			2 => array( 'name' => 'Lifetime', 'amount' => '0.00', 'index' => 2 ),
+		);
+		update_post_meta( $download_id, '_variable_pricing', '1' );
+		update_post_meta( $download_id, '_edd_price_options_mode', '1' );
+		update_post_meta( $download_id, 'edd_variable_prices', $variable_prices );
+		update_post_meta( $download_id, 'edd_download_files', array() );
+		update_post_meta( $download_id, '_edd_hide_purchase_link', '1' );
+		if ( function_exists( 'pll_set_post_language' ) && function_exists( 'pll_default_language' ) ) {
+			$language = pll_default_language( 'slug' );
+			if ( $language ) pll_set_post_language( absint( $download_id ), $language );
+		}
+		$settings['download_id'] = absint( $download_id );
+		$settings['payment_enabled'] = 0;
+		update_option( 'cforex_core_settings', $settings, false );
+		$this->redirect( 'payments', 'bundle-created' );
 	}
 
 	public function save_payments() {
@@ -162,6 +214,10 @@ class CFOREX_Admin {
 		$notice = sanitize_key( wp_unslash( $_GET['cforex_notice'] ) );
 		$messages = array(
 			'pages-created'             => 'ساختار صفحه‌ها بررسی شد. صفحه‌های موجود حفظ شدند و فقط موارد جدید ایجاد شدند.',
+			'bundle-created'            => 'محصول CFOREX Atlas و سه گزینه قیمت اولیه در EDD ساخته شد. مبلغ‌ها و فایل‌های ZIP را در محصول تکمیل کن.',
+			'bundle-exists'             => 'محصول CFOREX Atlas از قبل ثبت شده است؛ از لینک ویرایش محصول استفاده کن.',
+			'bundle-create-failed'      => 'ساخت محصول در EDD ناموفق بود. دسترسی‌ها و گزارش خطای وردپرس را بررسی کن.',
+			'edd-missing'               => 'ابتدا Easy Digital Downloads را نصب و فعال کن.',
 			'business-saved'            => 'اطلاعات کسب‌وکار ذخیره شد.',
 			'payments-saved'            => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
 			'payment-blocked'           => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
@@ -174,7 +230,7 @@ class CFOREX_Admin {
 			return;
 		}
 
-		$notice_type = in_array( $notice, array( 'payment-blocked', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing' ), true ) ? 'warning' : 'success';
+		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing' ), true ) ? 'warning' : 'success';
 		if ( 'languages-created' === $notice ) {
 			$stats = get_transient( 'cforex_languages_setup_stats' );
 			if ( is_array( $stats ) ) {
@@ -416,6 +472,7 @@ class CFOREX_Admin {
 					<div class="cforex-field"><label for="cf-business-name">نام تجاری</label><input id="cf-business-name" name="business_name" type="text" value="<?php echo esc_attr( $settings['business_name'] ); ?>" placeholder="CFOREX"></div>
 					<div class="cforex-field"><label for="cf-legal-name">نام حقوقی فروشنده / صاحب کسب‌وکار</label><input id="cf-legal-name" name="legal_name" type="text" value="<?php echo esc_attr( $settings['legal_name'] ); ?>" placeholder="نام واقعی شخص یا شرکت"></div>
 					<div class="cforex-field"><label for="cf-support-email">ایمیل رسمی پشتیبانی</label><input id="cf-support-email" name="support_email" type="email" value="<?php echo esc_attr( $settings['support_email'] ); ?>" placeholder="support@example.com" autocomplete="email"></div>
+					<div class="cforex-field"><label for="cf-youtube-url">نشانی کانال YouTube</label><input id="cf-youtube-url" name="youtube_url" type="url" value="<?php echo esc_attr( $settings['youtube_url'] ); ?>" placeholder="https://www.youtube.com/@YourChannel"><small>تا زمان ثبت کانال رسمی، آیکن به جست‌وجوی CFOREX در YouTube می‌رود.</small></div>
 					<div class="cforex-field"><label for="cf-business-country">کشور محل ثبت / فعالیت</label><input id="cf-business-country" name="business_country" type="text" value="<?php echo esc_attr( $settings['business_country'] ); ?>" placeholder="کشور واقعی ثبت کسب‌وکار"></div>
 					<div class="cforex-field cforex-field--full"><label for="cf-address">نشانی ثبت‌شده کسب‌وکار</label><textarea id="cf-address" name="registered_address" rows="3" placeholder="نشانی کامل پستی"><?php echo esc_textarea( $settings['registered_address'] ); ?></textarea></div>
 					<div class="cforex-field"><label for="cf-reg-number">شماره ثبت (در صورت وجود / الزام)</label><input id="cf-reg-number" name="registration_number" type="text" value="<?php echo esc_attr( $settings['registration_number'] ); ?>"></div>
@@ -436,7 +493,31 @@ class CFOREX_Admin {
 		$bundle_prices = function_exists( 'cforex_core_get_bundle_variable_prices' ) ? cforex_core_get_bundle_variable_prices( $bundle_id ) : array();
 		$bundle_price_count = count( $bundle_prices );
 		$bundle_prices_ready = function_exists( 'cforex_core_bundle_plans_are_ready' ) && cforex_core_bundle_plans_are_ready( $bundle_id );
+		$bundle_files_ready = function_exists( 'cforex_core_bundle_plan_files_are_ready' ) && cforex_core_bundle_plan_files_are_ready( $bundle_id );
+		$single_mode_ready = function_exists( 'cforex_core_bundle_single_option_mode_is_ready' ) && cforex_core_bundle_single_option_mode_is_ready( $bundle_id );
 		?>
+		<?php if ( ! $edd ) : ?>
+			<section class="cforex-admin-panel"><div class="cforex-warning">برای ساخت محصول، قیمت‌ها، Checkout و تحویل فایل ابتدا Easy Digital Downloads را نصب و فعال کن.</div><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب Easy Digital Downloads</a></section>
+		<?php elseif ( ! $bundle_id || 'download' !== get_post_type( $bundle_id ) ) : ?>
+			<section class="cforex-admin-panel">
+				<?php $this->section_heading( 'ساخت محصول فروشگاه', 'ایجاد محصول CFOREX Atlas', 'محصول واحد فروشگاه و سه گزینه دسترسی را خودکار ایجاد کن؛ مبالغ و ZIPها را خودت در EDD ثبت می‌کنی.' ); ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
+					<input type="hidden" name="action" value="cforex_create_bundle_product">
+					<?php wp_nonce_field( 'cforex_create_bundle_product' ); ?>
+					<button type="submit" class="button button-primary">ایجاد محصول و سه پلن در EDD</button>
+					<span>محصول با قیمت صفرِ موقت و بدون فایل ساخته می‌شود؛ تا زمان ثبت قیمت و ZIP اختصاصی هیچ خریدی فعال نخواهد شد.</span>
+				</form>
+			</section>
+		<?php endif; ?>
+		<section class="cforex-admin-panel">
+			<?php $this->section_heading( 'پیشنهاد قیمت‌گذاری', 'قیمت‌های پیشنهادی CFOREX Atlas', 'این مبالغ فقط پیشنهاد هستند و به‌صورت خودکار ذخیره نمی‌شوند. مبلغ نهایی را در گزینه‌های قیمت EDD وارد کن.' ); ?>
+			<div class="cforex-price-suggestions">
+				<div><b>ماهانه</b><strong>US$29</strong><small>۳۰ روز دسترسی</small></div>
+				<div><b>سالانه</b><strong>US$149</strong><small>۳۶۵ روز دسترسی</small></div>
+				<div><b>دائمی</b><strong>US$249</strong><small>پرداخت یک‌باره</small></div>
+			</div>
+			<p class="cforex-side-copy">پیشنهاد برای عرضه اولیه: همین سه قیمت را با واحد پول فروشگاه، مالیات و بازار هدف بررسی کن؛ سپس در EDD اعمال کن. تخفیف یا برچسب «محبوب‌ترین» فقط پس از داشتن داده واقعی فروش اضافه شود.</p>
+		</section>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
 				<?php $this->section_heading( 'پیکربندی فروش', 'محصول و پرداخت USDT', 'درگاه فقط سه شبکه تتر را می‌پذیرد و تا زمان تکمیل همه پیش‌نیازها غیرفعال می‌ماند.' ); ?>
@@ -444,15 +525,12 @@ class CFOREX_Admin {
 					<input type="hidden" name="action" value="cforex_save_payments">
 					<?php wp_nonce_field( 'cforex_save_payments' ); ?>
 					<div class="cforex-field"><label for="cf-download-id">شناسه محصول بسته در EDD</label><input id="cf-download-id" name="download_id" type="number" min="1" step="1" value="<?php echo esc_attr( $settings['download_id'] ); ?>" placeholder="شناسه Download منتشرشده"><small>یک محصول واحد که کل بسته اندیکاتورها و اکسپرت را نمایندگی کند.</small></div>
-					<div class="cforex-notice <?php echo $bundle_prices_ready ? 'cforex-notice--success' : 'cforex-notice--warning'; ?>">
-						<b>پلن‌های اشتراک EDD:</b>
-						<?php if ( $bundle_prices_ready ) : ?>
-							سه گزینه قیمت فعال و دارای مبلغ مثبت شناسایی شد. ترتیب گزینه‌ها با کارت‌های سایت تطبیق داده شده است.
-						<?php else : ?>
-							<?php echo esc_html( sprintf( 'در حال حاضر %d گزینه قیمت شناسایی شده است. در Download محصول، Variable Pricing را فعال و دقیقاً سه گزینه دارای مبلغ مثبت و نام‌های یک‌ماهه (1 month)، یک‌ساله (1 year) و نامحدود (Lifetime) را به همین ترتیب تعریف کن.', $bundle_price_count ) ); ?>
-						<?php endif; ?>
-						<small>در بخش Files، ZIP یک‌ماهه را فقط به گزینه اول، ZIP یک‌ساله را فقط به گزینه دوم و ZIP نامحدود را فقط به گزینه سوم اختصاص بده؛ از All Price Assignments استفاده نکن. گزینه Multi-option purchase mode را خاموش کن تا مشتری در هر سفارش فقط یک پلن انتخاب کند. تایمر فقط روی Market Signals و Position Manager است؛ هر چهار ابزار مستقل‌اند و Smart Zones و Candle Timer همیشه بدون انقضا هستند.</small>
+					<div class="cforex-notice <?php echo $bundle_prices_ready && $bundle_files_ready && $single_mode_ready ? 'cforex-notice--success' : 'cforex-notice--warning'; ?>">
+						<b>وضعیت آماده‌سازی پلن‌ها:</b>
+						<?php echo esc_html( sprintf( 'سه گزینه قیمت: %1$s · فایل ZIP اختصاصی هر پلن: %2$s · حالت انتخاب تک‌پلن: %3$s', $bundle_prices_ready ? 'آماده' : 'نیازمند تنظیم', $bundle_files_ready ? 'آماده' : 'نیازمند تخصیص در Files', $single_mode_ready ? 'فعال' : 'غیرفعال' ) ); ?>
+						<small>در EDD برای هر گزینه، مبلغ و فایل ZIP همان پلن را ثبت کن. مقدار Price Assignment فایل باید به همان گزینه اشاره کند؛ فایل سه پلن را روی All قرار نده. گزینه Multi-option purchase mode را خاموش نگه دار.</small>
 					</div>
+\t				<?php if ( $bundle_id && 'download' === get_post_type( $bundle_id ) ) : ?><p class="cforex-side-copy"><a href="<?php echo esc_url( get_edit_post_link( $bundle_id, 'raw' ) ); ?>">ویرایش محصول و قیمت‌ها در EDD ↗</a></p><?php endif; ?>
 					<div class="cforex-field"><label for="cf-api-key">NOWPayments API Key</label><input id="cf-api-key" name="nowpayments_api_key" type="password" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( empty( $settings['nowpayments_api_key'] ) ? 'کلید API را وارد کنید' : 'کلید فعلی ذخیره شده است؛ برای جایگزینی مقدار جدید وارد کنید' ); ?>"><small>مقدار ذخیره‌شده هیچ‌گاه در فرم نمایش داده نمی‌شود. این کلید را در Git یا پیام عمومی قرار ندهید.</small></div>
 					<div class="cforex-field"><label for="cf-ipn-secret">NOWPayments IPN Secret</label><input id="cf-ipn-secret" name="ipn_secret" type="password" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( empty( $settings['ipn_secret'] ) ? 'کلید محرمانه IPN را وارد کنید' : 'کلید فعلی ذخیره شده است؛ برای جایگزینی مقدار جدید وارد کنید' ); ?>"><small>برای بررسی امضای HMAC اعلان‌های پرداخت استفاده می‌شود.</small></div>
 					<div class="cforex-form-footer">
