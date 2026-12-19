@@ -146,25 +146,79 @@ function cforex_theme_navigation() {
 add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );
 
 
-/** Render the language selector only when Polylang is active. */
+/** Render an accessible, page-aware language menu using Polylang's raw API. */
 function cforex_theme_language_switcher() {
 	if ( ! function_exists( 'pll_the_languages' ) ) {
 		return '';
 	}
-	$items = pll_the_languages(
+
+	$languages = pll_the_languages(
 		array(
-			'display_names_as' => 'slug',
-			'show_flags'       => 0,
-			'show_names'       => 1,
-			'hide_if_empty'    => 0,
-			'echo'             => 0,
-			'force_home'       => 0,
+			'raw'                    => true,
+			'hide_if_empty'          => false,
+			'hide_if_no_translation' => false,
 		)
 	);
-	if ( empty( $items ) ) {
+	if ( ! is_array( $languages ) || empty( $languages ) ) {
 		return '';
 	}
-	return '<nav class="cforex-language-switcher" aria-label="' . esc_attr__( 'Choose language', 'cforex' ) . '">' . wp_kses_post( $items ) . '</nav>';
+
+	$current_slug = cforex_theme_language();
+	$names        = array(
+		'fa' => 'فارسی',
+		'en' => 'English',
+		'de' => 'Deutsch',
+	);
+	$current_name = isset( $names[ $current_slug ] ) ? $names[ $current_slug ] : strtoupper( $current_slug );
+	$items_html   = '';
+
+	foreach ( $languages as $slug => $language ) {
+		if ( ! is_array( $language ) ) {
+			continue;
+		}
+
+		$slug = sanitize_key( ! empty( $language['slug'] ) ? $language['slug'] : $slug );
+		if ( ! $slug ) {
+			continue;
+		}
+
+		$name = isset( $names[ $slug ] ) ? $names[ $slug ] : ( ! empty( $language['name'] ) ? sanitize_text_field( $language['name'] ) : strtoupper( $slug ) );
+		$code = strtoupper( $slug );
+		$is_current = ! empty( $language['is_current'] ) || $slug === $current_slug;
+		$url = ! empty( $language['url'] ) ? $language['url'] : '';
+
+		// If this page has no translation yet, send the visitor to that language's homepage.
+		if ( ! $is_current && empty( $language['has_translations'] ) && function_exists( 'pll_home_url' ) ) {
+			$url = pll_home_url( $slug );
+		}
+		if ( ! $url && function_exists( 'pll_home_url' ) ) {
+			$url = pll_home_url( $slug );
+		}
+		if ( ! $url ) {
+			continue;
+		}
+
+		$locale = ! empty( $language['locale'] ) ? str_replace( '_', '-', sanitize_text_field( $language['locale'] ) ) : $slug;
+		$aria_current = $is_current ? ' aria-current="page"' : '';
+		$current_class = $is_current ? ' class="is-current"' : '';
+		if ( $is_current ) {
+			$current_name = $name;
+		}
+
+		$items_html .= '<li><a href="' . esc_url( $url ) . '" lang="' . esc_attr( $locale ) . '" hreflang="' . esc_attr( $locale ) . '"' . $aria_current . $current_class . '><span class="cf-language-code">' . esc_html( $code ) . '</span><span class="cf-language-name">' . esc_html( $name ) . '</span>' . ( $is_current ? '<span class="cf-language-check" aria-hidden="true">✓</span>' : '' ) . '</a></li>';
+	}
+
+	if ( ! $items_html ) {
+		return '';
+	}
+
+	$label = cforex_theme_language() === 'fa' ? 'انتخاب زبان' : ( cforex_theme_language() === 'de' ? 'Sprache wählen' : 'Choose language' );
+	$html  = '<details class="cforex-language-switcher">';
+	$html .= '<summary aria-label="' . esc_attr( $label ) . '"><span class="cf-language-current-code">' . esc_html( strtoupper( $current_slug ) ) . '</span><span class="cf-language-current-name">' . esc_html( $current_name ) . '</span><svg class="cf-language-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>';
+	$html .= '<ul class="cf-language-options">' . $items_html . '</ul>';
+	$html .= '</details>';
+
+	return $html;
 }
 add_shortcode( 'cforex_language_switcher', 'cforex_theme_language_switcher' );
 
