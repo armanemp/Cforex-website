@@ -64,30 +64,28 @@ jobs:
           grep -q 'data-cforex-chart-widget' wp-content/themes/cforex/functions.php
           grep -q 'requestAnimationFrame' wp-content/themes/cforex/assets/js/site.js
           grep -q 'prefers-reduced-motion' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'findPivots' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'confirmedCandles = candles.slice(0, -1)' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'majorSwingFactor = 1.65' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'drawPivotArrow' wp-content/themes/cforex/assets/js/site.js
-          grep -q "position.side === 'buy'" wp-content/themes/cforex/assets/js/site.js
-          grep -q "position.side === 'sell'" wp-content/themes/cforex/assets/js/site.js
-          ! grep -q "'ENTRY'" wp-content/themes/cforex/assets/js/site.js
-          grep -q 'data-cf-position-side' wp-content/themes/cforex/functions.php
-          grep -q 'scrollSpeed = 0.0125' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'position.stop = Math.max' wp-content/themes/cforex/assets/js/site.js
-          ! grep -q 'drawSignal' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'cf-chart-legend__fvg' wp-content/themes/cforex/functions.php
-          grep -q 'cf-chart-legend__fvg' wp-content/themes/cforex/assets/css/site.css
-          ! grep -q 'cf-chart-stage__watermark' wp-content/themes/cforex/functions.php
-          ! grep -q 'cf-chart-disclaimer' wp-content/themes/cforex/functions.php
-          ! grep -q 'cf-chart-signal-chain' wp-content/themes/cforex/functions.php
+          grep -q 'findMajorSwings' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'findFvg' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'drawSwingArrow' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'drawVolume' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'drawPriceRailTags' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'SCROLL_SPEED=0.024' wp-content/themes/cforex/assets/js/site.js
+          grep -q "latestPivot.type==='high'?'sell':'buy'" wp-content/themes/cforex/assets/js/site.js
+          grep -q 'XAUUSD' wp-content/themes/cforex/functions.php
+          grep -q 'DEMO DATA' wp-content/themes/cforex/functions.php
+          grep -q 'cf-visual-panel.cf-chart-panel::after' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'cf-chart-legend__volume' wp-content/themes/cforex/functions.php
+          grep -q 'cf-chart-legend__ema' wp-content/themes/cforex/functions.php
+          grep -q 'data-cf-sl-price' wp-content/themes/cforex/functions.php
+          grep -q 'data-cf-tp-price' wp-content/themes/cforex/functions.php
+          ! grep -q '<strong>EURUSD</strong>' wp-content/themes/cforex/functions.php
           grep -q 'migrate_hero_chart' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_hero_chart' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_block' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.5.4' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.5.5' wp-content/themes/cforex/style.css
           grep -q 'Version: 2.4.3' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
