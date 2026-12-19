@@ -1519,3 +1519,182 @@ body.cforex-lang-fa .cf-card h3{
 		margin:0;
 	}
 }
+
+
+/* CFOREX 2.2 — multilingual typography, accessible type scale and in-menu language picker. */
+:root{
+	--cf-font-latin:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+	--cf-font-rtl:Vazirmatn,"Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+	--cf-font-arabic:"Noto Sans Arabic",Vazirmatn,Tahoma,sans-serif;
+	--cf-font-hindi:"Noto Sans Devanagari",Inter,sans-serif;
+	--cf-font-chinese:"Noto Sans SC",Inter,sans-serif;
+	--cf-font-japanese:"Noto Sans JP",Inter,sans-serif;
+}
+body{
+	font-family:var(--cf-font-latin);
+	font-size:clamp(16px,calc(15.5px + .22vw),17.5px);
+	line-height:1.78;
+	font-weight:400;
+}
+body.cforex-lang-fa{font-family:var(--cf-font-rtl);font-size:clamp(15.5px,calc(15px + .2vw),17px);line-height:1.98}
+body.cforex-lang-ar{font-family:var(--cf-font-arabic);font-size:clamp(15.5px,calc(15px + .2vw),17px);line-height:1.9}
+body.cforex-lang-hi{font-family:var(--cf-font-hindi);line-height:1.85}
+body.cforex-lang-zh{font-family:var(--cf-font-chinese);line-height:1.85}
+body.cforex-lang-ja{font-family:var(--cf-font-japanese);line-height:1.85}
+body.cforex-lang-fa .wp-block-heading,
+body.cforex-lang-ar .wp-block-heading{letter-spacing:0;line-height:1.65}
+.wp-block-post-content p,
+.wp-block-post-content li,
+.cf-page-shell>.wp-block-post-content p,
+.cf-page-shell>.wp-block-post-content li{
+	font-size:1rem;
+	line-height:1.9;
+}
+.wp-block-post-content p,
+.cf-page-shell>.wp-block-post-content p{margin-block:0 1.15em}
+.wp-block-post-content ul,
+.wp-block-post-content ol{padding-inline-start:1.5em}
+.wp-block-post-content h1,
+.wp-block-post-content h2,
+.wp-block-post-content h3,
+.cf-page-shell>.wp-block-post-content h2,
+.cf-page-shell>.wp-block-post-content h3{
+	font-weight:800;
+	line-height:1.35;
+}
+.wp-block-post-content h1{font-size:clamp(2.2rem,4.7vw,3.8rem)}
+.wp-block-post-content h2,
+.cf-page-shell>.wp-block-post-content h2{font-size:clamp(1.65rem,3.2vw,2.45rem);margin-block:1.6em .55em}
+.wp-block-post-content h3,
+.cf-page-shell>.wp-block-post-content h3{font-size:clamp(1.2rem,2vw,1.55rem);margin-block:1.35em .45em}
+.cf-display-title{line-height:1.12}
+.cf-lead{font-size:clamp(1rem,1.25vw,1.15rem);line-height:1.9}
+.cf-section-heading h2,.cf-page-title{line-height:1.25}
+.cf-card h3,.cf-feature-item h3{line-height:1.5}
+.cf-eyebrow,.cf-hero-tag,.cf-card-index,.cf-metric-label{letter-spacing:.08em}
+body.cforex-lang-fa .cf-display-title,
+body.cforex-lang-ar .cf-display-title{letter-spacing:0;line-height:1.55}
+body.cforex-lang-fa .cf-section-heading h2,
+body.cforex-lang-fa .cf-page-title,
+body.cforex-lang-ar .cf-section-heading h2,
+body.cforex-lang-ar .cf-page-title{letter-spacing:0;line-height:1.55}
+
+/* The language picker is a real item in the primary navigation, not a detached header control. */
+.cforex-primary-nav .cforex-language-menu-item{position:relative;display:flex;align-items:center;list-style:none}
+.cforex-primary-nav .cforex-language-switcher{
+	position:relative;
+	display:block;
+	min-width:0;
+	padding:0;
+	border:0;
+	border-radius:0;
+	background:transparent;
+	color:var(--cf-text);
+	font-size:.82rem;
+}
+.cforex-primary-nav .cforex-language-switcher>summary{
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	gap:8px;
+	min-height:40px;
+	padding:7px 11px;
+	border:1px solid var(--cf-border);
+	border-radius:999px;
+	background:var(--cf-surface);
+	color:var(--cf-text);
+	cursor:pointer;
+	list-style:none;
+	white-space:nowrap;
+}
+.cforex-primary-nav .cforex-language-switcher>summary::-webkit-details-marker{display:none}
+.cforex-primary-nav .cforex-language-switcher>summary:hover{border-color:var(--cf-lime)}
+.cf-language-current-code{
+	color:var(--cf-lime);
+	font-size:.72rem;
+	font-weight:850;
+	letter-spacing:.04em;
+}
+.cf-language-current-name{font-weight:650}
+.cf-language-chevron{width:14px;height:14px;flex:0 0 auto;transition:transform .18s ease}
+.cforex-language-switcher[open] .cf-language-chevron{transform:rotate(180deg)}
+.cforex-primary-nav .cf-language-options{
+	position:absolute;
+	inset-block-start:calc(100% + 10px);
+	inset-inline-end:0;
+	z-index:180;
+	display:grid;
+	grid-template-columns:minmax(0,1fr);
+	gap:4px;
+	width:max-content;
+	min-width:220px;
+	max-width:min(310px,80vw);
+	max-height: min(65vh,420px);
+	margin:0;
+	padding:8px;
+	border:1px solid var(--cf-border);
+	border-radius:16px;
+	background:var(--cf-surface);
+	box-shadow:0 22px 55px rgba(0,0,0,.32);
+	list-style:none;
+	overflow-y:auto;
+}
+.cforex-language-switcher:not([open]) .cf-language-options{display:none}
+.cforex-primary-nav .cf-language-options li{min-width:0}
+.cforex-primary-nav .cf-language-options a{
+	display:flex;
+	align-items:center;
+	gap:10px;
+	min-height:40px;
+	padding:8px 10px;
+	border:1px solid transparent;
+	border-radius:10px;
+	color:var(--cf-muted);
+	font-size:.82rem;
+	font-weight:600;
+	white-space:normal;
+}
+.cforex-primary-nav .cf-language-options a:hover,
+.cforex-primary-nav .cf-language-options a.is-current{
+	border-color:var(--cf-border);
+	background:var(--cf-raised);
+	color:var(--cf-text);
+}
+.cf-language-code{
+	min-width:32px;
+	color:var(--cf-lime);
+	font-size:.7rem;
+	font-weight:850;
+	letter-spacing:.035em;
+}
+.cf-language-name{flex:1}
+.cf-language-check{color:var(--cf-lime);font-weight:900}
+@media(max-width:900px){
+	.cforex-primary-nav .cforex-language-menu-item{grid-column:1/-1;display:block;width:100%;margin-top:3px}
+	.cforex-primary-nav .cforex-language-switcher{width:100%}
+	.cforex-primary-nav .cforex-language-switcher>summary{
+		justify-content:flex-start;
+		width:100%;
+		min-height:46px;
+		padding-inline:13px;
+		border-radius:12px;
+	}
+	.cforex-primary-nav .cf-language-options{
+		position:static;
+		width:100%;
+		min-width:0;
+		max-width:none;
+		max-height: min(45vh,320px);
+		margin-block:7px 0;
+		box-shadow:none;
+	}
+	.cforex-primary-nav .cf-language-options a{min-height:42px}
+}
+@media(max-width:640px){
+	body{font-size:16px}
+	body.cforex-lang-fa,body.cforex-lang-ar{font-size:15.5px}
+	.wp-block-post-content p,.wp-block-post-content li{line-height:1.85}
+	.cf-display-title{line-height:1.3}
+	body.cforex-lang-fa .cf-display-title,
+	body.cforex-lang-ar .cf-display-title{line-height:1.55}
+}
