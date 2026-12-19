@@ -272,30 +272,30 @@ function cforex_theme_hero_chart_shortcode() {
 	$labels = array(
 		'fa' => array(
 			'aria' => 'نمودار نمایشی CFOREX Atlas با کندل‌ها، نقاط سوینگ، نواحی FVG و مدیریت پوزیشن',
-			'demo' => 'داده آزمایشی', 'price' => 'USD / اونس',
+			'demo' => 'نمایشی', 'price' => 'USD / اونس',
 			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG',
 			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز', 'sell' => 'فروش · باز', 'waiting' => 'انتظار برای سیگنال',
 			'stop' => 'حد ضرر ثابت', 'fixed' => 'ثابت · پشت سوینگ',
 			'target' => 'حد سود', 'target_set' => 'هدف ساختاری',
-			'screen_reader' => 'نمودار نمونه با داده‌های آزمایشی، سیگنال برگشت تأییدشده، حد ضرر ثابت پشت سوینگ، حد سود روی سوینگ مقابل و تأیید برگشت پس از برخورد به هدف.',
+			'screen_reader' => 'نمودار نمایشی با داده‌های شبیه‌سازی‌شده، سیگنال برگشت تأییدشده، حد ضرر ثابت پشت سوینگ، حد سود روی سوینگ مقابل و تأیید برگشت پس از برخورد به هدف.',
 		),
 		'en' => array(
 			'aria' => 'CFOREX Atlas illustrative chart with confirmed reversal signals, fixed swing stops and structural take-profit levels',
-			'demo' => 'DEMO DATA', 'price' => 'USD / OZ',
+			'demo' => 'ILLUSTRATIVE', 'price' => 'USD / OZ',
 			'supply' => 'SUPPLY', 'demand' => 'DEMAND', 'fvg' => 'FVG',
 			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN', 'sell' => 'SELL · OPEN', 'waiting' => 'WAITING FOR SIGNAL',
 			'stop' => 'FIXED STOP LOSS', 'fixed' => 'FIXED · BEHIND SWING',
 			'target' => 'TAKE PROFIT', 'target_set' => 'STRUCTURAL TARGET',
-			'screen_reader' => 'Illustrative sample chart with confirmed reversal entries, a fixed stop behind the swing, take-profit at the opposing swing and a confirmed reversal after the target is reached.',
+			'screen_reader' => 'Illustrative chart using simulated market data, with confirmed reversal entries, a fixed stop behind the swing and take-profit at the opposing swing.',
 		),
 		'de' => array(
 			'aria' => 'CFOREX Atlas Beispieldiagramm mit bestätigten Umkehrsignalen, festem Swing-Stop und strukturellem Take-Profit',
-			'demo' => 'DEMO-DATEN', 'price' => 'USD / OZ',
+			'demo' => 'SIMULIERT', 'price' => 'USD / OZ',
 			'supply' => 'ANGEBOT', 'demand' => 'NACHFRAGE', 'fvg' => 'FVG',
 			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN', 'sell' => 'VERKAUF · OFFEN', 'waiting' => 'WARTE AUF SIGNAL',
 			'stop' => 'FESTER STOP-LOSS', 'fixed' => 'FEST · HINTER DEM SWING',
 			'target' => 'TAKE-PROFIT', 'target_set' => 'STRUKTURELLES ZIEL',
-			'screen_reader' => 'Beispieldaten mit bestätigten Umkehrsignalen, festem Stop hinter dem Swing, Take-Profit am gegenüberliegenden Swing und bestätigter Umkehr nach Erreichen des Ziels.',
+			'screen_reader' => 'Simuliertes Diagramm mit bestätigten Umkehrsignalen, festem Stop hinter dem Swing und Take-Profit am gegenüberliegenden Swing.',
 		),
 	);
 	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
