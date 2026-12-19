@@ -281,6 +281,85 @@ class CFOREX_Site_Setup {
 		return ( isset( $copy['eyebrow'] ) && false !== strpos( $copy['eyebrow'], 'CFOREX ·' ) && preg_match( '/[\x{0600}-\x{06FF}]/u', $copy['headline'] ) ) ? 'fa' : 'en';
 	}
 
+	/**
+	 * Update only known legacy product wording on CFOREX-managed pages.
+	 * User-authored text and unrelated page content remain untouched.
+	 */
+	public static function migrate_position_manager_copy() {
+		$version = '2.1.0';
+		if ( get_option( 'cforex_core_position_copy_version' ) === $version ) {
+			return;
+		}
+
+		$map = self::get_page_map();
+		if ( empty( $map ) || ! is_array( $map ) ) {
+			return;
+		}
+
+		$replacements = array(
+			'معامله خودکار' => 'مدیریت پوزیشن',
+			'اکسپرت معاملاتی' => 'اکسپرت مدیریت پوزیشن',
+			'ابزارهای تحلیل و معامله خودکار، در کنار هم' => 'تحلیل بازار و مدیریت پوزیشن، در یک مجموعه هماهنگ',
+			'ابزارهای تحلیل تکنیکال و معامله خودکار در قالب یک محصول هماهنگ؛ برای ایجاد یک جریان کاری منظم‌تر در متاتریدر ۵.' => 'مجموعه‌ای هماهنگ از ابزارهای تحلیل تکنیکال و مدیریت پوزیشن برای یک جریان کاری منظم‌تر در MetaTrader 5.',
+			'یک اکسپرت اختصاصی برای تکمیل مجموعه ابزارها و فراهم‌کردن قابلیت معامله خودکار در همان پلتفرم.' => 'یک اکسپرت اختصاصی برای مدیریت پوزیشن‌های معاملاتی در MetaTrader 5 که در کنار مجموعه اندیکاتورها ارائه می‌شود.',
+			'مجموعه‌ای یکپارچه برای متاتریدر ۵ که ابزارهای تحلیل نمودار و یک اکسپرت معاملاتی را در قالب یک بسته کامل گرد هم می‌آورد.' => 'بسته‌ای یکپارچه برای MetaTrader 5، شامل مجموعه اندیکاتورهای تخصصی و اکسپرت اختصاصی مدیریت پوزیشن.',
+			'Bring chart analysis and execution into one MT5 workflow with a coordinated suite of trading indicators and a dedicated Expert Advisor.' => 'Bring market analysis and position management into one MT5 workflow with a coordinated indicator suite and a dedicated position management Expert Advisor.',
+			'Technical-analysis tools and automated trading in one coordinated product, designed for a more structured MetaTrader 5 workflow.' => 'A coordinated suite of technical-analysis indicators and a dedicated position management Expert Advisor, built for a more structured MetaTrader 5 workflow.',
+			'A dedicated Expert Advisor that complements the toolset and provides automated trading functionality within the same platform.' => 'A dedicated Expert Advisor designed to help manage trading positions within MetaTrader 5, complementing the indicator suite.',
+			'Analysis tools and automation, brought together.' => 'Market analysis and position management, brought together.',
+			'Analysis and execution in one environment' => 'Market analysis and position management in one workspace',
+			'AUTOMATED TRADING' => 'POSITION MANAGEMENT',
+			'Trade automation' => 'Position management',
+			'Strukturierter am Markt handeln.' => 'Mehr Klarheit in der Analyse. Mehr Struktur im Positionsmanagement.',
+			'Verbinden Sie Chartanalyse und Handelsausführung in einem MT5-Workflow – mit einem abgestimmten Indikatorenpaket und einem Expert Advisor.' => 'Verbinden Sie Marktanalyse und Positionsmanagement in einem MT5-Workflow – mit einem abgestimmten Indikatorenpaket und einem dedizierten Positionsmanagement-Expert-Advisor.',
+			'Werkzeuge für technische Analyse und automatisierten Handel in einem abgestimmten Produkt – für einen strukturierten MetaTrader-5-Workflow.' => 'Ein abgestimmtes Indikatorenpaket und ein dedizierter Expert Advisor für das Positionsmanagement – für einen strukturierten MetaTrader-5-Workflow.',
+			'Ein dedizierter Expert Advisor ergänzt das Toolkit und ermöglicht automatisierte Handelsfunktionen innerhalb derselben Plattform.' => 'Ein dedizierter Expert Advisor zur Verwaltung von Handelspositionen innerhalb derselben MetaTrader-5-Umgebung.',
+			'Analyse und Automatisierung in einem Paket.' => 'Marktanalyse und Positionsmanagement in einem abgestimmten Toolkit.',
+			'AUTOMATISIERTER HANDEL' => 'POSITIONSMANAGEMENT',
+		);
+
+		$page_ids = array();
+		foreach ( $map as $language_pages ) {
+			if ( ! is_array( $language_pages ) ) {
+				continue;
+			}
+			foreach ( $language_pages as $page_id ) {
+				$page_id = absint( $page_id );
+				if ( $page_id ) {
+					$page_ids[ $page_id ] = $page_id;
+				}
+			}
+		}
+
+		foreach ( $page_ids as $page_id ) {
+			$post = get_post( $page_id );
+			if ( ! $post instanceof WP_Post || 'page' !== $post->post_type ) {
+				continue;
+			}
+			if ( ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
+				continue;
+			}
+
+			$updated_content = str_replace(
+				array_keys( $replacements ),
+				array_values( $replacements ),
+				$post->post_content
+			);
+
+			if ( $updated_content !== $post->post_content ) {
+				wp_update_post(
+					array(
+						'ID'           => $page_id,
+						'post_content' => $updated_content,
+					)
+				);
+			}
+			update_post_meta( $page_id, '_cforex_core_position_copy_version', $version );
+		}
+
+		update_option( 'cforex_core_position_copy_version', $version, false );
+	}
+
 	/** Create or repair pages without overwriting existing page content. */
 	public static function create_pages() {
 		$definitions = self::definitions();
