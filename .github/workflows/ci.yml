@@ -128,7 +128,7 @@ jobs:
           ! grep -q 'trendBias' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'recentTrend' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const meanReversion = clamp((anchorPrice - open) * 0.055, -0.70, 0.70)' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'const bodyNoise = (' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const shock = (' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const anchorPrice = DEMO_RANGE.close' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SCROLL_SPEED = 0.0075' wp-content/themes/cforex/assets/js/site.js
           grep -q 'step = clamp(plotWidth / 35, 9, 17)' wp-content/themes/cforex/assets/js/site.js
