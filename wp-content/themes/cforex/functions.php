@@ -156,7 +156,7 @@ function cforex_theme_footer_links() {
 	$links = array();
 	foreach ( $keys as $index => $key ) {
 		$url = cforex_theme_page_url( $key );
-		if ( ! $url || home_url( '/' ) === $url || home_url( '/' ) === trailingslashit( $url ) ) {
+		if ( ! $url ) {
 			continue;
 		}
 		$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $labels[ $index ] ) . '</a>';

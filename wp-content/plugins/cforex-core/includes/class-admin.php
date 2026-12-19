@@ -99,9 +99,17 @@ class CFOREX_Admin {
 		if ( '' !== $ipn_secret ) {
 			$settings['ipn_secret'] = $ipn_secret;
 		}
-		$settings['payment_enabled'] = isset( $_POST['payment_enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['payment_enabled'] ) ) ? 1 : 0;
+		$requested_enabled = isset( $_POST['payment_enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['payment_enabled'] ) );
+		$settings['payment_enabled'] = 0;
 		update_option( 'cforex_core_settings', $settings, false );
-		$this->redirect( 'payments', 'payments-saved' );
+		$notice = 'payments-saved';
+		if ( $requested_enabled && '' === cforex_core_gateway_readiness() ) {
+			$settings['payment_enabled'] = 1;
+			update_option( 'cforex_core_settings', $settings, false );
+		} elseif ( $requested_enabled ) {
+			$notice = 'payment-blocked';
+		}
+		$this->redirect( 'payments', $notice );
 	}
 
 	private function notice() {
@@ -113,6 +121,7 @@ class CFOREX_Admin {
 			'pages-created'   => 'ساختار صفحه‌ها بررسی شد. صفحه‌های موجود حفظ شدند و فقط موارد جدید ایجاد شدند.',
 			'business-saved'  => 'اطلاعات کسب‌وکار ذخیره شد.',
 			'payments-saved'  => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
+			'payment-blocked' => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
 		);
 		if ( isset( $messages[ $notice ] ) ) {
 			echo '<div class="cforex-notice cforex-notice--success"><span class="dashicons dashicons-yes-alt"></span>' . esc_html( $messages[ $notice ] ) . '</div>';

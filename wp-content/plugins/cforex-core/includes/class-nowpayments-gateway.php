@@ -61,7 +61,8 @@ class CFOREX_NowPayments_Gateway {
 	/** Create an EDD pending order and a hosted NOWPayments invoice. */
 	public function process_payment( $purchase_data ) {
 		$gateway = isset( $purchase_data['gateway'] ) ? sanitize_key( $purchase_data['gateway'] ) : '';
-		if ( ! isset( $this->networks[ $gateway ] ) || '' !== cforex_core_gateway_readiness() || ! $this->is_bundle_purchase( $purchase_data ) ) {
+		$settings = cforex_core_get_settings();
+		if ( empty( $settings['payment_enabled'] ) || ! isset( $this->networks[ $gateway ] ) || '' !== cforex_core_gateway_readiness() || ! $this->is_bundle_purchase( $purchase_data ) ) {
 			$this->checkout_error( $gateway );
 		}
 		if ( empty( $purchase_data['gateway_nonce'] ) || ! wp_verify_nonce( $purchase_data['gateway_nonce'], 'edd-gateway' ) ) {
