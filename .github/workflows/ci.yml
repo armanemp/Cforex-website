@@ -98,6 +98,6 @@ jobs:
           grep -q "cf-payment-section" wp-content/plugins/cforex-core/includes/class-site-setup.php
           ! grep -q 'class="cf-payment-section"' wp-content/plugins/cforex-core/includes/class-site-setup.php
           ! grep -q "payment_eye" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q "return '<!-- wp:shortcode -->' . \\$text" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -Fq "cforex_product_catalog]" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "cf-page-shell:has(.cf-product-buy-panel)" wp-content/themes/cforex/assets/css/site.css
           echo "CFOREX architecture checks passed"
