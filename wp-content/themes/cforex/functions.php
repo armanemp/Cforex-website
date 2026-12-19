@@ -294,29 +294,8 @@ function cforex_theme_hero_chart_shortcode() {
 	ob_start();
 	?>
 	<div class="cf-chart-widget" data-cforex-chart-widget role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
-		<div class="cf-chart-topbar">
-			<div class="cf-chart-brand">
-				<span class="cf-chart-brand__name">CFOREX <b>ATLAS</b></span>
-				<span class="cf-chart-brand__platform">METATRADER 5</span>
-			</div>
-			<div class="cf-chart-market">
-				<strong>XAUUSD</strong>
-				<span class="cf-chart-timeframe">M5</span><span class="cf-chart-session" data-cf-session>18 DEC 26 · UTC</span>
-				<span class="cf-chart-demo"><?php echo esc_html( $copy['demo'] ); ?></span>
-			</div>
-			<div class="cf-chart-price">
-				<span><?php echo esc_html( $copy['price'] ); ?></span>
-				<strong data-cf-live-price>3,657.75</strong>
-			</div>
-		</div>
 		<div class="cf-chart-stage">
 			<canvas data-cf-price-chart aria-hidden="true"></canvas>
-			<div class="cf-chart-legend" aria-hidden="true">
-				<span><i class="cf-chart-legend__swing"></i><?php echo esc_html( $copy['swing'] ); ?></span>
-				<span><i class="cf-chart-legend__ob"></i><?php echo esc_html( $copy['ob'] ); ?></span>
-				<span><i class="cf-chart-legend__breaker"></i><?php echo esc_html( $copy['breaker'] ); ?></span>
-				<span><i class="cf-chart-legend__fvg"></i><?php echo esc_html( $copy['fvg'] ); ?></span>
-			</div>
 		</div>
 		<span class="screen-reader-text"><?php echo esc_html( $copy['screen_reader'] ); ?></span>
 	</div>
