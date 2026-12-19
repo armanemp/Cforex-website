@@ -622,7 +622,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 	/** One-time, page-safe migration for the CFOREX Atlas animated hero chart. */
 	public static function migrate_hero_chart() {
-		$version = '2.4.2';
+		$version = '2.4.3';
 		if ( get_option( 'cforex_core_hero_chart_version' ) === $version ) {
 			return;
 		}
