@@ -183,47 +183,61 @@ function cforex_theme_page_url( $page_key, $fallback = '' ) {
 	return $fallback ? $fallback : '';
 }
 
-/** Build translated links that work from every page and follow the active Polylang home URL. */
+/** Build a focused, conversion-led navigation in the active storefront language. */
 function cforex_theme_navigation() {
 	$language = cforex_theme_language();
 	$labels = array(
-		'fa' => array( 'خانه', 'بسته ابزارها', 'ویژگی‌ها', 'پرداخت', 'سؤالات' ),
-		'en' => array( 'Home', 'Toolkit', 'Features', 'Payment', 'FAQ' ),
-		'de' => array( 'Startseite', 'Paket', 'Vorteile', 'Zahlung', 'FAQ' ),
-		'es' => array( 'Inicio', 'Paquete', 'Ventajas', 'Pago', 'Preguntas' ),
-		'fr' => array( 'Accueil', 'Pack', 'Atouts', 'Paiement', 'FAQ' ),
-		'pt' => array( 'Início', 'Pacote', 'Recursos', 'Pagamento', 'FAQ' ),
-		'ar' => array( 'الرئيسية', 'الحزمة', 'المميزات', 'الدفع', 'الأسئلة' ),
-		'ru' => array( 'Главная', 'Комплект', 'Преимущества', 'Оплата', 'Вопросы' ),
-		'zh' => array( '首页', '工具套装', '功能', '付款', '常见问题' ),
-		'ja' => array( 'ホーム', 'ツール一式', '機能', 'お支払い', 'FAQ' ),
-		'tr' => array( 'Ana sayfa', 'Paket', 'Özellikler', 'Ödeme', 'SSS' ),
-		'it' => array( 'Home', 'Pacchetto', 'Vantaggi', 'Pagamento', 'FAQ' ),
-		'hi' => array( 'होम', 'टूलकिट', 'विशेषताएँ', 'भुगतान', 'सामान्य प्रश्न' ),
-		'id' => array( 'Beranda', 'Paket', 'Fitur', 'Pembayaran', 'FAQ' ),
-		'nl' => array( 'Home', 'Pakket', 'Functies', 'Betaling', 'Veelgestelde vragen' ),
-		'pl' => array( 'Strona główna', 'Pakiet', 'Funkcje', 'Płatność', 'FAQ' ),
-		'ko' => array( '홈', '도구 모음', '기능', '결제', 'FAQ' ),
-		'vi' => array( 'Trang chủ', 'Bộ công cụ', 'Tính năng', 'Thanh toán', 'Câu hỏi' ),
-		'th' => array( 'หน้าแรก', 'ชุดเครื่องมือ', 'คุณสมบัติ', 'การชำระเงิน', 'คำถาม' ),
-		'ms' => array( 'Laman utama', 'Pakej', 'Ciri-ciri', 'Pembayaran', 'Soalan Lazim' ),
-		'uk' => array( 'Головна', 'Набір', 'Переваги', 'Оплата', 'Питання' ),
+		'fa' => array( 'خانه', 'محصول', 'ویژگی‌ها', 'سؤالات', 'درباره ما' ),
+		'en' => array( 'Home', 'Product', 'Features', 'FAQ', 'About' ),
+		'de' => array( 'Startseite', 'Produkt', 'Funktionen', 'FAQ', 'Über uns' ),
+		'es' => array( 'Inicio', 'Producto', 'Funciones', 'Preguntas', 'Nosotros' ),
+		'fr' => array( 'Accueil', 'Produit', 'Fonctionnalités', 'FAQ', 'À propos' ),
+		'pt' => array( 'Início', 'Produto', 'Recursos', 'FAQ', 'Sobre' ),
+		'ar' => array( 'الرئيسية', 'المنتج', 'المميزات', 'الأسئلة', 'من نحن' ),
+		'ru' => array( 'Главная', 'Продукт', 'Возможности', 'Вопросы', 'О CFOREX' ),
+		'zh' => array( '首页', '产品', '功能', '常见问题', '关于我们' ),
+		'ja' => array( 'ホーム', '製品', '機能', 'FAQ', '会社概要' ),
+		'tr' => array( 'Ana sayfa', 'Ürün', 'Özellikler', 'SSS', 'Hakkımızda' ),
+		'it' => array( 'Home', 'Prodotto', 'Funzionalità', 'FAQ', 'Chi siamo' ),
+		'hi' => array( 'होम', 'उत्पाद', 'विशेषताएँ', 'सामान्य प्रश्न', 'हमारे बारे में' ),
+		'id' => array( 'Beranda', 'Produk', 'Fitur', 'FAQ', 'Tentang' ),
+		'nl' => array( 'Home', 'Product', 'Functies', 'FAQ', 'Over ons' ),
+		'pl' => array( 'Strona główna', 'Produkt', 'Funkcje', 'FAQ', 'O nas' ),
+		'ko' => array( '홈', '제품', '기능', '자주 묻는 질문', '소개' ),
+		'vi' => array( 'Trang chủ', 'Sản phẩm', 'Tính năng', 'Câu hỏi', 'Giới thiệu' ),
+		'th' => array( 'หน้าแรก', 'ผลิตภัณฑ์', 'คุณสมบัติ', 'คำถามที่พบบ่อย', 'เกี่ยวกับเรา' ),
+		'ms' => array( 'Laman utama', 'Produk', 'Ciri-ciri', 'Soalan Lazim', 'Tentang kami' ),
+		'uk' => array( 'Головна', 'Продукт', 'Можливості', 'Питання', 'Про нас' ),
 	);
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
-	$home = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
+
+	$buy_labels = array(
+		'fa' => 'مشاهده بسته', 'en' => 'Explore bundle', 'de' => 'Bundle ansehen',
+		'es' => 'Ver el paquete', 'fr' => 'Voir le pack', 'pt' => 'Ver pacote',
+		'ar' => 'عرض الحزمة', 'ru' => 'Смотреть пакет', 'zh' => '查看套装', 'ja' => '製品を見る',
+		'tr' => 'Paketi incele', 'it' => 'Scopri il pacchetto', 'hi' => 'बंडल देखें',
+		'id' => 'Lihat paket', 'nl' => 'Bekijk bundel', 'pl' => 'Zobacz pakiet',
+		'ko' => '번들 보기', 'vi' => 'Xem bộ sản phẩm', 'th' => 'ดูชุดเครื่องมือ',
+		'ms' => 'Lihat pakej', 'uk' => 'Переглянути пакет',
+	);
+
+	$home    = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
 	$product = cforex_theme_page_url( 'product', $home . '#bundle' );
-	$faq = cforex_theme_page_url( 'faq', $home . '#faq' );
-	$links = array(
+	$faq     = cforex_theme_page_url( 'faq', $home . '#faq' );
+	$about   = cforex_theme_page_url( 'about', $home . '#about' );
+	$links   = array(
 		array( $home, $labels[0] ),
 		array( $product, $labels[1] ),
 		array( $home . '#features', $labels[2] ),
-		array( $home . '#payment', $labels[3] ),
-		array( $faq, $labels[4] ),
+		array( $faq, $labels[3] ),
+		array( $about, $labels[4] ),
 	);
-	$html = '<nav class="cforex-primary-nav" aria-label="' . esc_attr( $labels[0] ) . '"><ul>';
+
+	$html = '<nav class="cforex-primary-nav" aria-label="' . esc_attr( 'fa' === $language ? 'ناوبری اصلی' : 'Primary navigation' ) . '"><ul>';
 	foreach ( $links as $link ) {
 		$html .= '<li><a href="' . esc_url( $link[0] ) . '">' . esc_html( $link[1] ) . '</a></li>';
 	}
+	$html .= '<li class="cforex-nav-cta"><a href="' . esc_url( $product ) . '">' . esc_html( isset( $buy_labels[ $language ] ) ? $buy_labels[ $language ] : $buy_labels['en'] ) . '<span aria-hidden="true">↗</span></a></li>';
 	$language_menu = cforex_theme_language_switcher();
 	if ( $language_menu ) {
 		$html .= '<li class="cforex-language-menu-item">' . $language_menu . '</li>';
@@ -231,7 +245,7 @@ function cforex_theme_navigation() {
 	$html .= '</ul></nav>';
 	return $html;
 }
-add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );
+
 
 /** Accessible mobile menu control with labels in the active public language. */
 function cforex_theme_mobile_menu_toggle() {
