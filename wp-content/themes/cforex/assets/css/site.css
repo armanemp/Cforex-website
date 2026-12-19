@@ -1529,6 +1529,8 @@ body.cforex-lang-fa .cf-card h3{
 	--cf-font-hindi:"Noto Sans Devanagari",Inter,sans-serif;
 	--cf-font-chinese:"Noto Sans SC",Inter,sans-serif;
 	--cf-font-japanese:"Noto Sans JP",Inter,sans-serif;
+	--cf-font-korean:"Noto Sans KR",Inter,sans-serif;
+	--cf-font-thai:"Noto Sans Thai",Inter,sans-serif;
 }
 body{
 	font-family:var(--cf-font-latin);
@@ -1541,6 +1543,8 @@ body.cforex-lang-ar{font-family:var(--cf-font-arabic);font-size:clamp(15.5px,cal
 body.cforex-lang-hi{font-family:var(--cf-font-hindi);line-height:1.85}
 body.cforex-lang-zh{font-family:var(--cf-font-chinese);line-height:1.85}
 body.cforex-lang-ja{font-family:var(--cf-font-japanese);line-height:1.85}
+body.cforex-lang-ko{font-family:var(--cf-font-korean);line-height:1.85}
+body.cforex-lang-th{font-family:var(--cf-font-thai);line-height:1.9}
 body.cforex-lang-fa .wp-block-heading,
 body.cforex-lang-ar .wp-block-heading{letter-spacing:0;line-height:1.65}
 .wp-block-post-content p,
