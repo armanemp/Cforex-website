@@ -117,7 +117,7 @@ class CFOREX_Site_Setup {
 
 	/** Escape a string into a regular Gutenberg paragraph block. */
 	private static function paragraph( $text, $class = '' ) {
-		if ( '[cforex_support_email]' === $text ) {
+		if ( in_array( $text, array( '[cforex_support_email]', '[cforex_product_catalog]' ), true ) ) {
 			return '<!-- wp:shortcode -->[cforex_support_email]<!-- /wp:shortcode -->';
 		}
 		$class_attr = $class ? ' class="' . esc_attr( $class ) . '"' : '';
@@ -125,19 +125,25 @@ class CFOREX_Site_Setup {
 	}
 
 	/** Build page bodies exclusively from editable core blocks. */
-	private static function build_content( $key, $copy ) {
+	private static function build_content( $key, $copy, $language, $map ) {
 		$blocks = array();
 		if ( 'home' === $key ) {
 			$blocks[] = '<!-- wp:group {"align":"full","className":"cf-hero","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull cf-hero">';
 			$blocks[] = self::paragraph( $copy['eyebrow'], 'cf-eyebrow' );
 			$blocks[] = self::heading( $copy['headline'], 1, 'cf-display-title' );
 			$blocks[] = self::paragraph( $copy['intro'], 'cf-lead' );
-			$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="/product/">' . esc_html( $copy['cta'] ) . '</a></div><!-- /wp:button --><!-- wp:button {"className":"is-style-outline cf-button-outline"} --><div class="wp-block-button is-style-outline cf-button-outline"><a class="wp-block-button__link wp-element-button" href="/shop/"> ' . ( 'fa' === self::language_from_copy( $copy ) ? 'فروشگاه' : 'Store' ) . ' </a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->';
+			$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $copy['cta'] ) . '</a></div><!-- /wp:button --><!-- wp:button {"className":"is-style-outline cf-button-outline"} --><div class="wp-block-button is-style-outline cf-button-outline"><a class="wp-block-button__link wp-element-button" href="#features"> ' . ( 'fa' === self::language_from_copy( $copy ) ? 'ویژگی‌ها' : ( 'de' === $language ? 'Funktionen' : 'Features' ) ) . ' </a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->';
 			$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-value-strip"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column --><div class="wp-block-column">' . self::heading( '01', 4 ) . self::paragraph( 'MetaTrader 5' ) . '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column">' . self::heading( '02', 4 ) . self::paragraph( 'Indicators' ) . '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column">' . self::heading( '03', 4 ) . self::paragraph( 'Expert Advisor' ) . '</div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
 		}
 		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-page-sections","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-page-sections">';
 		foreach ( $copy['sections'] as $index => $section ) {
-			$blocks[] = '<!-- wp:group {"className":"cf-content-section","layout":{"type":"constrained"}} --><div class="wp-block-group cf-content-section">' . self::heading( $section['title'], 2 ) . self::paragraph( $section['text'] ) . '</div><!-- /wp:group -->';
+			$section_id = '';
+			if ( 'home' === $key && 0 === $index ) {
+				$section_id = ' id="bundle"';
+			} elseif ( 'home' === $key && 1 === $index ) {
+				$section_id = ' id="features"';
+			}
+			$blocks[] = '<!-- wp:group {"className":"cf-content-section","layout":{"type":"constrained"}} --><div class="wp-block-group cf-content-section"' . $section_id . '>' . self::heading( $section['title'], 2 ) . self::paragraph( $section['text'] ) . '</div><!-- /wp:group -->';
 		}
 		$blocks[] = '</div><!-- /wp:group -->';
 		if ( 'shop' === $key ) {
@@ -147,7 +153,10 @@ class CFOREX_Site_Setup {
 		} elseif ( 'contact' === $key ) {
 			$blocks[] = '<!-- wp:group {"className":"cf-contact-card","layout":{"type":"constrained"}} --><div class="wp-block-group cf-contact-card">' . self::heading( $copy['cta'], 3 ) . self::paragraph( '[cforex_support_email]' ) . '</div><!-- /wp:group -->';
 		} else {
-			$blocks[] = '<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/product/">' . esc_html( $copy['cta'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons -->';
+			$target_key = in_array( $key, array( 'shop', 'product' ), true ) ? ( 'shop' === $key ? 'product' : 'shop' ) : 'product';
+			$target_id = ! empty( $map[ $language ][ $target_key ] ) ? absint( $map[ $language ][ $target_key ] ) : 0;
+			$target_url = $target_id ? get_permalink( $target_id ) : home_url( '/' );
+			$blocks[] = '<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="' . esc_url( $target_url ) . '">' . esc_html( $copy['cta'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons -->';
 		}
 		if ( ! empty( $copy['risk'] ) ) {
 			$blocks[] = '<!-- wp:group {"className":"cf-legal-callout","layout":{"type":"constrained"}} --><div class="wp-block-group cf-legal-callout">' . self::paragraph( $copy['risk'] ) . '</div><!-- /wp:group -->';
@@ -187,7 +196,9 @@ class CFOREX_Site_Setup {
 		$drafts = 0;
 		$translations = array();
 
-		foreach ( $definitions as $key => $definition ) {
+		$page_order = array( 'shop', 'product', 'about', 'installation', 'faq', 'contact', 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint', 'home' );
+		foreach ( $page_order as $key ) {
+			$definition = $definitions[ $key ];
 			$page_ids = array();
 			foreach ( $languages as $language ) {
 				$copy_language = isset( $definition[ $language ] ) ? $language : ( 'de' === $language ? 'de' : 'en' );
@@ -211,6 +222,7 @@ class CFOREX_Site_Setup {
 				if ( $found_id ) {
 					$existing++;
 					$page_ids[ $language ] = $found_id;
+					$map[ $language ][ $key ] = $found_id;
 					if ( $polylang_active ) {
 						pll_set_post_language( $found_id, $language );
 					}
@@ -221,7 +233,7 @@ class CFOREX_Site_Setup {
 				if ( 'fa' !== $language && empty( $definition[ $language ] ) ) {
 					$status = 'draft';
 				}
-				$content = self::build_content( $key, $copy );
+				$content = self::build_content( $key, $copy, $language, $map );
 				$post_id = wp_insert_post( array(
 					'post_type'    => 'page',
 					'post_status'  => $status,
