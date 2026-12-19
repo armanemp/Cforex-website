@@ -112,18 +112,22 @@ jobs:
           ! grep -Eq 'DEMO_RANGE|reachedUpperEdge|reachedLowerEdge|open - 2\.65|open \+ 2\.65' wp-content/themes/cforex/assets/js/site.js
           grep -q 'prefers-reduced-motion' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findMajorSwings' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'PIVOT_STRENGTH = 2' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'SWING_ATR_FACTOR = 1.75' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'PIVOT_STRENGTH = 3' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MIN_MAJOR_SWING_BARS = 8' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MIN_MAJOR_SWING_DISTANCE = 5.5' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'SWING_ATR_FACTOR = 1.9' wp-content/themes/cforex/assets/js/site.js
           grep -q 'MIN_REWARD_RISK = 1.5' wp-content/themes/cforex/assets/js/site.js
           grep -q 'function getMarketBias' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'STRUCTURE_BIAS_ATR_FACTOR = 0.08' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'MIN_SIGNAL_GAP_BARS = 8' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'MIN_SAME_SIDE_SIGNAL_GAP_BARS = 48' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'CHOCH_CONFIRMATION_ATR = 0.08' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq "const counterTrendTarget = [...knownSwings].reverse().find(" wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'targetSwing = counterTrendTarget' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'const brokeLocalSupport = bar.close < previousBar.low' wp-content/themes/cforex/assets/js/site.js
-          grep -Fq 'const brokeLocalResistance = bar.close > previousBar.high' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'STRUCTURE_BIAS_ATR_FACTOR = 0.12' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MIN_SIGNAL_GAP_BARS = 12' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MIN_SAME_SIDE_SIGNAL_GAP_BARS = 36' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'SIGNAL_BREAK_LOOKBACK = 3' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq "if (marketBias !== (side === 'buy' ? 'bullish' : 'bearish')) continue;" wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const localSupport = Math.min(...previousBars.map((item) => item.low))' wp-content/themes/cforex/assets/js/site.js
+          grep -Fq 'const localResistance = Math.max(...previousBars.map((item) => item.high))' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'function getSwingStructureLabel' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'function drawSwingPath' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MAX_SIGNAL_CONFIRMATION_BARS = 12' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const shock = (' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawSignalMarker' wp-content/themes/cforex/assets/js/site.js
