@@ -2,8 +2,8 @@
 /**
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
- * Description: CFOREX administration, Easy Digital Downloads and Polylang bridge, and verified USDT checkout for the CFOREX MT5 bundle.
- * Version: 1.0.0
+ * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
+ * Version: 2.0.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -13,25 +13,32 @@
  *
  * @package CFOREX_Core
  */
-
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '1.0.0' );
+define( 'CFOREX_CORE_VERSION', '2.0.0' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
 
 require_once CFOREX_CORE_PATH . 'includes/class-polylang-bridge.php';
 require_once CFOREX_CORE_PATH . 'includes/class-nowpayments-gateway.php';
+require_once CFOREX_CORE_PATH . 'includes/class-site-setup.php';
 require_once CFOREX_CORE_PATH . 'includes/class-admin.php';
 
-/** Return sanitized CFOREX settings with stable defaults. */
+/** Return normalized settings with secure, non-public defaults. */
 function cforex_core_get_settings() {
 	$defaults = array(
-		'download_id'       => 0,
-		'nowpayments_api_key' => '',
-		'ipn_secret'        => '',
-		'payment_enabled'   => 0,
+		'download_id'          => 0,
+		'nowpayments_api_key'  => '',
+		'ipn_secret'           => '',
+		'payment_enabled'      => 0,
+		'support_email'        => '',
+		'business_name'        => '',
+		'legal_name'           => '',
+		'registered_address'   => '',
+		'business_country'     => '',
+		'registration_number'  => '',
+		'vat_number'           => '',
 	);
 	$settings = get_option( 'cforex_core_settings', array() );
 	return wp_parse_args( is_array( $settings ) ? $settings : array(), $defaults );
@@ -49,8 +56,7 @@ function cforex_core_edd_gateways_enabled() {
 	if ( ! function_exists( 'edd_is_gateway_active' ) ) {
 		return false;
 	}
-	$gateways = array( 'cforex_usdt_trc20', 'cforex_usdt_erc20', 'cforex_usdt_bsc' );
-	foreach ( $gateways as $gateway ) {
+	foreach ( array( 'cforex_usdt_trc20', 'cforex_usdt_erc20', 'cforex_usdt_bsc' ) as $gateway ) {
 		if ( ! edd_is_gateway_active( $gateway ) ) {
 			return false;
 		}
@@ -58,37 +64,41 @@ function cforex_core_edd_gateways_enabled() {
 	return true;
 }
 
-/** Return a human-readable reason why live checkout is not ready. */
+/** Report why live checkout is not ready yet. */
 function cforex_core_gateway_readiness() {
 	$settings = cforex_core_get_settings();
 	if ( ! function_exists( 'edd_get_currency' ) ) {
 		return 'افزونه Easy Digital Downloads نصب و فعال نیست.';
 	}
 	if ( ! class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
-		return 'برای سازگاری با درگاه اختصاصی، نسخه EDD باید ۳.۳.۹ یا بالاتر باشد.';
+		return 'نسخه EDD باید با درگاه‌های کلاس‌محور CFOREX سازگار باشد.';
 	}
 	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) {
-		return 'شناسه یک محصول دانلودی منتشرشده EDD را وارد کنید.';
+		return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
 	}
 	if ( empty( $settings['nowpayments_api_key'] ) || empty( $settings['ipn_secret'] ) ) {
-		return 'کلید API و IPN Secret درگاه NOWPayments هنوز ثبت نشده‌اند.';
+		return 'اطلاعات API و IPN درگاه پرداخت تکمیل نشده است.';
 	}
 	if ( empty( $settings['payment_enabled'] ) ) {
-		return 'درگاه پس از تکمیل تنظیمات باید به‌صورت دستی فعال شود.';
+		return 'درگاه پرداخت به‌صورت دستی فعال نشده است.';
 	}
 	if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) {
-		return 'حالت آزمایشی EDD فعال است؛ برای جلوگیری از ایجاد فاکتور واقعی هنگام تست، ابتدا حالت آزمایشی را خاموش کنید.';
+		return 'حالت آزمایشی EDD فعال است؛ پرداخت واقعی در این حالت غیرفعال می‌ماند.';
 	}
 	$scheme = wp_parse_url( home_url(), PHP_URL_SCHEME );
 	$host = wp_parse_url( home_url(), PHP_URL_HOST );
 	$local_hosts = array( 'localhost', '127.0.0.1', '::1' );
-	if ( 'https' !== strtolower( (string) $scheme ) || in_array( strtolower( (string) $host ), $local_hosts, true ) || ( $host && ( false !== strpos( $host, '.local' ) || false !== strpos( $host, '.test' ) ) ) ) {
-		return 'برای دریافت IPN واقعی، سایت باید روی دامنه عمومی و HTTPS در دسترس باشد؛ localhost پشتیبانی نمی‌شود.';
+	if (
+		'https' !== strtolower( (string) $scheme ) ||
+		in_array( strtolower( (string) $host ), $local_hosts, true ) ||
+		( $host && ( false !== strpos( $host, '.local' ) || false !== strpos( $host, '.test' ) ) )
+	) {
+		return 'برای دریافت IPN واقعی، سایت باید روی دامنه عمومی و HTTPS در دسترس باشد.';
 	}
 	return '';
 }
 
-/** Resolve a translated EDD Download when Polylang has a translation for the active language. */
+/** Resolve the translated product ID when Polylang has a translation. */
 function cforex_core_get_localized_download_id() {
 	$settings = cforex_core_get_settings();
 	$download_id = absint( $settings['download_id'] );
@@ -101,22 +111,22 @@ function cforex_core_get_localized_download_id() {
 	return $download_id;
 }
 
-/** Resolve the translated EDD checkout page for the active Polylang language. */
+/** Resolve the translated EDD checkout page for the active language. */
 function cforex_core_get_checkout_url() {
 	if ( ! function_exists( 'edd_get_checkout_uri' ) ) {
 		return home_url( '/' );
 	}
-	$checkout_page_id = function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'purchase_page', 0 ) ) : 0;
-	if ( $checkout_page_id && function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) ) {
-		$translated_id = absint( pll_get_post( $checkout_page_id, pll_current_language( 'slug' ) ) );
+	$page_id = function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'purchase_page', 0 ) ) : 0;
+	if ( $page_id && function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) ) {
+		$translated_id = absint( pll_get_post( $page_id, pll_current_language( 'slug' ) ) );
 		if ( $translated_id ) {
-			$checkout_page_id = $translated_id;
+			$page_id = $translated_id;
 		}
 	}
-	return $checkout_page_id ? get_permalink( $checkout_page_id ) : edd_get_checkout_uri();
+	return $page_id ? get_permalink( $page_id ) : edd_get_checkout_uri();
 }
 
-/** Resolve the translated EDD confirmation/success page for the active language. */
+/** Resolve the translated EDD confirmation page for the active language. */
 function cforex_core_get_success_url() {
 	if ( ! function_exists( 'edd_get_success_page_uri' ) || ! function_exists( 'edd_get_option' ) ) {
 		return home_url( '/' );
@@ -131,11 +141,11 @@ function cforex_core_get_success_url() {
 	return $page_id ? get_permalink( $page_id ) : edd_get_success_page_uri();
 }
 
-/** Public helper used by the theme CTA. */
+/** Public helper used by a core Button block or the purchase-panel shortcode. */
 function cforex_core_get_bundle_url() {
 	$download_id = cforex_core_get_localized_download_id();
 	if ( ! function_exists( 'edd_get_checkout_uri' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
-		return '#bundle';
+		return home_url( '/product/' );
 	}
 	return add_query_arg(
 		array(
@@ -146,7 +156,7 @@ function cforex_core_get_bundle_url() {
 	);
 }
 
-/** Public helper used by the theme price area. */
+/** Return the real EDD price; never display a fabricated placeholder. */
 function cforex_core_get_bundle_price_html() {
 	$download_id = cforex_core_get_localized_download_id();
 	if ( ! function_exists( 'edd_get_download_price' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
@@ -159,7 +169,59 @@ function cforex_core_get_bundle_price_html() {
 	return esc_html( number_format_i18n( (float) $price, 2 ) );
 }
 
-/** Boot integrations once WordPress has loaded plugins. */
+/** Render the configured product catalogue card. */
+function cforex_core_product_catalog_shortcode() {
+	$download_id = cforex_core_get_localized_download_id();
+	if ( ! function_exists( 'edd_get_download_price' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
+		return '<div class="cf-contact-card"><p>' . esc_html__( 'اطلاعات محصول در تنظیمات فروشگاه متصل نشده است.', 'cforex-core' ) . '</p></div>';
+	}
+	$title = get_the_title( $download_id );
+	$description = get_post_field( 'post_excerpt', $download_id );
+	if ( ! $description ) {
+		$description = get_post_field( 'post_content', $download_id );
+	}
+	$price = cforex_core_get_bundle_price_html();
+	$button = do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
+	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description">' . wp_kses_post( wpautop( wp_trim_words( wp_strip_all_tags( $description ), 48 ) ) ) . '</div><p class="cf-store-product__price">' . wp_kses_post( $price ) . '</p>' . $button . '</article>';
+}
+
+/** Render the purchase panel for the one configured bundle. */
+function cforex_core_purchase_panel_shortcode() {
+	$download_id = cforex_core_get_localized_download_id();
+	if ( ! function_exists( 'edd_get_purchase_link' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
+		return '<p class="cf-lead">' . esc_html__( 'برای مشاهده روش خرید، محصول بسته MT5 را در تنظیمات فروشگاه متصل کنید.', 'cforex-core' ) . '</p>';
+	}
+	return do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
+}
+
+/** Render only an address configured by the store owner; do not invent contact data. */
+function cforex_core_support_email_shortcode() {
+	$settings = cforex_core_get_settings();
+	$email = sanitize_email( $settings['support_email'] );
+	if ( ! $email || ! is_email( $email ) ) {
+		return '<span class="cf-contact-address">' . esc_html__( 'نشانی رسمی پشتیبانی در تنظیمات CFOREX ثبت نشده است.', 'cforex-core' ) . '</span>';
+	}
+	return '<a class="cf-contact-address" href="mailto:' . esc_attr( antispambot( $email ) ) . '">' . esc_html( antispambot( $email ) ) . '</a>';
+}
+
+/** Register frontend shortcodes used inside editable WordPress Shortcode blocks. */
+function cforex_core_register_shortcodes() {
+	add_shortcode( 'cforex_product_catalog', 'cforex_core_product_catalog_shortcode' );
+	add_shortcode( 'cforex_purchase_panel', 'cforex_core_purchase_panel_shortcode' );
+	add_shortcode( 'cforex_support_email', 'cforex_core_support_email_shortcode' );
+}
+add_action( 'init', 'cforex_core_register_shortcodes', 20 );
+
+/** Activate the custom core without deleting any content on deactivation. */
+function cforex_core_activate() {
+	if ( ! get_option( 'cforex_core_settings' ) ) {
+		add_option( 'cforex_core_settings', array(), '', false );
+	}
+	CFOREX_Site_Setup::create_pages();
+}
+register_activation_hook( CFOREX_CORE_FILE, 'cforex_core_activate' );
+
+/** Boot integrations after all plugins are loaded. */
 function cforex_core_init() {
 	load_plugin_textdomain( 'cforex-core', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	CFOREX_Polylang_Bridge::instance();
