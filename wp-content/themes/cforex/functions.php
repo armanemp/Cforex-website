@@ -45,7 +45,7 @@ function cforex_theme_assets() {
 	);
 	wp_enqueue_style(
 		'cforex-regional-fonts',
-		'https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap',
+		'https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap',
 		array(),
 		null
 	);
@@ -84,7 +84,7 @@ add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
 /** Improve WordPress administration typography without altering the user's dashboard language. */
 function cforex_theme_admin_typography() {
-	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap';
+	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap';
 	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '2.2.0' );
 	$css = '
 		body.wp-admin, .wp-admin #wpwrap, .wp-admin button, .wp-admin input, .wp-admin select, .wp-admin textarea,
@@ -157,6 +157,7 @@ function cforex_theme_language_attributes( $output ) {
 		'fr' => 'fr_FR', 'pt' => 'pt_BR', 'ar' => 'ar', 'ru' => 'ru_RU',
 		'zh' => 'zh_CN', 'ja' => 'ja', 'tr' => 'tr_TR', 'it' => 'it_IT',
 		'hi' => 'hi_IN', 'id' => 'id_ID', 'nl' => 'nl_NL', 'pl' => 'pl_PL',
+		'ko' => 'ko_KR', 'vi' => 'vi', 'th' => 'th', 'ms' => 'ms_MY', 'uk' => 'uk',
 	);
 	$locale = $locale ? $locale : ( isset( $locales[ $language ] ) ? $locales[ $language ] : $language );
 	$locale = str_replace( '_', '-', sanitize_text_field( $locale ) );
@@ -202,6 +203,11 @@ function cforex_theme_navigation() {
 		'id' => array( 'Beranda', 'Paket', 'Fitur', 'Pembayaran', 'FAQ' ),
 		'nl' => array( 'Home', 'Pakket', 'Functies', 'Betaling', 'Veelgestelde vragen' ),
 		'pl' => array( 'Strona główna', 'Pakiet', 'Funkcje', 'Płatność', 'FAQ' ),
+		'ko' => array( '홈', '도구 모음', '기능', '결제', 'FAQ' ),
+		'vi' => array( 'Trang chủ', 'Bộ công cụ', 'Tính năng', 'Thanh toán', 'Câu hỏi' ),
+		'th' => array( 'หน้าแรก', 'ชุดเครื่องมือ', 'คุณสมบัติ', 'การชำระเงิน', 'คำถาม' ),
+		'ms' => array( 'Laman utama', 'Pakej', 'Ciri-ciri', 'Pembayaran', 'Soalan Lazim' ),
+		'uk' => array( 'Головна', 'Набір', 'Переваги', 'Оплата', 'Питання' ),
 	);
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 	$home = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
@@ -239,6 +245,9 @@ function cforex_theme_mobile_menu_toggle() {
 		'tr' => array( 'Menüyü aç', 'Menüyü kapat' ), 'it' => array( 'Apri menu', 'Chiudi menu' ),
 		'hi' => array( 'मेनू खोलें', 'मेनू बंद करें' ), 'id' => array( 'Buka menu', 'Tutup menu' ),
 		'nl' => array( 'Menu openen', 'Menu sluiten' ), 'pl' => array( 'Otwórz menu', 'Zamknij menu' ),
+		'ko' => array( '메뉴 열기', '메뉴 닫기' ), 'vi' => array( 'Mở menu', 'Đóng menu' ),
+		'th' => array( 'เปิดเมนู', 'ปิดเมนู' ), 'ms' => array( 'Buka menu', 'Tutup menu' ),
+		'uk' => array( 'Відкрити меню', 'Закрити меню' ),
 	);
 	$label = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 
@@ -327,6 +336,7 @@ function cforex_theme_language_switcher() {
 		'ar' => 'اختر اللغة', 'ru' => 'Выбрать язык', 'zh' => '选择语言', 'ja' => '言語を選択',
 		'tr' => 'Dil seçin', 'it' => 'Scegli la lingua', 'hi' => 'भाषा चुनें',
 		'id' => 'Pilih bahasa', 'nl' => 'Kies taal', 'pl' => 'Wybierz język',
+		'ko' => '언어 선택', 'vi' => 'Chọn ngôn ngữ', 'th' => 'เลือกภาษา', 'ms' => 'Pilih bahasa', 'uk' => 'Оберіть мову',
 	);
 	$label = isset( $labels[ $current_slug ] ) ? $labels[ $current_slug ] : $labels['en'];
 	$html  = '<details class="cforex-language-switcher">';
@@ -359,6 +369,11 @@ function cforex_theme_footer_links() {
 		'id' => array( 'Privasi', 'Ketentuan', 'Pengembalian dana', 'Pengungkapan risiko', 'Kontak' ),
 		'nl' => array( 'Privacy', 'Voorwaarden', 'Terugbetalingen', 'Risicowaarschuwing', 'Contact' ),
 		'pl' => array( 'Prywatność', 'Warunki', 'Zwroty', 'Informacja o ryzyku', 'Kontakt' ),
+		'ko' => array( '개인정보', '이용약관', '환불', '위험 고지', '문의' ),
+		'vi' => array( 'Quyền riêng tư', 'Điều khoản', 'Hoàn tiền', 'Cảnh báo rủi ro', 'Liên hệ' ),
+		'th' => array( 'ความเป็นส่วนตัว', 'ข้อกำหนด', 'การคืนเงิน', 'การเปิดเผยความเสี่ยง', 'ติดต่อ' ),
+		'ms' => array( 'Privasi', 'Terma', 'Bayaran balik', 'Pendedahan risiko', 'Hubungi' ),
+		'uk' => array( 'Конфіденційність', 'Умови', 'Повернення', 'Розкриття ризиків', 'Контакти' ),
 	);
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 	$keys = array( 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'contact' );
@@ -386,6 +401,7 @@ function cforex_theme_footer_copy() {
 		'ar' => 'جميع الحقوق محفوظة.', 'ru' => 'Все права защищены.', 'zh' => '版权所有。', 'ja' => '無断転載を禁じます。',
 		'tr' => 'Tüm hakları saklıdır.', 'it' => 'Tutti i diritti riservati.', 'hi' => 'सर्वाधिकार सुरक्षित।',
 		'id' => 'Hak cipta dilindungi.', 'nl' => 'Alle rechten voorbehouden.', 'pl' => 'Wszelkie prawa zastrzeżone.',
+		'ko' => '모든 권리 보유.', 'vi' => 'Đã đăng ký bản quyền.', 'th' => 'สงวนลิขสิทธิ์.', 'ms' => 'Hak cipta terpelihara.', 'uk' => 'Усі права захищені.',
 	);
 	$message = isset( $messages[ $language ] ) ? $messages[ $language ] : $messages['en'];
 	return '<p class="footer-copy">© ' . esc_html( wp_date( 'Y' ) ) . ' CFOREX. ' . esc_html( $message ) . '</p>';
@@ -401,6 +417,8 @@ function cforex_theme_footer_tagline() {
 		'ar' => 'أدوات متخصصة لمنصة MetaTrader 5', 'ru' => 'Специализированные инструменты для MetaTrader 5', 'zh' => 'MetaTrader 5 专业工具', 'ja' => 'MetaTrader 5 専門ツール',
 		'tr' => 'MetaTrader 5 için uzman araçlar', 'it' => 'Strumenti specializzati per MetaTrader 5', 'hi' => 'MetaTrader 5 के लिए विशेष टूल',
 		'id' => 'Alat khusus untuk MetaTrader 5', 'nl' => 'Gespecialiseerde tools voor MetaTrader 5', 'pl' => 'Specjalistyczne narzędzia dla MetaTrader 5',
+		'ko' => 'MetaTrader 5 전문 도구', 'vi' => 'Công cụ chuyên dụng cho MetaTrader 5', 'th' => 'เครื่องมือเฉพาะทางสำหรับ MetaTrader 5',
+		'ms' => 'Alat khusus untuk MetaTrader 5', 'uk' => 'Спеціалізовані інструменти для MetaTrader 5',
 	);
 	$message = isset( $messages[ $language ] ) ? $messages[ $language ] : $messages['en'];
 	return '<p class="cf-footer-tagline">' . esc_html( $message ) . '</p>';
