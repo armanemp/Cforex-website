@@ -403,10 +403,13 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 		'Der Checkout wird erst aktiviert, wenn EDD genau drei Preisoptionen in dieser Reihenfolge enthält: 1) ein Monat, 2) ein Jahr, 3) unbegrenzt. Weise jeder Preisoption die passende ZIP-Datei zu.'
 	) ) . '</p>';
 
-	$guide_url = plugin_dir_url( __FILE__ ) . 'assets/docs/CFOREX_Atlas_User_Guide.html';
-	$guide_link = '<p class="cf-plan-guide-link"><a href="' . esc_url( $guide_url ) . '" target="_blank" rel="noopener">' . esc_html( cforex_core_public_text( 'راهنمای نصب، استفاده و تنظیمات (۲۱ زبان)', 'Installation, use and settings guide (21 languages)', 'Installations-, Nutzungs- und Einstellungshandbuch (21 Sprachen)' ) ) . '</a></p>';
+	$guide_note = '<p class="cf-plan-guide-link">' . esc_html( cforex_core_public_text(
+		'فایل راهنمای HTML نصب، استفاده و تنظیمات هر چهار ابزار به ۲۱ زبان، داخل هر بسته دانلودی قرار دارد.',
+		'A 21-language HTML guide for installing, using and configuring all four tools is included in every download.',
+		'Eine HTML-Anleitung in 21 Sprachen zur Installation, Nutzung und Konfiguration aller vier Tools ist in jedem Download enthalten.'
+	) ) . '</p>';
 
-	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'بسته‌های خرید CFOREX Atlas', 'CFOREX Atlas purchase plans', 'CFOREX Atlas-Kaufpakete' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p>' . $setup_note . $guide_link . '</section>';
+	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'بسته‌های خرید CFOREX Atlas', 'CFOREX Atlas purchase plans', 'CFOREX Atlas-Kaufpakete' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p>' . $setup_note . $guide_note . '</section>';
 }
 
 /** Render the configured product catalogue card. */
