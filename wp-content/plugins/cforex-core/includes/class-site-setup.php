@@ -1238,55 +1238,77 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		update_option( 'cforex_core_atlas_independent_plans_copy_version', $version, false );
 	}
 
-	/** Reverse the accidental zero-to-English replacement from the old copy migration. */
-	public static function migrate_atlas_repair_numbered_copy() {
-		$version = '2.4.8';
-		if ( get_option( 'cforex_core_atlas_repair_numbered_copy_version' ) === $version ) {
-			return;
-		}
-		$map = self::get_page_map();
-		if ( ! is_array( $map ) || empty( $map ) ) {
-			return;
-		}
+    /** Repair the exact English sentence accidentally substituted for numbered card zeros. */
+    public static function repair_atlas_numbered_copy_content( $content ) {
+        if ( ! is_string( $content ) || '' === $content ) {
+            return $content;
+        }
 
-		$dash = '(?:—|–|-|&mdash;|&#0*8212;|&#x0*2014;)';
-		$pattern = '/(?:The\\s+package\\s+)?includes\\s+three\\s+indicators' . $dash .
-			'\\s*Market Signals,\\s*Smart Zones\\s+and\\s+Candle Timer' . $dash .
-			'\\s*plus\\s+the\\s+Position Manager M1 EA\\s+and\\s+setup documentation\\.' .
-			'\\s*The EA manages existing positions;\\s*it does not open trades autonomously\\./iu';
+        $space = '(?:\\s|&nbsp;|&#0*160;|&#x0*a0;|&#0*32;|&#x0*20;)+';
+        $dash  = '(?:—|–|-|&mdash;|&#0*8212;|&#x0*2014;)';
+        $pattern = '/(?:The' . $space . 'package' . $space . ')?includes' . $space .
+            'three' . $space . 'indicators' . $dash . $space .
+            'Market' . $space . 'Signals,' . $space . 'Smart' . $space . 'Zones' . $space .
+            'and' . $space . 'Candle' . $space . 'Timer' . $dash . $space .
+            'plus' . $space . 'the' . $space . 'Position' . $space . 'Manager' . $space .
+            'M1' . $space . 'EA' . $space . 'and' . $space . 'setup' . $space .
+            'documentation\\.\\s*The' . $space . 'EA' . $space . 'manages' . $space .
+            'existing' . $space . 'positions;' . $space . 'it' . $space . 'does' . $space .
+            'not' . $space . 'open' . $space . 'trades' . $space . 'autonomously\\./iu';
 
-		$updated = 0;
-		$needs_retry = false;
-		foreach ( $map as $language_pages ) {
-			if ( ! is_array( $language_pages ) ) {
-				continue;
-			}
-			foreach ( array( 'home', 'product', 'shop', 'terms' ) as $key ) {
-				if ( empty( $language_pages[ $key ] ) ) {
-					continue;
-				}
-				$page_id = absint( $language_pages[ $key ] );
-				$post = get_post( $page_id );
-				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
-					continue;
-				}
+        $repaired = preg_replace( $pattern, '0', $content );
+        return is_string( $repaired ) ? $repaired : $content;
+    }
 
-				$content = preg_replace( $pattern, '0', $post->post_content );
-				if ( is_string( $content ) && $content !== $post->post_content ) {
-					$result = wp_update_post( array( 'ID' => $page_id, 'post_content' => $content ), true );
-					if ( is_wp_error( $result ) ) {
-						$needs_retry = true;
-					} else {
-						$updated++;
-					}
-				}
-			}
-		}
-		if ( ! $needs_retry ) {
-			update_option( 'cforex_core_atlas_repair_numbered_copy_migration', array( 'updated_pages' => $updated ), false );
-			update_option( 'cforex_core_atlas_repair_numbered_copy_version', $version, false );
-		}
-	}
+    /** Reverse the accidental zero-to-English replacement from the old copy migration. */
+    public static function migrate_atlas_repair_numbered_copy() {
+        $version = '2.4.9';
+        if ( get_option( 'cforex_core_atlas_repair_numbered_copy_version' ) === $version ) {
+            return;
+        }
+        $map = self::get_page_map();
+        if ( ! is_array( $map ) || empty( $map ) ) {
+            return;
+        }
+
+        $page_ids = array();
+        foreach ( $map as $language_pages ) {
+            if ( ! is_array( $language_pages ) ) {
+                continue;
+            }
+            foreach ( array( 'home', 'product', 'shop', 'terms' ) as $key ) {
+                if ( ! empty( $language_pages[ $key ] ) ) {
+                    $page_id = absint( $language_pages[ $key ] );
+                    if ( $page_id > 0 ) {
+                        $page_ids[ $page_id ] = $page_id;
+                    }
+                }
+            }
+        }
+
+        $updated = 0;
+        $needs_retry = false;
+        foreach ( $page_ids as $page_id ) {
+            $post = get_post( $page_id );
+            if ( ! $post instanceof WP_Post || 'page' !== $post->post_type ) {
+                continue;
+            }
+
+            $content = self::repair_atlas_numbered_copy_content( $post->post_content );
+            if ( $content !== $post->post_content ) {
+                $result = wp_update_post( array( 'ID' => $page_id, 'post_content' => $content ), true );
+                if ( is_wp_error( $result ) ) {
+                    $needs_retry = true;
+                } else {
+                    $updated++;
+                }
+            }
+        }
+        if ( ! $needs_retry ) {
+            update_option( 'cforex_core_atlas_repair_numbered_copy_migration', array( 'updated_pages' => $updated ), false );
+            update_option( 'cforex_core_atlas_repair_numbered_copy_version', $version, false );
+        }
+    }
 
 	/** Expose page map for dashboard links. */
 	public static function get_page_map() {

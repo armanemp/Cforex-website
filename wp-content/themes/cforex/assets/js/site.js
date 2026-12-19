@@ -59,11 +59,7 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // Seeded illustrative XAU/USD range only; this is not broker or historical market data.
-    const DEMO_RANGE = {
-      open: 3650.25,
-      high: 3665.80,
-      low: 3638.40,
-    };
+    const DEMO_START_PRICE = 3650.25;
     const BAR_SECONDS = 300;
     const MAX_HISTORY = 240;
     const PIVOT_STRENGTH = 2;
@@ -143,10 +139,10 @@
       const bodyHigh = Math.max(open, close);
       const bodyLow = Math.min(open, close);
       const body = Math.abs(close - open);
-      const upperWick = 0.24 + random() * 1.35 + body * 0.22;
-      const lowerWick = 0.24 + random() * 1.35 + body * 0.22;
-      const high = Math.min(DEMO_RANGE.high, bodyHigh + upperWick);
-      const low = Math.max(DEMO_RANGE.low, bodyLow - lowerWick);
+      const upperWick = 0.55 + random() * 2.2 + body * 0.22;
+      const lowerWick = 0.55 + random() * 2.2 + body * 0.22;
+      const high = bodyHigh + upperWick;
+      const low = bodyLow - lowerWick;
 
       return {
         index,
@@ -161,58 +157,42 @@
     function buildHistory() {
       const result = [];
       const startTime = Math.floor(Date.UTC(2026, 11, 19, 7, 0, 0) / 1000);
-      let randomState = 2259;
+      let randomState = 1291;
       const random = () => {
         randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
         return randomState / 4294967296;
       };
 
-      // Build alternating impulse/pullback legs with variable duration and range.
-      // Unlike the previous anchored model, price is not pulled back into a tiny band.
-      let previousClose = DEMO_RANGE.open;
+      // Larger alternating impulse/pullback legs; no fixed range or central anchor.
+      let previousClose = DEMO_START_PRICE;
       let previousDirection = 0;
       let legDirection = 1;
-      let legLength = 1;
       let legBarsLeft = 0;
-      let legDrift = 0.4;
+      let legDrift = 0.8;
       let legVolatility = 1;
 
       for (let index = 0; index < 190; index += 1) {
         if (legBarsLeft <= 0) {
           legDirection = previousDirection === 0
             ? (random() < 0.58 ? 1 : -1)
-            : (random() < 0.78 ? -previousDirection : previousDirection);
-          legLength = 11 + Math.floor(random() * 16);
+            : (random() < 0.55 ? -previousDirection : previousDirection);
+          const legLength = 14 + Math.floor(random() * 17);
           legBarsLeft = legLength;
-          const legAmplitude = 5.0 + random() * 4.5;
+          const legAmplitude = 18 + random() * 16;
           legDrift = legAmplitude / legLength;
-          legVolatility = 0.72 + random() * 0.70;
+          legVolatility = 0.85 + random() * 0.55;
           previousDirection = legDirection;
         }
 
-        const open = previousClose + (random() - 0.5) * 0.18;
+        const open = previousClose + (random() - 0.5) * 0.35;
         const shock = (
           random() + random() + random() + random() + random() + random() - 3
-        ) * 1.1 * legVolatility;
-        const impulse = legDirection * legDrift * (0.70 + random() * 0.60);
-        const pullback = random() < 0.22
-          ? -legDirection * (0.65 + random() * 1.10)
+        ) * 1.65 * legVolatility;
+        const impulse = legDirection * legDrift * (0.78 + random() * 0.48);
+        const pullback = random() < 0.20
+          ? -legDirection * (0.8 + random() * 2.2)
           : 0;
-        let close = clamp(
-          open + impulse + shock + pullback,
-          DEMO_RANGE.low + 0.8,
-          DEMO_RANGE.high - 0.8
-        );
-
-        // Turn the next leg when a structural edge is reached; never pin price to
-        // the centre quote or force the final candle to a predetermined value.
-        if (close >= DEMO_RANGE.high - 1.2 && legDirection > 0) {
-          close = DEMO_RANGE.high - 1.2;
-          legBarsLeft = 1;
-        } else if (close <= DEMO_RANGE.low + 1.2 && legDirection < 0) {
-          close = DEMO_RANGE.low + 1.2;
-          legBarsLeft = 1;
-        }
+        const close = open + impulse + shock + pullback;
 
         const bar = makeClosedBar(
           index, open, close, startTime + index * BAR_SECONDS, random
@@ -243,15 +223,13 @@
       const momentum = recent && latest ? latest.close - recent.close : 0;
       const momentumDirection = Math.abs(momentum) > 0.25 ? Math.sign(momentum) : (nextRandom() < 0.5 ? 1 : -1);
       const previousDirection = liveTrend ? liveTrend.direction : momentumDirection;
-      const direction = liveTrend
-        ? (nextRandom() < 0.78 ? -previousDirection : previousDirection)
-        : (nextRandom() < 0.58 ? previousDirection : -previousDirection);
+      const direction = nextRandom() < 0.56 ? previousDirection : -previousDirection;
 
       return {
         direction,
-        barsRemaining: 6 + Math.floor(nextRandom() * 7),
-        step: 0.08 + nextRandom() * 0.03,
-        volatility: 0.8 + nextRandom() * 0.30
+        barsRemaining: 18 + Math.floor(nextRandom() * 13),
+        step: 0.018 + nextRandom() * 0.009,
+        volatility: 0.9 + nextRandom() * 0.35
       };
     }
 
@@ -259,22 +237,26 @@
       if (!liveBar || elapsed <= 0) return;
       if (!liveTrend) liveTrend = createLiveTrend();
 
-      const timeScale = Math.sqrt(Math.min(45, elapsed) / 16.67);
+      const frameScale = Math.min(45, elapsed) / 16.67;
+      const noiseScale = Math.sqrt(frameScale);
       const noise = nextRandom() + nextRandom() + nextRandom() + nextRandom() - 2;
-      const directionalMove = liveTrend.direction * liveTrend.step;
-      const randomMove = noise * 0.14 * liveTrend.volatility;
-      const pullback = nextRandom() < 0.018
-        ? -liveTrend.direction * (0.18 + nextRandom() * 0.26)
+      const directionalMove = liveTrend.direction * liveTrend.step * frameScale;
+      const randomMove = noise * 0.11 * liveTrend.volatility * noiseScale;
+      const pullback = nextRandom() < 0.0025 * frameScale
+        ? -liveTrend.direction * (0.20 + nextRandom() * 0.42)
         : 0;
-      const nextClose = liveBar.close +
-        (directionalMove + randomMove + pullback) * timeScale;
-      const lowerLimit = Math.max(DEMO_RANGE.low + 0.65, liveBar.open - 2.65);
-      const upperLimit = Math.min(DEMO_RANGE.high - 0.65, liveBar.open + 2.65);
+      const nextClose = liveBar.close + directionalMove + randomMove + pullback;
+      const maxCandleMove = Math.max(8, atr * 3.2);
 
-      liveBar.close = clamp(nextClose, lowerLimit, upperLimit);
-      const wickNoise = nextRandom() * 0.045;
-      liveBar.high = Math.min(DEMO_RANGE.high, Math.max(liveBar.high, liveBar.close + wickNoise));
-      liveBar.low = Math.max(DEMO_RANGE.low, Math.min(liveBar.low, liveBar.close - wickNoise));
+      // Only cap an exceptional single-candle excursion; consecutive candles can trend freely.
+      liveBar.close = clamp(
+        nextClose,
+        liveBar.open - maxCandleMove,
+        liveBar.open + maxCandleMove
+      );
+      const wickNoise = 0.025 + nextRandom() * 0.055;
+      liveBar.high = Math.max(liveBar.high, liveBar.close + wickNoise);
+      liveBar.low = Math.min(liveBar.low, liveBar.close - wickNoise);
     }
 
     function calculateAtr(source, period) {
@@ -1116,9 +1098,7 @@
         bars.push(completedBar);
         if (bars.length > MAX_HISTORY) bars.shift();
         if (liveTrend) liveTrend.barsRemaining -= 1;
-        const reachedUpperEdge = completedBar.close >= DEMO_RANGE.high - 1.7 && liveTrend && liveTrend.direction > 0;
-        const reachedLowerEdge = completedBar.close <= DEMO_RANGE.low + 1.7 && liveTrend && liveTrend.direction < 0;
-        if (!liveTrend || liveTrend.barsRemaining <= 0 || reachedUpperEdge || reachedLowerEdge) {
+        if (!liveTrend || liveTrend.barsRemaining <= 0) {
           liveTrend = createLiveTrend();
         }
         liveBar = createLiveBar(bars[bars.length - 1]);
