@@ -377,7 +377,8 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 	$prices_ready = cforex_core_bundle_plans_are_ready( $download_id );
 	$files_ready = cforex_core_bundle_plan_files_are_ready( $download_id );
 	$single_mode_ready = cforex_core_bundle_single_option_mode_is_ready( $download_id );
-	$purchase_ready = $prices_ready && $files_ready && $single_mode_ready && '' === cforex_core_gateway_readiness();
+	$store_settings = cforex_core_get_settings();
+	$purchase_ready = ! empty( $store_settings['payment_enabled'] ) && cforex_core_edd_gateways_enabled() && $prices_ready && $files_ready && $single_mode_ready && '' === cforex_core_gateway_readiness();
 	$plans = array(
 		array( 'name' => cforex_core_public_text( 'ماهانه', 'Monthly', 'Monatlich' ), 'subtitle' => cforex_core_public_text( 'دسترسی ۳۰ روزه', '30-day access', '30 Tage Zugriff' ), 'duration' => cforex_core_public_text( '۳۰ روز', '30 days', '30 Tage' ) ),
 		array( 'name' => cforex_core_public_text( 'سالانه', 'Annual', 'Jährlich' ), 'subtitle' => cforex_core_public_text( 'دسترسی ۳۶۵ روزه', '365-day access', '365 Tage Zugriff' ), 'duration' => cforex_core_public_text( '۳۶۵ روز', '365 days', '365 Tage' ) ),
