@@ -60,7 +60,7 @@
     const initialHead = 82;
     const pivotStrength = 2;
     const fvgMinimum = 0.000024;
-    const scrollSpeed = 0.0115;
+    const scrollSpeed = 0.0125;
     let headIndex = initialHead;
     let scrollOffset = 0;
     let frameId = 0;
@@ -395,10 +395,14 @@
       const pivots = findPivots(candles);
       const fvgZones = findFvgZones(candles);
 
+      if (livePrice <= position.stop || livePrice >= position.target) {
+        position = openDemoPosition(headIndex, livePrice);
+      }
       position.best = Math.max(position.best, livePrice);
       const liveTrailCandidate = Math.max(position.initialStop, position.best - position.trailDistance);
       const visibleStop = Math.min(liveTrailCandidate, livePrice - 0.000055);
-      const stopPrice = Math.max(position.stop, visibleStop);
+      position.stop = Math.max(position.stop, visibleStop);
+      const stopPrice = position.stop;
       const entryPrice = position.entry;
       const targetPrice = position.target;
 
