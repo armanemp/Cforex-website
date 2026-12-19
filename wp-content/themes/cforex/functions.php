@@ -29,7 +29,7 @@ function cforex_theme_assets() {
 	// A Latin UI family and a native Persian typeface keep all storefront languages consistent.
 	wp_enqueue_style(
 		'cforex-font-inter',
-		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap',
+		'https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap',
 		array(),
 		null
 	);
@@ -53,10 +53,10 @@ add_action( 'wp_enqueue_scripts', 'cforex_theme_assets' );
 function cforex_theme_font_resource_hints( $urls, $relation_type ) {
 	if ( 'preconnect' === $relation_type ) {
 		$urls[] = array(
-			'href' => 'https://fonts.googleapis.com',
+			'href' => 'https://fonts.bunny.net',
 		);
 		$urls[] = array(
-			'href'        => 'https://fonts.gstatic.com',
+			'href'        => 'https://fonts.bunny.net',
 			'crossorigin' => 'anonymous',
 		);
 		$urls[] = array(
