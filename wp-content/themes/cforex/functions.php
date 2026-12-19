@@ -272,20 +272,14 @@ function cforex_theme_hero_chart_shortcode() {
 	$labels = array(
 		'fa' => array(
 			'aria' => 'نمودار نمایشی CFOREX Atlas با فلش‌های سوینگ و سیگنال، نواحی FVG و Order Block و Breaker، و راهنماهای حد ضرر و حد سود',
-			'demo' => 'نمایشی', 'price' => 'USD / اونس',
-			'swing' => 'سوینگ', 'ob' => 'OB', 'breaker' => 'بریکر', 'fvg' => 'FVG',
 			'screen_reader' => 'داده‌های این چارت نمایشی و شبیه‌سازی‌شده‌اند. فلش‌های سوینگ و تریگر، نواحی FVG و Order Block و Breaker و خطوط ثابت حد ضرر و حد سود برای نمایش بصری ابزارها رسم شده‌اند.',
 		),
 		'en' => array(
 			'aria' => 'CFOREX Atlas illustrative chart showing swing and trigger arrows, FVG, Order Block and Breaker zones, plus fixed stop and target guides',
-			'demo' => 'ILLUSTRATIVE', 'price' => 'USD / OZ',
-			'swing' => 'SWING', 'ob' => 'OB', 'breaker' => 'BREAKER', 'fvg' => 'FVG',
 			'screen_reader' => 'Illustrative synthetic chart with separate swing and trigger arrows, FVG, Order Block and Breaker zones, and fixed stop-loss and take-profit guide lines.',
 		),
 		'de' => array(
 			'aria' => 'CFOREX Atlas Beispieldiagramm mit Swing- und Trigger-Pfeilen, FVG-, Order-Block- und Breaker-Zonen sowie festen Stop- und Zielmarken',
-			'demo' => 'SIMULIERT', 'price' => 'USD / OZ',
-			'swing' => 'SWING', 'ob' => 'OB', 'breaker' => 'BREAKER', 'fvg' => 'FVG',
 			'screen_reader' => 'Simuliertes Diagramm mit getrennten Swing- und Trigger-Pfeilen, FVG-, Order-Block- und Breaker-Zonen sowie festen Stop-Loss- und Take-Profit-Hilfslinien.',
 		),
 	);
