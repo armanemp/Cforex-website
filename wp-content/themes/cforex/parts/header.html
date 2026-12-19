@@ -1,10 +1,25 @@
 <!-- wp:group {"tagName":"header","className":"cf-site-header","layout":{"type":"constrained"}} -->
-<header class="wp-block-group cf-site-header"><!-- wp:group {"className":"cf-header-inner alignwide","layout":{"type":"flex","justifyContent":"space-between","verticalAlignment":"center","flexWrap":"wrap"}} -->
-<div class="wp-block-group cf-header-inner alignwide"><!-- wp:group {"className":"cf-brand","layout":{"type":"flex","verticalAlignment":"center","flexWrap":"nowrap"}} -->
-<div class="wp-block-group cf-brand"><!-- wp:site-logo {"width":42,"shouldSyncIcon":true} /--><!-- wp:site-title {"level":0,"style":{"typography":{"fontSize":"1.45rem"}}} /--><!-- wp:html --><span class="cf-brand-mark" aria-hidden="true">✳</span><!-- /wp:html --></div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"cf-header-controls","layout":{"type":"flex","verticalAlignment":"center","flexWrap":"wrap"}} -->
-<div class="wp-block-group cf-header-controls"><!-- wp:shortcode -->[cforex_navigation]<!-- /wp:shortcode --><!-- wp:shortcode -->[cforex_language_switcher]<!-- /wp:shortcode --><!-- wp:html --><button type="button" class="cf-theme-toggle" data-cforex-theme-toggle aria-label="Toggle color theme"><span aria-hidden="true">◐</span></button><!-- /wp:html --></div>
-<!-- /wp:group --></div>
-<!-- /wp:group --></header>
+<header class="wp-block-group cf-site-header">
+	<!-- wp:group {"className":"cf-header-inner alignwide","layout":{"type":"flex","justifyContent":"space-between","verticalAlignment":"center","flexWrap":"nowrap"}} -->
+	<div class="wp-block-group cf-header-inner alignwide">
+		<!-- wp:group {"className":"cf-brand","layout":{"type":"flex","verticalAlignment":"center","flexWrap":"nowrap"}} -->
+		<div class="wp-block-group cf-brand">
+			<!-- wp:site-logo {"width":40,"shouldSyncIcon":true} /-->
+			<!-- wp:site-title {"level":0,"style":{"typography":{"fontSize":"1.45rem"}}} /-->
+			<!-- wp:html --><span class="cf-brand-mark" aria-hidden="true">✳</span><!-- /wp:html -->
+		</div>
+		<!-- /wp:group -->
+
+		<!-- wp:shortcode -->[cforex_mobile_menu_toggle]<!-- /wp:shortcode -->
+
+		<!-- wp:group {"className":"cf-header-menu","layout":{"type":"flex","verticalAlignment":"center","flexWrap":"nowrap"}} -->
+		<div id="cforex-header-menu" class="wp-block-group cf-header-menu">
+			<!-- wp:shortcode -->[cforex_navigation]<!-- /wp:shortcode -->
+			<!-- wp:shortcode -->[cforex_language_switcher]<!-- /wp:shortcode -->
+			<!-- wp:html --><button type="button" class="cf-theme-toggle" data-cforex-theme-toggle aria-label="Toggle color theme"><span aria-hidden="true">◐</span></button><!-- /wp:html -->
+		</div>
+		<!-- /wp:group -->
+	</div>
+	<!-- /wp:group -->
+</header>
 <!-- /wp:group -->
