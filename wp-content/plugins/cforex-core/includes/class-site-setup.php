@@ -118,7 +118,7 @@ class CFOREX_Site_Setup {
 	/** Escape a string into a regular Gutenberg paragraph block. */
 	private static function paragraph( $text, $class = '' ) {
 		if ( in_array( $text, array( '[cforex_support_email]', '[cforex_product_catalog]' ), true ) ) {
-			return '<!-- wp:shortcode -->[cforex_support_email]<!-- /wp:shortcode -->';
+			return '<!-- wp:shortcode -->' . $text . '<!-- /wp:shortcode -->';
 		}
 		$class_attr = $class ? ' class="' . esc_attr( $class ) . '"' : '';
 		return '<!-- wp:paragraph' . ( $class ? ' {"className":"' . esc_attr( $class ) . '"}' : '' ) . ' --><p' . $class_attr . '>' . esc_html( $text ) . '</p><!-- /wp:paragraph -->';
