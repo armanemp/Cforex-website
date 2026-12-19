@@ -3,7 +3,7 @@ Contributors: cforex
 Tags: easy-digital-downloads, polylang, usdt, nowpayments, rtl
 Requires at least: 6.8
 Requires PHP: 8.0
-Stable tag: 2.4.5
+Stable tag: 2.4.6
 License: GPL-2.0-or-later
 
 CFOREX admin dashboard and verified USDT payment integration for the CFOREX MT5 bundle.
@@ -12,6 +12,7 @@ CFOREX admin dashboard and verified USDT payment integration for the CFOREX MT5 
 
 * Persian RTL dark administration dashboard, scoped to the CFOREX page.
 * Easy Digital Downloads product helper and Polylang bridge for EDD Downloads.
+* Three fixed CFOREX Atlas plans—one month, one year and lifetime—using EDD Variable Pricing with a separate plan ZIP assigned to each option.
 * One EDD Download with dynamic Variable Pricing plan cards; names and amounts are read from EDD, and separate plan ZIPs can be assigned to each price option.
 * Three USDT gateway choices only: TRON/TRC20, Ethereum/ERC20 and BNB Smart Chain/BEP20.
 * NOWPayments hosted invoice creation and signed IPN verification using HMAC-SHA512.

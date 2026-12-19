@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.4.5
+ * Version: 2.4.6
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.4.5' );
+define( 'CFOREX_CORE_VERSION', '2.4.6' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -292,68 +292,104 @@ function cforex_core_get_bundle_variable_prices( $download_id ) {
 /** Render the configured EDD variable-price choices as individual plan cards. */
 function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 	$prices = cforex_core_get_bundle_variable_prices( $download_id );
-	if ( empty( $prices ) ) {
-		return '';
+	$price_ids = array_keys( $prices );
+	$ready = 3 === count( $prices ) && cforex_core_bundle_is_ready() && $download_id > 0;
+
+	if ( $ready ) {
+		foreach ( $prices as $price ) {
+			if ( ! is_array( $price ) || ! isset( $price['amount'] ) || (float) $price['amount'] <= 0 ) {
+				$ready = false;
+				break;
+			}
+		}
 	}
 
-	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
-	$button_label = 'de' === $language ? 'Diesen Tarif wählen' : ( 'en' === $language ? 'Choose this plan' : 'انتخاب این پلن' );
+	$plans = array(
+		array(
+			'name' => cforex_core_public_text( '۱ ماهه', '1 month', '1 Monat' ),
+			'days' => cforex_core_public_text( '۳۰ روز از اولین اجرای ابزار زمان‌دار', '30 days from first launch of each timed tool', '30 Tage ab dem ersten Start jedes zeitbegrenzten Tools' ),
+			'detail' => cforex_core_public_text( 'تایمر فقط در Market Signals و Position Manager فعال است. Smart Zones و Candle Timer بدون انقضا باقی می‌مانند.', 'Expiry applies only to Market Signals and Position Manager. Smart Zones and Candle Timer do not expire.', 'Der Ablauf gilt nur für Market Signals und Position Manager. Smart Zones und Candle Timer laufen nicht ab.' ),
+		),
+		array(
+			'name' => cforex_core_public_text( '۱ ساله', '1 year', '1 Jahr' ),
+			'days' => cforex_core_public_text( '۳۶۵ روز از اولین اجرای هر ابزار زمان‌دار', '365 days from first launch of each timed tool', '365 Tage ab dem ersten Start jedes zeitbegrenzten Tools' ),
+			'detail' => cforex_core_public_text( 'تایمر فقط در Market Signals و Position Manager فعال است. Smart Zones و Candle Timer بدون انقضا باقی می‌مانند.', 'Expiry applies only to Market Signals and Position Manager. Smart Zones and Candle Timer do not expire.', 'Der Ablauf gilt nur für Market Signals und Position Manager. Smart Zones und Candle Timer laufen nicht ab.' ),
+		),
+		array(
+			'name' => cforex_core_public_text( 'نامحدود', 'Lifetime', 'Unbegrenzt' ),
+			'days' => cforex_core_public_text( 'بدون زمان انقضا', 'No expiry', 'Ohne Ablaufdatum' ),
+			'detail' => cforex_core_public_text( 'هر چهار ابزار بدون تایمر انقضا هستند.', 'All four tools have no expiry timer.', 'Alle vier Tools haben keinen Ablauf-Timer.' ),
+		),
+	);
+
+	$button_label = cforex_core_public_text( 'انتخاب این بسته', 'Choose this package', 'Dieses Paket wählen' );
+	$pending_label = cforex_core_public_text( 'قیمت در حال ثبت', 'Price not configured yet', 'Preis noch nicht festgelegt' );
 	$cards = '';
 
-	foreach ( $prices as $price_id => $price ) {
-		if ( ! is_array( $price ) || ! isset( $price['amount'] ) ) {
-			continue;
+	foreach ( $plans as $index => $plan ) {
+		$price_html = '<span class="cf-plan-card__pending">' . esc_html( $pending_label ) . '</span>';
+		$button_html = '';
+		$card_class = 'cf-plan-card is-unconfigured';
+
+		if ( $ready ) {
+			$price_id = $price_ids[ $index ];
+			$price = $prices[ $price_id ];
+			$amount = (float) $price['amount'];
+			$formatted = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' )
+				? edd_currency_filter( edd_format_amount( $amount ) )
+				: esc_html( number_format_i18n( $amount, 2 ) );
+			$price_html = '<strong class="cf-plan-card__price">' . wp_kses_post( $formatted ) . '</strong>';
+			$button_html = do_shortcode(
+				'[purchase_link id="' . absint( $download_id ) . '" price_id="' . absint( $price_id ) . '" text="' . esc_attr( $button_label ) . '" style="button" class="cf-plan-card__button"]'
+			);
+			$card_class = 'cf-plan-card';
 		}
-		$name = isset( $price['name'] ) ? trim( (string) $price['name'] ) : '';
-		if ( '' === $name ) {
-			$name = sprintf( 'Plan %d', absint( $price_id ) + 1 );
-		}
-		$amount = (float) $price['amount'];
-		$formatted = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' )
-			? edd_currency_filter( edd_format_amount( $amount ) )
-			: esc_html( number_format_i18n( $amount, 2 ) );
-		$button = do_shortcode(
-			'[purchase_link id="' . absint( $download_id ) . '" price_id="' . absint( $price_id ) . '" text="' . esc_attr( $button_label ) . '" style="button" class="cf-plan-card__button"]'
-		);
-		$cards .= '<li class="cf-plan-card"><div class="cf-plan-card__top"><span class="cf-plan-card__name">' . esc_html( $name ) . '</span><strong class="cf-plan-card__price">' . wp_kses_post( $formatted ) . '</strong></div>' . $button . '</li>';
+
+		$cards .= '<li class="' . esc_attr( $card_class ) . '"><div class="cf-plan-card__top"><span class="cf-plan-card__name">' . esc_html( $plan['name'] ) . '</span>' . $price_html . '</div><p class="cf-plan-card__duration">' . esc_html( $plan['days'] ) . '</p><p class="cf-plan-card__description">' . esc_html( $plan['detail'] ) . '</p>' . $button_html . '</li>';
 	}
 
-	if ( '' === $cards ) {
-		return '';
-	}
-	return '<ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'پلن‌های دسترسی CFOREX Atlas', 'CFOREX Atlas access plans', 'CFOREX Atlas-Zugangspläne' ) ) . '">' . $cards . '</ul>';
+	$shared_note = cforex_core_public_text(
+		'هر ابزار مستقل است و برای اجرا به ابزار دیگر نیاز ندارد. تمدید تایمر هر ابزار زمان‌دار نیز مستقل از ابزار دیگر انجام می‌شود.',
+		'Every tool is standalone. The activation timer for each timed tool is independent of the other tool.',
+		'Jedes Tool ist eigenständig. Der Aktivierungstimer jedes zeitbegrenzten Tools läuft unabhängig vom anderen.'
+	);
+	$setup_note = $ready ? '' : '<p class="cf-plan-grid__notice">' . esc_html( cforex_core_public_text(
+		'برای فعال‌شدن خرید، در EDD دقیقاً سه گزینه قیمت را به همین ترتیب ایجاد کن: ۱) یک‌ماهه، ۲) یک‌ساله، ۳) نامحدود؛ سپس ZIP متناظر هر بسته را به همان گزینه قیمت متصل کن.',
+		'Checkout activates only after EDD has exactly three price options in this order: 1) one month, 2) one year, 3) lifetime. Assign the matching ZIP to each price option.',
+		'Der Checkout wird erst aktiviert, wenn EDD genau drei Preisoptionen in dieser Reihenfolge enthält: 1) ein Monat, 2) ein Jahr, 3) unbegrenzt. Weise jeder Preisoption die passende ZIP-Datei zu.'
+	) ) . '</p>';
+
+	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'بسته‌های خرید CFOREX Atlas', 'CFOREX Atlas purchase plans', 'CFOREX Atlas-Kaufpakete' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p>' . $setup_note . '</section>';
 }
 
 /** Render the configured product catalogue card. */
 function cforex_core_product_catalog_shortcode() {
 	$download_id = cforex_core_get_localized_download_id();
-	if ( ! function_exists( 'edd_get_download_price' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
-		return '<div class="cf-contact-card"><p>' . esc_html( cforex_core_public_text( 'اطلاعات محصول در تنظیمات فروشگاه متصل نشده است.', 'The product is not connected to the store yet.', 'Das Produkt ist noch nicht mit dem Shop verbunden.' ) ) . '</p></div>';
-	}
-	$title = get_the_title( $download_id );
-	$description = get_post_field( 'post_excerpt', $download_id );
-	if ( ! $description ) {
-		$description = get_post_field( 'post_content', $download_id );
-	}
-	$plan_cards = cforex_core_get_bundle_plan_cards_html( $download_id );
-	if ( '' !== $plan_cards ) {
-		$purchase_options = $plan_cards;
+	$configured = function_exists( 'edd_get_download_price' ) && cforex_core_bundle_is_ready() && $download_id > 0;
+
+	if ( $configured ) {
+		$title = get_the_title( $download_id );
+		$description = get_post_field( 'post_excerpt', $download_id );
+		if ( ! $description ) {
+			$description = get_post_field( 'post_content', $download_id );
+		}
 	} else {
-		$price = cforex_core_get_bundle_price_html();
-		$button = do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
-		$purchase_options = '<p class="cf-store-product__price">' . wp_kses_post( $price ) . '</p>' . $button;
+		$title = 'CFOREX Atlas';
+		$description = cforex_core_public_text(
+			'سه اندیکاتور مستقل Market Signals، Smart Zones و Candle Timer به‌همراه اکسپرت مستقل Position Manager M1 برای MetaTrader 5. سه بسته یک‌ماهه، یک‌ساله و نامحدود.',
+			'Three standalone MT5 indicators—Market Signals, Smart Zones and Candle Timer—plus the standalone Position Manager M1 EA. Choose monthly, annual or lifetime access.',
+			'Drei eigenständige MT5-Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der eigenständige Position Manager M1 EA. Monats-, Jahres- oder Lifetime-Zugang.'
+		);
 	}
+
+	$purchase_options = cforex_core_get_bundle_plan_cards_html( $download_id );
 	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX ATLAS · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description">' . wp_kses_post( wpautop( wp_trim_words( wp_strip_all_tags( $description ), 64 ) ) ) . '</div>' . $purchase_options . '</article>';
 }
 
 /** Render the purchase panel for the one configured bundle. */
 function cforex_core_purchase_panel_shortcode() {
 	$download_id = cforex_core_get_localized_download_id();
-	if ( ! function_exists( 'edd_get_purchase_link' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
-		return '<p class="cf-lead">' . esc_html( cforex_core_public_text( 'روش خرید این محصول در حال حاضر در دسترس نیست.', 'Purchase options for this product are currently unavailable.', 'Die Kaufoptionen für dieses Produkt sind derzeit nicht verfügbar.' ) ) . '</p>';
-	}
-	$plan_cards = cforex_core_get_bundle_plan_cards_html( $download_id );
-	return '' !== $plan_cards ? $plan_cards : do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
+	return cforex_core_get_bundle_plan_cards_html( $download_id );
 }
 
 /** Render only an address configured by the store owner; do not invent contact data. */
@@ -392,6 +428,8 @@ function cforex_core_init() {
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_hero_chart' ), 102 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_marketing_layout' ), 100 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_smart_trading_content' ), 103 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_suite_copy' ), 104 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_independent_plans_copy' ), 105 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_suite_copy' ), 104 );
 	if ( class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
 		require_once CFOREX_CORE_PATH . 'includes/class-edd-gateway-classes.php';

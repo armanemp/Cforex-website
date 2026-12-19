@@ -2858,3 +2858,14 @@ html[lang^="fa"] .cf-plan-card__name,html[lang^="fa"] .cf-plan-card__price,body.
 @media(max-width:560px){.cf-plan-grid{grid-template-columns:1fr;gap:9px}.cf-plan-card{padding:14px}.cf-plan-card__top{min-height:0;flex-direction:row;align-items:center;justify-content:space-between}}
 
 .cf-chart-legend__swing{background:#ffad62}
+
+
+/* Three independent CFOREX Atlas access plans. */
+.cf-plan-section{width:100%;margin-block:18px 4px}
+.cf-plan-card__duration{margin:0;color:var(--cf-text);font-size:.77rem;font-weight:750;line-height:1.75}
+.cf-plan-card__description{margin:0;color:var(--cf-muted);font-size:.70rem;line-height:1.8}
+.cf-plan-card__pending{display:inline-flex;align-items:center;padding:5px 8px;border:1px dashed var(--cf-border);border-radius:8px;color:var(--cf-muted);font-size:.68rem}
+.cf-plan-card.is-unconfigured{border-style:dashed;background:rgba(13,23,36,.48)}
+.cf-plan-grid__shared-note{margin:12px 0 0;color:var(--cf-muted);font-size:.73rem;line-height:1.9}
+.cf-plan-grid__notice{margin:10px 0 0;padding:10px 13px;border:1px solid rgba(226,169,71,.34);border-radius:10px;background:rgba(226,169,71,.07);color:#e4c28a;font-size:.73rem;line-height:1.9}
+html[lang^="fa"] .cf-plan-card__duration,html[lang^="fa"] .cf-plan-card__description,html[lang^="fa"] .cf-plan-grid__shared-note,body.cforex-lang-fa .cf-plan-card__duration,body.cforex-lang-fa .cf-plan-card__description,body.cforex-lang-fa .cf-plan-grid__shared-note{letter-spacing:0}

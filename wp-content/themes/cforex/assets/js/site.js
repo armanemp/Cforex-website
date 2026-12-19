@@ -160,52 +160,49 @@
 
     function buildHistory() {
       const result = [];
-      const startTime = Math.floor(Date.UTC(2026, 11, 18, 7, 0, 0) / 1000);
-      let randomState = 488;
+      const startTime = Math.floor(Date.UTC(2026, 11, 19, 7, 0, 0) / 1000);
+      let randomState = 16248;
       const random = () => {
         randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
         return randomState / 4294967296;
       };
 
+      // A damped stochastic process replaces the old multi-bar directional regime.
+      // There is no persistent up/down switch and no constant directional offset.
+      const anchorPrice = DEMO_RANGE.close;
       let previousClose = DEMO_RANGE.open;
-      let regimeDirection = 1;
-      let regimeBarsRemaining = 0;
+      let previousReturn = 0;
+      let volatilityFactor = 1;
 
       for (let index = 0; index < 190; index += 1) {
-        if (regimeBarsRemaining <= 0) {
-          regimeDirection = random() < 0.5 ? -1 : 1;
-          regimeBarsRemaining = 3 + Math.floor(random() * 5);
-        }
-        regimeBarsRemaining -= 1;
+        const open = previousClose + (random() - 0.5) * 0.14;
+        volatilityFactor = clamp(
+          volatilityFactor + (random() - 0.5) * 0.09 + (1 - volatilityFactor) * 0.05,
+          0.78,
+          1.30
+        );
 
-        // Small inter-bar opening gaps and independent candle noise avoid Heikin-Ashi-like smoothing.
-        const open = previousClose + (random() - 0.5) * 0.16;
-        const bodyNoise = (
-          random() + random() + random() + random() - 2
-        ) * 2.7;
-        const meanReversion = (3654.5 - open) * 0.045;
-        const regimeMove = regimeDirection * 0.35;
+        // Sum-of-uniforms gives a bell-shaped shock; weak return memory prevents
+        // mechanical alternation while avoiding the positive-feedback trend run.
+        const shock = (
+          random() + random() + random() + random() + random() + random() - 3
+        ) * 2.15 * volatilityFactor;
+        const shortMemory = clamp(previousReturn * 0.06, -0.12, 0.12);
+        const meanReversion = clamp((anchorPrice - open) * 0.055, -0.70, 0.70);
         let close = clamp(
-          open + meanReversion + regimeMove + bodyNoise,
+          open + meanReversion + shortMemory + shock,
           DEMO_RANGE.low + 0.65,
           DEMO_RANGE.high - 0.65
         );
 
-        // Ease the last few sample bars toward the displayed reference close.
-        if (index > 181) {
-          const weight = (index - 181) / 8;
-          close = clamp(
-            close + (DEMO_RANGE.close - close) * weight * 0.22,
-            DEMO_RANGE.low + 0.65,
-            DEMO_RANGE.high - 0.65
-          );
-        }
+        // The deterministic endpoint matches the displayed quote without a ramp.
         if (index === 189) close = DEMO_RANGE.close;
 
         const bar = makeClosedBar(
           index, open, close, startTime + index * BAR_SECONDS, random
         );
         result.push(bar);
+        previousReturn = close - open;
         previousClose = close;
       }
 
@@ -227,24 +224,22 @@
     function updateLiveBar(elapsed) {
       if (!liveBar || elapsed <= 0) return;
       const timeScale = Math.sqrt(Math.min(45, elapsed) / 16.67);
-      const noise = (nextRandom() - 0.5) * 2;
-      const momentumStart = bars[Math.max(0, bars.length - 4)];
-      const momentumEnd = bars[bars.length - 1];
-      const momentum = momentumStart && momentumEnd
-        ? clamp(
-          (momentumEnd.close - momentumStart.close) / Math.max(atr * 1.8, 0.8),
-          -1,
-          1
-        )
-        : 0;
-      const directionalDrift = momentum * 0.018 * timeScale;
-      const meanReversion = (liveBar.open - liveBar.close) * 0.018;
+      const noise = nextRandom() + nextRandom() + nextRandom() + nextRandom() - 2;
+      const localAnchor = DEMO_RANGE.close;
+      const restoringForce = clamp(
+        (localAnchor - liveBar.close) * 0.012,
+        -0.07,
+        0.07
+      );
+      // No previous-candle momentum is fed back into the live price. A bounded
+      // Ornstein-Uhlenbeck-style pull keeps the forming candle from running away.
       const nextClose = liveBar.close +
-        noise * 0.13 * timeScale + directionalDrift + meanReversion;
+        noise * 0.18 * timeScale + restoringForce * timeScale;
 
-      liveBar.close = clamp(nextClose, liveBar.open - 2.2, liveBar.open + 2.2);
-      liveBar.high = Math.max(liveBar.high, liveBar.close);
-      liveBar.low = Math.min(liveBar.low, liveBar.close);
+      liveBar.close = clamp(nextClose, liveBar.open - 1.65, liveBar.open + 1.65);
+      const wickNoise = nextRandom() * 0.025;
+      liveBar.high = Math.max(liveBar.high, liveBar.close + wickNoise);
+      liveBar.low = Math.min(liveBar.low, liveBar.close - wickNoise);
     }
 
     function calculateAtr(source, period) {
