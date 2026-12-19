@@ -108,6 +108,8 @@
     let tpMarkers = [];
     let historyReplayed = false;
     let lastSeenSignalIndex = -1;
+    let scaleMin = null;
+    let scaleMax = null;
     let structure = { swings: [], signals: [], gaps: [], supply: null, demand: null, latestPivot: null };
 
     function clamp(value, minimum, maximum) {
@@ -155,8 +157,12 @@
     function makeClosedBar(index, open, close, time) {
       const bodyHigh = Math.max(open, close);
       const bodyLow = Math.min(open, close);
-      const upperWick = 0.18 + randomAt(index, 2) * 1.25;
-      const lowerWick = 0.18 + randomAt(index, 3) * 1.35;
+      let upperWick = 0.18 + randomAt(index, 2) * 1.25;
+      let lowerWick = 0.18 + randomAt(index, 3) * 1.35;
+      // Shape a few confirmed rejection candles in the illustrative feed.
+      if (index === 151) lowerWick = Math.max(lowerWick, 1.9);
+      if (index === 166) upperWick = Math.min(upperWick, 0.55);
+      if (index === 178) lowerWick = Math.max(lowerWick, 1.8);
       let high = Math.min(SESSION_OHLC.high, bodyHigh + upperWick);
       let low = Math.max(SESSION_OHLC.low, bodyLow - lowerWick);
 
@@ -182,8 +188,13 @@
         { index: 116, price: 3695.00 },
         { index: 126, price: 3650.20 },
         { index: 140, price: 3672.00 },
-        { index: 151, price: SESSION_OHLC.low + 1.25 },
-        { index: 170, price: 3655.00 },
+        { index: 151, price: SESSION_OHLC.low + 1.95 },
+        { index: 155, price: 3639.00 },
+        { index: 156, price: 3642.00 },
+        { index: 165, price: 3672.00 },
+        { index: 166, price: 3668.00 },
+        { index: 177, price: 3630.20 },
+        { index: 178, price: 3631.50 },
         { index: 189, price: SESSION_OHLC.close }
       ];
       let previousClose = SESSION_OHLC.open;
@@ -196,7 +207,13 @@
         let close = clamp(pathPrice + texture, SESSION_OHLC.low + 0.55, SESSION_OHLC.high - 0.55);
 
         if (index === 40) close = SESSION_OHLC.high - 1.15;
-        if (index === 151) close = SESSION_OHLC.low + 1.25;
+        if (index === 151) close = SESSION_OHLC.low + 1.95;
+        if (index === 155) close = 3639.00;
+        if (index === 156) close = 3642.00;
+        if (index === 165) close = 3672.00;
+        if (index === 166) close = 3668.00;
+        if (index === 177) close = 3630.20;
+        if (index === 178) close = 3631.50;
         if (index === 189) close = SESSION_OHLC.close;
 
         // Every M5 candle opens exactly where the previous candle closed: no random price gaps.
@@ -743,7 +760,7 @@
     }
 
     function drawCandles(source, xFor, yFor, step, plotLeft, plotRight) {
-      const candleWidth = Math.max(4.5, Math.min(9.4, step * 0.82));
+      const candleWidth = Math.max(5.2, Math.min(13.8, step * 0.82));
       source.forEach((bar) => {
         const x = xFor(bar.index);
         if (x < plotLeft - step || x > plotRight + step) return;
@@ -755,7 +772,7 @@
         const openY = yFor(bar.open);
         const closeY = yFor(bar.close);
         const bodyTop = Math.min(openY, closeY);
-        const bodyHeight = Math.max(2, Math.abs(closeY - openY));
+        const bodyHeight = Math.max(2.2, Math.abs(closeY - openY));
 
         ctx.strokeStyle = wickColor;
         ctx.lineWidth = 1.15;
@@ -809,7 +826,7 @@
       const timeAxisHeight = 27;
       const plotBottom = height - timeAxisHeight - 5;
       const plotWidth = plotRight - plotLeft;
-      const step = clamp(plotWidth / 43, 7.5, 11.5);
+      const step = clamp(plotWidth / 35, 9, 17);
       const futureGap = step * 4.5;
 
       while (scrollOffset >= step) {
@@ -840,8 +857,20 @@
       const rawHigh = Math.max(...visiblePrices);
       const visibleRange = Math.max(0.5, rawHigh - rawLow);
       const padding = Math.max(atr * 1.25, visibleRange * 0.12, 1.4);
-      const minimumPrice = rawLow - padding;
-      const maximumPrice = rawHigh + padding;
+      const desiredMin = rawLow - padding;
+      const desiredMax = rawHigh + padding;
+
+      if (!Number.isFinite(scaleMin) || !Number.isFinite(scaleMax)) {
+        scaleMin = desiredMin;
+        scaleMax = desiredMax;
+      } else {
+        const scaleEase = elapsed > 0 ? 1 - Math.exp(-elapsed / 420) : 1;
+        // Expand immediately so no wick is clipped; contract gradually to avoid scale jitter.
+        scaleMin = desiredMin < scaleMin ? desiredMin : scaleMin + (desiredMin - scaleMin) * scaleEase;
+        scaleMax = desiredMax > scaleMax ? desiredMax : scaleMax + (desiredMax - scaleMax) * scaleEase;
+      }
+      const minimumPrice = scaleMin;
+      const maximumPrice = Math.max(scaleMin + 0.5, scaleMax);
       const priceRange = Math.max(0.5, maximumPrice - minimumPrice);
       const yFor = (value) => plotBottom - ((value - minimumPrice) / priceRange) * (plotBottom - plotTop);
       const xFor = (index) => plotLeft + (index - firstVisibleIndex) * step + step / 2 - scrollOffset;
