@@ -124,8 +124,121 @@ class CFOREX_Site_Setup {
 		return '<!-- wp:paragraph' . ( $class ? ' {"className":"' . esc_attr( $class ) . '"}' : '' ) . ' --><p' . $class_attr . '>' . esc_html( $text ) . '</p><!-- /wp:paragraph -->';
 	}
 
+	/** Build a complete homepage from native, individually editable Gutenberg blocks. */
+	private static function home_content( $copy, $language ) {
+		$ui = array(
+			'fa' => array(
+				'features_eye' => 'یک مجموعه هماهنگ', 'features_title' => 'ابزارهای هدفمند برای جریان کاری حرفه‌ای‌تر',
+				'feature_1' => 'هماهنگ در طراحی', 'feature_1_text' => 'اندیکاتورها و اکسپرت در یک مجموعه واحد و با ساختار کاری هماهنگ ارائه می‌شوند.',
+				'feature_2' => 'تحویل دیجیتال امن', 'feature_2_text' => 'ثبت سفارش مشخص و دسترسی به فایل‌ها پس از تأیید پرداخت.',
+				'feature_3' => 'ویژه متاتریدر ۵', 'feature_3_text' => 'ابزارهای تحلیل و اجرای معامله در محیط آشنای MetaTrader 5.',
+				'payment_eye' => 'پرداخت با تتر', 'payment_title' => 'شبکه پرداخت را با دقت انتخاب کنید',
+				'payment_text' => 'پرداخت با USDT روی شبکه ترون، اتریوم و BNB Smart Chain پشتیبانی می‌شود. شبکه کیف پول باید دقیقاً با شبکه انتخابی فاکتور یکسان باشد.',
+				'network_1' => 'ترون · TRC20', 'network_2' => 'اتریوم · ERC20', 'network_3' => 'BNB اسمارت چین · BEP20',
+				'payment_note' => 'دانلود فقط پس از تأیید پرداخت فعال می‌شود.',
+				'faq_eye' => 'پرسش‌های متداول', 'faq_title' => 'پیش از خرید بدانید',
+				'q1' => 'در بسته CFOREX چه چیزهایی وجود دارد؟', 'a1' => 'مجموعه اندیکاتورهای CFOREX و یک اکسپرت معاملاتی برای متاتریدر ۵ در قالب یک محصول دیجیتال کامل ارائه می‌شوند.',
+				'q2' => 'برای استفاده به چه پلتفرمی نیاز دارم؟', 'a2' => 'ابزارها برای MetaTrader 5 طراحی شده‌اند. نسخه ترمینال و الزامات فنی را در مستندات محصول بررسی کنید.',
+				'q3' => 'پس از خرید چگونه فایل‌ها را دریافت می‌کنم؟', 'a3' => 'پس از تأیید پرداخت، لینک دانلود در حساب کاربری و رسید سفارش در دسترس قرار می‌گیرد.',
+				'q4' => 'آیا سود معاملات تضمین می‌شود؟', 'a4' => 'خیر. معامله‌گری با ریسک همراه است و هیچ ابزار نرم‌افزاری سود یا نتیجه معاملاتی را تضمین نمی‌کند.',
+			'cta_title' => 'جریان معاملاتی خود را منظم‌تر کنید', 'cta_text' => 'مجموعه ابزارهای CFOREX برای متاتریدر ۵ را در قالب یک بسته کامل بررسی کنید.',
+			'cta_button' => 'مشاهده بسته کامل', 'button_features' => 'آشنایی با ویژگی‌ها',
+			'visual_kicker' => 'محیط کاری CFOREX', 'visual_title' => 'تحلیل و اجرا در یک محیط', 'metric_1' => 'تحلیل تکنیکال', 'metric_2' => 'معامله خودکار', 'visual_foot' => 'مجموعه هماهنگ ابزارها برای MetaTrader 5',
+		),
+			'en' => array(
+				'features_eye' => 'A COORDINATED TOOLKIT', 'features_title' => 'Purposeful tools for a more considered workflow',
+				'feature_1' => 'Designed as one system', 'feature_1_text' => 'The indicators and Expert Advisor are presented together with a coherent setup and workflow.',
+				'feature_2' => 'Secure digital delivery', 'feature_2_text' => 'A clear order record and download access after payment verification.',
+				'feature_3' => 'Built for MetaTrader 5', 'feature_3_text' => 'Analysis and execution tools within the MetaTrader 5 environment.',
+				'payment_eye' => 'USDT CHECKOUT', 'payment_title' => 'Choose your payment network carefully',
+				'payment_text' => 'Pay with USDT on TRON, Ethereum or BNB Smart Chain. Your wallet network must exactly match the network selected on the invoice.',
+				'network_1' => 'TRON · TRC20', 'network_2' => 'ETHEREUM · ERC20', 'network_3' => 'BNB SMART CHAIN · BEP20',
+				'payment_note' => 'Downloads are released only after payment verification.',
+				'faq_eye' => 'FREQUENTLY ASKED QUESTIONS', 'faq_title' => 'Good to know before you buy',
+				'q1' => 'What is included in the CFOREX bundle?', 'a1' => 'The CFOREX indicator suite and one Expert Advisor for MetaTrader 5 are supplied together as one complete digital product.',
+				'q2' => 'Which platform do I need?', 'a2' => 'The tools are designed for MetaTrader 5. Check the terminal version and technical requirements in the product documentation.',
+				'q3' => 'How do I receive the files after purchase?', 'a3' => 'After payment is verified, your download link is available in your customer account and order receipt.',
+			'q4' => 'Are trading profits guaranteed?', 'a4' => 'No. Trading involves risk, and no software tool can guarantee profits or trading outcomes.',
+			'cta_title' => 'Bring more structure to your trading workflow', 'cta_text' => 'Explore the complete CFOREX toolkit for MetaTrader 5 in one integrated package.',
+			'cta_button' => 'Explore the complete bundle', 'button_features' => 'Explore the features',
+			'visual_kicker' => 'CFOREX WORKSPACE', 'visual_title' => 'Analysis and execution in one environment', 'metric_1' => 'TECHNICAL ANALYSIS', 'metric_2' => 'AUTOMATED TRADING', 'visual_foot' => 'A coordinated collection of tools for MetaTrader 5',
+		),
+			'de' => array(
+				'features_eye' => 'EIN ABGESTIMMTES TOOLKIT', 'features_title' => 'Gezielte Werkzeuge für einen klaren Workflow',
+				'feature_1' => 'Als System entwickelt', 'feature_1_text' => 'Indikatoren und Expert Advisor werden gemeinsam mit abgestimmter Einrichtung und Arbeitsweise angeboten.',
+				'feature_2' => 'Sichere digitale Bereitstellung', 'feature_2_text' => 'Eine klare Bestellübersicht und Downloadzugriff nach erfolgreicher Zahlungsprüfung.',
+				'feature_3' => 'Für MetaTrader 5', 'feature_3_text' => 'Analyse- und Ausführungswerkzeuge innerhalb der MetaTrader-5-Umgebung.',
+				'payment_eye' => 'USDT-ZAHLUNG', 'payment_title' => 'Wählen Sie das Zahlungsnetzwerk sorgfältig aus',
+				'payment_text' => 'Zahlen Sie mit USDT über TRON, Ethereum oder BNB Smart Chain. Das Wallet-Netzwerk muss exakt dem Netzwerk auf der Rechnung entsprechen.',
+				'network_1' => 'TRON · TRC20', 'network_2' => 'ETHEREUM · ERC20', 'network_3' => 'BNB SMART CHAIN · BEP20',
+				'payment_note' => 'Downloads werden erst nach erfolgreicher Zahlungsprüfung freigeschaltet.',
+				'faq_eye' => 'HÄUFIGE FRAGEN', 'faq_title' => 'Wichtige Informationen vor dem Kauf',
+				'q1' => 'Was ist im CFOREX-Bundle enthalten?', 'a1' => 'Das CFOREX-Indikatorenpaket und ein Expert Advisor für MetaTrader 5 werden gemeinsam als ein vollständiges digitales Produkt bereitgestellt.',
+				'q2' => 'Welche Plattform benötige ich?', 'a2' => 'Die Tools sind für MetaTrader 5 konzipiert. Prüfen Sie Terminal-Version und technische Anforderungen in der Produktdokumentation.',
+				'q3' => 'Wie erhalte ich die Dateien nach dem Kauf?', 'a3' => 'Nach erfolgreicher Zahlungsprüfung steht Ihr Download-Link im Kundenkonto und in der Bestellbestätigung bereit.',
+			'q4' => 'Sind Handelsgewinne garantiert?', 'a4' => 'Nein. Trading ist mit Risiken verbunden, und kein Softwarewerkzeug kann Gewinne oder Handelsergebnisse garantieren.',
+			'cta_title' => 'Bringen Sie mehr Struktur in Ihren Trading-Workflow', 'cta_text' => 'Entdecken Sie das vollständige CFOREX-Toolkit für MetaTrader 5 in einem integrierten Paket.',
+			'cta_button' => 'Komplettes Bundle entdecken', 'button_features' => 'Funktionen entdecken',
+			'visual_kicker' => 'CFOREX WORKSPACE', 'visual_title' => 'Analyse und Ausführung in einer Umgebung', 'metric_1' => 'TECHNISCHE ANALYSE', 'metric_2' => 'AUTOMATISIERTER HANDEL', 'visual_foot' => 'Ein abgestimmtes Toolkit für MetaTrader 5',
+		),
+		);
+		$u = isset( $ui[ $language ] ) ? $ui[ $language ] : $ui['en'];
+		$sections = isset( $copy['sections'] ) ? $copy['sections'] : array();
+		$blocks = array();
+
+		$blocks[] = '<!-- wp:group {"align":"full","className":"cf-hero","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull cf-hero">';
+		$blocks[] = '<!-- wp:columns {"verticalAlignment":"center","className":"cf-hero-grid"} --><div class="wp-block-columns are-vertically-aligned-center cf-hero-grid"><!-- wp:column {"verticalAlignment":"center","width":"54%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:54%">';
+		$blocks[] = self::paragraph( $copy['eyebrow'], 'cf-eyebrow' );
+		$blocks[] = self::heading( $copy['headline'], 1, 'cf-display-title' );
+		$blocks[] = self::paragraph( $copy['intro'], 'cf-lead' );
+		$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $u['cta_button'] ) . '</a></div><!-- /wp:button --><!-- wp:button {"className":"is-style-outline cf-button-outline"} --><div class="wp-block-button is-style-outline cf-button-outline"><a class="wp-block-button__link wp-element-button" href="#features">' . esc_html( $u['button_features'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons --><p class="cf-hero-note">' . esc_html( $u['visual_foot'] ) . '</p></div><!-- /wp:column -->';
+		$blocks[] = '<!-- wp:column {"verticalAlignment":"center","width":"46%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:46%"><!-- wp:group {"className":"cf-visual-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-visual-panel">' . self::paragraph( $u['visual_kicker'], 'cf-visual-kicker' ) . self::heading( $u['visual_title'], 3, 'cf-visual-title' ) . '<!-- wp:columns {"className":"cf-visual-metrics"} --><div class="wp-block-columns cf-visual-metrics"><!-- wp:column --><div class="wp-block-column">' . self::paragraph( $u['metric_1'], 'cf-metric-label' ) . self::heading( 'Indicators', 4 ) . '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column">' . self::paragraph( $u['metric_2'], 'cf-metric-label' ) . self::heading( 'Expert Advisor', 4 ) . '</div><!-- /wp:column --></div><!-- /wp:columns -->' . self::paragraph( $u['visual_foot'], 'cf-visual-foot' ) . '</div><!-- /wp:group --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
+
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-value-strip"><!-- wp:columns --><div class="wp-block-columns">';
+		$value_labels = array( 'MetaTrader 5', 'Indicators', 'Expert Advisor' );
+		foreach ( $value_labels as $index => $value_label ) {
+			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:paragraph {"className":"cf-value-number"} --><p class="cf-value-number">' . esc_html( sprintf( '%02d', $index + 1 ) ) . '</p><!-- /wp:paragraph -->' . self::heading( $value_label, 4 ) . '</div><!-- /wp:column -->';
+		}
+		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
+
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-product-overview","layout":{"type":"constrained"}} --><div id="bundle" class="wp-block-group alignwide cf-section cf-product-overview"><!-- wp:group {"className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group cf-section-heading">' . self::paragraph( $language === 'fa' ? 'یک بسته کامل برای متاتریدر ۵' : ( 'de' === $language ? 'DAS KOMPLETTE MT5-PAKET' : 'ONE COMPLETE MT5 TOOLKIT' ), 'cf-eyebrow' ) . self::heading( $language === 'fa' ? 'ابزارهای تحلیل و معامله خودکار، در کنار هم' : ( 'de' === $language ? 'Analyse und Automatisierung in einem Paket.' : 'Analysis tools and automation, brought together.' ), 2 ) . self::paragraph( $sections[0]['text'], 'cf-lead' ) . '</div><!-- /wp:group --><!-- wp:columns {"className":"cf-card-grid"} --><div class="wp-block-columns cf-card-grid">';
+		for ( $index = 1; $index <= 3; $index++ ) {
+			if ( empty( $sections[ $index ] ) ) {
+				continue;
+			}
+			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-card","layout":{"type":"constrained"}} --><div class="wp-block-group cf-card"><!-- wp:paragraph {"className":"cf-card-index"} --><p class="cf-card-index">' . esc_html( sprintf( '%02d', $index ) ) . '</p><!-- /wp:paragraph -->' . self::heading( $sections[ $index ]['title'], 3 ) . self::paragraph( $sections[ $index ]['text'] ) . '</div><!-- /wp:group --></div><!-- /wp:column -->';
+		}
+		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
+
+		$blocks[] = '<!-- wp:group {"align":"full","className":"cf-section cf-feature-section","layout":{"type":"constrained"}} --><div id="features" class="wp-block-group alignfull cf-section cf-feature-section"><!-- wp:group {"align":"wide","className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-section-heading">' . self::paragraph( $u['features_eye'], 'cf-eyebrow' ) . self::heading( $u['features_title'], 2 ) . '</div><!-- /wp:group --><!-- wp:columns {"align":"wide","className":"cf-feature-grid"} --><div class="wp-block-columns alignwide cf-feature-grid">';
+		for ( $index = 1; $index <= 3; $index++ ) {
+			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-feature-item","layout":{"type":"constrained"}} --><div class="wp-block-group cf-feature-item">' . self::paragraph( sprintf( '%02d', $index ), 'cf-feature-symbol' ) . self::heading( $u[ 'feature_' . $index ], 3 ) . self::paragraph( $u[ 'feature_' . $index . '_text' ] ) . '</div><!-- /wp:group --></div><!-- /wp:column -->';
+		}
+		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
+
+		$blocks[] = '<!-- wp:group {"align":"full","className":"cf-payment-section","layout":{"type":"constrained"}} --><div id="payment" class="wp-block-group alignfull cf-payment-section"><!-- wp:columns {"align":"wide","verticalAlignment":"center","className":"cf-payment-panel"} --><div class="wp-block-columns alignwide are-vertically-aligned-center cf-payment-panel"><!-- wp:column {"width":"48%"} --><div class="wp-block-column" style="flex-basis:48%">' . self::paragraph( $u['payment_eye'], 'cf-eyebrow' ) . self::heading( $u['payment_title'], 2 ) . self::paragraph( $u['payment_text'], 'cf-lead' ) . self::paragraph( '✓  ' . $u['payment_note'], 'cf-payment-security' ) . '</div><!-- /wp:column --><!-- wp:column {"width":"52%"} --><div class="wp-block-column" style="flex-basis:52%"><!-- wp:group {"className":"cf-network-list","layout":{"type":"constrained"}} --><div class="wp-block-group cf-network-list">';
+		for ( $index = 1; $index <= 3; $index++ ) {
+			$network = $u[ 'network_' . $index ];
+			$blocks[] = '<!-- wp:group {"className":"cf-network-card","layout":{"type":"flex","justifyContent":"space-between","verticalAlignment":"center"}} --><div class="wp-block-group cf-network-card"><!-- wp:paragraph {"className":"cf-network-name"} --><p class="cf-network-name">' . esc_html( $network ) . '</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"cf-network-token"} --><p class="cf-network-token">USDT</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
+		}
+		$blocks[] = '</div><!-- /wp:group --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
+
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-faq-section","layout":{"type":"constrained"}} --><div id="faq" class="wp-block-group alignwide cf-section cf-faq-section"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"width":"34%"} --><div class="wp-block-column" style="flex-basis:34%">' . self::paragraph( $u['faq_eye'], 'cf-eyebrow' ) . self::heading( $u['faq_title'], 2 ) . self::paragraph( $language === 'fa' ? 'اطلاعات کاربردی درباره محصول، پرداخت و دریافت فایل‌ها.' : ( 'de' === $language ? 'Informationen zu Produkt, Zahlung und Download.' : 'Practical information about the product, payment and downloads.' ) ) . '</div><!-- /wp:column --><!-- wp:column {"width":"66%"} --><div class="wp-block-column" style="flex-basis:66%">';
+		for ( $index = 1; $index <= 4; $index++ ) {
+			$blocks[] = '<!-- wp:details --><details class="wp-block-details"><summary>' . esc_html( $u[ 'q' . $index ] ) . '</summary>' . self::paragraph( $u[ 'a' . $index ] ) . '</details><!-- /wp:details -->';
+		}
+		$blocks[] = '</div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
+
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-cta-panel","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} --><div class="wp-block-group alignwide cf-cta-panel"><!-- wp:group {"layout":{"type":"constrained"}} --><div class="wp-block-group">' . self::paragraph( 'CFOREX · METATRADER 5', 'cf-eyebrow' ) . self::heading( $u['cta_title'], 2 ) . self::paragraph( $u['cta_text'] ) . '</div><!-- /wp:group --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $u['cta_button'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->';
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-legal-callout","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-legal-callout">' . self::paragraph( $copy['risk'] ) . '</div><!-- /wp:group -->';
+		return implode( "\n", $blocks );
+	}
+
 	/** Build page bodies exclusively from editable core blocks. */
 	private static function build_content( $key, $copy, $language, $map ) {
+		if ( 'home' === $key ) {
+			return self::home_content( $copy, $language );
+		}
 		$blocks = array();
 		if ( 'home' === $key ) {
 			$blocks[] = '<!-- wp:group {"align":"full","className":"cf-hero","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull cf-hero">';
