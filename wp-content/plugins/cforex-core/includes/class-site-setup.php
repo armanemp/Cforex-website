@@ -511,6 +511,69 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 
 	/**
+	 * Replace the known legacy hero visual markup without relying on Gutenberg's
+	 * parsed block tree. Older seeded pages can contain nested raw HTML inside a
+	 * Group block, which makes the visual child inconsistent across WP versions.
+	 */
+	private static function replace_legacy_hero_visual_markup( $content ) {
+		if (
+			! is_string( $content ) ||
+			false !== strpos( $content, '[cforex_hero_chart]' ) ||
+			false === strpos( $content, 'cf-visual-panel' ) ||
+			( false === strpos( $content, 'cf-visual-orbit' ) && false === strpos( $content, 'cf-visual-module' ) )
+		) {
+			return $content;
+		}
+
+		$pattern = '/<div\\b(?=[^>]*\\bclass\\s*=\\s*(["\\'])[^"\\']*\\bcf-visual-panel\\b[^"\\']*\\1)[^>]*>/i';
+		if ( ! preg_match( $pattern, $content, $opening, PREG_OFFSET_CAPTURE ) ) {
+			return $content;
+		}
+
+		$opening_tag    = $opening[0][0];
+		$opening_offset = $opening[0][1];
+		$depth          = 0;
+		$visual_end     = false;
+		if ( preg_match_all( '/<\\/?div\\b[^>]*>/i', $content, $div_tags, PREG_OFFSET_CAPTURE, $opening_offset ) ) {
+			foreach ( $div_tags[0] as $tag_match ) {
+				$tag = $tag_match[0];
+				if ( 0 === stripos( $tag, '</div' ) ) {
+					$depth--;
+					if ( 0 === $depth ) {
+						$visual_end = $tag_match[1] + strlen( $tag );
+						break;
+					}
+				} elseif ( ! preg_match( '/\\/\\s*>$/', $tag ) ) {
+					$depth++;
+				}
+			}
+		}
+		if ( false === $visual_end ) {
+			return $content;
+		}
+
+		$prefix       = substr( $content, 0, $opening_offset );
+		$block_start  = strrpos( $prefix, '<!-- wp:group' );
+		$block_open_end = false === $block_start ? false : strpos( $content, '-->', $block_start );
+		if ( false === $block_open_end || $block_open_end >= $opening_offset ) {
+			return $content;
+		}
+		$block_comment = substr( $content, $block_start, $block_open_end + 3 - $block_start );
+		if ( false === strpos( $block_comment, 'cf-visual-panel' ) ) {
+			return $content;
+		}
+
+		$close_comment = strpos( $content, '<!-- /wp:group -->', $visual_end );
+		if ( false === $close_comment ) {
+			return $content;
+		}
+		$block_end = $close_comment + strlen( '<!-- /wp:group -->' );
+		$replacement = '<!-- wp:group {"className":"cf-visual-panel cf-chart-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-visual-panel cf-chart-panel"><!-- wp:shortcode -->[cforex_hero_chart]<!-- /wp:shortcode --></div><!-- /wp:group -->';
+
+		return substr( $content, 0, $block_start ) . $replacement . substr( $content, $block_end );
+	}
+
+	/**
 	 * Replace the original decorative hero orbit with the animated chart on managed home pages.
 	 * Only the known theme-generated visual block is replaced; page copy and user-authored blocks stay intact.
 	 */
@@ -560,7 +623,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 	/** One-time, page-safe migration for the CFOREX Atlas animated hero chart. */
 	public static function migrate_hero_chart() {
-		$version = '2.4.1';
+		$version = '2.4.2';
 		if ( get_option( 'cforex_core_hero_chart_version' ) === $version ) {
 			return;
 		}
@@ -568,12 +631,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			return;
 		}
 
-		/*
-		 * Use the page map and the actual WordPress front-page setting. Some older
-		 * pages were mapped by slug but never received the private managed-page
-		 * marker, so that marker must not be a prerequisite for this signature-
-		 * based replacement.
-		 */
 		$page_ids = array();
 		$map      = self::get_page_map();
 		if ( is_array( $map ) ) {
@@ -612,12 +669,19 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				continue;
 			}
 
-			$blocks   = parse_blocks( $post->post_content );
-			$replaced = false;
-			foreach ( $blocks as $index => $block ) {
-				$blocks[ $index ] = self::replace_legacy_hero_visual_block( $block, $replaced );
+			$updated_content = self::replace_legacy_hero_visual_markup( $post->post_content );
+			if ( $updated_content === $post->post_content ) {
+				$blocks   = parse_blocks( $post->post_content );
+				$replaced = false;
+				foreach ( $blocks as $index => $block ) {
+					$blocks[ $index ] = self::replace_legacy_hero_visual_block( $block, $replaced );
+				}
+				if ( $replaced ) {
+					$updated_content = serialize_blocks( $blocks );
+				}
 			}
-			if ( ! $replaced ) {
+
+			if ( false === strpos( $updated_content, '[cforex_hero_chart]' ) ) {
 				$pending[] = $page_id;
 				continue;
 			}
@@ -625,7 +689,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			$result = wp_update_post(
 				array(
 					'ID'           => $page_id,
-					'post_content' => serialize_blocks( $blocks ),
+					'post_content' => $updated_content,
 				),
 				true
 			);
@@ -661,8 +725,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			return;
 		}
 
-		// Keep the migration retryable; never mark it complete when a homepage
-		// still lacks the chart shortcode or could not be updated.
 		update_option(
 			'cforex_core_hero_chart_migration',
 			array(
