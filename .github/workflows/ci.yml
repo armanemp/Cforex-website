@@ -61,6 +61,8 @@ jobs:
           grep -q 'migrate_atlas_independent_plans_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'migrate_atlas_independent_plans_copy' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q "'۱ ماهه'" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'۱ ساله'" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'نامحدود'" wp-content/plugins/cforex-core/cforex-core.php

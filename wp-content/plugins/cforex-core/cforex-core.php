@@ -293,11 +293,51 @@ function cforex_core_get_bundle_variable_prices( $download_id ) {
 	return is_array( $prices ) ? $prices : array();
 }
 
+/** Validate that EDD option order, names and positive amounts match the three public plans. */
+function cforex_core_bundle_plans_are_ready( $download_id ) {
+	if ( ! $download_id || ! cforex_core_bundle_is_ready() ) {
+		return false;
+	}
+	$prices = cforex_core_get_bundle_variable_prices( $download_id );
+	if ( 3 !== count( $prices ) ) {
+		return false;
+	}
+
+	$accepted_names = array(
+		array( '۱ ماهه', 'یک ماهه', '1 month', '30 days', 'monthly', '1 monat', '30 tage', 'monatlich' ),
+		array( '۱ ساله', 'یک ساله', '1 year', '365 days', 'annual', 'yearly', '1 jahr', '365 tage', 'jährlich' ),
+		array( 'نامحدود', 'دائمی', 'lifetime', 'unlimited', 'perpetual', 'unbegrenzt', 'dauerhaft' ),
+	);
+
+	foreach ( array_values( $prices ) as $index => $price ) {
+		if ( ! is_array( $price ) || ! isset( $price['amount'], $price['name'] ) || (float) $price['amount'] <= 0 ) {
+			return false;
+		}
+		$name = trim( (string) $price['name'] );
+		$name = str_replace( "\u{200C}", '', $name );
+		$name = function_exists( 'mb_strtolower' ) ? mb_strtolower( $name, 'UTF-8' ) : strtolower( $name );
+		$name = preg_replace( '/\\s+/u', ' ', $name );
+		$aliases = array_map(
+			static function ( $alias ) {
+				$alias = str_replace( "\u{200C}", '', $alias );
+				$alias = function_exists( 'mb_strtolower' ) ? mb_strtolower( $alias, 'UTF-8' ) : strtolower( $alias );
+				return preg_replace( '/\\s+/u', ' ', trim( $alias ) );
+			},
+			$accepted_names[ $index ]
+		);
+		if ( ! in_array( $name, $aliases, true ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+
 /** Render the configured EDD variable-price choices as individual plan cards. */
 function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 	$prices = cforex_core_get_bundle_variable_prices( $download_id );
 	$price_ids = array_keys( $prices );
-	$ready = 3 === count( $prices ) && cforex_core_bundle_is_ready() && $download_id > 0;
+	$ready = cforex_core_bundle_plans_are_ready( $download_id );
 
 	if ( $ready ) {
 		foreach ( $prices as $price ) {

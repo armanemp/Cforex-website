@@ -435,15 +435,7 @@ class CFOREX_Admin {
 		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
 		$bundle_prices = function_exists( 'cforex_core_get_bundle_variable_prices' ) ? cforex_core_get_bundle_variable_prices( $bundle_id ) : array();
 		$bundle_price_count = count( $bundle_prices );
-		$bundle_prices_ready = 3 === $bundle_price_count && function_exists( 'cforex_core_bundle_is_ready' ) && cforex_core_bundle_is_ready();
-		if ( $bundle_prices_ready ) {
-			foreach ( $bundle_prices as $bundle_price ) {
-				if ( ! is_array( $bundle_price ) || ! isset( $bundle_price['amount'] ) || (float) $bundle_price['amount'] <= 0 ) {
-					$bundle_prices_ready = false;
-					break;
-				}
-			}
-		}
+		$bundle_prices_ready = function_exists( 'cforex_core_bundle_plans_are_ready' ) && cforex_core_bundle_plans_are_ready( $bundle_id );
 		?>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
@@ -457,7 +449,7 @@ class CFOREX_Admin {
 						<?php if ( $bundle_prices_ready ) : ?>
 							سه گزینه قیمت فعال و دارای مبلغ مثبت شناسایی شد. ترتیب گزینه‌ها با کارت‌های سایت تطبیق داده شده است.
 						<?php else : ?>
-							<?php echo esc_html( sprintf( 'در حال حاضر %d گزینه قیمت معتبر شناسایی شده است. در Download محصول، Variable Pricing را فعال و دقیقاً سه گزینه دارای مبلغ مثبت را به ترتیب یک‌ماهه، یک‌ساله و نامحدود تعریف کن.', $bundle_price_count ) ); ?>
+							<?php echo esc_html( sprintf( 'در حال حاضر %d گزینه قیمت شناسایی شده است. در Download محصول، Variable Pricing را فعال و دقیقاً سه گزینه دارای مبلغ مثبت و نام‌های یک‌ماهه (1 month)، یک‌ساله (1 year) و نامحدود (Lifetime) را به همین ترتیب تعریف کن.', $bundle_price_count ) ); ?>
 						<?php endif; ?>
 						<small>در بخش Files، ZIP یک‌ماهه را فقط به گزینه اول، ZIP یک‌ساله را فقط به گزینه دوم و ZIP نامحدود را فقط به گزینه سوم اختصاص بده؛ از All Price Assignments استفاده نکن. گزینه Multi-option purchase mode را خاموش کن تا مشتری در هر سفارش فقط یک پلن انتخاب کند. تایمر فقط روی Market Signals و Position Manager است؛ هر چهار ابزار مستقل‌اند و Smart Zones و Candle Timer همیشه بدون انقضا هستند.</small>
 					</div>
