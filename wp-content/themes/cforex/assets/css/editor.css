@@ -63,3 +63,34 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
 .editor-styles-wrapper:lang(ar) h1,
 .editor-styles-wrapper:lang(ar) h2,
 .editor-styles-wrapper:lang(ar) h3 { letter-spacing: 0; line-height: 1.65; }
+
+
+/* Shared font metrics and locale-aware shaping for the block editor. */
+.editor-styles-wrapper {
+  font-family: "Inter", "Vazirmatn", "Noto Sans Arabic", system-ui, sans-serif;
+  font-synthesis: none;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+.editor-styles-wrapper :where(button, input, select, textarea) {
+  font: inherit;
+}
+.editor-styles-wrapper:lang(fa),
+.editor-styles-wrapper[lang^="fa"] {
+  font-family: "Vazirmatn", "Inter", "Noto Sans Arabic", Tahoma, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.95;
+}
+.editor-styles-wrapper:lang(ar),
+.editor-styles-wrapper[lang^="ar"] {
+  font-family: "Noto Sans Arabic", "Vazirmatn", "Inter", Tahoma, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.9;
+}
+.editor-styles-wrapper:lang(fa) :where(h1,h2,h3,h4,h5,h6,.wp-block-heading),
+.editor-styles-wrapper[lang^="fa"] :where(h1,h2,h3,h4,h5,h6,.wp-block-heading),
+.editor-styles-wrapper:lang(ar) :where(h1,h2,h3,h4,h5,h6,.wp-block-heading),
+.editor-styles-wrapper[lang^="ar"] :where(h1,h2,h3,h4,h5,h6,.wp-block-heading) {
+  letter-spacing: 0 !important;
+  line-height: 1.65;
+}
