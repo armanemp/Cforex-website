@@ -64,13 +64,24 @@ jobs:
           grep -q 'data-cforex-chart-widget' wp-content/themes/cforex/functions.php
           grep -q 'requestAnimationFrame' wp-content/themes/cforex/assets/js/site.js
           grep -q 'prefers-reduced-motion' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'findPivots' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'drawPivotArrow' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'scrollSpeed = 0.0125' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'position.stop = Math.max' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'drawSignal' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'cf-chart-legend__fvg' wp-content/themes/cforex/functions.php
+          grep -q 'cf-chart-legend__fvg' wp-content/themes/cforex/assets/css/site.css
+          ! grep -q 'cf-chart-stage__watermark' wp-content/themes/cforex/functions.php
+          ! grep -q 'cf-chart-disclaimer' wp-content/themes/cforex/functions.php
+          ! grep -q 'cf-chart-signal-chain' wp-content/themes/cforex/functions.php
           grep -q 'migrate_hero_chart' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_hero_chart' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_block' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.5.2' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.5.3' wp-content/themes/cforex/style.css
           grep -q 'Version: 2.4.3' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
