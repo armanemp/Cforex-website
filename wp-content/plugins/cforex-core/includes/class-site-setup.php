@@ -1313,7 +1313,33 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
                 if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
                     continue;
                 }
-                $content = strtr( $post->post_content, $replacements );
+                $content = $post->post_content;
+                if ( 'shop' === $key ) {
+                    $obsolete_shop_notes = array(
+                        'برای اطلاع از محتویات، شرایط استفاده و جزئیات فنی، صفحه محصول را پیش از خرید مطالعه کنید.',
+                        'Review the product contents, usage terms and technical details before placing an order.',
+                        'Lesen Sie vor einer Bestellung den Lieferumfang, die Nutzungsbedingungen und die technischen Details.',
+                    );
+                    $has_obsolete_note = false;
+                    foreach ( $obsolete_shop_notes as $obsolete_note ) {
+                        if ( false !== strpos( $content, $obsolete_note ) ) {
+                            $has_obsolete_note = true;
+                            break;
+                        }
+                    }
+                    if ( $has_obsolete_note ) {
+                        $without_obsolete_callout = preg_replace(
+                            '~<!-- wp:group \\{"className":"cf-legal-callout","layout":\\{"type":"constrained"\\}\\} -->.*?<!-- /wp:group -->~s',
+                            '',
+                            $content,
+                            1
+                        );
+                        if ( is_string( $without_obsolete_callout ) ) {
+                            $content = $without_obsolete_callout;
+                        }
+                    }
+                }
+                $content = strtr( $content, $replacements );
                 if ( $content !== $post->post_content ) {
                     $result = wp_update_post( array( 'ID' => $page_id, 'post_content' => $content ), true );
                     if ( is_wp_error( $result ) ) {
