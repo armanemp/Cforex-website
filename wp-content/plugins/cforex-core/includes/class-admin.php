@@ -23,6 +23,7 @@ class CFOREX_Admin {
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
 		add_action( 'admin_post_cforex_save_payments', array( $this, 'save_payments' ) );
 		add_action( 'admin_post_cforex_create_pages', array( $this, 'create_pages' ) );
+		add_action( 'admin_post_cforex_setup_recommended_languages', array( $this, 'setup_recommended_languages' ) );
 	}
 
 	public function register_menu() {
@@ -63,8 +64,50 @@ class CFOREX_Admin {
 			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
 		}
 		check_admin_referer( 'cforex_create_pages' );
-		$result = CFOREX_Site_Setup::create_pages();
+		CFOREX_Site_Setup::create_pages();
 		$this->redirect( 'content', 'pages-created' );
+	}
+
+	/** Add the recommended global language set through Polylang's documented REST API. */
+	public function setup_recommended_languages() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
+		}
+		check_admin_referer( 'cforex_setup_recommended_languages' );
+
+		if ( ! function_exists( 'pll_languages_list' ) || ! function_exists( 'rest_do_request' ) || ! class_exists( 'WP_REST_Request' ) ) {
+			$this->redirect( 'languages', 'languages-polylang-missing' );
+		}
+
+		$server = rest_get_server();
+		$routes = $server ? $server->get_routes() : array();
+		if ( empty( $routes['/pll/v1/languages'] ) ) {
+			$this->redirect( 'languages', 'languages-api-unavailable' );
+		}
+
+		$existing = pll_languages_list( array( 'fields' => 'slug' ) );
+		$existing = is_array( $existing ) ? array_map( 'sanitize_key', $existing ) : array();
+		$added    = 0;
+		$failed   = 0;
+		foreach ( self::recommended_languages() as $language ) {
+			if ( in_array( $language['slug'], $existing, true ) ) {
+				continue;
+			}
+			$request = new WP_REST_Request( 'POST', '/pll/v1/languages' );
+			$request->set_body_params( $language );
+			$response = rest_do_request( $request );
+			if ( is_wp_error( $response ) || ! is_object( $response ) || ! method_exists( $response, 'get_status' ) || $response->get_status() < 200 || $response->get_status() >= 300 ) {
+				$failed++;
+				continue;
+			}
+			$existing[] = $language['slug'];
+			$added++;
+		}
+
+		// New locale pages are created as drafts unless their translated copy is actually supplied.
+		CFOREX_Site_Setup::create_pages();
+		set_transient( 'cforex_languages_setup_stats', array( 'added' => $added, 'failed' => $failed ), 5 * MINUTE_IN_SECONDS );
+		$this->redirect( 'languages', $failed ? 'languages-failed' : 'languages-created' );
 	}
 
 	public function save_business() {
@@ -122,6 +165,10 @@ class CFOREX_Admin {
 			'business-saved'  => 'اطلاعات کسب‌وکار ذخیره شد.',
 			'payments-saved'  => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
 			'payment-blocked' => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
+			'languages-created' => 'زبان‌های پیشنهادی بررسی و اضافه شدند؛ صفحه‌های بدون ترجمه به‌صورت پیش‌نویس ساخته شدند.',
+			'languages-failed' => 'بخشی از زبان‌ها اضافه نشدند. نسخه Polylang و دسترسی REST API را بررسی کن.',
+			'languages-api-unavailable' => 'برای افزودن خودکار زبان‌ها، نسخه Polylang 3.7 یا بالاتر لازم است.',
+			'languages-polylang-missing' => 'ابتدا Polylang را نصب و فعال کن.',
 		);
 		if ( isset( $messages[ $notice ] ) ) {
 			echo '<div class="cforex-notice cforex-notice--success"><span class="dashicons dashicons-yes-alt"></span>' . esc_html( $messages[ $notice ] ) . '</div>';
@@ -200,7 +247,7 @@ class CFOREX_Admin {
 				<ol class="cforex-admin-steps">
 					<li class="<?php echo $site_page_count >= 8 ? 'is-done' : ''; ?>"><span>۱</span><div><b>ایجاد صفحه‌های اصلی سایت</b><small>صفحه‌های خانه، محصول، فروشگاه، درباره ما، راهنما، پرسش‌های متداول و اسناد حقوقی.</small></div></li>
 					<li class="<?php echo $edd ? 'is-done' : ''; ?>"><span>۲</span><div><b>فعال‌سازی Easy Digital Downloads</b><small>مدیریت محصول دیجیتال، سفارش‌ها، رسیدها و لینک دانلود امن.</small></div></li>
-					<li class="<?php echo $polylang ? 'is-done' : ''; ?>"><span>۳</span><div><b>تنظیم زبان‌های فارسی، انگلیسی و آلمانی</b><small>زبان وب‌سایت از زبان پیشخوان حساب مدیریت مستقل است.</small></div></li>
+					<li class="<?php echo $polylang ? 'is-done' : ''; ?>"><span>۳</span><div><b>راه‌اندازی زبان‌های بین‌المللی</b><small>فارسی، انگلیسی، آلمانی و زبان‌های پرکاربرد بازارهای جهانی؛ زبان پیشخوان مستقل می‌ماند.</small></div></li>
 					<li class="<?php echo $business_ready ? 'is-done' : ''; ?>"><span>۴</span><div><b>ثبت هویت و اطلاعات تماس کسب‌وکار</b><small>برای تکمیل صفحات حقوقی و مسیر پشتیبانی مشتریان.</small></div></li>
 				</ol>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
@@ -274,32 +321,66 @@ class CFOREX_Admin {
 		<?php
 	}
 
+	/** Languages selected for the first international release of the CFOREX store. */
+	private static function recommended_languages() {
+		return array(
+			array( 'name' => 'فارسی', 'slug' => 'fa', 'locale' => 'fa_IR', 'is_rtl' => true, 'flag_code' => 'ir', 'term_group' => 0, 'no_default_cat' => true ),
+			array( 'name' => 'English', 'slug' => 'en', 'locale' => 'en_US', 'is_rtl' => false, 'flag_code' => 'us', 'term_group' => 1, 'no_default_cat' => true ),
+			array( 'name' => 'Deutsch', 'slug' => 'de', 'locale' => 'de_DE', 'is_rtl' => false, 'flag_code' => 'de', 'term_group' => 2, 'no_default_cat' => true ),
+			array( 'name' => 'Español', 'slug' => 'es', 'locale' => 'es_ES', 'is_rtl' => false, 'flag_code' => 'es', 'term_group' => 3, 'no_default_cat' => true ),
+			array( 'name' => 'Français', 'slug' => 'fr', 'locale' => 'fr_FR', 'is_rtl' => false, 'flag_code' => 'fr', 'term_group' => 4, 'no_default_cat' => true ),
+			array( 'name' => 'Português (Brasil)', 'slug' => 'pt', 'locale' => 'pt_BR', 'is_rtl' => false, 'flag_code' => 'br', 'term_group' => 5, 'no_default_cat' => true ),
+			array( 'name' => 'العربية', 'slug' => 'ar', 'locale' => 'ar', 'is_rtl' => true, 'flag_code' => 'sa', 'term_group' => 6, 'no_default_cat' => true ),
+			array( 'name' => 'Русский', 'slug' => 'ru', 'locale' => 'ru_RU', 'is_rtl' => false, 'flag_code' => 'ru', 'term_group' => 7, 'no_default_cat' => true ),
+			array( 'name' => '简体中文', 'slug' => 'zh', 'locale' => 'zh_CN', 'is_rtl' => false, 'flag_code' => 'cn', 'term_group' => 8, 'no_default_cat' => true ),
+			array( 'name' => '日本語', 'slug' => 'ja', 'locale' => 'ja', 'is_rtl' => false, 'flag_code' => 'jp', 'term_group' => 9, 'no_default_cat' => true ),
+			array( 'name' => 'Türkçe', 'slug' => 'tr', 'locale' => 'tr_TR', 'is_rtl' => false, 'flag_code' => 'tr', 'term_group' => 10, 'no_default_cat' => true ),
+			array( 'name' => 'Italiano', 'slug' => 'it', 'locale' => 'it_IT', 'is_rtl' => false, 'flag_code' => 'it', 'term_group' => 11, 'no_default_cat' => true ),
+			array( 'name' => 'हिन्दी', 'slug' => 'hi', 'locale' => 'hi_IN', 'is_rtl' => false, 'flag_code' => 'in', 'term_group' => 12, 'no_default_cat' => true ),
+			array( 'name' => 'Bahasa Indonesia', 'slug' => 'id', 'locale' => 'id_ID', 'is_rtl' => false, 'flag_code' => 'id', 'term_group' => 13, 'no_default_cat' => true ),
+			array( 'name' => 'Nederlands', 'slug' => 'nl', 'locale' => 'nl_NL', 'is_rtl' => false, 'flag_code' => 'nl', 'term_group' => 14, 'no_default_cat' => true ),
+			array( 'name' => 'Polski', 'slug' => 'pl', 'locale' => 'pl_PL', 'is_rtl' => false, 'flag_code' => 'pl', 'term_group' => 15, 'no_default_cat' => true ),
+		);
+	}
+
 	private function render_languages() {
 		$active = function_exists( 'pll_languages_list' );
 		$languages = $active ? pll_languages_list( array( 'fields' => 'slug' ) ) : array();
+		$recommended_names = array( 'fa' => 'فارسی', 'en' => 'English', 'de' => 'Deutsch', 'es' => 'Español', 'fr' => 'Français', 'pt' => 'Português', 'ar' => 'العربية', 'ru' => 'Русский', 'zh' => '简体中文', 'ja' => '日本語', 'tr' => 'Türkçe', 'it' => 'Italiano', 'hi' => 'हिन्दी', 'id' => 'Bahasa Indonesia', 'nl' => 'Nederlands', 'pl' => 'Polski' );
 		?>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
-				<?php $this->section_heading( 'چندزبانه‌سازی', 'زبان وب‌سایت', 'تنظیمات زبان سایت، زبان پیشخوان وردپرس را تغییر نمی‌دهد.' ); ?>
+				<?php $this->section_heading( 'چندزبانه‌سازی بین‌المللی', 'زبان‌های وب‌سایت', 'زبان پیشخوان مدیر مستقل است؛ زبان عمومی سایت با انتخاب کاربر و موقعیت تقریبی کشور تنظیم می‌شود.' ); ?>
 				<?php if ( $active ) : ?>
 					<div class="cforex-language-pills"><?php foreach ( (array) $languages as $language ) : ?><span><?php echo esc_html( strtoupper( $language ) ); ?></span><?php endforeach; ?></div>
-					<div class="cforex-notice cforex-notice--success">Polylang فعال است. پس از ثبت زبان‌های fa، en و de، دکمه ایجاد صفحه‌ها در بخش «صفحه‌های سایت» ترجمه‌های قابل ویرایش هر صفحه را می‌سازد.</div>
+					<div class="cforex-notice cforex-notice--success">Polylang فعال است. می‌توانی زبان‌های پیشنهادی را یک‌جا اضافه کنی. زبان‌های جدید فقط پس از انتشار صفحه اصلی ترجمه‌شده در انتخاب‌گر عمومی نمایش داده می‌شوند.</div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
+						<input type="hidden" name="action" value="cforex_setup_recommended_languages">
+						<?php wp_nonce_field( 'cforex_setup_recommended_languages' ); ?>
+						<button type="submit" class="button button-primary">افزودن زبان‌های پیشنهادی و ساخت پیش‌نویس ترجمه‌ها</button>
+						<span>زبان‌های موجود حفظ می‌شوند؛ هیچ صفحه منتشرشده‌ای بازنویسی نمی‌شود.</span>
+					</form>
 				<?php else : ?>
-					<div class="cforex-warning">Polylang هنوز نصب یا فعال نشده است. تا آن زمان صفحات فارسی ساخته می‌شوند و بخش انتخاب زبان برای بازدیدکننده نمایش داده نمی‌شود.</div>
+					<div class="cforex-warning">Polylang هنوز نصب یا فعال نیست. ابتدا آن را نصب کن؛ سپس دکمه راه‌اندازی زبان‌ها را از همین بخش اجرا کن.</div>
 					<a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'polylang' ) ); ?>">نصب Polylang از مخزن وردپرس</a>
 				<?php endif; ?>
-				<h3>تنظیمات پیشنهادی زبان‌ها</h3>
+				<h3>مجموعه زبان‌های پیشنهادی CFOREX</h3>
 				<div class="cforex-language-list">
-					<div><b>فارسی</b><span>fa_IR · fa · راست‌چین · زبان پیش‌فرض</span></div>
-					<div><b>English</b><span>en_US · en · چپ‌چین</span></div>
-					<div><b>Deutsch</b><span>de_DE · de · چپ‌چین</span></div>
+					<?php foreach ( $recommended_names as $slug => $name ) : ?>
+						<div><b><?php echo esc_html( $name ); ?></b><span><?php echo esc_html( strtoupper( $slug ) ); ?><?php echo $active && in_array( $slug, (array) $languages, true ) ? ' · فعال' : ' · در انتظار افزودن'; ?></span></div>
+					<?php endforeach; ?>
 				</div>
 			</section>
 			<aside class="cforex-admin-panel">
+				<?php $this->section_heading( 'تشخیص کشور و زبان', 'تنظیم تشخیص IP' ); ?>
+				<p>در بازدید اول، کشور از سرآیند <code>CF-IPCountry</code> کلادفلر یا پایگاه محلی GeoIP Detection خوانده می‌شود. هیچ IP به سرویس ناشناس بیرونی ارسال نمی‌شود.</p>
+				<div class="cforex-warning"><b>برای فعال‌شدن تشخیص بر پایه IP:</b><br>اگر از Cloudflare استفاده می‌کنی، در داشبورد آن بخش Rules / Transform Rules / Managed Transforms گزینه «Add visitor location headers» را فعال کن. سپس کش صفحه اصلی را طوری تنظیم کن که پاسخ تغییرمسیر بر اساس کشور بین بازدیدکنندگان مشترک نشود.</div>
+				<p>در میزبانی بدون Cloudflare می‌توانی افزونه رایگان GeoIP Detection را با پایگاه محلی MaxMind GeoLite2 پیکربندی کنی؛ CFOREX به‌صورت خودکار API آن را تشخیص می‌دهد.</p>
+				<div class="cforex-notice cforex-notice--success">انتخاب دستی زبان همیشه اولویت دارد و Polylang آن را در کوکی خودش نگه می‌دارد. کاربر با انتخاب زبان، دیگر بر اساس IP جابه‌جا نمی‌شود.</div>
+				<div class="cforex-warning">روی XAMPP و localhost موقعیت IP عمومی بازدیدکننده مشخص نیست؛ تشخیص واقعی را پس از استقرار روی دامنه آزمایش کن.</div>
+				<hr>
 				<?php $this->section_heading( 'حریم مدیریت', 'زبان پیشخوان' ); ?>
-				<p>زبان پنل مدیریت به تنظیمات حساب کاربری وردپرس وابسته است، نه زبان‌های عمومی سایت.</p>
-				<p>برای فارسی ماندن پیشخوان به مسیر «کاربران ← شناسنامه» برو و گزینه Language را روی فارسی نگه دار. این تنظیم برای هر حساب کاربری جداگانه است.</p>
-				<div class="cforex-warning">تشخیص خودکار زبان مرورگر را در شروع کار خاموش نگه دار تا کاربران مستقیماً از طریق انتخاب‌گر زبان، نسخه دلخواه را باز کنند.</div>
+				<p>فونت خوانای پیشخوان از قالب بارگذاری می‌شود. زبان پنل نیز برای هر حساب از مسیر «کاربران ← شناسنامه» قابل انتخاب است؛ انتخاب فارسی را می‌توانی مستقل از زبان سایت نگه داری.</p>
 			</aside>
 		</div>
 		<?php
