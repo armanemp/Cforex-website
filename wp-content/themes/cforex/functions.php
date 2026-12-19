@@ -271,22 +271,22 @@ function cforex_theme_hero_chart_shortcode() {
 	$language = cforex_theme_language();
 	$labels = array(
 		'fa' => array(
-			'aria' => 'نمودار نمایشی CFOREX Atlas با کندل‌ها، نقاط سوینگ، نواحی FVG و مدیریت پوزیشن',
+			'aria' => 'نمودار نمایشی CFOREX Atlas با فلش‌های سوینگ و سیگنال، نواحی FVG و Order Block و Breaker، و راهنماهای حد ضرر و حد سود',
 			'demo' => 'نمایشی', 'price' => 'USD / اونس',
-			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG',
-			'screen_reader' => 'نمودار نمایشی با داده‌های شبیه‌سازی‌شده، سیگنال برگشت تأییدشده، حد ضرر ثابت پشت سوینگ، حد سود روی سوینگ مقابل و تأیید برگشت پس از برخورد به هدف.',
+			'ob' => 'اوردر بلاک', 'breaker' => 'بریکر', 'fvg' => 'FVG',
+			'screen_reader' => 'داده‌های این چارت نمایشی و شبیه‌سازی‌شده‌اند. فلش‌های سوینگ و تریگر، نواحی FVG و Order Block و Breaker و خطوط ثابت حد ضرر و حد سود برای نمایش بصری ابزارها رسم شده‌اند.',
 		),
 		'en' => array(
-			'aria' => 'CFOREX Atlas illustrative chart with confirmed reversal signals, fixed swing stops and structural take-profit levels',
+			'aria' => 'CFOREX Atlas illustrative chart showing swing and trigger arrows, FVG, Order Block and Breaker zones, plus fixed stop and target guides',
 			'demo' => 'ILLUSTRATIVE', 'price' => 'USD / OZ',
-			'supply' => 'SUPPLY', 'demand' => 'DEMAND', 'fvg' => 'FVG',
-			'screen_reader' => 'Illustrative chart using simulated market data, with confirmed reversal entries, a fixed stop behind the swing and take-profit at the opposing swing.',
+			'ob' => 'ORDER BLOCK', 'breaker' => 'BREAKER', 'fvg' => 'FVG',
+			'screen_reader' => 'Illustrative synthetic chart with separate swing and trigger arrows, FVG, Order Block and Breaker zones, and fixed stop-loss and take-profit guide lines.',
 		),
 		'de' => array(
-			'aria' => 'CFOREX Atlas Beispieldiagramm mit bestätigten Umkehrsignalen, festem Swing-Stop und strukturellem Take-Profit',
+			'aria' => 'CFOREX Atlas Beispieldiagramm mit Swing- und Trigger-Pfeilen, FVG-, Order-Block- und Breaker-Zonen sowie festen Stop- und Zielmarken',
 			'demo' => 'SIMULIERT', 'price' => 'USD / OZ',
-			'supply' => 'ANGEBOT', 'demand' => 'NACHFRAGE', 'fvg' => 'FVG',
-			'screen_reader' => 'Simuliertes Diagramm mit bestätigten Umkehrsignalen, festem Stop hinter dem Swing und Take-Profit am gegenüberliegenden Swing.',
+			'ob' => 'ORDER BLOCK', 'breaker' => 'BREAKER', 'fvg' => 'FVG',
+			'screen_reader' => 'Simuliertes Diagramm mit getrennten Swing- und Trigger-Pfeilen, FVG-, Order-Block- und Breaker-Zonen sowie festen Stop-Loss- und Take-Profit-Hilfslinien.',
 		),
 	);
 	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
@@ -312,8 +312,8 @@ function cforex_theme_hero_chart_shortcode() {
 		<div class="cf-chart-stage">
 			<canvas data-cf-price-chart aria-hidden="true"></canvas>
 			<div class="cf-chart-legend" aria-hidden="true">
-				<span><i class="cf-chart-legend__supply"></i><?php echo esc_html( $copy['supply'] ); ?></span>
-				<span><i class="cf-chart-legend__demand"></i><?php echo esc_html( $copy['demand'] ); ?></span>
+				<span><i class="cf-chart-legend__ob"></i><?php echo esc_html( $copy['ob'] ); ?></span>
+				<span><i class="cf-chart-legend__breaker"></i><?php echo esc_html( $copy['breaker'] ); ?></span>
 				<span><i class="cf-chart-legend__fvg"></i><?php echo esc_html( $copy['fvg'] ); ?></span>
 			</div>
 		</div>

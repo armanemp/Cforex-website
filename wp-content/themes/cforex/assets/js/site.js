@@ -109,7 +109,7 @@
     let lastSeenSignalIndex = -1;
     let scaleMin = null;
     let scaleMax = null;
-    let structure = { swings: [], signals: [], gaps: [], supply: null, demand: null, latestPivot: null };
+    let structure = { swings: [], signals: [], gaps: [], orderBlocks: [], breakers: [], supply: null, demand: null, latestPivot: null };
 
     function clamp(value, minimum, maximum) {
       return Math.max(minimum, Math.min(maximum, value));
@@ -439,7 +439,9 @@
         const previous = separated[separated.length - 1];
         const gap = previous ? signal.index - previous.index : Infinity;
         if (previous && gap < MIN_SIGNAL_GAP_BARS) return;
-        if (previous && previous.side === signal.side && gap < MIN_SAME_SIDE_SIGNAL_GAP_BARS) return;
+        if (previous && previous.side === signal.side) return;
+        const lastSameSideIndex = separated.reduce((latest, item) => item.side === signal.side ? Math.max(latest, item.index) : latest, -Infinity);
+        if (signal.index - lastSameSideIndex < MIN_SAME_SIDE_SIGNAL_GAP_BARS) return;
         separated.push(signal);
       });
       return separated.slice(-16);
@@ -491,6 +493,83 @@
         }
       }
       return zones.slice(-5);
+    }
+
+    // Lightweight visual approximation of the packaged OB/Breaker concepts.
+    // The homepage feed is synthetic and this layer is illustrative, not the
+    // exact MT5 engine or live market data.
+    function findOrderBlockZones(source) {
+      const orderBlocks = [];
+      const breakers = [];
+      const usedOrigins = new Set();
+      const start = Math.max(12, source.length - 110);
+
+      for (let i = start + 8; i < source.length; i += 1) {
+        const bar = source[i];
+        const prefix = source.slice(0, i);
+        const atrAt = calculateAtr(source.slice(0, i + 1), 14);
+        const body = Math.abs(bar.close - bar.open);
+        if (body < atrAt * 0.90) continue;
+
+        const prior = source.slice(Math.max(start, i - 8), i);
+        if (prior.length < 5) continue;
+        const priorHigh = Math.max(...prior.map((item) => item.high));
+        const priorLow = Math.min(...prior.map((item) => item.low));
+        const bullishBreak = bar.close > bar.open && bar.close > priorHigh + atrAt * 0.08;
+        const bearishBreak = bar.close < bar.open && bar.close < priorLow - atrAt * 0.08;
+        if (!bullishBreak && !bearishBreak) continue;
+
+        const originFrom = Math.max(start, i - 6);
+        let origin = -1;
+        for (let j = i - 1; j >= originFrom; j -= 1) {
+          const candidate = source[j];
+          if (bullishBreak && candidate.close < candidate.open) { origin = j; break; }
+          if (bearishBreak && candidate.close > candidate.open) { origin = j; break; }
+        }
+        if (origin < 0 || usedOrigins.has(source[origin].index)) continue;
+        usedOrigins.add(source[origin].index);
+
+        const base = source[origin];
+        const bullish = bullishBreak;
+        const zone = {
+          type: bullish ? 'bullish' : 'bearish',
+          index: base.index,
+          top: bullish ? Math.max(base.open, base.close) : base.high,
+          bottom: bullish ? base.low : Math.min(base.open, base.close),
+          mitigated: false,
+          breakIndex: null
+        };
+        let brokenAt = -1;
+
+        for (let k = i + 1; k < source.length; k += 1) {
+          const later = source[k];
+          if (later.high >= zone.bottom && later.low <= zone.top) zone.mitigated = true;
+          if ((bullish && later.close < zone.bottom - atrAt * 0.05) ||
+              (!bullish && later.close > zone.top + atrAt * 0.05)) {
+            brokenAt = k;
+            break;
+          }
+        }
+
+        if (brokenAt >= 0) {
+          breakers.push({
+            type: bullish ? 'bearish' : 'bullish',
+            index: zone.index,
+            breakIndex: source[brokenAt].index,
+            top: zone.top,
+            bottom: zone.bottom
+          });
+        } else {
+          orderBlocks.push(zone);
+        }
+      }
+
+      orderBlocks.sort((a, b) => a.index - b.index);
+      breakers.sort((a, b) => a.breakIndex - b.breakIndex);
+      return {
+        orderBlocks: orderBlocks.slice(-3),
+        breakers: breakers.slice(-3)
+      };
     }
 
     function openDemoPosition(entry, side, averageRange, stopSwing, targetSwing, barIndex, bufferOverride) {
@@ -614,6 +693,7 @@
       const swings = findMajorSwings(bars);
       const signals = findConfirmedReversalSignals(bars, swings);
       const gaps = findFvgZones(bars, atr);
+      const marketZones = findOrderBlockZones(bars);
       const latestHigh = [...swings].reverse().find(pivot=>pivot.type==='high') || null;
       const latestLow = [...swings].reverse().find(pivot=>pivot.type==='low') || null;
       const latestPivot = swings[swings.length-1] || null;
@@ -630,7 +710,10 @@
         });
       }
       structure = {
-        swings, signals: signalMarkers, gaps, latestPivot,
+        swings, signals: signalMarkers, gaps,
+        orderBlocks: marketZones.orderBlocks,
+        breakers: marketZones.breakers,
+        latestPivot,
         supply: latestHigh ? {price:latestHigh.price,index:latestHigh.index} : null,
         demand: latestLow ? {price:latestLow.price,index:latestLow.index} : null
       };
@@ -703,7 +786,7 @@
     function drawSignalMarker(x, y, type, plotTop, plotBottom) {
       const isSell = type === 'high';
       if (x < chartBounds.plotLeft + 5 || x > chartBounds.plotRight - 5) return;
-      const color = isSell ? ORANGE : TEAL;
+      const color = isSell ? ORANGE : '#70b7ff';
       const markerY = clamp(y, plotTop + 29, plotBottom - 29);
       const label = isSell ? 'SELL' : 'BUY';
       const labelWidth = 38;
@@ -813,6 +896,89 @@
         ctx.stroke();
         ctx.setLineDash([]);
       });
+    }
+
+    function drawOrderBlockZones(xFor, yFor, plotRight, plotTop, plotBottom) {
+      (structure.orderBlocks || []).forEach((zone) => {
+        const left = Math.max(chartBounds.plotLeft, xFor(zone.index));
+        if (left >= plotRight) return;
+        const top = clamp(yFor(zone.top), plotTop, plotBottom);
+        const bottom = clamp(yFor(zone.bottom), plotTop, plotBottom);
+        const y = Math.min(top, bottom);
+        const h = Math.abs(bottom - top);
+        if (h < 1) return;
+        const bullish = zone.type === 'bullish';
+        ctx.save();
+        ctx.fillStyle = bullish
+          ? (zone.mitigated ? 'rgba(50,197,210,.035)' : 'rgba(50,197,210,.075)')
+          : (zone.mitigated ? 'rgba(255,173,98,.035)' : 'rgba(255,173,98,.075)');
+        ctx.fillRect(left, y, plotRight - left, h);
+        ctx.strokeStyle = bullish ? 'rgba(50,197,210,.38)' : 'rgba(255,173,98,.38)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 4]);
+        ctx.strokeRect(left + 0.5, y + 0.5, Math.max(1, plotRight - left - 1), Math.max(1, h - 1));
+        ctx.setLineDash([]);
+        ctx.font = '700 7px Inter, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = bullish ? 'rgba(106,218,206,.82)' : 'rgba(255,190,135,.82)';
+        ctx.fillText('OB', Math.min(plotRight - 16, left + 4), Math.min(plotBottom - 3, y + 10));
+        ctx.restore();
+      });
+    }
+
+    function drawBreakerZones(xFor, yFor, plotRight, plotTop, plotBottom) {
+      (structure.breakers || []).forEach((zone) => {
+        const left = Math.max(chartBounds.plotLeft, xFor(zone.breakIndex));
+        if (left >= plotRight) return;
+        const top = clamp(yFor(zone.top), plotTop, plotBottom);
+        const bottom = clamp(yFor(zone.bottom), plotTop, plotBottom);
+        const y = Math.min(top, bottom);
+        const h = Math.abs(bottom - top);
+        if (h < 1) return;
+        const bullish = zone.type === 'bullish';
+        ctx.save();
+        ctx.fillStyle = bullish ? 'rgba(112,183,255,.065)' : 'rgba(239,83,80,.055)';
+        ctx.fillRect(left, y, plotRight - left, h);
+        ctx.strokeStyle = bullish ? 'rgba(112,183,255,.46)' : 'rgba(239,83,80,.42)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(left + 0.5, y + 0.5, Math.max(1, plotRight - left - 1), Math.max(1, h - 1));
+        ctx.setLineDash([]);
+        ctx.font = '700 7px Inter, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = bullish ? 'rgba(137,195,255,.9)' : 'rgba(255,137,132,.88)';
+        ctx.fillText('BRK', Math.min(plotRight - 22, left + 4), Math.min(plotBottom - 3, y + 10));
+        ctx.restore();
+      });
+    }
+
+    function drawSwingMarker(x, y, type, plotTop, plotBottom) {
+      if (x < chartBounds.plotLeft + 3 || x > chartBounds.plotRight - 3) return;
+      const isHigh = type === 'high';
+      const color = isHigh ? '#e66b70' : '#48c49d';
+      const markerY = clamp(y, plotTop + 5, plotBottom - 5);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.65;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (isHigh) {
+        ctx.moveTo(x, markerY - 12);
+        ctx.lineTo(x, markerY - 3);
+        ctx.moveTo(x - 4, markerY - 7);
+        ctx.lineTo(x, markerY - 2);
+        ctx.lineTo(x + 4, markerY - 7);
+      } else {
+        ctx.moveTo(x, markerY + 12);
+        ctx.lineTo(x, markerY + 3);
+        ctx.moveTo(x - 4, markerY + 7);
+        ctx.lineTo(x, markerY + 2);
+        ctx.lineTo(x + 4, markerY + 7);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawFvgZones(xFor, yFor, plotRight, plotTop, plotBottom) {
@@ -996,10 +1162,15 @@
         ctx.stroke();
       }
 
-      drawStructureZones(xFor, yFor, plotRight, plotTop, plotBottom);
+      drawOrderBlockZones(xFor, yFor, plotRight, plotTop, plotBottom);
+      drawBreakerZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawFvgZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawCandles(visibleBars, xFor, yFor, step, plotLeft, plotRight);
 
+      (structure.swings || []).forEach((pivot) => {
+        const x = xFor(pivot.index);
+        if (x >= plotLeft && x <= plotRight) drawSwingMarker(x, yFor(pivot.price), pivot.type, plotTop, plotBottom);
+      });
       signalMarkers.forEach((signal) => {
         const x = xFor(signal.index);
         if (x >= plotLeft && x <= plotRight) drawSignalMarker(x, yFor(signal.price), signal.type, plotTop, plotBottom);

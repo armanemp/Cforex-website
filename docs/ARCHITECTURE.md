@@ -20,7 +20,13 @@ Initial language set: Persian (fa, RTL), English (en, LTR), German (de, LTR). Th
 
 ## Product model
 
-One published EDD Download represents the complete CFOREX MT5 bundle. Its ID is stored in the CFOREX settings page. The product record can later contain the final ZIP archive, version, changelog, requirements and supported-platform information. No fabricated indicator list or performance claim is included before the bundle is ready.
+One published EDD Download represents the complete CFOREX MT5 bundle. Its ID is stored in the CFOREX settings page. Use EDD Variable Pricing for three options: 30 days, 365 days and lifetime. Assign a separate customer ZIP to each price option; the storefront reads labels and amounts from EDD and does not maintain a second price table. Each translated Download must carry the same three options with translated labels and its corresponding plan ZIP.
+
+The bundle contains three indicators—Market Signals (swing structure, reversal triggers and multi-timeframe SL/TP guides), Smart Zones (FVG, swing/continuation Order Blocks and liquidity-confirmed Breaker Blocks), and Candle Timer (candle-close countdown with a final-seconds audio alert)—plus one M1 Position Manager Expert Advisor. The EA manages existing positions and does not autonomously open trades. The homepage chart is an illustrative synthetic simulation, not a broker feed or historical market data.
+
+## Offline product entitlement
+
+The proposed MT5 build uses a local account/server-bound timer without continuous licence-server calls. This is a soft entitlement check, not tamper-proof DRM: local files and terminal state can be restored or changed, and a client cannot prove a same-tier repurchase to an offline program. Same-tier renewals therefore require a verified seller-issued renewal build or assisted reset; a reliable automatic renewal workflow requires a small online activation/verification service or a unique signed token.
 
 ## Payment flow
 

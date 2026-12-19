@@ -41,13 +41,15 @@ The CFOREX Core activation creates an editable starter set of site pages. After 
 2. Install and activate Easy Digital Downloads.
 3. Install and activate Polylang. Add `fa`, `en`, and `de`. Set Persian as the default only if Persian is intended to be the primary storefront language; otherwise choose the desired public default. Use language codes in URLs.
 4. Create translated versions of the home, privacy, terms, support and checkout pages. Assign the EDD checkout page under Downloads → Settings → General (or the EDD setup wizard).
-5. Create one **published** EDD Download for the future complete MT5 bundle. Set the store currency to USD initially, add a temporary description, and do not upload the final package until it is ready. Translate the Download in Polylang.
-6. Open CFOREX → مرکز مدیریت and enter the EDD Download ID. The EDD store currency is used as the invoice pricing currency; configure it in Downloads → Settings. Do not enable payments on the local XAMPP site.
-7. Configure NOWPayments to accept only USDT TRC20, USDT ERC20 and USDT BSC. Add the corresponding receiving wallets to your NOWPayments account. Copy the API key and IPN secret to the CFOREX settings page.
-8. Deploy to a public HTTPS staging domain. Set the IPN callback in NOWPayments to the URL displayed in the CFOREX panel: `https://YOUR-DOMAIN/wp-json/cforex/v1/nowpayments/ipn`. Ensure EDD test mode is off, then enable the CFOREX payment switch. The three custom methods are intentionally hidden on localhost and while EDD test mode is active.
-9. Once the prerequisites are ready and CFOREX has registered its gateways, open Downloads → Settings → Payments and enable only the three CFOREX USDT methods (TRC20, ERC20 and BSC). Leave every other payment method disabled.
-10. Configure a real system cron to invoke `wp-cron.php` regularly (for example every minute), rather than relying only on visitor traffic. The signed IPN is acknowledged quickly and the canonical provider check runs as a queued WordPress event.
-11. Run a low-value end-to-end payment on each network, confirm the verified IPN updates the EDD order, and confirm downloads are available only after `finished` status. Keep the gateway disabled until all three tests pass.
+5. Create one **published** EDD Download for the complete MT5 bundle. Enable **Variable Pricing** and create exactly three price options: `30 days`, `365 days`, and `Lifetime` (Persian: `۳۰ روزه`, `۳۶۵ روزه`, `دائمی`; German labels should be translated on the German Download). Set each amount in EDD; do not hard-code prices in the theme. Translate the Download in Polylang and recreate the same three options on each translation.
+6. In the Download Files panel, assign the matching monthly, annual or lifetime customer ZIP to its own price option. Do not assign every archive to `All` or a customer may receive the wrong entitlement. A shared manual/documentation file can be assigned to all options.
+7. Set the download ID in CFOREX → مرکز مدیریت. The product card reads option names and prices from EDD and emits a separate purchase action for each configured option.
+8. The EDD store currency is used as the invoice pricing currency; configure it in Downloads → Settings. Do not enable payments on the local XAMPP site.
+9. Configure NOWPayments to accept only USDT TRC20, USDT ERC20 and USDT BSC. Add the corresponding receiving wallets to your NOWPayments account. Copy the API key and IPN secret to the CFOREX settings page.
+10. Deploy to a public HTTPS staging domain. Set the IPN callback in NOWPayments to the URL displayed in the CFOREX panel: `https://YOUR-DOMAIN/wp-json/cforex/v1/nowpayments/ipn`. Ensure EDD test mode is off, then enable the CFOREX payment switch. The three custom methods are intentionally hidden on localhost and while EDD test mode is active.
+11. Once the prerequisites are ready and CFOREX has registered its gateways, open Downloads → Settings → Payments and enable only the three CFOREX USDT methods (TRC20, ERC20 and BSC). Leave every other payment method disabled.
+12. Configure a real system cron to invoke `wp-cron.php` regularly (for example every minute), rather than relying only on visitor traffic. The signed IPN is acknowledged quickly and the canonical provider check runs as a queued WordPress event.
+13. Run a low-value end-to-end payment on each network, confirm the verified IPN updates the EDD order, and confirm downloads are available only after `finished` status. Keep the gateway disabled until all three tests pass.
 
 ## Daily Git workflow
 
@@ -70,3 +72,10 @@ The custom **CFOREX Core** plugin is part of this repository and should be activ
 Install and activate only the external plugins needed for the planned store: **Easy Digital Downloads** and **Polylang**. Do not install WooCommerce, a page builder or a separate NOWPayments addon. Keep the WordPress user profile language set to Persian; Polylang controls the public website language separately.
 
 Legal, refund, contact and seller-identification pages are generated as drafts until actual business details and jurisdiction-specific legal text have been completed. Do not publish placeholder legal information. Have the privacy policy, consumer withdrawal/digital-content consent and terms reviewed for the seller's actual jurisdiction before opening sales.
+
+
+## CFOREX Atlas product and access plans
+
+The storefront can show only price options that actually exist on the configured EDD Download. Before opening sales, verify the three EDD price labels and amounts, and attach one plan-specific customer ZIP to each price option. The monthly and annual offline builds use 30 and 365 days from first activation; lifetime has no local expiry. The offline activation model is a convenience/soft check and cannot securely detect a same-tier renewal without an online verification step or a seller-issued unique activation. Do not describe it as tamper-proof licensing.
+
+The public repository intentionally contains no private `.mq5`, `.mqh` or compiled `.ex5` product files. Keep seller source and customer output archives in controlled private storage.

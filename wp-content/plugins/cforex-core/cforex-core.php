@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.4.4
+ * Version: 2.4.5
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.4.4' );
+define( 'CFOREX_CORE_VERSION', '2.4.5' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -280,6 +280,50 @@ function cforex_core_get_bundle_price_html() {
 	return esc_html( number_format_i18n( (float) $price, 2 ) );
 }
 
+/** Return EDD variable-price options. EDD remains the single source of truth for plans and amounts. */
+function cforex_core_get_bundle_variable_prices( $download_id ) {
+	if ( ! $download_id || ! function_exists( 'edd_has_variable_prices' ) || ! function_exists( 'edd_get_variable_prices' ) || ! edd_has_variable_prices( $download_id ) ) {
+		return array();
+	}
+	$prices = edd_get_variable_prices( $download_id );
+	return is_array( $prices ) ? $prices : array();
+}
+
+/** Render the configured EDD variable-price choices as individual plan cards. */
+function cforex_core_get_bundle_plan_cards_html( $download_id ) {
+	$prices = cforex_core_get_bundle_variable_prices( $download_id );
+	if ( empty( $prices ) ) {
+		return '';
+	}
+
+	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
+	$button_label = 'de' === $language ? 'Diesen Tarif wählen' : ( 'en' === $language ? 'Choose this plan' : 'انتخاب این پلن' );
+	$cards = '';
+
+	foreach ( $prices as $price_id => $price ) {
+		if ( ! is_array( $price ) || ! isset( $price['amount'] ) ) {
+			continue;
+		}
+		$name = isset( $price['name'] ) ? trim( (string) $price['name'] ) : '';
+		if ( '' === $name ) {
+			$name = sprintf( 'Plan %d', absint( $price_id ) + 1 );
+		}
+		$amount = (float) $price['amount'];
+		$formatted = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' )
+			? edd_currency_filter( edd_format_amount( $amount ) )
+			: esc_html( number_format_i18n( $amount, 2 ) );
+		$button = do_shortcode(
+			'[purchase_link id="' . absint( $download_id ) . '" price_id="' . absint( $price_id ) . '" text="' . esc_attr( $button_label ) . '" style="button" class="cf-plan-card__button"]'
+		);
+		$cards .= '<li class="cf-plan-card"><div class="cf-plan-card__top"><span class="cf-plan-card__name">' . esc_html( $name ) . '</span><strong class="cf-plan-card__price">' . wp_kses_post( $formatted ) . '</strong></div>' . $button . '</li>';
+	}
+
+	if ( '' === $cards ) {
+		return '';
+	}
+	return '<ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'پلن‌های دسترسی CFOREX Atlas', 'CFOREX Atlas access plans', 'CFOREX Atlas-Zugangspläne' ) ) . '">' . $cards . '</ul>';
+}
+
 /** Render the configured product catalogue card. */
 function cforex_core_product_catalog_shortcode() {
 	$download_id = cforex_core_get_localized_download_id();
@@ -291,9 +335,15 @@ function cforex_core_product_catalog_shortcode() {
 	if ( ! $description ) {
 		$description = get_post_field( 'post_content', $download_id );
 	}
-	$price = cforex_core_get_bundle_price_html();
-	$button = do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
-	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description">' . wp_kses_post( wpautop( wp_trim_words( wp_strip_all_tags( $description ), 48 ) ) ) . '</div><p class="cf-store-product__price">' . wp_kses_post( $price ) . '</p>' . $button . '</article>';
+	$plan_cards = cforex_core_get_bundle_plan_cards_html( $download_id );
+	if ( '' !== $plan_cards ) {
+		$purchase_options = $plan_cards;
+	} else {
+		$price = cforex_core_get_bundle_price_html();
+		$button = do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
+		$purchase_options = '<p class="cf-store-product__price">' . wp_kses_post( $price ) . '</p>' . $button;
+	}
+	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX ATLAS · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description">' . wp_kses_post( wpautop( wp_trim_words( wp_strip_all_tags( $description ), 64 ) ) ) . '</div>' . $purchase_options . '</article>';
 }
 
 /** Render the purchase panel for the one configured bundle. */
@@ -302,7 +352,8 @@ function cforex_core_purchase_panel_shortcode() {
 	if ( ! function_exists( 'edd_get_purchase_link' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
 		return '<p class="cf-lead">' . esc_html( cforex_core_public_text( 'روش خرید این محصول در حال حاضر در دسترس نیست.', 'Purchase options for this product are currently unavailable.', 'Die Kaufoptionen für dieses Produkt sind derzeit nicht verfügbar.' ) ) . '</p>';
 	}
-	return do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
+	$plan_cards = cforex_core_get_bundle_plan_cards_html( $download_id );
+	return '' !== $plan_cards ? $plan_cards : do_shortcode( '[purchase_link id="' . absint( $download_id ) . '"]' );
 }
 
 /** Render only an address configured by the store owner; do not invent contact data. */
@@ -341,6 +392,7 @@ function cforex_core_init() {
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_hero_chart' ), 102 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_marketing_layout' ), 100 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_smart_trading_content' ), 103 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_suite_copy' ), 104 );
 	if ( class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
 		require_once CFOREX_CORE_PATH . 'includes/class-edd-gateway-classes.php';
 	}

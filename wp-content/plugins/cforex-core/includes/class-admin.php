@@ -432,6 +432,9 @@ class CFOREX_Admin {
 		$ready_reason = cforex_core_gateway_readiness();
 		$gateway_ready = '' === $ready_reason;
 		$ipn_url = rest_url( CFOREX_NowPayments_Gateway::REST_NAMESPACE . '/nowpayments/ipn' );
+		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
+		$bundle_prices = function_exists( 'cforex_core_get_bundle_variable_prices' ) ? cforex_core_get_bundle_variable_prices( $bundle_id ) : array();
+		$bundle_price_count = count( $bundle_prices );
 		?>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
@@ -440,6 +443,15 @@ class CFOREX_Admin {
 					<input type="hidden" name="action" value="cforex_save_payments">
 					<?php wp_nonce_field( 'cforex_save_payments' ); ?>
 					<div class="cforex-field"><label for="cf-download-id">شناسه محصول بسته در EDD</label><input id="cf-download-id" name="download_id" type="number" min="1" step="1" value="<?php echo esc_attr( $settings['download_id'] ); ?>" placeholder="شناسه Download منتشرشده"><small>یک محصول واحد که کل بسته اندیکاتورها و اکسپرت را نمایندگی کند.</small></div>
+					<div class="cforex-notice <?php echo 3 === $bundle_price_count ? 'cforex-notice--success' : 'cforex-notice--warning'; ?>">
+						<b>پلن‌های اشتراک EDD:</b>
+						<?php if ( 3 === $bundle_price_count ) : ?>
+							سه گزینه قیمت در EDD شناسایی شد. نام، مبلغ و فایل هر گزینه را در خود Download بررسی کن.
+						<?php else : ?>
+							<?php echo esc_html( sprintf( 'در حال حاضر %d گزینه قیمت شناسایی شده است. در Download محصول، Variable Pricing را فعال و سه گزینه ۳۰ روزه، ۳۶۵ روزه و دائمی را تعریف کن.', $bundle_price_count ) ); ?>
+						<?php endif; ?>
+						<small>برای هر گزینه، ZIP متناظر همان مدت را جداگانه در بخش Files به همان Price Assignment متصل کن. EDD منبع اصلی قیمت و تحویل فایل باقی می‌ماند.</small>
+					</div>
 					<div class="cforex-field"><label for="cf-api-key">NOWPayments API Key</label><input id="cf-api-key" name="nowpayments_api_key" type="password" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( empty( $settings['nowpayments_api_key'] ) ? 'کلید API را وارد کنید' : 'کلید فعلی ذخیره شده است؛ برای جایگزینی مقدار جدید وارد کنید' ); ?>"><small>مقدار ذخیره‌شده هیچ‌گاه در فرم نمایش داده نمی‌شود. این کلید را در Git یا پیام عمومی قرار ندهید.</small></div>
 					<div class="cforex-field"><label for="cf-ipn-secret">NOWPayments IPN Secret</label><input id="cf-ipn-secret" name="ipn_secret" type="password" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( empty( $settings['ipn_secret'] ) ? 'کلید محرمانه IPN را وارد کنید' : 'کلید فعلی ذخیره شده است؛ برای جایگزینی مقدار جدید وارد کنید' ); ?>"><small>برای بررسی امضای HMAC اعلان‌های پرداخت استفاده می‌شود.</small></div>
 					<div class="cforex-form-footer">

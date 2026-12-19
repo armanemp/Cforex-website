@@ -21,7 +21,7 @@ docs/                    Setup, payment and deployment documentation
 - **Theme:** custom WordPress block theme with a dark-only storefront, responsive layouts and logical CSS for RTL/LTR.
 - **Admin:** a dedicated Persian RTL dark CFOREX control panel. Other WordPress admin screens remain governed by WordPress and the active admin locale.
 
-The payment gateway is intentionally disabled until the EDD bundle, NOWPayments API key, IPN secret and a public HTTPS callback endpoint are configured. The webhook verifies the NOWPayments HMAC-SHA512 signature and rechecks the payment through the provider API before completing an EDD order.
+The product is one EDD Download with three Variable Pricing options (30 days, 365 days, lifetime); each option must have its matching plan ZIP assigned in EDD. The hero chart uses synthetic illustrative data and is not a live MT5 feed. The payment gateway is intentionally disabled until the EDD bundle, NOWPayments API key, IPN secret and a public HTTPS callback endpoint are configured. The webhook verifies the NOWPayments HMAC-SHA512 signature and rechecks the payment through the provider API before completing an EDD order.
 
 ## Project roadmap
 
