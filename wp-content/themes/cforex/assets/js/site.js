@@ -76,7 +76,7 @@
     const SWING_ATR_FACTOR = 1.75;
     const STRUCTURE_BIAS_ATR_FACTOR = 0.08;
     const MIN_SIGNAL_GAP_BARS = 8;
-    const MIN_SAME_SIDE_SIGNAL_GAP_BARS = 18;
+    const MIN_SAME_SIDE_SIGNAL_GAP_BARS = 48;
     const CHOCH_CONFIRMATION_ATR = 0.08;
     const SCROLL_SPEED = 0.0075;
     const UP = '#26a69a';
