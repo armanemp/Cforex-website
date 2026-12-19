@@ -1501,3 +1501,21 @@ body.cforex-lang-fa .cf-card h3{
 .cf-visual-panel:not(:has(.cf-visual-orbit)) .cf-visual-foot{
 	margin-top:18px!important;
 }
+
+
+/* Keep the shortcode wrapper for the mobile menu out of the desktop flex row. */
+.cf-header-inner>.wp-block-shortcode:has(.cf-mobile-menu-toggle){
+	display:none!important;
+}
+@media(max-width:900px){
+	.cf-header-inner>.wp-block-shortcode:has(.cf-mobile-menu-toggle){
+		display:flex!important;
+		align-items:center;
+		flex:0 0 auto;
+		margin:0;
+	}
+	.cf-header-menu>.wp-block-shortcode{
+		width:100%;
+		margin:0;
+	}
+}
