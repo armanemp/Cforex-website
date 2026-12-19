@@ -77,7 +77,7 @@ jobs:
           ! grep -Eq "^[[:space:]]*'The package includes three indicators" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cf-plan-guide-link' wp-content/plugins/cforex-core/cforex-core.php
-          test -f wp-content/plugins/cforex-core/assets/docs/CFOREX_Atlas_User_Guide.html
+          grep -q '21 languages' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'Smart Zones' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/includes/class-admin.php
