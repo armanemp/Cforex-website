@@ -30,6 +30,9 @@ jobs:
           set -euo pipefail
           find wp-content -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
 
+      - name: Homepage copy regression
+        run: php tests/numbered-copy-repair.php
+
       - name: JavaScript syntax
         run: node --check wp-content/themes/cforex/assets/js/site.js
 

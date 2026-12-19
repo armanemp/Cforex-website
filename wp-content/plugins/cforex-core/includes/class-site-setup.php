@@ -1247,9 +1247,9 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
         $space = '(?:\\s|&nbsp;|&#0*160;|&#x0*a0;|&#0*32;|&#x0*20;)+';
         $dash  = '(?:—|–|-|&mdash;|&#0*8212;|&#x0*2014;)';
         $pattern = '/(?:The' . $space . 'package' . $space . ')?includes' . $space .
-            'three' . $space . 'indicators' . $dash . $space .
+            'three' . $space . 'indicators' . $dash . '(?:' . $space . ')?' .
             'Market' . $space . 'Signals,' . $space . 'Smart' . $space . 'Zones' . $space .
-            'and' . $space . 'Candle' . $space . 'Timer' . $dash . $space .
+            'and' . $space . 'Candle' . $space . 'Timer' . $dash . '(?:' . $space . ')?' .
             'plus' . $space . 'the' . $space . 'Position' . $space . 'Manager' . $space .
             'M1' . $space . 'EA' . $space . 'and' . $space . 'setup' . $space .
             'documentation\\.\\s*The' . $space . 'EA' . $space . 'manages' . $space .
