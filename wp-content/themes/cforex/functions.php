@@ -303,7 +303,7 @@ function cforex_theme_hero_chart_shortcode() {
 			<canvas data-cf-price-chart aria-hidden="true"></canvas>
 			<div class="cf-chart-legend" aria-hidden="true">
 				<span><i class="cf-chart-legend__supply"></i><?php echo esc_html( $copy['supply'] ); ?></span>
- 				<span><i class="cf-chart-legend__demand"></i><?php echo esc_html( $copy['demand'] ); ?></span>
+				<span><i class="cf-chart-legend__demand"></i><?php echo esc_html( $copy['demand'] ); ?></span>
 				<span><i class="cf-chart-legend__fvg"></i><?php echo esc_html( $copy['fvg'] ); ?></span>
 			</div>
 		</div>
@@ -344,7 +344,7 @@ function cforex_theme_replace_legacy_hero_markup( $content ) {
 		return $content;
 	}
 
-		$pattern = '/<div[^>]*class="[^"]*cf-visual-panel[^"]*"[^>]*>/i';
+	$pattern = '/<div[^>]*class="[^"]*cf-visual-panel[^"]*"[^>]*>/i';
 	if ( ! preg_match( $pattern, $content, $opening, PREG_OFFSET_CAPTURE ) ) {
 		return $content;
 	}
