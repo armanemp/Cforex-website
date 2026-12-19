@@ -175,9 +175,7 @@ jobs:
           ! grep -q 'drawEma' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'volumeHeight' wp-content/themes/cforex/assets/js/site.js
           grep -q 'XAUUSD' wp-content/themes/cforex/functions.php
-          grep -q "'demo' => 'نمایشی'" wp-content/themes/cforex/functions.php
-          grep -q "'demo' => 'ILLUSTRATIVE'" wp-content/themes/cforex/functions.php
-          grep -q "'demo' => 'SIMULIERT'" wp-content/themes/cforex/functions.php
+          ! grep -q "'demo' =>" wp-content/themes/cforex/functions.php
           ! grep -q 'DEMO DATA' wp-content/themes/cforex/functions.php
           grep -q 'cf-visual-panel.cf-chart-panel::after' wp-content/themes/cforex/assets/css/site.css
           ! grep -q 'cf-chart-legend__volume' wp-content/themes/cforex/functions.php
