@@ -107,6 +107,7 @@ jobs:
           grep -Fq 'let randomState = (Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0' wp-content/themes/cforex/assets/js/site.js
           ! grep -Fq 'step: 0.018 + nextRandom() * 0.009' wp-content/themes/cforex/assets/js/site.js
           test -f tests/chart-candle-model.js
+          test -f tests/chart-major-swings.js
           grep -Fq 'barsRemaining: 12 + Math.floor(nextRandom() * 11)' wp-content/themes/cforex/assets/js/site.js
           grep -Fq 'const maxCandleMove = Math.max(5, atr * 2.8)' wp-content/themes/cforex/assets/js/site.js
           ! grep -Eq 'DEMO_RANGE|reachedUpperEdge|reachedLowerEdge|open - 2\.65|open \+ 2\.65' wp-content/themes/cforex/assets/js/site.js
@@ -132,7 +133,7 @@ jobs:
           grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawSignalMarker' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findConfirmedReversalSignals' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'MAX_SIGNAL_CONFIRMATION_BARS = 8' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MAX_SIGNAL_CONFIRMATION_BARS = 12' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const stop = isBuy ? stopSwing.price - buffer : stopSwing.price + buffer' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const target = isBuy ? targetSwing.price - buffer : targetSwing.price + buffer' wp-content/themes/cforex/assets/js/site.js
           grep -q 'pendingReversal' wp-content/themes/cforex/assets/js/site.js
