@@ -76,15 +76,16 @@ jobs:
           grep -q 'function tryPendingReversal' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'trailDistance' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'position.best' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'position.stop =' wp-content/themes/cforex/assets/js/site.js
           grep -q 'FIXED · BEHIND SWING' wp-content/themes/cforex/functions.php
-          grep -q 'structure.signals.forEach' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'signalMarkers.forEach' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'structure.swings.forEach' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawPriceRailTags' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SCROLL_SPEED = 0.024' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SESSION_OHLC' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const open = previousClose' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'bar.low <= position.stop' wp-content/themes/cforex/assets/js/site.js
-          grep -q 'bar.high >= position.target' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'bar.low <= current.stop' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'bar.high >= current.target' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'drawVolume' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'drawEma' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'volumeHeight' wp-content/themes/cforex/assets/js/site.js
@@ -104,7 +105,7 @@ jobs:
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.5.7' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.5.8' wp-content/themes/cforex/style.css
           grep -q 'Version: 2.4.4' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
