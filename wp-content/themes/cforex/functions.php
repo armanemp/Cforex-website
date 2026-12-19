@@ -252,40 +252,31 @@ function cforex_theme_hero_chart_shortcode() {
 	$language = cforex_theme_language();
 	$labels = array(
 		'fa' => array(
-			'aria' => 'نمودار نمایشی CFOREX Atlas با سیگنال‌ها و مدیریت پوزیشن',
+			'aria' => 'نمودار نمایشی CFOREX Atlas با کندل‌ها، نقاط سوینگ، نواحی FVG و مدیریت پوزیشن',
 			'demo' => 'شبیه‌سازی', 'price' => 'قیمت نمایشی',
-			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا',
-			'swing' => 'برگشت سوینگ', 'swing_note' => 'سیگنال برگشت ساختار',
-			'entry' => 'تأیید ورود', 'entry_note' => 'فلش تأیید ورود',
+			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG',
 			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز',
 			'stop' => 'حد ضرر', 'trailing' => 'در حال دنبال‌کردن', 'locked' => 'محافظت‌شده',
 			'target' => 'حد سود', 'target_set' => 'هدف تنظیم‌شده',
-			'disclaimer' => 'این چارت صرفاً نمایشی و مبتنی بر داده‌های شبیه‌سازی‌شده است؛ قیمت، سیگنال یا معامله زنده را نمایش نمی‌دهد.',
-			'screen_reader' => 'نمایش نمونه از کندل‌ها، ناحیه عرضه و تقاضا، سیگنال برگشت سوینگ، فلش تأیید ورود و یک پوزیشن فرضی که حد ضرر آن دنبال و حد سود آن مشخص شده است.',
+			'screen_reader' => 'نمودار نمونه با داده‌های شبیه‌سازی‌شده، کندل‌های OHLC، فلش‌های نقاط سوینگ های و لو، نواحی عرضه و تقاضا، شکاف ارزش منصفانه و یک پوزیشن فرضی با حد ضرر متحرک و حد سود.',
 		),
 		'en' => array(
-			'aria' => 'CFOREX Atlas animated illustrative chart with signals and position management',
+			'aria' => 'CFOREX Atlas illustrative chart with OHLC candles, swing points, FVG zones and position management',
 			'demo' => 'SIMULATED', 'price' => 'DEMO PRICE',
-			'supply' => 'SUPPLY ZONE', 'demand' => 'DEMAND ZONE',
-			'swing' => 'SWING REVERSAL', 'swing_note' => 'Reversal signal',
-			'entry' => 'ENTRY CONFIRMED', 'entry_note' => 'Confirmation arrow',
+			'supply' => 'SUPPLY ZONE', 'demand' => 'DEMAND ZONE', 'fvg' => 'FVG',
 			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN',
 			'stop' => 'STOP LOSS', 'trailing' => 'TRAILING', 'locked' => 'PROTECTED',
 			'target' => 'TAKE PROFIT', 'target_set' => 'TARGET SET',
-			'disclaimer' => 'Illustrative chart using simulated data only. It does not show live prices, live signals or executed trades.',
-			'screen_reader' => 'Illustration of moving candles, supply and demand zones, a swing-reversal signal, an entry-confirmation arrow and a hypothetical position with a trailing stop-loss and a take-profit target.',
+			'screen_reader' => 'Illustrative chart using simulated OHLC candles, swing-high and swing-low arrows, supply and demand zones, fair-value gaps and a hypothetical position with a managed stop-loss and take-profit.',
 		),
 		'de' => array(
-			'aria' => 'Animiertes CFOREX Atlas Beispieldiagramm mit Signalen und Positionsmanagement',
+			'aria' => 'CFOREX Atlas Beispieldiagramm mit OHLC-Kerzen, Swing-Punkten, FVG-Zonen und Positionsmanagement',
 			'demo' => 'SIMULIERT', 'price' => 'DEMO-KURS',
-			'supply' => 'ANGEBOTSZONE', 'demand' => 'NACHFRAGEZONE',
-			'swing' => 'SWING-UMKEHR', 'swing_note' => 'Umkehrsignal',
-			'entry' => 'EINSTIEG BESTÄTIGT', 'entry_note' => 'Bestätigungs-Pfeil',
+			'supply' => 'ANGEBOTSZONE', 'demand' => 'NACHFRAGEZONE', 'fvg' => 'FVG',
 			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN',
 			'stop' => 'STOP-LOSS', 'trailing' => 'NACHGEZOGEN', 'locked' => 'GESICHERT',
 			'target' => 'TAKE-PROFIT', 'target_set' => 'ZIEL GESETZT',
-			'disclaimer' => 'Nur eine beispielhafte Darstellung mit simulierten Daten. Keine Live-Kurse, Live-Signale oder ausgeführten Trades.',
-			'screen_reader' => 'Beispiel mit laufenden Kerzen, Angebots- und Nachfragezonen, Swing-Umkehrsignal, Einstiegsbestätigung und einer hypothetischen Position mit nachgezogenem Stop-Loss und Take-Profit-Ziel.',
+			'screen_reader' => 'Beispiel mit simulierten OHLC-Kerzen, Swing-High- und Swing-Low-Pfeilen, Angebots- und Nachfragezonen, Fair-Value-Gaps und einer hypothetischen Position mit Stop-Loss und Take-Profit.',
 		),
 	);
 	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
@@ -310,24 +301,13 @@ function cforex_theme_hero_chart_shortcode() {
 		</div>
 		<div class="cf-chart-stage">
 			<canvas data-cf-price-chart aria-hidden="true"></canvas>
-			<div class="cf-chart-stage__watermark" aria-hidden="true">CFOREX ATLAS</div>
 			<div class="cf-chart-legend" aria-hidden="true">
 				<span><i class="cf-chart-legend__supply"></i><?php echo esc_html( $copy['supply'] ); ?></span>
-				<span><i class="cf-chart-legend__demand"></i><?php echo esc_html( $copy['demand'] ); ?></span>
+ 				<span><i class="cf-chart-legend__demand"></i><?php echo esc_html( $copy['demand'] ); ?></span>
+				<span><i class="cf-chart-legend__fvg"></i><?php echo esc_html( $copy['fvg'] ); ?></span>
 			</div>
 		</div>
 		<div class="cf-chart-bottom">
-			<div class="cf-chart-signal-chain">
-				<div class="cf-chart-signal">
-					<span class="cf-chart-signal__icon cf-chart-signal__icon--swing" aria-hidden="true">↗</span>
-					<span class="cf-chart-signal__copy"><strong><?php echo esc_html( $copy['swing'] ); ?></strong><small><?php echo esc_html( $copy['swing_note'] ); ?></small></span>
-				</div>
-				<span class="cf-chart-signal-arrow" aria-hidden="true">→</span>
-				<div class="cf-chart-signal">
-					<span class="cf-chart-signal__icon cf-chart-signal__icon--entry" aria-hidden="true">↑</span>
-					<span class="cf-chart-signal__copy"><strong><?php echo esc_html( $copy['entry'] ); ?></strong><small><?php echo esc_html( $copy['entry_note'] ); ?></small></span>
-				</div>
-			</div>
 			<div class="cf-chart-position">
 				<div class="cf-chart-position__item cf-chart-position__item--primary">
 					<span><?php echo esc_html( $copy['position'] ); ?></span>
@@ -343,7 +323,6 @@ function cforex_theme_hero_chart_shortcode() {
 				</div>
 			</div>
 		</div>
-		<p class="cf-chart-disclaimer"><?php echo esc_html( $copy['disclaimer'] ); ?></p>
 		<span class="screen-reader-text"><?php echo esc_html( $copy['screen_reader'] ); ?></span>
 	</div>
 	<?php
