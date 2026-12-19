@@ -1,0 +1,309 @@
+<?php
+/**
+ * Creates an editable, multilingual starter site using native WordPress blocks.
+ *
+ * Existing content is never overwritten. Legal pages remain drafts until the
+ * store owner completes the real business identity and jurisdiction details.
+ *
+ * @package CFOREX_Core
+ */
+defined( 'ABSPATH' ) || exit;
+
+class CFOREX_Site_Setup {
+	const OPTION_PAGES = 'cforex_core_page_map';
+	const OPTION_SETUP_VERSION = 'cforex_core_site_setup_version';
+
+	/** Return the full site map: every body is made from regular Gutenberg blocks. */
+	private static function definitions() {
+		return array(
+			'home' => array(
+				'status' => 'publish',
+				'slugs' => array( 'fa' => 'home', 'en' => 'home-en', 'de' => 'startseite' ),
+				'fa' => array( 'title' => 'خانه', 'eyebrow' => 'CFOREX · مجموعه ابزارهای متاتریدر ۵', 'headline' => 'تحلیل منسجم‌تر، معامله هدفمندتر.', 'intro' => 'مجموعه‌ای یکپارچه برای متاتریدر ۵ که ابزارهای تحلیل نمودار و یک اکسپرت معاملاتی را در قالب یک بسته کامل گرد هم می‌آورد.', 'sections' => array( array( 'title' => 'یک مجموعه کامل برای MT5', 'text' => 'ابزارهای تحلیل تکنیکال و معامله خودکار در قالب یک محصول هماهنگ؛ برای ایجاد یک جریان کاری منظم‌تر در متاتریدر ۵.' ), array( 'title' => 'مجموعه اندیکاتورها', 'text' => 'ابزارهای تحلیل نمودار برای بررسی ساختار بازار، روند و شرایط معاملاتی در محیط متاتریدر ۵.' ), array( 'title' => 'اکسپرت معاملاتی', 'text' => 'یک اکسپرت اختصاصی برای تکمیل مجموعه ابزارها و فراهم‌کردن قابلیت معامله خودکار در همان پلتفرم.' ), array( 'title' => 'خرید و تحویل دیجیتال', 'text' => 'فرایند خرید یکپارچه و دسترسی به فایل‌های بسته پس از تأیید موفق پرداخت.' ) ), 'cta' => 'مشاهده بسته کامل', 'risk' => 'معامله‌گری در بازارهای مالی با ریسک قابل‌توجه همراه است. ابزارهای CFOREX سود یا نتیجه معاملاتی را تضمین نمی‌کنند و جایگزین تصمیم‌گیری مستقل و مدیریت ریسک نیستند.' ),
+				'en' => array( 'title' => 'Home', 'eyebrow' => 'CFOREX · METATRADER 5 TOOLKIT', 'headline' => 'A more structured way to trade.', 'intro' => 'Bring chart analysis and execution into one MT5 workflow with a coordinated suite of trading indicators and a dedicated Expert Advisor.', 'sections' => array( array( 'title' => 'One complete MT5 toolkit', 'text' => 'Technical-analysis tools and automated trading in one coordinated product, designed for a more structured MetaTrader 5 workflow.' ), array( 'title' => 'Indicator suite', 'text' => 'Chart-analysis tools for reviewing market structure, trend context and trading conditions inside MetaTrader 5.' ), array( 'title' => 'Expert Advisor', 'text' => 'A dedicated Expert Advisor that complements the toolset and provides automated trading functionality within the same platform.' ), array( 'title' => 'Secure digital delivery', 'text' => 'A unified purchase experience with access to the bundle files after successful payment verification.' ) ), 'cta' => 'Explore the complete bundle', 'risk' => 'Trading financial markets involves substantial risk. CFOREX tools do not guarantee profits or trading outcomes and do not replace independent judgment or risk management.' ),
+				'de' => array( 'title' => 'Startseite', 'eyebrow' => 'CFOREX · METATRADER-5-TOOLKIT', 'headline' => 'Strukturierter am Markt handeln.', 'intro' => 'Verbinden Sie Chartanalyse und Handelsausführung in einem MT5-Workflow – mit einem abgestimmten Indikatorenpaket und einem Expert Advisor.', 'sections' => array( array( 'title' => 'Ein vollständiges MT5-Toolkit', 'text' => 'Werkzeuge für technische Analyse und automatisierten Handel in einem abgestimmten Produkt – für einen strukturierten MetaTrader-5-Workflow.' ), array( 'title' => 'Indikatorenpaket', 'text' => 'Chartanalyse-Werkzeuge zur Einschätzung von Marktstruktur, Trendkontext und Handelssituationen in MetaTrader 5.' ), array( 'title' => 'Expert Advisor', 'text' => 'Ein dedizierter Expert Advisor ergänzt das Toolkit und ermöglicht automatisierte Handelsfunktionen innerhalb derselben Plattform.' ), array( 'title' => 'Sichere digitale Bereitstellung', 'text' => 'Ein einheitlicher Kaufprozess und Zugriff auf die Bundle-Dateien nach erfolgreicher Zahlungsprüfung.' ) ), 'cta' => 'Komplettes Bundle entdecken', 'risk' => 'Der Handel an Finanzmärkten ist mit erheblichen Risiken verbunden. CFOREX-Tools garantieren weder Gewinne noch Handelsergebnisse und ersetzen keine unabhängige Entscheidung oder Risikosteuerung.' ),
+			),
+			'product' => array(
+				'status' => 'publish',
+				'slugs' => array( 'fa' => 'product', 'en' => 'product-en', 'de' => 'produkt' ),
+				'fa' => array( 'title' => 'بسته کامل CFOREX برای MT5', 'eyebrow' => 'محصول اصلی CFOREX', 'headline' => 'مجموعه ابزارهای معاملاتی برای متاتریدر ۵', 'intro' => 'یک بسته دیجیتال شامل مجموعه اندیکاتورهای CFOREX و یک اکسپرت معاملاتی؛ برای استفاده در محیط MetaTrader 5.', 'sections' => array( array( 'title' => 'محتویات بسته', 'text' => 'مجموعه اندیکاتورهای تخصصی CFOREX، یک اکسپرت معاملاتی و مستندات نصب و راه‌اندازی در یک محصول واحد.' ), array( 'title' => 'سازگاری و نصب', 'text' => 'این محصول برای پلتفرم MetaTrader 5 طراحی شده است. پیش از نصب، نسخه ترمینال و الزامات اعلام‌شده در مستندات همراه محصول را بررسی کنید.' ), array( 'title' => 'تحویل محصول', 'text' => 'پس از تکمیل سفارش و تأیید پرداخت، لینک دانلود اختصاصی در حساب کاربری و رسید سفارش شما قرار می‌گیرد.' ) ), 'cta' => 'مشاهده روش‌های خرید', 'risk' => 'هیچ ابزار معاملاتی سود قطعی، نرخ برد مشخص یا عملکرد آینده را تضمین نمی‌کند.' ),
+				'en' => array( 'title' => 'CFOREX MT5 Complete Bundle', 'eyebrow' => 'THE CFOREX PRODUCT', 'headline' => 'A coordinated trading toolkit for MetaTrader 5', 'intro' => 'One digital package containing the CFOREX indicator suite and a dedicated Expert Advisor, built for the MetaTrader 5 platform.', 'sections' => array( array( 'title' => 'What is included', 'text' => 'The CFOREX indicator suite, one Expert Advisor, and product documentation for installation and configuration are provided as one complete product.' ), array( 'title' => 'Compatibility and setup', 'text' => 'The bundle is designed for MetaTrader 5. Review the terminal version and the requirements listed in the product documentation before installation.' ), array( 'title' => 'Product delivery', 'text' => 'After the order is completed and payment is verified, your personal download link is available in your customer account and order receipt.' ) ), 'cta' => 'View purchase options', 'risk' => 'No trading tool guarantees profits, a particular win rate or future performance.' ),
+				'de' => array( 'title' => 'CFOREX MT5 Komplett-Bundle', 'eyebrow' => 'DAS CFOREX-PRODUKT', 'headline' => 'Ein abgestimmtes Trading-Toolkit für MetaTrader 5', 'intro' => 'Ein digitales Paket mit dem CFOREX-Indikatorenpaket und einem dedizierten Expert Advisor für die MetaTrader-5-Plattform.', 'sections' => array( array( 'title' => 'Lieferumfang', 'text' => 'Das CFOREX-Indikatorenpaket, ein Expert Advisor sowie die Installations- und Konfigurationsdokumentation werden als ein vollständiges Produkt bereitgestellt.' ), array( 'title' => 'Kompatibilität und Einrichtung', 'text' => 'Das Bundle ist für MetaTrader 5 konzipiert. Prüfen Sie vor der Installation die Terminal-Version und die Anforderungen in der Produktdokumentation.' ), array( 'title' => 'Digitale Bereitstellung', 'text' => 'Nach Abschluss der Bestellung und erfolgreicher Zahlungsprüfung steht Ihr persönlicher Download-Link in Ihrem Kundenkonto und in der Bestellbestätigung bereit.' ) ), 'cta' => 'Kaufoptionen ansehen', 'risk' => 'Kein Trading-Tool garantiert Gewinne, eine bestimmte Trefferquote oder zukünftige Ergebnisse.' ),
+			),
+			'shop' => array(
+				'status' => 'publish',
+				'slugs' => array( 'fa' => 'shop', 'en' => 'shop-en', 'de' => 'shop' ),
+				'fa' => array( 'title' => 'فروشگاه CFOREX', 'eyebrow' => 'فروشگاه رسمی', 'headline' => 'بسته ابزارهای CFOREX', 'intro' => 'محصولات دیجیتال CFOREX برای متاتریدر ۵ را در این بخش مشاهده کنید.', 'sections' => array( array( 'title' => 'بسته کامل MT5', 'text' => 'مجموعه اندیکاتورهای CFOREX به همراه یک اکسپرت معاملاتی در قالب یک محصول واحد ارائه می‌شود.' ) ), 'cta' => 'مشاهده مشخصات محصول', 'risk' => 'برای اطلاع از محتویات، شرایط استفاده و جزئیات فنی، صفحه محصول را پیش از خرید مطالعه کنید.' ),
+				'en' => array( 'title' => 'CFOREX Store', 'eyebrow' => 'OFFICIAL STORE', 'headline' => 'CFOREX trading software', 'intro' => 'Explore CFOREX digital products built for the MetaTrader 5 platform.', 'sections' => array( array( 'title' => 'Complete MT5 bundle', 'text' => 'The CFOREX indicator suite and one Expert Advisor are offered together as a single digital product.' ) ), 'cta' => 'View product details', 'risk' => 'Review the product contents, usage terms and technical details before placing an order.' ),
+				'de' => array( 'title' => 'CFOREX-Shop', 'eyebrow' => 'OFFIZIELLER SHOP', 'headline' => 'CFOREX Trading-Software', 'intro' => 'Entdecken Sie digitale CFOREX-Produkte für die MetaTrader-5-Plattform.', 'sections' => array( array( 'title' => 'Komplettes MT5-Bundle', 'text' => 'Das CFOREX-Indikatorenpaket und ein Expert Advisor werden gemeinsam als ein digitales Produkt angeboten.' ) ), 'cta' => 'Produktdetails ansehen', 'risk' => 'Lesen Sie vor einer Bestellung den Lieferumfang, die Nutzungsbedingungen und die technischen Details.' ),
+			),
+			'about' => array(
+				'status' => 'publish',
+				'slugs' => array( 'fa' => 'about', 'en' => 'about-en', 'de' => 'ueber-cforex' ),
+				'fa' => array( 'title' => 'درباره CFOREX', 'eyebrow' => 'درباره برند', 'headline' => 'ابزارهایی برای جریان کاری منظم‌تر در معامله‌گری', 'intro' => 'CFOREX بر توسعه و ارائه ابزارهای نرم‌افزاری برای تحلیل تکنیکال و اجرای معاملات در بستر MetaTrader 5 تمرکز دارد.', 'sections' => array( array( 'title' => 'رویکرد ما', 'text' => 'ارائه ابزارهای کاربردی، مستندات روشن، اطلاعات دقیق محصول و تجربه خرید و تحویل دیجیتال قابل‌اعتماد، محورهای اصلی تجربه CFOREX هستند.' ), array( 'title' => 'شفافیت در محصول', 'text' => 'قابلیت‌ها، الزامات فنی و شرایط استفاده باید در صفحه محصول و مستندات همراه آن به‌روشنی بیان شوند.' ), array( 'title' => 'مسئولیت معامله‌گر', 'text' => 'تصمیم‌گیری معاملاتی و مدیریت ریسک بر عهده کاربر است. نرم‌افزار به‌تنهایی نمی‌تواند نتیجه معامله را تضمین کند.' ) ), 'cta' => 'مشاهده محصول', 'risk' => 'CFOREX ارائه‌دهنده نرم‌افزار است و خدمات مشاوره سرمایه‌گذاری ارائه نمی‌دهد.' ),
+				'en' => array( 'title' => 'About CFOREX', 'eyebrow' => 'ABOUT THE BRAND', 'headline' => 'Tools for a more structured trading workflow', 'intro' => 'CFOREX focuses on software tools for technical analysis and trade execution within the MetaTrader 5 environment.', 'sections' => array( array( 'title' => 'Our approach', 'text' => 'Practical tools, clear documentation, accurate product information and a dependable digital purchase and delivery experience shape the CFOREX product experience.' ), array( 'title' => 'Product transparency', 'text' => 'Features, technical requirements and usage terms should be clearly stated on the product page and in the accompanying documentation.' ), array( 'title' => 'Trader responsibility', 'text' => 'Trading decisions and risk management remain the responsibility of the user. Software alone cannot guarantee a trading outcome.' ) ), 'cta' => 'Explore the product', 'risk' => 'CFOREX provides software, not investment advisory services.' ),
+				'de' => array( 'title' => 'Über CFOREX', 'eyebrow' => 'DIE MARKE', 'headline' => 'Werkzeuge für einen strukturierten Trading-Workflow', 'intro' => 'CFOREX konzentriert sich auf Softwarewerkzeuge für technische Analyse und Handelsausführung innerhalb von MetaTrader 5.', 'sections' => array( array( 'title' => 'Unser Ansatz', 'text' => 'Praktische Werkzeuge, klare Dokumentation, genaue Produktinformationen und ein zuverlässiger digitaler Kauf- und Bereitstellungsprozess prägen das CFOREX-Angebot.' ), array( 'title' => 'Transparente Produktinformationen', 'text' => 'Funktionen, technische Anforderungen und Nutzungsbedingungen werden auf der Produktseite und in der zugehörigen Dokumentation klar beschrieben.' ), array( 'title' => 'Verantwortung der Trader', 'text' => 'Handelsentscheidungen und Risikomanagement liegen beim Nutzer. Software allein kann kein Handelsergebnis garantieren.' ) ), 'cta' => 'Produkt entdecken', 'risk' => 'CFOREX stellt Software bereit und bietet keine Anlageberatung.' ),
+			),
+			'installation' => array(
+				'status' => 'publish',
+				'slugs' => array( 'fa' => 'installation-guide', 'en' => 'installation-guide-en', 'de' => 'installation' ),
+				'fa' => array( 'title' => 'راهنمای نصب و راه‌اندازی', 'eyebrow' => 'راهنمای محصول', 'headline' => 'شروع کار با ابزارهای CFOREX در MetaTrader 5', 'intro' => 'برای نصب صحیح، فایل راهنمای همراه بسته را مطالعه کنید و مراحل زیر را به‌ترتیب انجام دهید.', 'sections' => array( array( 'title' => '۱. دریافت و استخراج فایل‌ها', 'text' => 'پس از خرید، فایل بسته را از حساب کاربری دریافت و در یک پوشه محلی استخراج کنید. فایل راهنما و ساختار پوشه‌ها را پیش از جابه‌جایی بررسی کنید.' ), array( 'title' => '۲. انتقال فایل‌ها به مسیر مناسب', 'text' => 'در MetaTrader 5 از منوی File گزینه Open Data Folder را انتخاب کنید. فایل‌های هر ابزار را طبق راهنمای محصول در پوشه Indicators یا Experts در مسیر MQL5 قرار دهید.' ), array( 'title' => '۳. بارگذاری مجدد ترمینال', 'text' => 'پس از کپی فایل‌ها، ترمینال را مجدداً راه‌اندازی کنید یا در پنجره Navigator روی Refresh بزنید. سپس ابزار موردنظر را روی نمودار اجرا کنید.' ), array( 'title' => '۴. بررسی تنظیمات و هشدارها', 'text' => 'پیش از استفاده، ورودی‌ها، مجوزهای لازم و توضیحات هر ابزار را بررسی کنید. ابتدا عملکرد را در حساب آزمایشی ارزیابی کنید.' ) ), 'cta' => 'دریافت پشتیبانی', 'risk' => 'هرگز فایل‌های ناشناس را اجرا نکنید و پیش از استفاده در حساب واقعی، ابزارها را در محیط آزمایشی بررسی کنید.' ),
+				'en' => array( 'title' => 'Installation Guide', 'eyebrow' => 'PRODUCT DOCUMENTATION', 'headline' => 'Getting started with CFOREX on MetaTrader 5', 'intro' => 'For a correct setup, review the documentation included with your bundle and follow the steps below.', 'sections' => array( array( 'title' => '1. Download and extract', 'text' => 'After purchase, download the bundle from your customer account and extract it to a local folder. Review the included instructions and folder structure before copying files.' ), array( 'title' => '2. Place files in the correct folders', 'text' => 'In MetaTrader 5, select File → Open Data Folder. Place each tool in the appropriate Indicators or Experts directory under MQL5, following the product documentation.' ), array( 'title' => '3. Refresh the terminal', 'text' => 'After copying the files, restart the terminal or refresh the Navigator window. Then attach the relevant tool to a chart as described in the documentation.' ), array( 'title' => '4. Review settings and permissions', 'text' => 'Before use, review the input settings, required permissions and tool-specific notes. Evaluate the software in a demo environment first.' ) ), 'cta' => 'Contact support', 'risk' => 'Do not run files from untrusted sources. Test tools in a demo environment before considering use on a live account.' ),
+				'de' => array( 'title' => 'Installationsanleitung', 'eyebrow' => 'PRODUKTDOKUMENTATION', 'headline' => 'CFOREX mit MetaTrader 5 einrichten', 'intro' => 'Lesen Sie für eine korrekte Einrichtung die Dokumentation im Bundle und führen Sie die folgenden Schritte aus.', 'sections' => array( array( 'title' => '1. Herunterladen und entpacken', 'text' => 'Laden Sie das Bundle nach dem Kauf aus Ihrem Kundenkonto herunter und entpacken Sie es in einen lokalen Ordner. Prüfen Sie zunächst die Anleitung und Ordnerstruktur.' ), array( 'title' => '2. Dateien richtig ablegen', 'text' => 'Wählen Sie in MetaTrader 5 Datei → Datenordner öffnen. Legen Sie die Dateien gemäß Produktdokumentation im passenden Ordner Indicators oder Experts unter MQL5 ab.' ), array( 'title' => '3. Terminal aktualisieren', 'text' => 'Starten Sie das Terminal nach dem Kopieren neu oder aktualisieren Sie das Navigator-Fenster. Fügen Sie anschließend das gewünschte Tool wie dokumentiert einem Chart hinzu.' ), array( 'title' => '4. Einstellungen und Berechtigungen prüfen', 'text' => 'Prüfen Sie vor der Nutzung Eingaben, erforderliche Berechtigungen und produktspezifische Hinweise. Testen Sie die Software zunächst in einer Demo-Umgebung.' ) ), 'cta' => 'Support kontaktieren', 'risk' => 'Führen Sie keine Dateien aus nicht vertrauenswürdigen Quellen aus. Testen Sie die Tools vor einem Einsatz auf einem Live-Konto in einer Demo-Umgebung.' ),
+			),
+			'faq' => array(
+				'status' => 'publish',
+				'slugs' => array( 'fa' => 'faq', 'en' => 'faq-en', 'de' => 'faq-de' ),
+				'fa' => array( 'title' => 'سؤالات متداول', 'eyebrow' => 'پاسخ پرسش‌ها', 'headline' => 'پیش از خرید و استفاده بدانید', 'intro' => 'پاسخ پرسش‌های متداول درباره محصول، پلتفرم، نصب، تحویل و پرداخت.', 'sections' => array( array( 'title' => 'بسته CFOREX شامل چیست؟', 'text' => 'بسته شامل مجموعه اندیکاتورهای CFOREX و یک اکسپرت معاملاتی برای MetaTrader 5 است. جزئیات کامل هر ابزار در مستندات محصول درج می‌شود.' ), array( 'title' => 'برای استفاده به چه پلتفرمی نیاز دارم؟', 'text' => 'ابزارها برای MetaTrader 5 طراحی شده‌اند. لطفاً نسخه ترمینال و الزامات فنی اعلام‌شده در صفحه محصول را بررسی کنید.' ), array( 'title' => 'پس از خرید چگونه فایل‌ها را دریافت می‌کنم؟', 'text' => 'پس از تأیید پرداخت، دسترسی دانلود در حساب کاربری و رسید سفارش فراهم می‌شود.' ), array( 'title' => 'چه شبکه‌هایی برای پرداخت تتر پشتیبانی می‌شوند؟', 'text' => 'پرداخت تتر از طریق شبکه‌های TRON (TRC20)، Ethereum (ERC20) و BNB Smart Chain (BEP20) انجام می‌شود. شبکه کیف پول باید دقیقاً با شبکه انتخابی فاکتور یکسان باشد.' ), array( 'title' => 'آیا سود معاملات تضمین می‌شود؟', 'text' => 'خیر. ابزارهای نرم‌افزاری هیچ نتیجه معاملاتی یا سودی را تضمین نمی‌کنند. معامله‌گری با ریسک همراه است.' ) ), 'cta' => 'تماس با پشتیبانی', 'risk' => 'در صورت نیاز به راهنمایی فنی، شماره سفارش و نسخه MetaTrader 5 خود را آماده داشته باشید.' ),
+				'en' => array( 'title' => 'Frequently Asked Questions', 'eyebrow' => 'HELP & INFORMATION', 'headline' => 'Before you buy or get started', 'intro' => 'Answers to common questions about the product, platform, installation, delivery and payment.', 'sections' => array( array( 'title' => 'What is included in the CFOREX bundle?', 'text' => 'The bundle includes the CFOREX indicator suite and one Expert Advisor for MetaTrader 5. Product documentation provides the details for each included tool.' ), array( 'title' => 'Which platform do I need?', 'text' => 'The tools are designed for MetaTrader 5. Review the terminal version and technical requirements stated on the product page.' ), array( 'title' => 'How do I receive the files after purchase?', 'text' => 'After payment is verified, download access is made available in your customer account and order receipt.' ), array( 'title' => 'Which USDT networks are supported?', 'text' => 'Tether payments are supported on TRON (TRC20), Ethereum (ERC20) and BNB Smart Chain (BEP20). Your wallet network must exactly match the network selected on the invoice.' ), array( 'title' => 'Are trading profits guaranteed?', 'text' => 'No. Software tools cannot guarantee trading results or profits. Trading involves risk.' ) ), 'cta' => 'Contact support', 'risk' => 'For technical assistance, have your order number and MetaTrader 5 terminal version available.' ),
+				'de' => array( 'title' => 'Häufig gestellte Fragen', 'eyebrow' => 'HILFE & INFORMATIONEN', 'headline' => 'Wichtige Informationen vor Kauf und Nutzung', 'intro' => 'Antworten auf häufige Fragen zu Produkt, Plattform, Installation, Bereitstellung und Zahlung.', 'sections' => array( array( 'title' => 'Was ist im CFOREX-Bundle enthalten?', 'text' => 'Das Bundle umfasst das CFOREX-Indikatorenpaket und einen Expert Advisor für MetaTrader 5. Die Produktdokumentation beschreibt die enthaltenen Tools im Detail.' ), array( 'title' => 'Welche Plattform benötige ich?', 'text' => 'Die Tools sind für MetaTrader 5 konzipiert. Prüfen Sie die Terminal-Version und die technischen Anforderungen auf der Produktseite.' ), array( 'title' => 'Wie erhalte ich die Dateien nach dem Kauf?', 'text' => 'Nach erfolgreicher Zahlungsprüfung wird der Download in Ihrem Kundenkonto und in der Bestellbestätigung bereitgestellt.' ), array( 'title' => 'Welche USDT-Netzwerke werden unterstützt?', 'text' => 'Tether-Zahlungen sind über TRON (TRC20), Ethereum (ERC20) und BNB Smart Chain (BEP20) möglich. Das Wallet-Netzwerk muss exakt dem Netzwerk auf der Rechnung entsprechen.' ), array( 'title' => 'Sind Handelsgewinne garantiert?', 'text' => 'Nein. Softwarewerkzeuge können weder Handelsergebnisse noch Gewinne garantieren. Trading ist mit Risiken verbunden.' ) ), 'cta' => 'Support kontaktieren', 'risk' => 'Halten Sie für technische Unterstützung Ihre Bestellnummer und die Version Ihres MetaTrader-5-Terminals bereit.' ),
+			),
+			'contact' => array(
+				'status' => 'draft',
+				'slugs' => array( 'fa' => 'contact', 'en' => 'contact-en', 'de' => 'kontakt' ),
+				'fa' => array( 'title' => 'تماس با CFOREX', 'eyebrow' => 'پشتیبانی مشتریان', 'headline' => 'در کنار شما هستیم', 'intro' => 'برای پرسش‌های مربوط به محصول، نصب، سفارش یا دانلود، با تیم پشتیبانی CFOREX در ارتباط باشید.', 'sections' => array( array( 'title' => 'پشتیبانی محصول و نصب', 'text' => 'برای دریافت راهنمایی، شماره سفارش، نسخه MetaTrader 5 و شرح روشن مشکل را ارسال کنید. هرگز رمز عبور، کلید خصوصی یا عبارت بازیابی کیف پول را ارسال نکنید.' ), array( 'title' => 'اطلاعات تماس رسمی', 'text' => '[cforex_support_email]' ) ), 'cta' => 'مشاهده راهنمای نصب', 'risk' => 'اطلاعات تماس کسب‌وکار باید پیش از انتشار این صفحه تکمیل شود.' ),
+				'en' => array( 'title' => 'Contact CFOREX', 'eyebrow' => 'CUSTOMER SUPPORT', 'headline' => 'How can we help?', 'intro' => 'For questions about the product, installation, orders or downloads, contact the CFOREX support team.', 'sections' => array( array( 'title' => 'Product and installation support', 'text' => 'Please include your order number, MetaTrader 5 version and a clear description of the issue. Never send passwords, private keys or wallet recovery phrases.' ), array( 'title' => 'Official contact details', 'text' => '[cforex_support_email]' ) ), 'cta' => 'Read the installation guide', 'risk' => 'Official business contact details must be completed before this page is published.' ),
+				'de' => array( 'title' => 'CFOREX kontaktieren', 'eyebrow' => 'KUNDENSUPPORT', 'headline' => 'Wie können wir helfen?', 'intro' => 'Bei Fragen zum Produkt, zur Installation, zu Bestellungen oder Downloads wenden Sie sich bitte an den CFOREX-Support.', 'sections' => array( array( 'title' => 'Produkt- und Installationssupport', 'text' => 'Bitte geben Sie Ihre Bestellnummer, die MetaTrader-5-Version und eine klare Beschreibung des Problems an. Senden Sie niemals Passwörter, private Schlüssel oder Wallet-Wiederherstellungsphrasen.' ), array( 'title' => 'Offizielle Kontaktdaten', 'text' => '[cforex_support_email]' ) ), 'cta' => 'Installationsanleitung lesen', 'risk' => 'Die offiziellen Unternehmens-Kontaktdaten müssen vor Veröffentlichung ergänzt werden.' ),
+			),
+			'privacy-policy' => array(
+				'status' => 'draft',
+				'slugs' => array( 'fa' => 'privacy-policy', 'en' => 'privacy-policy-en', 'de' => 'datenschutz' ),
+				'legal' => true,
+				'fa' => array( 'title' => 'سیاست حفظ حریم خصوصی', 'eyebrow' => 'اطلاعات حقوقی', 'headline' => 'حریم خصوصی و حفاظت از داده‌ها', 'intro' => 'این سند نحوه جمع‌آوری، استفاده، نگهداری و حفاظت از اطلاعات کاربران در وب‌سایت CFOREX را توضیح می‌دهد.', 'sections' => array( array( 'title' => 'مسئول پردازش داده‌ها', 'text' => 'نام حقوقی کسب‌وکار، نشانی پستی و اطلاعات تماس مسئول حریم خصوصی باید پیش از انتشار این سند در این بخش تکمیل شود.' ), array( 'title' => 'اطلاعاتی که ممکن است پردازش شوند', 'text' => 'اطلاعات حساب و سفارش، ایمیل، سوابق تراکنش، اطلاعات فنی مرورگر و داده‌های ضروری امنیتی و ثبت خطا ممکن است برای ارائه خدمات فروشگاه پردازش شوند.' ), array( 'title' => 'پردازش پرداخت', 'text' => 'پرداخت رمزارزی از طریق ارائه‌دهنده پرداخت شخص ثالث انجام می‌شود. اطلاعات لازم برای ایجاد و بررسی سفارش و وضعیت پرداخت با ارائه‌دهنده مربوط تبادل می‌شود.' ), array( 'title' => 'حقوق کاربران و تماس', 'text' => 'روش درخواست دسترسی، اصلاح، حذف یا محدودسازی پردازش اطلاعات و مرجع رسیدگی به درخواست‌ها باید متناسب با حوزه قضایی کسب‌وکار در این بخش تکمیل شود.' ) ), 'cta' => 'تماس درباره حریم خصوصی', 'risk' => 'این متن پیش‌نویس ساختاری است و باید با روش‌های واقعی پردازش داده و الزامات قانونی محل فعالیت کسب‌وکار تطبیق داده شود.' ),
+				'en' => array( 'title' => 'Privacy Policy', 'eyebrow' => 'LEGAL INFORMATION', 'headline' => 'Privacy and data protection', 'intro' => 'This document explains how information may be collected, used, stored and protected when you use the CFOREX website.', 'sections' => array( array( 'title' => 'Data controller', 'text' => 'The legal business name, postal address and privacy contact details must be completed here before this policy is published.' ), array( 'title' => 'Information that may be processed', 'text' => 'Account and order information, email address, transaction records, technical browser information and essential security or diagnostic data may be processed to operate the store.' ), array( 'title' => 'Payment processing', 'text' => 'Cryptocurrency payments are handled through a third-party payment provider. Information needed to create and verify an order or payment status may be exchanged with that provider.' ), array( 'title' => 'Your rights and contact', 'text' => 'The process for requesting access, correction, erasure or restriction of personal data and the competent supervisory authority must be completed according to the business jurisdiction.' ) ), 'cta' => 'Privacy enquiries', 'risk' => 'This is a structural draft. It must be aligned with the actual data practices and legal requirements of the business jurisdiction before publication.' ),
+				'de' => array( 'title' => 'Datenschutzerklärung', 'eyebrow' => 'RECHTLICHE INFORMATIONEN', 'headline' => 'Datenschutz und Schutz personenbezogener Daten', 'intro' => 'Dieses Dokument erläutert, wie Informationen bei der Nutzung der CFOREX-Website erhoben, verwendet, gespeichert und geschützt werden können.', 'sections' => array( array( 'title' => 'Verantwortlicher', 'text' => 'Der rechtliche Unternehmensname, die Postanschrift und die Kontaktdaten für Datenschutzanfragen müssen vor Veröffentlichung ergänzt werden.' ), array( 'title' => 'Möglicherweise verarbeitete Informationen', 'text' => 'Konto- und Bestellinformationen, E-Mail-Adresse, Transaktionsdaten, technische Browserdaten sowie notwendige Sicherheits- und Diagnosedaten können für den Betrieb des Shops verarbeitet werden.' ), array( 'title' => 'Zahlungsabwicklung', 'text' => 'Kryptowährungszahlungen werden über einen Drittanbieter abgewickelt. Erforderliche Informationen zur Erstellung und Prüfung einer Bestellung oder des Zahlungsstatus können mit diesem Anbieter ausgetauscht werden.' ), array( 'title' => 'Ihre Rechte und Kontakt', 'text' => 'Das Verfahren für Auskunft, Berichtigung, Löschung oder Einschränkung der Datenverarbeitung und die zuständige Aufsichtsbehörde müssen entsprechend der Unternehmensjurisdiktion ergänzt werden.' ) ), 'cta' => 'Datenschutzanfragen', 'risk' => 'Dies ist ein struktureller Entwurf. Vor Veröffentlichung muss er an die tatsächlichen Datenverarbeitungspraktiken und die geltenden gesetzlichen Anforderungen angepasst werden.' ),
+			),
+			'terms' => array(
+				'status' => 'draft',
+				'slugs' => array( 'fa' => 'terms', 'en' => 'terms-en', 'de' => 'agb' ),
+				'legal' => true,
+				'fa' => array( 'title' => 'شرایط و ضوابط استفاده', 'eyebrow' => 'اطلاعات حقوقی', 'headline' => 'شرایط خرید و استفاده از محصولات CFOREX', 'intro' => 'این شرایط، قواعد استفاده از وب‌سایت و خرید محصولات نرم‌افزاری دیجیتال CFOREX را مشخص می‌کند.', 'sections' => array( array( 'title' => 'اطلاعات فروشنده', 'text' => 'نام حقوقی، نشانی ثبت‌شده، اطلاعات تماس و شماره‌های ثبتی یا مالیاتی فروشنده باید پیش از انتشار تکمیل شوند.' ), array( 'title' => 'محصول و مجوز استفاده', 'text' => 'محصولات CFOREX نرم‌افزارهای دیجیتال برای MetaTrader 5 هستند. دامنه مجوز، تعداد حساب‌ها یا دستگاه‌های مجاز، محدودیت‌های انتقال و شرایط به‌روزرسانی باید در مجوز محصول نهایی مشخص شوند.' ), array( 'title' => 'سفارش و پرداخت', 'text' => 'ثبت سفارش پس از انتخاب محصول و تکمیل اطلاعات لازم انجام می‌شود. پرداخت تنها زمانی تکمیل‌شده محسوب می‌شود که ارائه‌دهنده پرداخت آن را تأیید کند.' ), array( 'title' => 'محدودیت مسئولیت', 'text' => 'هیچ ابزار نرم‌افزاری نتیجه معامله یا سود مشخصی را تضمین نمی‌کند. محدودیت‌های مسئولیت باید مطابق قوانین آمره حوزه قضایی فروشنده تنظیم شوند.' ) ), 'cta' => 'تماس با پشتیبانی', 'risk' => 'این پیش‌نویس باید با مدل مجوز نهایی محصول و قوانین محل ثبت و فروش کسب‌وکار تطبیق داده شود.' ),
+				'en' => array( 'title' => 'Terms and Conditions', 'eyebrow' => 'LEGAL INFORMATION', 'headline' => 'Terms for purchasing and using CFOREX products', 'intro' => 'These terms set out the rules for using the CFOREX website and purchasing CFOREX digital software products.', 'sections' => array( array( 'title' => 'Seller information', 'text' => 'The seller’s legal name, registered address, contact details and applicable registration or tax numbers must be completed before publication.' ), array( 'title' => 'Product and licence', 'text' => 'CFOREX products are digital software tools for MetaTrader 5. The final licence must specify its scope, permitted accounts or devices, transfer restrictions and update terms.' ), array( 'title' => 'Orders and payment', 'text' => 'An order is placed after product selection and completion of the required details. A payment is considered complete only after confirmation by the payment provider.' ), array( 'title' => 'Liability', 'text' => 'No software tool guarantees a trading outcome or a specific profit. Liability provisions must be drafted subject to mandatory law in the seller’s jurisdiction.' ) ), 'cta' => 'Contact support', 'risk' => 'This draft must be aligned with the final software licence model and the laws of the business location and sales jurisdictions.' ),
+				'de' => array( 'title' => 'Allgemeine Geschäftsbedingungen', 'eyebrow' => 'RECHTLICHE INFORMATIONEN', 'headline' => 'Bedingungen für Kauf und Nutzung von CFOREX-Produkten', 'intro' => 'Diese Bedingungen regeln die Nutzung der CFOREX-Website und den Erwerb digitaler CFOREX-Softwareprodukte.', 'sections' => array( array( 'title' => 'Angaben zum Verkäufer', 'text' => 'Der rechtliche Unternehmensname, die Geschäftsanschrift, Kontaktdaten sowie erforderliche Register- oder Steuerangaben müssen vor Veröffentlichung ergänzt werden.' ), array( 'title' => 'Produkt und Lizenz', 'text' => 'CFOREX-Produkte sind digitale Softwarewerkzeuge für MetaTrader 5. Die endgültige Lizenz muss Umfang, zulässige Konten oder Geräte, Übertragungsbeschränkungen und Aktualisierungsbedingungen festlegen.' ), array( 'title' => 'Bestellung und Zahlung', 'text' => 'Eine Bestellung erfolgt nach Produktauswahl und Eingabe der erforderlichen Angaben. Eine Zahlung gilt erst nach Bestätigung durch den Zahlungsanbieter als abgeschlossen.' ), array( 'title' => 'Haftung', 'text' => 'Kein Softwarewerkzeug garantiert ein Handelsergebnis oder einen bestimmten Gewinn. Haftungsregelungen müssen zwingendes Recht der Verkäuferjurisdiktion berücksichtigen.' ) ), 'cta' => 'Support kontaktieren', 'risk' => 'Dieser Entwurf muss an das endgültige Softwarelizenzmodell sowie die Gesetze am Unternehmenssitz und in den Absatzmärkten angepasst werden.' ),
+			),
+			'refund-policy' => array(
+				'status' => 'draft',
+				'slugs' => array( 'fa' => 'refund-policy', 'en' => 'refunds-en', 'de' => 'widerruf' ),
+				'legal' => true,
+				'fa' => array( 'title' => 'سیاست بازپرداخت و انصراف', 'eyebrow' => 'اطلاعات حقوقی', 'headline' => 'شرایط انصراف و بازپرداخت خرید دیجیتال', 'intro' => 'این صفحه باید شرایط انصراف، بازپرداخت، پرداخت ناقص و مشکلات تحویل محصولات دیجیتال CFOREX را به‌روشنی توضیح دهد.', 'sections' => array( array( 'title' => 'درخواست بررسی سفارش', 'text' => 'برای پیگیری پرداخت ناموفق، پرداخت تکراری، مبلغ اشتباه یا عدم دسترسی به فایل‌ها، شماره سفارش و شناسه تراکنش را از طریق راه ارتباطی رسمی ارسال کنید.' ), array( 'title' => 'محتوای دیجیتال و حق انصراف', 'text' => 'حقوق قانونی مصرف‌کننده درباره محتوای دیجیتال به کشور محل اقامت مشتری و شرایط قرارداد بستگی دارد. هرگونه درخواست برای شروع ارائه محتوا پیش از پایان مهلت قانونی و تأیید آگاهانه آثار آن باید در فرایند پرداخت به‌صورت معتبر اخذ و ثبت شود.' ), array( 'title' => 'پرداخت رمزارزی', 'text' => 'در صورت پرداخت با شبکه یا دارایی اشتباه، پرداخت ناقص یا تأخیر شبکه، سفارش ممکن است نیازمند بررسی دستی باشد. بازپرداخت رمزارزی ممکن است تحت تأثیر کارمزد شبکه و محدودیت ارائه‌دهنده پرداخت قرار گیرد.' ) ), 'cta' => 'درخواست پشتیبانی سفارش', 'risk' => 'این سند پیش‌نویس است. پیش از فروش به مصرف‌کنندگان اروپایی یا سایر حوزه‌ها باید توسط مشاور حقوقی آشنا با قوانین فروش محتوای دیجیتال بررسی شود.' ),
+				'en' => array( 'title' => 'Refund and Withdrawal Policy', 'eyebrow' => 'LEGAL INFORMATION', 'headline' => 'Digital-content cancellation and refunds', 'intro' => 'This page explains how cancellation, refunds, partial payments and digital-delivery issues for CFOREX products are handled.', 'sections' => array( array( 'title' => 'Order review requests', 'text' => 'For failed or duplicate payments, incorrect amounts or missing download access, contact support with your order reference and transaction identifier.' ), array( 'title' => 'Digital content and withdrawal rights', 'text' => 'Consumer rights for digital content depend on the customer’s country of residence and the contract. Any request to begin supplying digital content before the statutory withdrawal period ends, together with acknowledgement of the legal consequences, must be validly obtained and recorded in the checkout process.' ), array( 'title' => 'Cryptocurrency payments', 'text' => 'Incorrect-network transfers, partial payments or network delays may require manual review. Cryptocurrency refunds may be subject to network fees and payment-provider limitations.' ) ), 'cta' => 'Request order support', 'risk' => 'This is a draft. Before selling to consumers in Europe or other jurisdictions, it must be reviewed by a legal professional familiar with digital-content sales law.' ),
+				'de' => array( 'title' => 'Widerrufs- und Erstattungsrichtlinie', 'eyebrow' => 'RECHTLICHE INFORMATIONEN', 'headline' => 'Widerruf und Erstattung bei digitalen Inhalten', 'intro' => 'Diese Seite erläutert den Umgang mit Widerruf, Erstattungen, Teilzahlungen und Problemen bei der digitalen Bereitstellung von CFOREX-Produkten.', 'sections' => array( array( 'title' => 'Anfragen zu Bestellungen', 'text' => 'Bei fehlgeschlagenen oder doppelten Zahlungen, falschen Beträgen oder fehlendem Downloadzugriff wenden Sie sich bitte mit Bestellreferenz und Transaktionskennung an den Support.' ), array( 'title' => 'Digitale Inhalte und Widerrufsrecht', 'text' => 'Verbraucherrechte bei digitalen Inhalten hängen vom Wohnsitz des Kunden und vom Vertrag ab. Eine Aufforderung zum Beginn der Bereitstellung vor Ablauf der gesetzlichen Widerrufsfrist sowie die Bestätigung der rechtlichen Folgen müssen im Checkout wirksam eingeholt und dokumentiert werden.' ), array( 'title' => 'Kryptowährungszahlungen', 'text' => 'Überweisungen über ein falsches Netzwerk, Teilzahlungen oder Netzwerkverzögerungen können eine manuelle Prüfung erfordern. Rückerstattungen in Kryptowährungen können Netzwerkgebühren und Beschränkungen des Zahlungsanbieters unterliegen.' ) ), 'cta' => 'Bestell-Support anfordern', 'risk' => 'Dies ist ein Entwurf. Vor dem Verkauf an Verbraucher in Europa oder anderen Rechtsordnungen ist eine Prüfung durch einen auf digitale Inhalte spezialisierten Rechtsberater erforderlich.' ),
+			),
+			'risk-disclosure' => array(
+				'status' => 'publish',
+				'slugs' => array( 'fa' => 'risk-disclosure', 'en' => 'risk-disclosure-en', 'de' => 'risikohinweis' ),
+				'legal' => true,
+				'fa' => array( 'title' => 'بیانیه ریسک معاملات', 'eyebrow' => 'ریسک و مسئولیت', 'headline' => 'معامله‌گری با ریسک همراه است', 'intro' => 'ابزارهای CFOREX برای کمک به تحلیل و اجرای معاملات طراحی شده‌اند و تضمینی برای سود یا نتیجه مشخص ایجاد نمی‌کنند.', 'sections' => array( array( 'title' => 'ریسک بازار', 'text' => 'معاملات فارکس، CFD و سایر ابزارهای مالی می‌توانند با زیان قابل‌توجه همراه باشند. اهرم مالی می‌تواند سود و زیان را به‌سرعت افزایش دهد.' ), array( 'title' => 'ماهیت ابزار نرم‌افزاری', 'text' => 'اندیکاتورها و اکسپرت‌ها ابزارهای نرم‌افزاری هستند. آن‌ها مشاوره سرمایه‌گذاری، توصیه خرید یا فروش، مدیریت حساب یا تضمین عملکرد ارائه نمی‌کنند.' ), array( 'title' => 'آزمون و مدیریت ریسک', 'text' => 'پیش از استفاده در حساب واقعی، عملکرد و تنظیمات را در حساب آزمایشی بررسی کنید و همواره از مدیریت ریسک متناسب با شرایط خود استفاده نمایید.' ) ), 'cta' => 'مطالعه شرایط استفاده', 'risk' => 'مسئولیت تصمیم‌های معاملاتی بر عهده معامله‌گر است.' ),
+				'en' => array( 'title' => 'Trading Risk Disclosure', 'eyebrow' => 'RISK & RESPONSIBILITY', 'headline' => 'Trading involves risk', 'intro' => 'CFOREX tools are designed to assist with analysis and trade execution. They do not guarantee profits or any particular outcome.', 'sections' => array( array( 'title' => 'Market risk', 'text' => 'Trading forex, CFDs and other financial instruments can result in substantial losses. Leverage can magnify both gains and losses rapidly.' ), array( 'title' => 'Software tools only', 'text' => 'Indicators and Expert Advisors are software tools. They do not provide investment advice, buy or sell recommendations, account management or guaranteed performance.' ), array( 'title' => 'Testing and risk management', 'text' => 'Evaluate settings and behaviour in a demo account before live use, and always apply risk controls appropriate to your own circumstances.' ) ), 'cta' => 'Read the terms', 'risk' => 'Trading decisions remain the responsibility of the trader.' ),
+				'de' => array( 'title' => 'Risikohinweis zum Handel', 'eyebrow' => 'RISIKO & VERANTWORTUNG', 'headline' => 'Trading ist mit Risiken verbunden', 'intro' => 'CFOREX-Tools unterstützen Analyse und Handelsausführung. Sie garantieren weder Gewinne noch bestimmte Ergebnisse.', 'sections' => array( array( 'title' => 'Marktrisiko', 'text' => 'Der Handel mit Forex, CFDs und anderen Finanzinstrumenten kann zu erheblichen Verlusten führen. Hebel können Gewinne und Verluste schnell verstärken.' ), array( 'title' => 'Nur Softwarewerkzeuge', 'text' => 'Indikatoren und Expert Advisors sind Softwarewerkzeuge. Sie bieten keine Anlageberatung, Kauf- oder Verkaufsempfehlungen, Kontoverwaltung oder garantierte Performance.' ), array( 'title' => 'Testen und Risikomanagement', 'text' => 'Prüfen Sie Einstellungen und Verhalten vor einem Live-Einsatz auf einem Demokonto und verwenden Sie stets ein Ihrem Risikoprofil entsprechendes Risikomanagement.' ) ), 'cta' => 'AGB lesen', 'risk' => 'Handelsentscheidungen liegen in der Verantwortung des Traders.' ),
+			),
+			'imprint' => array(
+				'status' => 'draft',
+				'slugs' => array( 'fa' => 'legal-notice', 'en' => 'legal-notice-en', 'de' => 'impressum' ),
+				'legal' => true,
+				'fa' => array( 'title' => 'اطلاعات حقوقی و مشخصات فروشنده', 'eyebrow' => 'اطلاعات حقوقی', 'headline' => 'مشخصات رسمی ارائه‌دهنده وب‌سایت', 'intro' => 'اطلاعات هویتی و تماس قانونی کسب‌وکار باید مطابق حوزه قضایی ثبت و فعالیت در این صفحه درج شود.', 'sections' => array( array( 'title' => 'مشخصات کسب‌وکار', 'text' => 'نام حقوقی یا نام صاحب کسب‌وکار، نوع شخصیت حقوقی، نشانی ثبت‌شده و کشور محل ثبت را وارد کنید.' ), array( 'title' => 'راه‌های تماس', 'text' => 'نشانی ایمیل رسمی، شماره تماس و اطلاعات لازم برای ارتباط حقوقی یا پشتیبانی را وارد کنید.' ), array( 'title' => 'اطلاعات ثبت و مالیات', 'text' => 'شماره ثبت، شماره مالیاتی یا VAT ID و اطلاعات نماینده قانونی را در صورت الزام قانونی درج کنید.' ) ), 'cta' => 'تماس', 'risk' => 'این صفحه تا زمان تکمیل اطلاعات واقعی کسب‌وکار نباید منتشر شود.' ),
+				'en' => array( 'title' => 'Legal Notice', 'eyebrow' => 'LEGAL INFORMATION', 'headline' => 'Official website and seller information', 'intro' => 'The business identity and legally required contact information must be entered here according to the jurisdiction in which the business is registered and operates.', 'sections' => array( array( 'title' => 'Business identity', 'text' => 'Enter the legal business or owner name, legal form, registered address and country of registration.' ), array( 'title' => 'Contact information', 'text' => 'Enter the official email address, telephone number and any contact details required for legal notices or customer support.' ), array( 'title' => 'Registration and tax details', 'text' => 'Add the company registration number, tax or VAT identification number and legal representative details where required.' ) ), 'cta' => 'Contact', 'risk' => 'Do not publish this page until the actual business information has been completed.' ),
+				'de' => array( 'title' => 'Impressum', 'eyebrow' => 'RECHTLICHE INFORMATIONEN', 'headline' => 'Anbieterkennzeichnung', 'intro' => 'Die Unternehmensidentität und gesetzlich erforderlichen Kontaktdaten müssen entsprechend dem Staat ergänzt werden, in dem das Unternehmen registriert ist und tätig wird.', 'sections' => array( array( 'title' => 'Unternehmensangaben', 'text' => 'Tragen Sie den rechtlichen Unternehmens- oder Inhabernamen, die Rechtsform, die Geschäftsanschrift und das Registrierungsland ein.' ), array( 'title' => 'Kontakt', 'text' => 'Ergänzen Sie die offizielle E-Mail-Adresse, Telefonnummer und alle für rechtliche Mitteilungen oder den Kundensupport erforderlichen Kontaktdaten.' ), array( 'title' => 'Register- und Steuerangaben', 'text' => 'Fügen Sie, soweit gesetzlich erforderlich, Handelsregisternummer, Steuer- oder Umsatzsteuer-ID sowie Angaben zur vertretungsberechtigten Person hinzu.' ) ), 'cta' => 'Kontakt', 'risk' => 'Diese Seite darf erst veröffentlicht werden, wenn die tatsächlichen Unternehmensangaben ergänzt wurden.' ),
+			),
+		);
+	}
+
+	/** Escape a string into a regular Gutenberg heading block. */
+	private static function heading( $text, $level = 2, $class = '' ) {
+		$level = min( 6, max( 1, absint( $level ) ) );
+		$class_attr = $class ? ' class="' . esc_attr( $class ) . '"' : '';
+		return '<!-- wp:heading {"level":' . $level . ( $class ? ',"className":"' . esc_attr( $class ) . '"' : '' ) . '} --><h' . $level . ' class="wp-block-heading' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '">' . esc_html( $text ) . '</h' . $level . '><!-- /wp:heading -->';
+	}
+
+	/** Escape a string into a regular Gutenberg paragraph block. */
+	private static function paragraph( $text, $class = '' ) {
+		if ( '[cforex_support_email]' === $text ) {
+			return '<!-- wp:shortcode -->[cforex_support_email]<!-- /wp:shortcode -->';
+		}
+		$class_attr = $class ? ' class="' . esc_attr( $class ) . '"' : '';
+		return '<!-- wp:paragraph' . ( $class ? ' {"className":"' . esc_attr( $class ) . '"}' : '' ) . ' --><p' . $class_attr . '>' . esc_html( $text ) . '</p><!-- /wp:paragraph -->';
+	}
+
+	/** Build page bodies exclusively from editable core blocks. */
+	private static function build_content( $key, $copy ) {
+		$blocks = array();
+		if ( 'home' === $key ) {
+			$blocks[] = '<!-- wp:group {"align":"full","className":"cf-hero","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull cf-hero">';
+			$blocks[] = self::paragraph( $copy['eyebrow'], 'cf-eyebrow' );
+			$blocks[] = self::heading( $copy['headline'], 1, 'cf-display-title' );
+			$blocks[] = self::paragraph( $copy['intro'], 'cf-lead' );
+			$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="/product/">' . esc_html( $copy['cta'] ) . '</a></div><!-- /wp:button --><!-- wp:button {"className":"is-style-outline cf-button-outline"} --><div class="wp-block-button is-style-outline cf-button-outline"><a class="wp-block-button__link wp-element-button" href="/shop/"> ' . ( 'fa' === self::language_from_copy( $copy ) ? 'فروشگاه' : 'Store' ) . ' </a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->';
+			$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-value-strip"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column --><div class="wp-block-column">' . self::heading( '01', 4 ) . self::paragraph( 'MetaTrader 5' ) . '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column">' . self::heading( '02', 4 ) . self::paragraph( 'Indicators' ) . '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column">' . self::heading( '03', 4 ) . self::paragraph( 'Expert Advisor' ) . '</div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
+		}
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-page-sections","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-page-sections">';
+		foreach ( $copy['sections'] as $index => $section ) {
+			$blocks[] = '<!-- wp:group {"className":"cf-content-section","layout":{"type":"constrained"}} --><div class="wp-block-group cf-content-section">' . self::heading( $section['title'], 2 ) . self::paragraph( $section['text'] ) . '</div><!-- /wp:group -->';
+		}
+		$blocks[] = '</div><!-- /wp:group -->';
+		if ( 'shop' === $key ) {
+			$blocks[] = '<!-- wp:group {"className":"cf-product-buy-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-product-buy-panel">' . self::heading( $copy['cta'], 3 ) . self::paragraph( '[cforex_product_catalog]' ) . '</div><!-- /wp:group -->';
+		} elseif ( 'product' === $key ) {
+			$blocks[] = '<!-- wp:group {"className":"cf-product-buy-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-product-buy-panel">' . self::heading( $copy['cta'], 3 ) . '<!-- wp:shortcode -->[cforex_purchase_panel]<!-- /wp:shortcode --></div><!-- /wp:group -->';
+		} elseif ( 'contact' === $key ) {
+			$blocks[] = '<!-- wp:group {"className":"cf-contact-card","layout":{"type":"constrained"}} --><div class="wp-block-group cf-contact-card">' . self::heading( $copy['cta'], 3 ) . self::paragraph( '[cforex_support_email]' ) . '</div><!-- /wp:group -->';
+		} else {
+			$blocks[] = '<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/product/">' . esc_html( $copy['cta'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons -->';
+		}
+		if ( ! empty( $copy['risk'] ) ) {
+			$blocks[] = '<!-- wp:group {"className":"cf-legal-callout","layout":{"type":"constrained"}} --><div class="wp-block-group cf-legal-callout">' . self::paragraph( $copy['risk'] ) . '</div><!-- /wp:group -->';
+		}
+		return implode( "\n", $blocks );
+	}
+
+	/** Detect whether a localized translation is Persian without coupling to the current request. */
+	private static function language_from_copy( $copy ) {
+		return ( isset( $copy['eyebrow'] ) && false !== strpos( $copy['eyebrow'], 'CFOREX ·' ) && preg_match( '/[\x{0600}-\x{06FF}]/u', $copy['headline'] ) ) ? 'fa' : 'en';
+	}
+
+	/** Create or repair pages without overwriting existing page content. */
+	public static function create_pages() {
+		$definitions = self::definitions();
+		$languages = array( 'fa' );
+		$default_language = 'fa';
+		$polylang_active = function_exists( 'pll_languages_list' ) && function_exists( 'pll_set_post_language' ) && function_exists( 'pll_save_post_translations' );
+		if ( $polylang_active ) {
+			$configured = pll_languages_list( array( 'fields' => 'slug' ) );
+			if ( is_array( $configured ) && ! empty( $configured ) ) {
+				$languages = array_values( array_unique( array_map( 'sanitize_key', $configured ) ) );
+			}
+			$pll_default = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
+			$default_language = $pll_default ? sanitize_key( $pll_default ) : 'fa';
+			if ( ! in_array( $default_language, $languages, true ) ) {
+				$default_language = reset( $languages );
+			}
+		}
+
+		$map = get_option( self::OPTION_PAGES, array() );
+		if ( ! is_array( $map ) ) {
+			$map = array();
+		}
+		$created = 0;
+		$existing = 0;
+		$drafts = 0;
+		$translations = array();
+
+		foreach ( $definitions as $key => $definition ) {
+			$page_ids = array();
+			foreach ( $languages as $language ) {
+				$copy_language = isset( $definition[ $language ] ) ? $language : ( 'de' === $language ? 'de' : 'en' );
+				if ( ! isset( $definition[ $copy_language ] ) ) {
+					$copy_language = 'en';
+				}
+				$copy = $definition[ $copy_language ];
+				$slug = isset( $definition['slugs'][ $language ] ) ? $definition['slugs'][ $language ] : $definition['slugs']['en'];
+				$found_id = 0;
+
+				if ( ! empty( $map[ $language ][ $key ] ) && 'page' === get_post_type( absint( $map[ $language ][ $key ] ) ) ) {
+					$found_id = absint( $map[ $language ][ $key ] );
+				}
+				if ( ! $found_id ) {
+					$existing_page = get_page_by_path( $slug, OBJECT, 'page' );
+					if ( $existing_page ) {
+						$found_id = absint( $existing_page->ID );
+					}
+				}
+
+				if ( $found_id ) {
+					$existing++;
+					$page_ids[ $language ] = $found_id;
+					if ( $polylang_active ) {
+						pll_set_post_language( $found_id, $language );
+					}
+					continue;
+				}
+
+				$status = isset( $definition['status'] ) ? $definition['status'] : 'publish';
+				if ( 'fa' !== $language && empty( $definition[ $language ] ) ) {
+					$status = 'draft';
+				}
+				$content = self::build_content( $key, $copy );
+				$post_id = wp_insert_post( array(
+					'post_type'    => 'page',
+					'post_status'  => $status,
+					'post_title'   => $copy['title'],
+					'post_name'    => sanitize_title( $slug ),
+					'post_content' => $content,
+					'menu_order'   => count( $map, COUNT_RECURSIVE ),
+					'meta_input'   => array(
+						'_cforex_core_managed'      => 1,
+						'_cforex_core_page_key'     => $key,
+						'_cforex_core_seed_version' => '2.0.0',
+						'_wp_page_template'         => ! empty( $definition['legal'] ) ? 'page-legal' : ( 'home' === $key ? 'page-wide' : 'page' ),
+					),
+				), true );
+
+				if ( is_wp_error( $post_id ) ) {
+					continue;
+				}
+				$post_id = absint( $post_id );
+				$page_ids[ $language ] = $post_id;
+				$map[ $language ][ $key ] = $post_id;
+				$created++;
+				if ( 'draft' === $status ) {
+					$drafts++;
+				}
+				if ( $polylang_active ) {
+					pll_set_post_language( $post_id, $language );
+				}
+			}
+
+			if ( $polylang_active && count( $page_ids ) > 1 ) {
+				pll_save_post_translations( $page_ids );
+			}
+			$translations[ $key ] = $page_ids;
+		}
+
+		update_option( self::OPTION_PAGES, $map, false );
+		update_option( self::OPTION_SETUP_VERSION, '2.0.0', false );
+
+		$front_page_id = ! empty( $map[ $default_language ]['home'] ) ? absint( $map[ $default_language ]['home'] ) : 0;
+		if ( $front_page_id && ( 'posts' === get_option( 'show_on_front' ) || ! absint( get_option( 'page_on_front' ) ) || get_post_meta( absint( get_option( 'page_on_front' ) ), '_cforex_core_managed', true ) ) ) {
+			update_option( 'show_on_front', 'page' );
+			update_option( 'page_on_front', $front_page_id );
+		}
+		if ( 'page' === get_option( 'show_on_front' ) && function_exists( 'flush_rewrite_rules' ) ) {
+			flush_rewrite_rules( false );
+		}
+
+		return array(
+			'created'       => $created,
+			'existing'      => $existing,
+			'drafts'        => $drafts,
+			'languages'     => $languages,
+			'translations'  => count( $translations ),
+			'polylang'      => $polylang_active,
+			'pages'         => $map,
+		);
+	}
+
+	/** Expose page map for dashboard links. */
+	public static function get_page_map() {
+		$map = get_option( self::OPTION_PAGES, array() );
+		return is_array( $map ) ? $map : array();
+	}
+
+	/** Count missing or unpublished legal/contact items for the launch checklist. */
+	public static function get_page_status() {
+		$map = self::get_page_map();
+		$default = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : 'fa';
+		$default = $default ? $default : 'fa';
+		$keys = array( 'home', 'product', 'shop', 'about', 'installation', 'faq', 'contact', 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint' );
+		$status = array();
+		foreach ( $keys as $key ) {
+			$id = isset( $map[ $default ][ $key ] ) ? absint( $map[ $default ][ $key ] ) : 0;
+			$post = $id ? get_post( $id ) : null;
+			$status[ $key ] = array(
+				'id'      => $id,
+				'exists'  => $post instanceof WP_Post,
+				'status'  => $post ? $post->post_status : 'missing',
+				'url'     => $post ? get_edit_post_link( $id, 'raw' ) : '',
+			);
+		}
+		return $status;
+	}
+}
