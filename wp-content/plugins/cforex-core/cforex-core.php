@@ -142,13 +142,14 @@ function cforex_core_get_settings() {
 /** Return a localized public-facing string while keeping wp-admin Persian. */
 function cforex_core_public_text( $fa, $en, $de ) {
 	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
+	if ( 'fa' === $language || ! $language ) {
+		return $fa;
+	}
 	if ( 'de' === $language ) {
 		return $de;
 	}
-	if ( 'en' === $language ) {
-		return $en;
-	}
-	return $fa;
+	// Until a dedicated translation is supplied, use the international fallback rather than Persian copy.
+	return $en;
 }
 
 /** Check if the configured product is a published EDD Download. */
