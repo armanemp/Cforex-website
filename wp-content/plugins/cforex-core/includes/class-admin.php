@@ -173,6 +173,8 @@ class CFOREX_Admin {
 		$site_page_count = count( array_filter( $pages, static function( $page ) { return ! empty( $page['exists'] ); } ) );
 		$business_ready = ! empty( $settings['legal_name'] ) && ! empty( $settings['registered_address'] ) && ! empty( $settings['business_country'] ) && ! empty( $settings['support_email'] );
 		$gateway_reason = cforex_core_gateway_readiness();
+		$gateway_active = ! empty( $settings['payment_enabled'] ) && '' === $gateway_reason;
+		$gateway_label = $gateway_active ? 'پیش‌نیازهای فنی تکمیل شده' : ( '' === $gateway_reason ? 'غیرفعال تا فعال‌سازی دستی' : $gateway_reason );
 		?>
 		<section class="cforex-status-grid">
 			<?php $this->status_card( 'قالب وب‌سایت', 'CFOREX Block Theme', $theme, $theme ? 'قالب اختصاصی فعال است' : 'قالب اختصاصی فعال نیست' ); ?>
@@ -180,7 +182,7 @@ class CFOREX_Admin {
 			<?php $this->status_card( 'چندزبانه‌سازی سایت', 'Polylang', $polylang, $polylang ? 'مدیریت زبان‌ها فعال است' : 'برای زبان‌های سایت نصب شود' ); ?>
 			<?php $this->status_card( 'صفحه‌های اصلی', $site_page_count . ' / 12', $site_page_count >= 8, 'صفحه‌های مدیریتی و محتوایی ثبت‌شده' ); ?>
 			<?php $this->status_card( 'اطلاعات حقوقی', $business_ready ? 'اطلاعات ثبت شده' : 'تکمیل نشده', $business_ready, 'برای انتشار اسناد حقوقی لازم است' ); ?>
-			<?php $this->status_card( 'پرداخت USDT', '' === $gateway_reason, '' === $gateway_reason, '' === $gateway_reason ? 'پیش‌نیازهای فنی تکمیل شده' : $gateway_reason ); ?>
+			<?php $this->status_card( 'پرداخت USDT', $gateway_active ? 'فعال' : 'غیرفعال', $gateway_active, $gateway_label ); ?>
 		</section>
 
 		<div class="cforex-admin-columns">

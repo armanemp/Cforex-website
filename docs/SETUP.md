@@ -2,10 +2,10 @@
 
 ## Requirements
 
-- WordPress 6.8 or newer.
+- WordPress 6.8 or newer (WordPress 7.2 is the current stable release).
 - PHP 8.0 or newer (PHP 8.2/8.3 recommended).
 - MySQL 8.0+ or a supported MariaDB release, HTTPS on staging/production.
-- Easy Digital Downloads (EDD 3.3.9 or newer) and Polylang from their official WordPress.org sources.
+- Easy Digital Downloads (current stable release) and Polylang from their official WordPress.org sources.
 
 ## Local clone (one repository)
 
@@ -35,6 +35,8 @@ Activate **CFOREX** under Appearance → Themes and **CFOREX Core** under Plugin
 
 ## Initial WordPress configuration
 
+The CFOREX Core activation creates an editable starter set of site pages. After configuring Polylang languages, run **CFOREX → صفحه‌های سایت → ایجاد یا تکمیل صفحه‌های ترجمه‌شده** again. Existing page content is not overwritten. EDD creates its own checkout, confirmation, receipt and order-history pages when activated; configure them in EDD rather than creating duplicate pages.
+
 1. Set WordPress site title and timezone; enable pretty permalinks (Settings → Permalinks → Post name).
 2. Install and activate Easy Digital Downloads.
 3. Install and activate Polylang. Add `fa`, `en`, and `de`. Set Persian as the default only if Persian is intended to be the primary storefront language; otherwise choose the desired public default. Use language codes in URLs.
@@ -57,3 +59,14 @@ git pull --ff-only
 ```
 
 Theme and plugin junctions point to this repository, so a single pull updates both. Do not run Git commands inside the WordPress junction directories.
+
+
+## Editing the complete site
+
+CFOREX is a native WordPress block theme. Page bodies are ordinary Gutenberg blocks and are edited under **Pages → All Pages**. The global header, footer, templates, theme styles, colours, font families and spacing are edited under **Appearance → Editor**. CFOREX block patterns are available in the block inserter under the **CFOREX Sections** category. No page builder is required.
+
+The custom **CFOREX Core** plugin is part of this repository and should be activated under Plugins. The EDD plugin separately creates its own checkout, confirmation, receipt and order-history pages when activated; configure these in **Downloads → Settings → General → Pages** instead of duplicating them.
+
+Install and activate only the external plugins needed for the planned store: **Easy Digital Downloads** and **Polylang**. Do not install WooCommerce, a page builder or a separate NOWPayments addon. Keep the WordPress user profile language set to Persian; Polylang controls the public website language separately.
+
+Legal, refund, contact and seller-identification pages are generated as drafts until actual business details and jurisdiction-specific legal text have been completed. Do not publish placeholder legal information. Have the privacy policy, consumer withdrawal/digital-content consent and terms reviewed for the seller's actual jurisdiction before opening sales.

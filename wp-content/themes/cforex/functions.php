@@ -75,22 +75,40 @@ function cforex_theme_body_classes( $classes ) {
 }
 add_filter( 'body_class', 'cforex_theme_body_classes' );
 
+/** Resolve a CFOREX-managed page for the active public language. */
+function cforex_theme_page_url( $page_key, $fallback = '' ) {
+	$language = cforex_theme_language();
+	if ( class_exists( 'CFOREX_Site_Setup' ) ) {
+		$map = CFOREX_Site_Setup::get_page_map();
+		$page_id = ! empty( $map[ $language ][ $page_key ] ) ? absint( $map[ $language ][ $page_key ] ) : 0;
+		if ( ! $page_id && ! empty( $map['fa'][ $page_key ] ) && function_exists( 'pll_get_post' ) ) {
+			$page_id = absint( pll_get_post( absint( $map['fa'][ $page_key ] ), $language ) );
+		}
+		if ( $page_id && 'publish' === get_post_status( $page_id ) ) {
+			return get_permalink( $page_id );
+		}
+	}
+	return $fallback ? $fallback : home_url( '/' );
+}
+
 /** Build translated links that work from every page and follow the active Polylang home URL. */
 function cforex_theme_navigation() {
 	$language = cforex_theme_language();
 	$labels = array(
-		'fa' => array( 'خانه', 'بسته ابزارها', 'ویژگی‌ها', 'پرداخت', 'پرسش‌ها' ),
-		'de' => array( 'Start', 'Bundle', 'Funktionen', 'Zahlung', 'FAQ' ),
+		'fa' => array( 'خانه', 'بسته ابزارها', 'ویژگی‌ها', 'پرداخت', 'سؤالات' ),
+		'de' => array( 'Startseite', 'Bundle', 'Vorteile', 'Zahlung', 'FAQ' ),
 		'en' => array( 'Home', 'Bundle', 'Features', 'Payment', 'FAQ' ),
 	);
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 	$home = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
+	$product = cforex_theme_page_url( 'product', $home . '#bundle' );
+	$faq = cforex_theme_page_url( 'faq', $home . '#faq' );
 	$links = array(
 		array( $home, $labels[0] ),
-		array( $home . '#bundle', $labels[1] ),
+		array( $product, $labels[1] ),
 		array( $home . '#features', $labels[2] ),
 		array( $home . '#payment', $labels[3] ),
-		array( $home . '#faq', $labels[4] ),
+		array( $faq, $labels[4] ),
 	);
 	$html = '<nav class="cforex-primary-nav" aria-label="' . esc_attr( $labels[0] ) . '"><ul>';
 	foreach ( $links as $link ) {
@@ -129,26 +147,24 @@ add_shortcode( 'cforex_language_switcher', 'cforex_theme_language_switcher' );
 function cforex_theme_footer_links() {
 	$language = cforex_theme_language();
 	$labels = array(
-		'fa' => array( 'حریم خصوصی', 'شرایط استفاده', 'پشتیبانی' ),
-		'en' => array( 'Privacy', 'Terms', 'Support' ),
-		'de' => array( 'Datenschutz', 'Nutzungsbedingungen', 'Support' ),
+		'fa' => array( 'حریم خصوصی', 'شرایط استفاده', 'بازپرداخت', 'بیانیه ریسک', 'تماس' ),
+		'en' => array( 'Privacy', 'Terms', 'Refunds', 'Risk disclosure', 'Contact' ),
+		'de' => array( 'Datenschutz', 'AGB', 'Erstattung', 'Risikohinweis', 'Kontakt' ),
 	);
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
-	$slugs = array( 'privacy-policy', 'terms', 'support' );
+	$keys = array( 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'contact' );
 	$links = array();
-	foreach ( $slugs as $index => $slug ) {
-		$page = get_page_by_path( $slug, OBJECT, 'page' );
-		$page_id = $page ? absint( $page->ID ) : 0;
-		if ( $page_id && function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) ) {
-			$translated_id = absint( pll_get_post( $page_id, pll_current_language( 'slug' ) ) );
-			if ( $translated_id ) {
-				$page_id = $translated_id;
-			}
+	foreach ( $keys as $index => $key ) {
+		$url = cforex_theme_page_url( $key );
+		if ( ! $url || home_url( '/' ) === $url || home_url( '/' ) === trailingslashit( $url ) ) {
+			continue;
 		}
-		$url = $page_id ? get_permalink( $page_id ) : home_url( '/' . $slug . '/' );
 		$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $labels[ $index ] ) . '</a>';
 	}
-	return '<nav class="footer-links" aria-label="' . esc_attr( $labels[0] ) . '">' . implode( '<span aria-hidden="true">·</span>', $links ) . '</nav>';
+	if ( empty( $links ) ) {
+		return '';
+	}
+	return '<nav class="footer-links" aria-label="' . esc_attr__( 'Legal and support links', 'cforex' ) . '">' . implode( '<span aria-hidden="true">·</span>', $links ) . '</nav>';
 }
 add_shortcode( 'cforex_footer_links', 'cforex_theme_footer_links' );
 

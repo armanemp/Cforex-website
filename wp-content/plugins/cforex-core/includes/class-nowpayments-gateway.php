@@ -43,7 +43,8 @@ class CFOREX_NowPayments_Gateway {
 
 	/** Register gateways with the current EDD class-based gateway registry (3.3.9+). */
 	public function register_gateways( $gateways ) {
-		if ( ! class_exists( '\\EDD\\Gateways\\Gateway' ) || '' !== cforex_core_gateway_readiness() ) {
+		$settings = cforex_core_get_settings();
+		if ( empty( $settings['payment_enabled'] ) || ! class_exists( '\\EDD\\Gateways\\Gateway' ) || '' !== cforex_core_gateway_readiness() ) {
 			return $gateways;
 		}
 		$gateways[ self::GATEWAY_TRON ] = CFOREX_USDT_TRON_Gateway::class;
@@ -53,7 +54,8 @@ class CFOREX_NowPayments_Gateway {
 	}
 
 	public function is_gateway_ready( $ready ) {
-		return '' === cforex_core_gateway_readiness();
+		$settings = cforex_core_get_settings();
+		return ! empty( $settings['payment_enabled'] ) && '' === cforex_core_gateway_readiness();
 	}
 
 	/** Create an EDD pending order and a hosted NOWPayments invoice. */

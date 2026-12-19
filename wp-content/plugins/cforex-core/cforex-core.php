@@ -79,9 +79,6 @@ function cforex_core_gateway_readiness() {
 	if ( empty( $settings['nowpayments_api_key'] ) || empty( $settings['ipn_secret'] ) ) {
 		return 'اطلاعات API و IPN درگاه پرداخت تکمیل نشده است.';
 	}
-	if ( empty( $settings['payment_enabled'] ) ) {
-		return 'درگاه پرداخت به‌صورت دستی فعال نشده است.';
-	}
 	if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) {
 		return 'حالت آزمایشی EDD فعال است؛ پرداخت واقعی در این حالت غیرفعال می‌ماند.';
 	}

@@ -6,7 +6,7 @@ A purpose-built WordPress storefront for one premium MetaTrader 5 tools bundle.
 
 ```text
 wp-content/
-  themes/cforex/         Custom responsive block theme (RTL + LTR)
+  themes/cforex/         Full Site Editing block theme; page bodies, templates, headers and footers editable (RTL + LTR)
   plugins/cforex-core/   CFOREX dashboard, EDD bridge and USDT gateway
 
 docs/                    Setup, payment and deployment documentation
@@ -37,3 +37,10 @@ See [docs/SETUP.md](docs/SETUP.md) for the single-clone workflow and Windows/XAM
 ## License
 
 Theme and companion plugin source are released under GPL-2.0-or-later. Third-party plugins retain their own licenses.
+
+
+## Editing and setup
+
+CFOREX is a native WordPress block theme. Edit page content with Gutenberg under **Pages**, and edit the global header, footer, templates, typography, palette and spacing under **Appearance → Editor**. The theme includes editable block patterns for common storefront sections. No page builder is required.
+
+Activate the bundled **CFOREX Core** plugin from this repository. For the complete store experience, install only **Easy Digital Downloads** and **Polylang** from the official WordPress plugin directory. EDD creates the checkout, confirmation, receipt and order-history pages; the CFOREX setup service creates the public marketing, product, support and legal pages. Legal/contact pages stay in draft until verified business information and legally reviewed wording are supplied.
