@@ -2856,3 +2856,5 @@ body.cforex-lang-ar :where(.cf-chart-price strong,code,kbd,samp) { font-family:u
 html[lang^="fa"] .cf-plan-card__name,html[lang^="fa"] .cf-plan-card__price,body.cforex-lang-fa .cf-plan-card__name,body.cforex-lang-fa .cf-plan-card__price{letter-spacing:0}
 @media(max-width:900px){.cf-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.cf-plan-grid{grid-template-columns:1fr;gap:9px}.cf-plan-card{padding:14px}.cf-plan-card__top{min-height:0;flex-direction:row;align-items:center;justify-content:space-between}}
+
+.cf-chart-legend__swing{background:#ffad62}

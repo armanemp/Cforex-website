@@ -273,19 +273,19 @@ function cforex_theme_hero_chart_shortcode() {
 		'fa' => array(
 			'aria' => 'نمودار نمایشی CFOREX Atlas با فلش‌های سوینگ و سیگنال، نواحی FVG و Order Block و Breaker، و راهنماهای حد ضرر و حد سود',
 			'demo' => 'نمایشی', 'price' => 'USD / اونس',
-			'ob' => 'اوردر بلاک', 'breaker' => 'بریکر', 'fvg' => 'FVG',
+			'swing' => 'سوینگ', 'ob' => 'OB', 'breaker' => 'بریکر', 'fvg' => 'FVG',
 			'screen_reader' => 'داده‌های این چارت نمایشی و شبیه‌سازی‌شده‌اند. فلش‌های سوینگ و تریگر، نواحی FVG و Order Block و Breaker و خطوط ثابت حد ضرر و حد سود برای نمایش بصری ابزارها رسم شده‌اند.',
 		),
 		'en' => array(
 			'aria' => 'CFOREX Atlas illustrative chart showing swing and trigger arrows, FVG, Order Block and Breaker zones, plus fixed stop and target guides',
 			'demo' => 'ILLUSTRATIVE', 'price' => 'USD / OZ',
-			'ob' => 'ORDER BLOCK', 'breaker' => 'BREAKER', 'fvg' => 'FVG',
+			'swing' => 'SWING', 'ob' => 'OB', 'breaker' => 'BREAKER', 'fvg' => 'FVG',
 			'screen_reader' => 'Illustrative synthetic chart with separate swing and trigger arrows, FVG, Order Block and Breaker zones, and fixed stop-loss and take-profit guide lines.',
 		),
 		'de' => array(
 			'aria' => 'CFOREX Atlas Beispieldiagramm mit Swing- und Trigger-Pfeilen, FVG-, Order-Block- und Breaker-Zonen sowie festen Stop- und Zielmarken',
 			'demo' => 'SIMULIERT', 'price' => 'USD / OZ',
-			'ob' => 'ORDER BLOCK', 'breaker' => 'BREAKER', 'fvg' => 'FVG',
+			'swing' => 'SWING', 'ob' => 'OB', 'breaker' => 'BREAKER', 'fvg' => 'FVG',
 			'screen_reader' => 'Simuliertes Diagramm mit getrennten Swing- und Trigger-Pfeilen, FVG-, Order-Block- und Breaker-Zonen sowie festen Stop-Loss- und Take-Profit-Hilfslinien.',
 		),
 	);
@@ -312,6 +312,7 @@ function cforex_theme_hero_chart_shortcode() {
 		<div class="cf-chart-stage">
 			<canvas data-cf-price-chart aria-hidden="true"></canvas>
 			<div class="cf-chart-legend" aria-hidden="true">
+				<span><i class="cf-chart-legend__swing"></i><?php echo esc_html( $copy['swing'] ); ?></span>
 				<span><i class="cf-chart-legend__ob"></i><?php echo esc_html( $copy['ob'] ); ?></span>
 				<span><i class="cf-chart-legend__breaker"></i><?php echo esc_html( $copy['breaker'] ); ?></span>
 				<span><i class="cf-chart-legend__fvg"></i><?php echo esc_html( $copy['fvg'] ); ?></span>

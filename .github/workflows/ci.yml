@@ -53,6 +53,8 @@ jobs:
           grep -q 'drawOrderBlockZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawBreakerZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawSwingMarker' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'drawStructureZones' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'cf-chart-legend__swing' wp-content/themes/cforex/functions.php
           grep -q 'cforex_core_get_bundle_variable_prices' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'migrate_atlas_suite_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "'2.4.6'" wp-content/plugins/cforex-core/includes/class-site-setup.php

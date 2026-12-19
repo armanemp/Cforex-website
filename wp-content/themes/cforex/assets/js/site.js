@@ -857,25 +857,19 @@
     }
 
     function drawStructureZones(xFor, yFor, plotRight, plotTop, plotBottom) {
-      const depth = Math.max(atr * 0.78, 1.35);
-      const zones = [
-        structure.supply && {
-          item: structure.supply,
-          top: structure.supply.price,
-          bottom: structure.supply.price - depth,
-          fill: 'rgba(255,173,98,.07)',
-          line: 'rgba(255,173,98,.32)'
-        },
-        structure.demand && {
-          item: structure.demand,
-          top: structure.demand.price + depth,
-          bottom: structure.demand.price,
-          fill: 'rgba(50,197,210,.07)',
-          line: 'rgba(50,197,210,.32)'
-        }
-      ].filter(Boolean);
-
-      zones.forEach((zone) => {
+      const depth = Math.max(atr * 0.58, 1.0);
+      // The reference screenshot shows several long structure bands. Draw only
+      // the latest confirmed alternating swings, not every minor pivot.
+      const pivots = (structure.swings || []).slice(-6).slice(-4);
+      pivots.forEach((pivot) => {
+        const isSupply = pivot.type === 'high';
+        const zone = {
+          item: pivot,
+          top: isSupply ? pivot.price : pivot.price + depth,
+          bottom: isSupply ? pivot.price - depth : pivot.price,
+          fill: isSupply ? 'rgba(255,173,98,.055)' : 'rgba(50,197,210,.055)',
+          line: isSupply ? 'rgba(255,173,98,.24)' : 'rgba(50,197,210,.24)'
+        };
         const x = Math.max(chartBounds.plotLeft, xFor(zone.item.index));
         if (x >= plotRight) return;
         const top = clamp(yFor(zone.top), plotTop, plotBottom);
@@ -1162,6 +1156,7 @@
         ctx.stroke();
       }
 
+      drawStructureZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawOrderBlockZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawBreakerZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawFvgZones(xFor, yFor, plotRight, plotTop, plotBottom);
