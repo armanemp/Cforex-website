@@ -366,7 +366,7 @@ function cforex_theme_replace_legacy_hero_markup( $content ) {
 		return $content;
 	}
 
-	$pattern = '/<div\\b(?=[^>]*\\bclass\\s*=\\s*(["\\'])[^"\\']*\\bcf-visual-panel\\b[^"\\']*\\1)[^>]*>/i';
+		$pattern = '/<div[^>]*class="[^"]*cf-visual-panel[^"]*"[^>]*>/i';
 	if ( ! preg_match( $pattern, $content, $opening, PREG_OFFSET_CAPTURE ) ) {
 		return $content;
 	}
@@ -374,7 +374,7 @@ function cforex_theme_replace_legacy_hero_markup( $content ) {
 	$opening_offset = $opening[0][1];
 	$depth          = 0;
 	$visual_end     = false;
-	if ( preg_match_all( '/<\\/?div\\b[^>]*>/i', $content, $div_tags, PREG_OFFSET_CAPTURE, $opening_offset ) ) {
+	if ( preg_match_all( '/<\/?div[^>]*>/i', $content, $div_tags, PREG_OFFSET_CAPTURE, $opening_offset ) ) {
 		foreach ( $div_tags[0] as $tag_match ) {
 			$tag = $tag_match[0];
 			if ( 0 === stripos( $tag, '</div' ) ) {
@@ -383,7 +383,7 @@ function cforex_theme_replace_legacy_hero_markup( $content ) {
 					$visual_end = $tag_match[1] + strlen( $tag );
 					break;
 				}
-			} elseif ( ! preg_match( '/\\/\\s*>$/', $tag ) ) {
+			} else {
 				$depth++;
 			}
 		}
