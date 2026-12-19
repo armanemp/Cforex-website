@@ -47,6 +47,11 @@ function cforex_core_country_language_map() {
 		'id' => array( 'ID' ),
 		'nl' => array( 'NL' ),
 		'pl' => array( 'PL' ),
+		'ko' => array( 'KR' ),
+		'vi' => array( 'VN' ),
+		'th' => array( 'TH' ),
+		'ms' => array( 'MY', 'BN' ),
+		'uk' => array( 'UA' ),
 	);
 }
 
