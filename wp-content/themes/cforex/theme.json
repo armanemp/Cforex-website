@@ -98,6 +98,16 @@
           "slug": "japanese",
           "fontFamily": "\"Noto Sans JP\", Inter, sans-serif",
           "name": "Noto Sans Japanese"
+        },
+        {
+          "slug": "korean",
+          "fontFamily": "\"Noto Sans KR\", Inter, sans-serif",
+          "name": "Noto Sans Korean"
+        },
+        {
+          "slug": "thai",
+          "fontFamily": "\"Noto Sans Thai\", Inter, sans-serif",
+          "name": "Noto Sans Thai"
         }
       ],
       "fontSizes": [
