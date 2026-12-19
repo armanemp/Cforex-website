@@ -352,12 +352,12 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 		array(
 			'name' => cforex_core_public_text( '۱ ماهه', '1 month', '1 Monat' ),
 			'days' => cforex_core_public_text( '۳۰ روز از اولین اجرای ابزار زمان‌دار', '30 days from first launch of each timed tool', '30 Tage ab dem ersten Start jedes zeitbegrenzten Tools' ),
-			'detail' => cforex_core_public_text( 'تایمر فقط در Market Signals و Position Manager فعال است. Smart Zones و Candle Timer بدون انقضا باقی می‌مانند.', 'Expiry applies only to Market Signals and Position Manager. Smart Zones and Candle Timer do not expire.', 'Der Ablauf gilt nur für Market Signals und Position Manager. Smart Zones und Candle Timer laufen nicht ab.' ),
+			'detail' => cforex_core_public_text( 'هر سه ابزار Market Signals، Smart Zones و Position Manager تایمر مستقل دارند؛ Candle Timer بدون انقضا است.', 'Market Signals, Smart Zones and Position Manager each have an independent expiry timer. Candle Timer does not expire.', 'Market Signals, Smart Zones und Position Manager haben jeweils einen eigenen Ablauf-Timer. Candle Timer läuft nicht ab.' ),
 		),
 		array(
 			'name' => cforex_core_public_text( '۱ ساله', '1 year', '1 Jahr' ),
 			'days' => cforex_core_public_text( '۳۶۵ روز از اولین اجرای هر ابزار زمان‌دار', '365 days from first launch of each timed tool', '365 Tage ab dem ersten Start jedes zeitbegrenzten Tools' ),
-			'detail' => cforex_core_public_text( 'تایمر فقط در Market Signals و Position Manager فعال است. Smart Zones و Candle Timer بدون انقضا باقی می‌مانند.', 'Expiry applies only to Market Signals and Position Manager. Smart Zones and Candle Timer do not expire.', 'Der Ablauf gilt nur für Market Signals und Position Manager. Smart Zones und Candle Timer laufen nicht ab.' ),
+			'detail' => cforex_core_public_text( 'هر سه ابزار Market Signals، Smart Zones و Position Manager تایمر مستقل دارند؛ Candle Timer بدون انقضا است.', 'Market Signals, Smart Zones and Position Manager each have an independent expiry timer. Candle Timer does not expire.', 'Market Signals, Smart Zones und Position Manager haben jeweils einen eigenen Ablauf-Timer. Candle Timer läuft nicht ab.' ),
 		),
 		array(
 			'name' => cforex_core_public_text( 'نامحدود', 'Lifetime', 'Unbegrenzt' ),
@@ -394,8 +394,8 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 
 	$shared_note = cforex_core_public_text(
 		'هر ابزار مستقل است و برای اجرا به ابزار دیگر نیاز ندارد. تمدید تایمر هر ابزار زمان‌دار نیز مستقل از ابزار دیگر انجام می‌شود.',
-		'Every tool is standalone. The activation timer for each timed tool is independent of the other tool.',
-		'Jedes Tool ist eigenständig. Der Aktivierungstimer jedes zeitbegrenzten Tools läuft unabhängig vom anderen.'
+		'All four tools are standalone. Market Signals, Smart Zones and Position Manager each have a separate activation timer; Candle Timer is perpetual.',
+		'Alle vier Tools sind eigenständig. Market Signals, Smart Zones und Position Manager haben jeweils einen separaten Aktivierungstimer; Candle Timer ist dauerhaft verfügbar.'
 	);
 	$setup_note = $ready ? '' : '<p class="cf-plan-grid__notice">' . esc_html( cforex_core_public_text(
 		'برای فعال‌شدن خرید، در EDD دقیقاً سه گزینه قیمت را به همین ترتیب ایجاد کن: ۱) یک‌ماهه، ۲) یک‌ساله، ۳) نامحدود؛ سپس ZIP متناظر هر بسته را به همان گزینه قیمت متصل کن.',
@@ -403,7 +403,10 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 		'Der Checkout wird erst aktiviert, wenn EDD genau drei Preisoptionen in dieser Reihenfolge enthält: 1) ein Monat, 2) ein Jahr, 3) unbegrenzt. Weise jeder Preisoption die passende ZIP-Datei zu.'
 	) ) . '</p>';
 
-	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'بسته‌های خرید CFOREX Atlas', 'CFOREX Atlas purchase plans', 'CFOREX Atlas-Kaufpakete' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p>' . $setup_note . '</section>';
+	$guide_url = plugin_dir_url( __FILE__ ) . 'assets/docs/CFOREX_Atlas_User_Guide.html';
+	$guide_link = '<p class="cf-plan-guide-link"><a href="' . esc_url( $guide_url ) . '" target="_blank" rel="noopener">' . esc_html( cforex_core_public_text( 'راهنمای نصب، استفاده و تنظیمات (۲۱ زبان)', 'Installation, use and settings guide (21 languages)', 'Installations-, Nutzungs- und Einstellungshandbuch (21 Sprachen)' ) ) . '</a></p>';
+
+	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'بسته‌های خرید CFOREX Atlas', 'CFOREX Atlas purchase plans', 'CFOREX Atlas-Kaufpakete' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p>' . $setup_note . $guide_link . '</section>';
 }
 
 /** Render the configured product catalogue card. */
