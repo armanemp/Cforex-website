@@ -87,6 +87,10 @@ jobs:
           grep -q 'targetY >= plotTop && targetY <= plotBottom' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const trendBias = clamp(recentTrend \* 0.025' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SCROLL_SPEED = 0.0075' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'step = clamp(plotWidth / 35, 9, 17)' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'const scaleEase = elapsed > 0' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'index === 166' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'index === 178' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SESSION_OHLC' wp-content/themes/cforex/assets/js/site.js
           grep -q 'const open = previousClose' wp-content/themes/cforex/assets/js/site.js
           grep -q 'bar.low <= current.stop' wp-content/themes/cforex/assets/js/site.js
@@ -95,7 +99,10 @@ jobs:
           ! grep -q 'drawEma' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'volumeHeight' wp-content/themes/cforex/assets/js/site.js
           grep -q 'XAUUSD' wp-content/themes/cforex/functions.php
-          grep -q 'DEMO DATA' wp-content/themes/cforex/functions.php
+          grep -q "'demo' => 'نمایشی'" wp-content/themes/cforex/functions.php
+          grep -q "'demo' => 'ILLUSTRATIVE'" wp-content/themes/cforex/functions.php
+          grep -q "'demo' => 'SIMULIERT'" wp-content/themes/cforex/functions.php
+          ! grep -q 'DEMO DATA' wp-content/themes/cforex/functions.php
           grep -q 'cf-visual-panel.cf-chart-panel::after' wp-content/themes/cforex/assets/css/site.css
           ! grep -q 'cf-chart-legend__volume' wp-content/themes/cforex/functions.php
           ! grep -q 'cf-chart-legend__ema' wp-content/themes/cforex/functions.php
@@ -110,7 +117,9 @@ jobs:
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.5.9' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.6.0' wp-content/themes/cforex/style.css
+          grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'Version: 2.4.4' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
