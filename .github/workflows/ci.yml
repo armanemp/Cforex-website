@@ -67,6 +67,10 @@ jobs:
           grep -q 'findMajorSwings' wp-content/themes/cforex/assets/js/site.js
           grep -q 'findFvgZones' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawSwingArrow' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'findConfirmedReversalSignals' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'MAX_SIGNAL_CONFIRMATION_BARS = 10' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'structure.signals.forEach' wp-content/themes/cforex/assets/js/site.js
+          ! grep -q 'structure.swings.forEach' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawPriceRailTags' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SCROLL_SPEED = 0.024' wp-content/themes/cforex/assets/js/site.js
           grep -q 'SESSION_OHLC' wp-content/themes/cforex/assets/js/site.js
@@ -93,8 +97,8 @@ jobs:
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.5.6' wp-content/themes/cforex/style.css
-          grep -q 'Version: 2.4.3' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.5.7' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.4.4' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
@@ -142,6 +146,10 @@ jobs:
           grep -q "cforex-nav-cta a" wp-content/themes/cforex/assets/css/site.css
           grep -q "migrate_marketing_layout" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "migrate_atlas_branding" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "migrate_smart_trading_content" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "cf-method-section" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "Vazirmatn" wp-content/plugins/cforex-core/assets/css/admin.css
+          grep -q "font-family:var(--cf-font-rtl)" wp-content/themes/cforex/assets/css/site.css
           grep -q "CFOREX Atlas" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "filter_marketing_block_tree" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "cf-payment-section" wp-content/plugins/cforex-core/includes/class-site-setup.php

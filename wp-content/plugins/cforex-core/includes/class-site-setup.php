@@ -19,16 +19,16 @@ class CFOREX_Site_Setup {
 			'home' => array(
 				'status' => 'publish',
 				'slugs' => array( 'fa' => 'home', 'en' => 'home-en', 'de' => 'startseite' ),
-				'fa' => array( 'title' => 'خانه', 'eyebrow' => 'CFOREX ATLAS · مجموعه ابزارهای MT5', 'headline' => 'تحلیل بازار. مدیریت پوزیشن.', 'intro' => 'مجموعه اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن برای MetaTrader 5.', 'sections' => array( array( 'title' => 'یک مجموعه کامل برای MT5', 'text' => 'مجموعه‌ای هماهنگ از ابزارهای تحلیل تکنیکال و مدیریت پوزیشن برای یک جریان کاری منظم‌تر در MetaTrader 5.' ), array( 'title' => 'مجموعه اندیکاتورها', 'text' => 'ابزارهای تحلیل نمودار برای بررسی ساختار بازار، روند و شرایط معاملاتی در محیط متاتریدر ۵.' ), array( 'title' => 'اکسپرت مدیریت پوزیشن', 'text' => 'یک اکسپرت اختصاصی برای مدیریت پوزیشن‌های معاملاتی در MetaTrader 5 که در کنار مجموعه اندیکاتورها ارائه می‌شود.' ), array( 'title' => 'خرید و تحویل دیجیتال', 'text' => 'فرایند خرید یکپارچه و دسترسی به فایل‌های بسته پس از تأیید موفق پرداخت.' ) ), 'cta' => 'مشاهده بسته کامل', 'risk' => 'معامله‌گری در بازارهای مالی با ریسک قابل‌توجه همراه است. ابزارهای CFOREX سود یا نتیجه معاملاتی را تضمین نمی‌کنند و جایگزین تصمیم‌گیری مستقل و مدیریت ریسک نیستند.' ),
-				'en' => array( 'title' => 'Home', 'eyebrow' => 'CFOREX ATLAS · MT5 TOOLKIT', 'headline' => 'Market insight. Position control.', 'intro' => 'A focused indicator suite and a position management EA for MetaTrader 5.', 'sections' => array( array( 'title' => 'One complete MT5 toolkit', 'text' => 'A coordinated suite of technical-analysis indicators and a dedicated position management Expert Advisor, built for a more structured MetaTrader 5 workflow.' ), array( 'title' => 'Indicator suite', 'text' => 'Chart-analysis tools for reviewing market structure, trend context and trading conditions inside MetaTrader 5.' ), array( 'title' => 'Position management Expert Advisor', 'text' => 'A dedicated Expert Advisor designed to help manage trading positions within MetaTrader 5, complementing the indicator suite.' ), array( 'title' => 'Secure digital delivery', 'text' => 'A unified purchase experience with access to the bundle files after successful payment verification.' ) ), 'cta' => 'Explore the complete bundle', 'risk' => 'Trading financial markets involves substantial risk. CFOREX tools do not guarantee profits or trading outcomes and do not replace independent judgment or risk management.' ),
-				'de' => array( 'title' => 'Startseite', 'eyebrow' => 'CFOREX ATLAS · MT5-TOOLKIT', 'headline' => 'Marktanalyse. Positionsmanagement.', 'intro' => 'Indikatoren und ein EA für das Positionsmanagement in MetaTrader 5.', 'sections' => array( array( 'title' => 'Ein vollständiges MT5-Toolkit', 'text' => 'Ein abgestimmtes Indikatorenpaket und ein dedizierter Expert Advisor für das Positionsmanagement – für einen strukturierten MetaTrader-5-Workflow.' ), array( 'title' => 'Indikatorenpaket', 'text' => 'Chartanalyse-Werkzeuge zur Einschätzung von Marktstruktur, Trendkontext und Handelssituationen in MetaTrader 5.' ), array( 'title' => 'Positionsmanagement-Expert-Advisor', 'text' => 'Ein dedizierter Expert Advisor zur Verwaltung von Handelspositionen innerhalb derselben MetaTrader-5-Umgebung.' ), array( 'title' => 'Sichere digitale Bereitstellung', 'text' => 'Ein einheitlicher Kaufprozess und Zugriff auf die Bundle-Dateien nach erfolgreicher Zahlungsprüfung.' ) ), 'cta' => 'Komplettes Bundle entdecken', 'risk' => 'Der Handel an Finanzmärkten ist mit erheblichen Risiken verbunden. CFOREX-Tools garantieren weder Gewinne noch Handelsergebnisse und ersetzen keine unabhängige Entscheidung oder Risikosteuerung.' ),
+				'fa' => array( 'title' => 'خانه', 'eyebrow' => 'CFOREX ATLAS · مجموعه ابزارهای MT5', 'headline' => 'هوشمندتر معامله کنید؛ بازار را دقیق‌تر بخوانید.', 'intro' => 'ابزارهای درست، تحلیل را شفاف‌تر می‌کنند؛ دانش عرضه و تقاضا، تأیید قیمت و مدیریت ریسک، تصمیم را کامل می‌کند.', 'sections' => array( array( 'title' => 'ابزار مناسب، در کنار دانش بازار', 'text' => 'CFOREX Atlas ابزارهای تحلیل تکنیکال و مدیریت پوزیشن را برای MetaTrader 5 در یک بسته گرد هم می‌آورد؛ برای بررسی ساختار بازار، رفتار قیمت و شرایط نمودار.' ), array( 'title' => 'مجموعه اندیکاتورها', 'text' => 'ابزارهای تحلیل نمودار برای بررسی ساختار بازار، روند و شرایط معاملاتی در محیط متاتریدر ۵.' ), array( 'title' => 'اکسپرت مدیریت پوزیشن', 'text' => 'یک اکسپرت اختصاصی برای مدیریت پوزیشن‌های معاملاتی در MetaTrader 5 که در کنار مجموعه اندیکاتورها ارائه می‌شود.' ), array( 'title' => 'خرید و تحویل دیجیتال', 'text' => 'فرایند خرید یکپارچه و دسترسی به فایل‌های بسته پس از تأیید موفق پرداخت.' ) ), 'cta' => 'مشاهده بسته کامل', 'risk' => 'معامله‌گری در بازارهای مالی با ریسک قابل‌توجه همراه است. ابزارهای CFOREX سود یا نتیجه معاملاتی را تضمین نمی‌کنند و جایگزین تصمیم‌گیری مستقل و مدیریت ریسک نیستند.' ),
+				'en' => array( 'title' => 'Home', 'eyebrow' => 'CFOREX ATLAS · MT5 TOOLKIT', 'headline' => 'Trade smarter. Read the market with clarity.', 'intro' => 'The right tools can make market analysis clearer; supply-and-demand knowledge, price confirmation and risk management make the decision process stronger.', 'sections' => array( array( 'title' => 'The right tools, backed by market knowledge', 'text' => 'CFOREX Atlas brings technical-analysis indicators and position management together for MetaTrader 5, supporting a clearer review of market structure, price behaviour and chart conditions.' ), array( 'title' => 'Indicator suite', 'text' => 'Chart-analysis tools for reviewing market structure, trend context and trading conditions inside MetaTrader 5.' ), array( 'title' => 'Position management Expert Advisor', 'text' => 'A dedicated Expert Advisor designed to help manage trading positions within MetaTrader 5, complementing the indicator suite.' ), array( 'title' => 'Secure digital delivery', 'text' => 'A unified purchase experience with access to the bundle files after successful payment verification.' ) ), 'cta' => 'Explore the complete bundle', 'risk' => 'Trading financial markets involves substantial risk. CFOREX tools do not guarantee profits or trading outcomes and do not replace independent judgment or risk management.' ),
+				'de' => array( 'title' => 'Startseite', 'eyebrow' => 'CFOREX ATLAS · MT5-TOOLKIT', 'headline' => 'Smarter handeln. Märkte klarer lesen.', 'intro' => 'Die richtigen Werkzeuge schaffen mehr Klarheit in der Analyse; Wissen über Angebot und Nachfrage, Preisbestätigung und Risikomanagement stärken jede Entscheidung.', 'sections' => array( array( 'title' => 'Die richtigen Werkzeuge mit fundiertem Marktwissen', 'text' => 'CFOREX Atlas vereint technische Indikatoren und Positionsmanagement für MetaTrader 5 und unterstützt eine klarere Einschätzung von Marktstruktur, Preisverhalten und Chartsituationen.' ), array( 'title' => 'Indikatorenpaket', 'text' => 'Chartanalyse-Werkzeuge zur Einschätzung von Marktstruktur, Trendkontext und Handelssituationen in MetaTrader 5.' ), array( 'title' => 'Positionsmanagement-Expert-Advisor', 'text' => 'Ein dedizierter Expert Advisor zur Verwaltung von Handelspositionen innerhalb derselben MetaTrader-5-Umgebung.' ), array( 'title' => 'Sichere digitale Bereitstellung', 'text' => 'Ein einheitlicher Kaufprozess und Zugriff auf die Bundle-Dateien nach erfolgreicher Zahlungsprüfung.' ) ), 'cta' => 'Komplettes Bundle entdecken', 'risk' => 'Der Handel an Finanzmärkten ist mit erheblichen Risiken verbunden. CFOREX-Tools garantieren weder Gewinne noch Handelsergebnisse und ersetzen keine unabhängige Entscheidung oder Risikosteuerung.' ),
 			),
 			'product' => array(
 				'status' => 'publish',
 				'slugs' => array( 'fa' => 'product', 'en' => 'product-en', 'de' => 'produkt' ),
-				'fa' => array( 'title' => 'CFOREX Atlas برای MetaTrader 5', 'eyebrow' => 'محصول CFOREX ATLAS', 'headline' => 'تحلیل تکنیکال. مدیریت پوزیشن.', 'intro' => 'یک بسته دیجیتال شامل اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن برای MetaTrader 5.', 'sections' => array( array( 'title' => 'محتویات بسته', 'text' => 'مجموعه اندیکاتورهای تخصصی CFOREX، یک اکسپرت مدیریت پوزیشن و مستندات نصب و راه‌اندازی در یک محصول واحد.' ), array( 'title' => 'سازگاری و نصب', 'text' => 'این محصول برای پلتفرم MetaTrader 5 طراحی شده است. پیش از نصب، نسخه ترمینال و الزامات اعلام‌شده در مستندات همراه محصول را بررسی کنید.' ), array( 'title' => 'تحویل محصول', 'text' => 'پس از تکمیل سفارش و تأیید پرداخت، لینک دانلود اختصاصی در حساب کاربری و رسید سفارش شما قرار می‌گیرد.' ) ), 'cta' => 'مشاهده روش‌های خرید', 'risk' => 'هیچ ابزار معاملاتی سود قطعی، نرخ برد مشخص یا عملکرد آینده را تضمین نمی‌کند.' ),
-				'en' => array( 'title' => 'CFOREX Atlas — MT5 Suite', 'eyebrow' => 'THE CFOREX ATLAS PRODUCT', 'headline' => 'Technical analysis. Position management.', 'intro' => 'One digital package with specialist indicators and a dedicated position management EA for MetaTrader 5.', 'sections' => array( array( 'title' => 'What is included', 'text' => 'The CFOREX indicator suite, a dedicated position management Expert Advisor, and product documentation are provided as one complete product.' ), array( 'title' => 'Compatibility and setup', 'text' => 'The bundle is designed for MetaTrader 5. Review the terminal version and the requirements listed in the product documentation before installation.' ), array( 'title' => 'Product delivery', 'text' => 'After the order is completed and payment is verified, your personal download link is available in your customer account and order receipt.' ) ), 'cta' => 'View purchase options', 'risk' => 'No trading tool guarantees profits, a particular win rate or future performance.' ),
-				'de' => array( 'title' => 'CFOREX Atlas — MT5-Toolkit', 'eyebrow' => 'DAS CFOREX ATLAS PRODUKT', 'headline' => 'Technische Analyse. Positionsmanagement.', 'intro' => 'Ein digitales Paket mit spezialisierten Indikatoren und einem EA für das Positionsmanagement in MetaTrader 5.', 'sections' => array( array( 'title' => 'Lieferumfang', 'text' => 'Das CFOREX-Indikatorenpaket, ein Expert Advisor für das Positionsmanagement sowie die Installations- und Konfigurationsdokumentation werden als ein vollständiges Produkt bereitgestellt.' ), array( 'title' => 'Kompatibilität und Einrichtung', 'text' => 'Das Bundle ist für MetaTrader 5 konzipiert. Prüfen Sie vor der Installation die Terminal-Version und die Anforderungen in der Produktdokumentation.' ), array( 'title' => 'Digitale Bereitstellung', 'text' => 'Nach Abschluss der Bestellung und erfolgreicher Zahlungsprüfung steht Ihr persönlicher Download-Link in Ihrem Kundenkonto und in der Bestellbestätigung bereit.' ) ), 'cta' => 'Kaufoptionen ansehen', 'risk' => 'Kein Trading-Tool garantiert Gewinne, eine bestimmte Trefferquote oder zukünftige Ergebnisse.' ),
+				'fa' => array( 'title' => 'CFOREX Atlas برای MetaTrader 5', 'eyebrow' => 'محصول CFOREX ATLAS', 'headline' => 'تحلیل هوشمندانه‌تر. مدیریت سنجیده‌تر پوزیشن.', 'intro' => 'ابزارهای درست می‌توانند تحلیل را ساده‌تر و شفاف‌تر کنند؛ CFOREX Atlas اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن را برای MetaTrader 5 کنار هم قرار می‌دهد.', 'sections' => array( array( 'title' => 'محتویات بسته', 'text' => 'مجموعه اندیکاتورهای تخصصی CFOREX، یک اکسپرت مدیریت پوزیشن و مستندات نصب و راه‌اندازی در یک محصول واحد.' ), array( 'title' => 'سازگاری و نصب', 'text' => 'این محصول برای پلتفرم MetaTrader 5 طراحی شده است. پیش از نصب، نسخه ترمینال و الزامات اعلام‌شده در مستندات همراه محصول را بررسی کنید.' ), array( 'title' => 'تحویل محصول', 'text' => 'پس از تکمیل سفارش و تأیید پرداخت، لینک دانلود اختصاصی در حساب کاربری و رسید سفارش شما قرار می‌گیرد.' ) ), 'cta' => 'مشاهده روش‌های خرید', 'risk' => 'هیچ ابزار معاملاتی سود قطعی، نرخ برد مشخص یا عملکرد آینده را تضمین نمی‌کند.' ),
+				'en' => array( 'title' => 'CFOREX Atlas — MT5 Suite', 'eyebrow' => 'THE CFOREX ATLAS PRODUCT', 'headline' => 'Smarter market analysis. Considered position management.', 'intro' => 'The right tools can make analysis clearer and more efficient. CFOREX Atlas brings specialist indicators and a dedicated position-management EA together for MetaTrader 5.', 'sections' => array( array( 'title' => 'What is included', 'text' => 'The CFOREX indicator suite, a dedicated position management Expert Advisor, and product documentation are provided as one complete product.' ), array( 'title' => 'Compatibility and setup', 'text' => 'The bundle is designed for MetaTrader 5. Review the terminal version and the requirements listed in the product documentation before installation.' ), array( 'title' => 'Product delivery', 'text' => 'After the order is completed and payment is verified, your personal download link is available in your customer account and order receipt.' ) ), 'cta' => 'View purchase options', 'risk' => 'No trading tool guarantees profits, a particular win rate or future performance.' ),
+				'de' => array( 'title' => 'CFOREX Atlas — MT5-Toolkit', 'eyebrow' => 'DAS CFOREX ATLAS PRODUKT', 'headline' => 'Intelligentere Marktanalyse. Bewusstes Positionsmanagement.', 'intro' => 'Die richtigen Werkzeuge können Analysen klarer und effizienter machen. CFOREX Atlas vereint spezialisierte Indikatoren und einen EA für das Positionsmanagement in MetaTrader 5.', 'sections' => array( array( 'title' => 'Lieferumfang', 'text' => 'Das CFOREX-Indikatorenpaket, ein Expert Advisor für das Positionsmanagement sowie die Installations- und Konfigurationsdokumentation werden als ein vollständiges Produkt bereitgestellt.' ), array( 'title' => 'Kompatibilität und Einrichtung', 'text' => 'Das Bundle ist für MetaTrader 5 konzipiert. Prüfen Sie vor der Installation die Terminal-Version und die Anforderungen in der Produktdokumentation.' ), array( 'title' => 'Digitale Bereitstellung', 'text' => 'Nach Abschluss der Bestellung und erfolgreicher Zahlungsprüfung steht Ihr persönlicher Download-Link in Ihrem Kundenkonto und in der Bestellbestätigung bereit.' ) ), 'cta' => 'Kaufoptionen ansehen', 'risk' => 'Kein Trading-Tool garantiert Gewinne, eine bestimmte Trefferquote oder zukünftige Ergebnisse.' ),
 			),
 			'shop' => array(
 				'status' => 'publish',
@@ -40,9 +40,9 @@ class CFOREX_Site_Setup {
 			'about' => array(
 				'status' => 'publish',
 				'slugs' => array( 'fa' => 'about', 'en' => 'about-en', 'de' => 'ueber-cforex' ),
-				'fa' => array( 'title' => 'درباره CFOREX', 'eyebrow' => 'درباره برند', 'headline' => 'ابزارهایی برای جریان کاری منظم‌تر در معامله‌گری', 'intro' => 'CFOREX بر توسعه و ارائه ابزارهای نرم‌افزاری برای تحلیل تکنیکال و مدیریت پوزیشن در بستر MetaTrader 5 تمرکز دارد.', 'sections' => array( array( 'title' => 'رویکرد ما', 'text' => 'ارائه ابزارهای کاربردی، مستندات روشن، اطلاعات دقیق محصول و تجربه خرید و تحویل دیجیتال قابل‌اعتماد، محورهای اصلی تجربه CFOREX هستند.' ), array( 'title' => 'شفافیت در محصول', 'text' => 'قابلیت‌ها، الزامات فنی و شرایط استفاده باید در صفحه محصول و مستندات همراه آن به‌روشنی بیان شوند.' ), array( 'title' => 'مسئولیت معامله‌گر', 'text' => 'تصمیم‌گیری معاملاتی و مدیریت ریسک بر عهده کاربر است. نرم‌افزار به‌تنهایی نمی‌تواند نتیجه معامله را تضمین کند.' ) ), 'cta' => 'مشاهده محصول', 'risk' => 'CFOREX ارائه‌دهنده نرم‌افزار است و خدمات مشاوره سرمایه‌گذاری ارائه نمی‌دهد.' ),
-				'en' => array( 'title' => 'About CFOREX', 'eyebrow' => 'ABOUT THE BRAND', 'headline' => 'Tools for a more structured trading workflow', 'intro' => 'CFOREX focuses on software tools for technical analysis and position management within the MetaTrader 5 environment.', 'sections' => array( array( 'title' => 'Our approach', 'text' => 'Practical tools, clear documentation, accurate product information and a dependable digital purchase and delivery experience shape the CFOREX product experience.' ), array( 'title' => 'Product transparency', 'text' => 'Features, technical requirements and usage terms should be clearly stated on the product page and in the accompanying documentation.' ), array( 'title' => 'Trader responsibility', 'text' => 'Trading decisions and risk management remain the responsibility of the user. Software alone cannot guarantee a trading outcome.' ) ), 'cta' => 'Explore the product', 'risk' => 'CFOREX provides software, not investment advisory services.' ),
-				'de' => array( 'title' => 'Über CFOREX', 'eyebrow' => 'DIE MARKE', 'headline' => 'Werkzeuge für einen strukturierten Trading-Workflow', 'intro' => 'CFOREX konzentriert sich auf Softwarewerkzeuge für technische Analyse und Positionsmanagement innerhalb von MetaTrader 5.', 'sections' => array( array( 'title' => 'Unser Ansatz', 'text' => 'Praktische Werkzeuge, klare Dokumentation, genaue Produktinformationen und ein zuverlässiger digitaler Kauf- und Bereitstellungsprozess prägen das CFOREX-Angebot.' ), array( 'title' => 'Transparente Produktinformationen', 'text' => 'Funktionen, technische Anforderungen und Nutzungsbedingungen werden auf der Produktseite und in der zugehörigen Dokumentation klar beschrieben.' ), array( 'title' => 'Verantwortung der Trader', 'text' => 'Handelsentscheidungen und Risikomanagement liegen beim Nutzer. Software allein kann kein Handelsergebnis garantieren.' ) ), 'cta' => 'Produkt entdecken', 'risk' => 'CFOREX stellt Software bereit und bietet keine Anlageberatung.' ),
+				'fa' => array( 'title' => 'درباره CFOREX', 'eyebrow' => 'درباره برند', 'headline' => 'تحلیل هوشمندتر؛ تصمیم‌گیری آگاهانه‌تر', 'intro' => 'CFOREX ابزارهای MetaTrader 5 را برای پشتیبانی از خوانش ساختار بازار، نواحی عرضه و تقاضا و مدیریت سنجیده پوزیشن ارائه می‌کند؛ تصمیم نهایی همچنان به دانش و مدیریت ریسک معامله‌گر وابسته است.', 'sections' => array( array( 'title' => 'رویکرد ما', 'text' => 'ارائه ابزارهای کاربردی، مستندات روشن، اطلاعات دقیق محصول و تجربه خرید و تحویل دیجیتال قابل‌اعتماد، محورهای اصلی تجربه CFOREX هستند.' ), array( 'title' => 'شفافیت در محصول', 'text' => 'قابلیت‌ها، الزامات فنی و شرایط استفاده باید در صفحه محصول و مستندات همراه آن به‌روشنی بیان شوند.' ), array( 'title' => 'مسئولیت معامله‌گر', 'text' => 'تصمیم‌گیری معاملاتی و مدیریت ریسک بر عهده کاربر است. نرم‌افزار به‌تنهایی نمی‌تواند نتیجه معامله را تضمین کند.' ) ), 'cta' => 'مشاهده محصول', 'risk' => 'CFOREX ارائه‌دهنده نرم‌افزار است و خدمات مشاوره سرمایه‌گذاری ارائه نمی‌دهد.' ),
+				'en' => array( 'title' => 'About CFOREX', 'eyebrow' => 'ABOUT THE BRAND', 'headline' => 'Tools for smarter market decisions', 'intro' => 'CFOREX develops MetaTrader 5 tools that support market-structure analysis, supply-and-demand context and considered position management. Final decisions still depend on the trader’s knowledge and risk controls.', 'sections' => array( array( 'title' => 'Our approach', 'text' => 'Practical tools, clear documentation, accurate product information and a dependable digital purchase and delivery experience shape the CFOREX product experience.' ), array( 'title' => 'Product transparency', 'text' => 'Features, technical requirements and usage terms should be clearly stated on the product page and in the accompanying documentation.' ), array( 'title' => 'Trader responsibility', 'text' => 'Trading decisions and risk management remain the responsibility of the user. Software alone cannot guarantee a trading outcome.' ) ), 'cta' => 'Explore the product', 'risk' => 'CFOREX provides software, not investment advisory services.' ),
+				'de' => array( 'title' => 'Über CFOREX', 'eyebrow' => 'DIE MARKE', 'headline' => 'Werkzeuge für intelligentere Marktentscheidungen', 'intro' => 'CFOREX entwickelt MetaTrader-5-Tools zur Analyse der Marktstruktur, von Angebots- und Nachfragezonen sowie für ein bewusstes Positionsmanagement. Die Entscheidung bleibt von Wissen und Risikosteuerung der Trader abhängig.', 'sections' => array( array( 'title' => 'Unser Ansatz', 'text' => 'Praktische Werkzeuge, klare Dokumentation, genaue Produktinformationen und ein zuverlässiger digitaler Kauf- und Bereitstellungsprozess prägen das CFOREX-Angebot.' ), array( 'title' => 'Transparente Produktinformationen', 'text' => 'Funktionen, technische Anforderungen und Nutzungsbedingungen werden auf der Produktseite und in der zugehörigen Dokumentation klar beschrieben.' ), array( 'title' => 'Verantwortung der Trader', 'text' => 'Handelsentscheidungen und Risikomanagement liegen beim Nutzer. Software allein kann kein Handelsergebnis garantieren.' ) ), 'cta' => 'Produkt entdecken', 'risk' => 'CFOREX stellt Software bereit und bietet keine Anlageberatung.' ),
 			),
 			'installation' => array(
 				'status' => 'publish',
@@ -128,43 +128,43 @@ class CFOREX_Site_Setup {
 	private static function home_content( $copy, $language ) {
 		$ui = array(
 			'fa' => array(
-				'features_eye' => 'CFOREX ATLAS · ابزارهای MT5', 'features_title' => 'همه ابزارهای اصلی، در یک مجموعه',
-				'feature_1' => 'تحلیل تکنیکال', 'feature_1_text' => 'برای بررسی ساختار بازار، روند و شرایط نمودار.',
+				'features_eye' => 'CFOREX ATLAS · ابزارهای MT5', 'features_title' => 'ابزارهایی برای تصمیم‌گیری هوشمندتر',
+				'feature_1' => 'خوانش ساختار بازار', 'feature_1_text' => 'برای بررسی روند، سوینگ‌ها و شرایط بازگشت قیمت در نمودار.',
 				'feature_2' => 'مدیریت پوزیشن', 'feature_2_text' => 'اکسپرتی برای مدیریت پوزیشن‌های باز؛ نه اجرای خودکار معاملات.',
-				'feature_3' => 'یک بسته دیجیتال', 'feature_3_text' => 'اندیکاتورها، اکسپرت و مستندات در یک محصول واحد.',
+				'feature_3' => 'تحلیل همراه با دانش', 'feature_3_text' => 'ابزارها زمانی ارزشمندند که کنار دانش عرضه و تقاضا و مدیریت ریسک به کار گرفته شوند.',
 				'faq_eye' => 'پرسش‌های متداول', 'faq_title' => 'پیش از خرید بدانید',
 				'q1' => 'در بسته CFOREX چه چیزهایی وجود دارد؟', 'a1' => 'مجموعه اندیکاتورهای CFOREX و یک اکسپرت مدیریت پوزیشن برای متاتریدر ۵ در قالب یک محصول دیجیتال کامل ارائه می‌شوند.',
 				'q2' => 'برای استفاده به چه پلتفرمی نیاز دارم؟', 'a2' => 'ابزارها برای MetaTrader 5 طراحی شده‌اند. نسخه ترمینال و الزامات فنی را در مستندات محصول بررسی کنید.',
 				'q3' => 'پس از خرید چگونه فایل‌ها را دریافت می‌کنم؟', 'a3' => 'پس از تأیید پرداخت، لینک دانلود در حساب کاربری و رسید سفارش در دسترس قرار می‌گیرد.',
-				'q4' => 'آیا سود معاملات تضمین می‌شود؟', 'a4' => 'خیر. معامله‌گری با ریسک همراه است و هیچ ابزار نرم‌افزاری سود یا نتیجه معاملاتی را تضمین نمی‌کند.',
+				'q4' => 'آیا ابزارها نرخ موفقیت مشخصی را تضمین می‌کنند؟', 'a4' => 'خیر. هیچ درصد برد یا سودی تضمین نمی‌شود؛ نتیجه به شرایط بازار، دانش معامله‌گر، اجرای روش و مدیریت ریسک وابسته است.',
 			'cta_title' => 'با CFOREX Atlas آشنا شوید', 'cta_text' => 'اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن برای MetaTrader 5.',
 			'cta_button' => 'مشاهده بسته کامل', 'button_features' => 'آشنایی با ویژگی‌ها', 'hero_note' => 'MetaTrader 5 · اندیکاتورهای تخصصی · اکسپرت مدیریت پوزیشن', 'hero_tag_1' => 'اندیکاتورهای تخصصی', 'hero_tag_2' => 'مدیریت پوزیشن', 'hero_tag_3' => 'MetaTrader 5',
 			'visual_kicker' => 'CFOREX ATLAS WORKSPACE', 'visual_title' => 'تحلیل و مدیریت، کنار هم', 'metric_title_1' => 'اندیکاتورها', 'metric_title_2' => 'اکسپرت مدیریت پوزیشن', 'metric_1' => 'تحلیل تکنیکال', 'metric_2' => 'مدیریت پوزیشن', 'value_1' => 'متاتریدر ۵', 'value_2' => 'اندیکاتورها', 'value_3' => 'اکسپرت مدیریت پوزیشن', 'visual_foot' => 'مجموعه هماهنگ ابزارها برای MetaTrader 5',
 		),
 			'en' => array(
-				'features_eye' => 'CFOREX ATLAS · MT5 TOOLKIT', 'features_title' => 'A focused toolkit for MetaTrader 5',
-				'feature_1' => 'Technical analysis', 'feature_1_text' => 'Tools to review market structure, trend and chart conditions.',
+				'features_eye' => 'CFOREX ATLAS · MT5 TOOLKIT', 'features_title' => 'Tools for smarter market decisions',
+				'feature_1' => 'Market structure', 'feature_1_text' => 'Tools to review trend context, swing points and potential reversal conditions.',
 				'feature_2' => 'Position management', 'feature_2_text' => 'An EA for managing open positions — not automated trade execution.',
-				'feature_3' => 'One digital bundle', 'feature_3_text' => 'Indicators, position management and documentation in one product.',
+				'feature_3' => 'Knowledge-led decisions', 'feature_3_text' => 'Tools are most useful alongside supply-and-demand knowledge and risk management.',
 				'faq_eye' => 'FREQUENTLY ASKED QUESTIONS', 'faq_title' => 'Good to know before you buy',
 				'q1' => 'What is included in the CFOREX bundle?', 'a1' => 'The CFOREX indicator suite and a dedicated position management Expert Advisor for MetaTrader 5 are supplied together as one complete digital product.',
 				'q2' => 'Which platform do I need?', 'a2' => 'The tools are designed for MetaTrader 5. Check the terminal version and technical requirements in the product documentation.',
 				'q3' => 'How do I receive the files after purchase?', 'a3' => 'After payment is verified, your download link is available in your customer account and order receipt.',
-			'q4' => 'Are trading profits guaranteed?', 'a4' => 'No. Trading involves risk, and no software tool can guarantee profits or trading outcomes.',
+			'q4' => 'Do these tools guarantee a particular win rate?', 'a4' => 'No. We do not guarantee a fixed win rate or profit. Outcomes depend on market conditions, the trader’s knowledge, execution and risk management.',
 			'cta_title' => 'Meet CFOREX Atlas', 'cta_text' => 'Specialist indicators and a position management EA for MetaTrader 5.',
 			'cta_button' => 'Explore the complete bundle', 'button_features' => 'Explore the features', 'hero_note' => 'MetaTrader 5 · Indicator suite · Position Manager EA', 'hero_tag_1' => 'INDICATOR SUITE', 'hero_tag_2' => 'POSITION MANAGEMENT', 'hero_tag_3' => 'METATRADER 5',
 			'visual_kicker' => 'CFOREX ATLAS WORKSPACE', 'visual_title' => 'Analysis and control in one workspace', 'metric_title_1' => 'Indicators', 'metric_title_2' => 'POSITION MANAGER EA', 'metric_1' => 'TECHNICAL ANALYSIS', 'metric_2' => 'POSITION MANAGEMENT', 'value_1' => 'MetaTrader 5', 'value_2' => 'Indicators', 'value_3' => 'Position Manager EA', 'visual_foot' => 'A coordinated collection of tools for MetaTrader 5',
 		),
 			'de' => array(
-				'features_eye' => 'CFOREX ATLAS · MT5-TOOLKIT', 'features_title' => 'Ein fokussiertes Toolkit für MetaTrader 5',
-				'feature_1' => 'Technische Analyse', 'feature_1_text' => 'Werkzeuge für Marktstruktur, Trend und Chartbedingungen.',
+				'features_eye' => 'CFOREX ATLAS · MT5-TOOLKIT', 'features_title' => 'Werkzeuge für intelligentere Marktentscheidungen',
+				'feature_1' => 'Marktstruktur', 'feature_1_text' => 'Werkzeuge zur Einschätzung von Trendkontext, Swing-Punkten und möglichen Umkehrsituationen.',
 				'feature_2' => 'Positionsmanagement', 'feature_2_text' => 'Ein EA zur Verwaltung offener Positionen — kein automatisches Handelssystem.',
-				'feature_3' => 'Ein digitales Paket', 'feature_3_text' => 'Indikatoren, Positionsmanagement und Dokumentation in einem Produkt.',
+				'feature_3' => 'Wissenbasierte Entscheidungen', 'feature_3_text' => 'Werkzeuge entfalten ihren Nutzen im Zusammenspiel mit Wissen über Angebot und Nachfrage sowie Risikomanagement.',
 				'faq_eye' => 'HÄUFIGE FRAGEN', 'faq_title' => 'Wichtige Informationen vor dem Kauf',
 				'q1' => 'Was ist im CFOREX-Bundle enthalten?', 'a1' => 'Das CFOREX-Indikatorenpaket und ein Expert Advisor für das Positionsmanagement werden gemeinsam als ein vollständiges digitales Produkt bereitgestellt.',
 				'q2' => 'Welche Plattform benötige ich?', 'a2' => 'Die Tools sind für MetaTrader 5 konzipiert. Prüfen Sie Terminal-Version und technische Anforderungen in der Produktdokumentation.',
 				'q3' => 'Wie erhalte ich die Dateien nach dem Kauf?', 'a3' => 'Nach erfolgreicher Zahlungsprüfung steht Ihr Download-Link im Kundenkonto und in der Bestellbestätigung bereit.',
-			'q4' => 'Sind Handelsgewinne garantiert?', 'a4' => 'Nein. Trading ist mit Risiken verbunden, und kein Softwarewerkzeug kann Gewinne oder Handelsergebnisse garantieren.',
+			'q4' => 'Garantieren diese Werkzeuge eine bestimmte Trefferquote?', 'a4' => 'Nein. Wir garantieren weder eine feste Trefferquote noch Gewinne. Ergebnisse hängen von Marktbedingungen, Wissen, Ausführung und Risikomanagement ab.',
 			'cta_title' => 'Lernen Sie CFOREX Atlas kennen', 'cta_text' => 'Spezialisierte Indikatoren und ein Positionsmanagement-EA für MetaTrader 5.',
 			'cta_button' => 'Komplettes Bundle entdecken', 'button_features' => 'Funktionen entdecken', 'hero_note' => 'MetaTrader 5 · Indikatorenpaket · Positionsmanagement-EA', 'hero_tag_1' => 'INDIKATORENPAKET', 'hero_tag_2' => 'POSITIONSMANAGEMENT', 'hero_tag_3' => 'METATRADER 5',
 			'visual_kicker' => 'CFOREX ATLAS WORKSPACE', 'visual_title' => 'Analyse und Kontrolle in einem Workspace', 'metric_title_1' => 'Indikatoren', 'metric_title_2' => 'Positionsmanagement-EA', 'metric_1' => 'TECHNISCHE ANALYSE', 'metric_2' => 'POSITIONSMANAGEMENT', 'value_1' => 'MetaTrader 5', 'value_2' => 'Indikatoren', 'value_3' => 'Positionsmanagement-EA', 'visual_foot' => 'Ein abgestimmtes Toolkit für MetaTrader 5',
@@ -204,6 +204,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
 
+		$blocks[] = self::smart_method_section( $language );
 		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-faq-section","layout":{"type":"constrained"}} --><div id="faq" class="wp-block-group alignwide cf-section cf-faq-section"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"width":"34%"} --><div class="wp-block-column" style="flex-basis:34%">' . self::paragraph( $u['faq_eye'], 'cf-eyebrow' ) . self::heading( $u['faq_title'], 2 ) . self::paragraph( $language === 'fa' ? 'پاسخ کوتاه به پرسش‌های پیش از خرید و استفاده از محصول.' : ( 'de' === $language ? 'Klare Antworten vor dem Kauf und zur Nutzung des Produkts.' : 'Clear answers before purchase and while getting started.' ) ) . '</div><!-- /wp:column --><!-- wp:column {"width":"66%"} --><div class="wp-block-column" style="flex-basis:66%">';
 		for ( $index = 1; $index <= 4; $index++ ) {
 			$blocks[] = '<!-- wp:details --><details class="wp-block-details"><summary>' . esc_html( $u[ 'q' . $index ] ) . '</summary>' . self::paragraph( $u[ 'a' . $index ] ) . '</details><!-- /wp:details -->';
@@ -213,6 +214,152 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-cta-panel","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} --><div class="wp-block-group alignwide cf-cta-panel"><!-- wp:group {"layout":{"type":"constrained"}} --><div class="wp-block-group">' . self::paragraph( 'CFOREX · METATRADER 5', 'cf-eyebrow' ) . self::heading( $u['cta_title'], 2 ) . self::paragraph( $u['cta_text'] ) . '</div><!-- /wp:group --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $u['cta_button'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->';
 		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-legal-callout","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-legal-callout">' . self::paragraph( $copy['risk'] ) . '</div><!-- /wp:group -->';
 		return implode( "\n", $blocks );
+	}
+
+	/** Build an editable supply/demand learning section in the visitor's language. */
+	private static function smart_method_section( $language ) {
+		$copy = array(
+			'fa' => array(
+				'eyebrow' => 'رویکرد هوشمندانه به بازار',
+				'title' => 'دانش بازار، ابزار درست و تصمیم هوشمندانه',
+				'lead' => 'ابزار مناسب می‌تواند تحلیل را شفاف‌تر و فرایند معامله‌گری را قابل‌مدیریت‌تر کند؛ اما کیفیت تصمیم به شناخت عرضه و تقاضا، صبر برای واکنش قیمت و مدیریت ریسک وابسته است.',
+				'cards' => array(
+					array( 'title' => 'شناخت عرضه و تقاضا', 'text' => 'ناحیه‌های مهم را در بستر ساختار بازار بررسی کنید؛ یک سطح به‌تنهایی دلیل ورود نیست.' ),
+					array( 'title' => 'بررسی واکنش قیمت', 'text' => 'به نحوه برخورد، ردشدن یا تثبیت قیمت در اطراف ناحیه توجه کنید.' ),
+					array( 'title' => 'تأیید بازگشت', 'text' => 'پس از شکل‌گیری سوینگ، منتظر نشانه برگشت و تأیید کندلی بمانید؛ سقف و کف را حدس نزنید.' ),
+					array( 'title' => 'مدیریت ریسک', 'text' => 'حد ضرر، هدف و مقدار ریسک را از قبل مشخص کنید و به برنامه معاملاتی پایبند بمانید.' ),
+				),
+				'footnote' => 'ابزارها قرار نیست به‌جای شما تصمیم بگیرند؛ قرار است داده‌ها را روشن‌تر کنند تا دانش و قضاوت شما بهتر به کار گرفته شود.',
+			),
+			'en' => array(
+				'eyebrow' => 'A SMARTER APPROACH TO THE MARKET',
+				'title' => 'Smarter decisions start with market knowledge',
+				'lead' => 'The right tools can make analysis clearer and the workflow easier to manage. Sound decisions still depend on supply-and-demand knowledge, waiting for price confirmation and disciplined risk control.',
+				'cards' => array(
+					array( 'title' => 'Understand supply and demand', 'text' => 'Read important zones in the context of market structure; a level alone is not an entry signal.' ),
+					array( 'title' => 'Study the price reaction', 'text' => 'Observe how price approaches, rejects or accepts an area before making a decision.' ),
+					array( 'title' => 'Wait for reversal confirmation', 'text' => 'Let a swing form and look for a confirming candle or structure shift instead of guessing tops and bottoms.' ),
+					array( 'title' => 'Define risk first', 'text' => 'Plan the stop, target and amount at risk in advance, then follow the plan consistently.' ),
+				),
+				'footnote' => 'Tools do not make decisions for you. They help make market information clearer so your knowledge and judgement can be applied more effectively.',
+			),
+			'de' => array(
+				'eyebrow' => 'EIN INTELLIGENTERER MARKTANSATZ',
+				'title' => 'Fundiertes Marktwissen führt zu besseren Entscheidungen',
+				'lead' => 'Die richtigen Werkzeuge machen Analysen klarer und den Ablauf leichter steuerbar. Gute Entscheidungen erfordern weiterhin Wissen über Angebot und Nachfrage, bestätigte Preisreaktionen und konsequentes Risikomanagement.',
+				'cards' => array(
+					array( 'title' => 'Angebot und Nachfrage verstehen', 'text' => 'Bewerten Sie wichtige Zonen im Kontext der Marktstruktur; ein Kursniveau allein ist kein Einstiegssignal.' ),
+					array( 'title' => 'Preisreaktionen beobachten', 'text' => 'Achten Sie darauf, wie der Kurs eine Zone erreicht, zurückweist oder akzeptiert.' ),
+					array( 'title' => 'Umkehr bestätigen lassen', 'text' => 'Warten Sie auf einen bestätigten Swing und eine passende Kerze oder Strukturänderung, statt Hochs und Tiefs zu erraten.' ),
+					array( 'title' => 'Risiko zuerst festlegen', 'text' => 'Definieren Sie Stop, Ziel und Risikobetrag im Voraus und halten Sie sich an Ihren Handelsplan.' ),
+				),
+				'footnote' => 'Werkzeuge treffen keine Entscheidungen für Sie. Sie machen Marktdaten übersichtlicher, damit Sie Ihr Wissen und Urteilsvermögen gezielter einsetzen können.',
+			),
+		);
+		$u = isset( $copy[ $language ] ) ? $copy[ $language ] : $copy['en'];
+		$markup  = '<!-- wp:group {"align":"wide","className":"cf-section cf-method-section","layout":{"type":"constrained"}} --><div id="smart-method" class="wp-block-group alignwide cf-section cf-method-section">';
+		$markup .= '<!-- wp:group {"className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group cf-section-heading">';
+		$markup .= self::paragraph( $u['eyebrow'], 'cf-eyebrow' ) . self::heading( $u['title'], 2 ) . self::paragraph( $u['lead'], 'cf-lead' );
+		$markup .= '</div><!-- /wp:group --><!-- wp:columns {"className":"cf-method-grid"} --><div class="wp-block-columns cf-method-grid">';
+		foreach ( $u['cards'] as $index => $card ) {
+			$markup .= '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-method-card","layout":{"type":"constrained"}} --><div class="wp-block-group cf-method-card">';
+			$markup .= self::paragraph( sprintf( '%02d', $index + 1 ), 'cf-method-number' );
+			$markup .= self::heading( $card['title'], 3 ) . self::paragraph( $card['text'] );
+			$markup .= '</div><!-- /wp:group --></div><!-- /wp:column -->';
+		}
+		$markup .= '</div><!-- /wp:columns -->' . self::paragraph( $u['footnote'], 'cf-method-footnote' ) . '</div><!-- /wp:group -->';
+		return $markup;
+	}
+
+	/** One-time, page-safe copy and education-section migration for managed sales pages. */
+	public static function migrate_smart_trading_content() {
+		$version = '2.4.4';
+		if ( get_option( 'cforex_core_smart_trading_content_version' ) === $version ) return;
+		$map = self::get_page_map();
+		if ( ! is_array( $map ) || empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) return;
+
+		$home = array(
+			'تحلیل بازار. مدیریت پوزیشن.' => 'هوشمندتر معامله کنید؛ بازار را دقیق‌تر بخوانید.',
+			'مجموعه اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن برای MetaTrader 5.' => 'ابزارهای درست، تحلیل را شفاف‌تر می‌کنند؛ دانش عرضه و تقاضا، تأیید قیمت و مدیریت ریسک، تصمیم را کامل می‌کند.',
+			'یک مجموعه کامل برای MT5' => 'ابزار مناسب، در کنار دانش بازار',
+			'مجموعه‌ای هماهنگ از ابزارهای تحلیل تکنیکال و مدیریت پوزیشن برای یک جریان کاری منظم‌تر در MetaTrader 5.' => 'CFOREX Atlas ابزارهای تحلیل تکنیکال و مدیریت پوزیشن را برای MetaTrader 5 در یک بسته گرد هم می‌آورد؛ برای بررسی ساختار بازار، رفتار قیمت و شرایط نمودار.',
+			'همه ابزارهای اصلی، در یک مجموعه' => 'ابزارهایی برای تصمیم‌گیری هوشمندتر',
+			'برای بررسی ساختار بازار، روند و شرایط نمودار.' => 'برای بررسی روند، سوینگ‌ها و شرایط بازگشت قیمت در نمودار.',
+			'آیا سود معاملات تضمین می‌شود؟' => 'آیا ابزارها نرخ موفقیت مشخصی را تضمین می‌کنند؟',
+			'خیر. معامله‌گری با ریسک همراه است و هیچ ابزار نرم‌افزاری سود یا نتیجه معاملاتی را تضمین نمی‌کند.' => 'خیر. هیچ درصد برد یا سودی تضمین نمی‌شود؛ نتیجه به شرایط بازار، دانش معامله‌گر، اجرای روش و مدیریت ریسک وابسته است.',
+			'Market insight. Position control.' => 'Trade smarter. Read the market with clarity.',
+			'A focused indicator suite and a position management EA for MetaTrader 5.' => 'The right tools can make market analysis clearer; supply-and-demand knowledge, price confirmation and risk management make the decision process stronger.',
+			'One complete MT5 toolkit' => 'The right tools, backed by market knowledge',
+			'A coordinated suite of technical-analysis indicators and a dedicated position management Expert Advisor, built for a more structured MetaTrader 5 workflow.' => 'CFOREX Atlas brings technical-analysis indicators and position management together for MetaTrader 5, supporting a clearer review of market structure, price behaviour and chart conditions.',
+			'A focused toolkit for MetaTrader 5' => 'Tools for smarter market decisions',
+			'Technical analysis' => 'Market structure',
+			'Tools to review market structure, trend and chart conditions.' => 'Tools to review trend context, swing points and potential reversal conditions.',
+			'One digital bundle' => 'Knowledge-led decisions',
+			'Indicators, position management and documentation in one product.' => 'Tools are most useful alongside supply-and-demand knowledge and risk management.',
+			'Are trading profits guaranteed?' => 'Do these tools guarantee a particular win rate?',
+			'No. Trading involves risk, and no software tool can guarantee profits or trading outcomes.' => 'No. We do not guarantee a fixed win rate or profit. Outcomes depend on market conditions, the trader’s knowledge, execution and risk management.',
+			'Marktanalyse. Positionsmanagement.' => 'Smarter handeln. Märkte klarer lesen.',
+			'Indikatoren und ein EA für das Positionsmanagement in MetaTrader 5.' => 'Die richtigen Werkzeuge schaffen mehr Klarheit in der Analyse; Wissen über Angebot und Nachfrage, Preisbestätigung und Risikomanagement stärken jede Entscheidung.',
+			'Ein vollständiges MT5-Toolkit' => 'Die richtigen Werkzeuge mit fundiertem Marktwissen',
+			'Ein abgestimmtes Indikatorenpaket und ein dedizierter Expert Advisor für das Positionsmanagement – für einen strukturierten MetaTrader-5-Workflow.' => 'CFOREX Atlas vereint technische Indikatoren und Positionsmanagement für MetaTrader 5 und unterstützt eine klarere Einschätzung von Marktstruktur, Preisverhalten und Chartsituationen.',
+			'Ein fokussiertes Toolkit für MetaTrader 5' => 'Werkzeuge für intelligentere Marktentscheidungen',
+			'Technische Analyse' => 'Marktstruktur',
+			'Werkzeuge für Marktstruktur, Trend und Chartbedingungen.' => 'Werkzeuge zur Einschätzung von Trendkontext, Swing-Punkten und möglichen Umkehrsituationen.',
+			'Ein digitales Paket' => 'Wissenbasierte Entscheidungen',
+			'Indikatoren, Positionsmanagement und Dokumentation in einem Produkt.' => 'Werkzeuge entfalten ihren Nutzen im Zusammenspiel mit Wissen über Angebot und Nachfrage sowie Risikomanagement.',
+			'Sind Handelsgewinne garantiert?' => 'Garantieren diese Werkzeuge eine bestimmte Trefferquote?',
+			'Nein. Trading ist mit Risiken verbunden, und kein Softwarewerkzeug kann Gewinne oder Handelsergebnisse garantieren.' => 'Nein. Wir garantieren weder eine feste Trefferquote noch Gewinne. Ergebnisse hängen von Marktbedingungen, Wissen, Ausführung und Risikomanagement ab.'
+		);
+		$about = array(
+			'ابزارهایی برای جریان کاری منظم‌تر در معامله‌گری' => 'تحلیل هوشمندتر؛ تصمیم‌گیری آگاهانه‌تر',
+			'CFOREX بر توسعه و ارائه ابزارهای نرم‌افزاری برای تحلیل تکنیکال و مدیریت پوزیشن در بستر MetaTrader 5 تمرکز دارد.' => 'CFOREX ابزارهای MetaTrader 5 را برای پشتیبانی از خوانش ساختار بازار، نواحی عرضه و تقاضا و مدیریت سنجیده پوزیشن ارائه می‌کند؛ تصمیم نهایی همچنان به دانش و مدیریت ریسک معامله‌گر وابسته است.',
+			'ارائه ابزارهای کاربردی، مستندات روشن، اطلاعات دقیق محصول و تجربه خرید و تحویل دیجیتال قابل‌اعتماد، محورهای اصلی تجربه CFOREX هستند.' => 'رویکرد ما ترکیب ابزارهای روشن و کاربردی با دانش بازار است: شناخت عرضه و تقاضا، مشاهده واکنش قیمت، انتظار برای تأیید و سپس مدیریت سنجیده پوزیشن.',
+			'Tools for a more structured trading workflow' => 'Tools for smarter market decisions',
+			'CFOREX focuses on software tools for technical analysis and position management within the MetaTrader 5 environment.' => 'CFOREX develops MetaTrader 5 tools that support market-structure analysis, supply-and-demand context and considered position management. Final decisions still depend on the trader’s knowledge and risk controls.',
+			'Practical tools, clear documentation, accurate product information and a dependable digital purchase and delivery experience shape the CFOREX product experience.' => 'Our approach combines practical tools with market knowledge: understanding supply and demand, observing price reactions, waiting for confirmation and managing positions with care.',
+			'Werkzeuge für einen strukturierten Trading-Workflow' => 'Werkzeuge für intelligentere Marktentscheidungen',
+			'CFOREX konzentriert sich auf Softwarewerkzeuge für technische Analyse und Positionsmanagement innerhalb von MetaTrader 5.' => 'CFOREX entwickelt MetaTrader-5-Tools zur Analyse der Marktstruktur, von Angebots- und Nachfragezonen sowie für ein bewusstes Positionsmanagement. Die Entscheidung bleibt von Wissen und Risikosteuerung der Trader abhängig.',
+			'Praktische Werkzeuge, klare Dokumentation, genaue Produktinformationen und ein zuverlässiger digitaler Kauf- und Bereitstellungsprozess prägen das CFOREX-Angebot.' => 'Unser Ansatz verbindet praktische Werkzeuge mit Marktwissen: Angebot und Nachfrage verstehen, Preisreaktionen beobachten, Bestätigung abwarten und Positionen bewusst steuern.'
+		);
+		$product = array(
+			'تحلیل تکنیکال. مدیریت پوزیشن.' => 'تحلیل هوشمندانه‌تر. مدیریت سنجیده‌تر پوزیشن.',
+			'یک بسته دیجیتال شامل اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن برای MetaTrader 5.' => 'ابزارهای درست می‌توانند تحلیل را ساده‌تر و شفاف‌تر کنند؛ CFOREX Atlas اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن را برای MetaTrader 5 کنار هم قرار می‌دهد.',
+			'Technical analysis. Position management.' => 'Smarter market analysis. Considered position management.',
+			'One digital package with specialist indicators and a dedicated position management EA for MetaTrader 5.' => 'The right tools can make analysis clearer and more efficient. CFOREX Atlas brings specialist indicators and a dedicated position-management EA together for MetaTrader 5.',
+			'Technische Analyse. Positionsmanagement.' => 'Intelligentere Marktanalyse. Bewusstes Positionsmanagement.',
+			'Ein digitales Paket mit spezialisierten Indikatoren und einem EA für das Positionsmanagement in MetaTrader 5.' => 'Die richtigen Werkzeuge können Analysen klarer und effizienter machen. CFOREX Atlas vereint spezialisierte Indikatoren und einen EA für das Positionsmanagement in MetaTrader 5.'
+		);
+
+		$needs_retry = false;
+		foreach ( $map as $language => $pages ) {
+			if ( ! is_array( $pages ) ) continue;
+			foreach ( array( 'home', 'about', 'product' ) as $key ) {
+				if ( empty( $pages[ $key ] ) ) continue;
+				$post = get_post( absint( $pages[ $key ] ) );
+				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $post->ID, '_cforex_core_managed', true ) ) continue;
+				$replace = 'home' === $key ? $home : ( 'about' === $key ? $about : $product );
+				$content = strtr( $post->post_content, $replace );
+				if ( 'home' === $key && false === strpos( $content, 'cf-method-section' ) ) {
+					$blocks = parse_blocks( $content );
+					$method = parse_blocks( self::smart_method_section( $language ) );
+					$faq = null;
+					$cta = null;
+					foreach ( $blocks as $index => $block ) {
+						$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
+						if ( false !== strpos( $class, 'cf-faq-section' ) ) { $faq = $index; break; }
+						if ( null === $cta && false !== strpos( $class, 'cf-cta-panel' ) ) $cta = $index;
+					}
+					$insert = null !== $faq ? $faq : ( null !== $cta ? $cta : count( $blocks ) );
+					array_splice( $blocks, $insert, 0, $method );
+					$content = serialize_blocks( $blocks );
+				}
+				if ( $content !== $post->post_content ) {
+					$result = wp_update_post( array( 'ID' => $post->ID, 'post_content' => $content ), true );
+					if ( is_wp_error( $result ) ) $needs_retry = true;
+				}
+			}
+		}
+		if ( ! $needs_retry ) update_option( 'cforex_core_smart_trading_content_version', $version, false );
 	}
 
 	/** Build page bodies exclusively from editable core blocks. */

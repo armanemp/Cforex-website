@@ -94,3 +94,11 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
   letter-spacing: 0 !important;
   line-height: 1.65;
 }
+
+
+/* Keep editor controls, tables and typography aligned with the storefront type system. */
+.editor-styles-wrapper :where(button,input,select,textarea) { font-family:inherit; font-synthesis:none; font-kerning:normal; }
+.editor-styles-wrapper:lang(fa) :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6),
+.editor-styles-wrapper[lang^="fa"] :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6) { font-family:"Vazirmatn","Inter","Noto Sans Arabic",Tahoma,sans-serif; letter-spacing:0; }
+.editor-styles-wrapper:lang(ar) :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6),
+.editor-styles-wrapper[lang^="ar"] :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6) { font-family:"Noto Sans Arabic","Vazirmatn","Inter",Tahoma,sans-serif; letter-spacing:0; }

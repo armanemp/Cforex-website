@@ -71,3 +71,13 @@ body.toplevel_page_cforex-core{background:#080d15!important}body.toplevel_page_c
 .cforex-admin-footer{display:flex;justify-content:space-between;gap:20px;margin-top:26px;padding-top:16px;border-top:1px solid #26364a;color:#71869e;font-size:10px}
 @media(max-width:1100px){.cforex-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cforex-admin-columns{grid-template-columns:1fr}}
 @media(max-width:650px){.cforex-admin-wrap{padding:18px 12px}.cforex-admin-hero{align-items:flex-start;flex-direction:column;padding:22px}.cforex-admin-tabs{overflow-x:auto;flex-wrap:nowrap}.cforex-admin-tabs a{white-space:nowrap}.cforex-form-grid{grid-template-columns:1fr}.cforex-field--full{grid-column:auto}.cforex-status-grid{grid-template-columns:1fr 1fr}.cforex-plugin-row{align-items:flex-start;flex-direction:column}.cforex-language-list>div{flex-direction:column}.cforex-admin-footer{flex-direction:column}}
+
+
+/* One locale-aware type system for the custom CFOREX administration screens. */
+body.wp-admin .cforex-admin-wrap,
+body.wp-admin .cforex-admin-wrap :where(*:not(code):not(pre):not(kbd):not(samp)) { font-family:"Inter","Vazirmatn","Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif; font-kerning:normal; font-synthesis:none; }
+body.wp-admin.locale-fa-ir .cforex-admin-wrap,
+body.wp-admin.locale-fa-ir .cforex-admin-wrap :where(*:not(code):not(pre):not(kbd):not(samp)) { font-family:"Vazirmatn","Inter","Noto Sans Arabic",Tahoma,sans-serif; letter-spacing:0; }
+body.wp-admin.locale-ar .cforex-admin-wrap,
+body.wp-admin.locale-ar .cforex-admin-wrap :where(*:not(code):not(pre):not(kbd):not(samp)) { font-family:"Noto Sans Arabic","Vazirmatn","Inter",Tahoma,sans-serif; letter-spacing:0; }
+body.wp-admin .cforex-admin-wrap :where(code,pre,kbd,samp) { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }

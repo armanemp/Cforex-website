@@ -17,10 +17,10 @@
 			<p class="cf-eyebrow">CFOREX ATLAS · METATRADER 5</p>
 			<!-- /wp:paragraph -->
 			<!-- wp:heading {"level":1,"className":"cf-display-title"} -->
-			<h1 class="wp-block-heading cf-display-title">Market insight. Position control.</h1>
+			<h1 class="wp-block-heading cf-display-title">Trade smarter. Read the market with clarity.</h1>
 			<!-- /wp:heading -->
 			<!-- wp:paragraph {"className":"cf-lead"} -->
-			<p class="cf-lead">Swing-reversal signals, entry confirmation and structured position management for MetaTrader 5.</p>
+			<p class="cf-lead">The right tools make analysis clearer. Supply-and-demand knowledge, price confirmation and risk management make decisions stronger.</p>
 			<!-- /wp:paragraph -->
 			<!-- wp:buttons {"className":"cf-hero-actions"} -->
 			<div class="wp-block-buttons cf-hero-actions">

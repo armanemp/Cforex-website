@@ -206,7 +206,7 @@
     "typography": {
       "fontFamily": "var(--wp--preset--font-family--interface)",
       "fontSize": "16px",
-      "lineHeight": "1.65"
+      "lineHeight": "1.75"
     },
     "elements": {
       "link": {
