@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.6.0
+ * Version: 2.7.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.6.0' );
+define( 'CFOREX_CORE_VERSION', '2.7.0' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -141,6 +141,8 @@ function cforex_core_get_settings() {
 		'registration_number'  => '',
 		'vat_number'           => '',
 		'youtube_url'          => 'https://www.youtube.com/results?search_query=CFOREX+Atlas',
+		'hero_visual_mode'     => 'image',
+		'hero_visual_image_id' => 0,
 	);
 	$settings = get_option( 'cforex_core_settings', array() );
 	return wp_parse_args( is_array( $settings ) ? $settings : array(), $defaults );

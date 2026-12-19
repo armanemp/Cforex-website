@@ -21,6 +21,7 @@ class CFOREX_Admin {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
+		add_action( 'admin_post_cforex_save_hero', array( $this, 'save_hero' ) );
 		add_action( 'admin_post_cforex_save_payments', array( $this, 'save_payments' ) );
 		add_action( 'admin_post_cforex_create_bundle_product', array( $this, 'create_bundle_product' ) );
 		add_action( 'admin_post_cforex_create_pages', array( $this, 'create_pages' ) );
@@ -45,6 +46,9 @@ class CFOREX_Admin {
 		}
 		wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array(), CFOREX_CORE_VERSION );
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
+		if ( isset( $_GET['tab'] ) && 'hero' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) {
+			wp_enqueue_media();
+		}
 	}
 
 	private function redirect( $tab, $notice ) {
@@ -129,6 +133,21 @@ class CFOREX_Admin {
 		$settings['vat_number']          = isset( $_POST['vat_number'] ) ? sanitize_text_field( wp_unslash( $_POST['vat_number'] ) ) : '';
 		update_option( 'cforex_core_settings', $settings, false );
 		$this->redirect( 'business', 'business-saved' );
+	}
+
+	/** Save the homepage hero visual mode and optional image from the WordPress Media Library. */
+	public function save_hero() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
+		}
+		check_admin_referer( 'cforex_save_hero' );
+		$settings = cforex_core_get_settings();
+		$mode = isset( $_POST['hero_visual_mode'] ) ? sanitize_key( wp_unslash( $_POST['hero_visual_mode'] ) ) : 'image';
+		$settings['hero_visual_mode'] = in_array( $mode, array( 'image', 'chart' ), true ) ? $mode : 'image';
+		$image_id = isset( $_POST['hero_visual_image_id'] ) ? absint( wp_unslash( $_POST['hero_visual_image_id'] ) ) : 0;
+		$settings['hero_visual_image_id'] = $image_id && wp_attachment_is_image( $image_id ) ? $image_id : 0;
+		update_option( 'cforex_core_settings', $settings, false );
+		$this->redirect( 'hero', 'hero-saved' );
 	}
 
 	/** Create the single EDD product and its three named, zero-priced placeholders. */
@@ -219,6 +238,7 @@ class CFOREX_Admin {
 			'bundle-create-failed'      => 'ساخت محصول در EDD ناموفق بود. دسترسی‌ها و گزارش خطای وردپرس را بررسی کن.',
 			'edd-missing'               => 'ابتدا Easy Digital Downloads را نصب و فعال کن.',
 			'business-saved'            => 'اطلاعات کسب‌وکار ذخیره شد.',
+			'hero-saved'                => 'تنظیمات نمای هرو ذخیره شد.',
 			'payments-saved'            => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
 			'payment-blocked'           => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
 			'languages-created'         => 'زبان‌های پیشنهادی بررسی و اضافه شدند؛ صفحه‌های بدون ترجمه به‌صورت پیش‌نویس ساخته شدند.',
@@ -268,6 +288,7 @@ class CFOREX_Admin {
 		$tabs = array(
 			'overview' => 'نمای کلی',
 			'content'  => 'صفحه‌های سایت',
+			'hero'     => 'نمای هرو',
 			'languages'=> 'زبان‌ها',
 			'business' => 'اطلاعات کسب‌وکار',
 			'payments' => 'فروش و پرداخت',
@@ -461,6 +482,48 @@ class CFOREX_Admin {
 		<?php
 	}
 
+	private function render_hero( $settings ) {
+		$mode = isset( $settings['hero_visual_mode'] ) ? sanitize_key( $settings['hero_visual_mode'] ) : 'image';
+		$mode = in_array( $mode, array( 'image', 'chart' ), true ) ? $mode : 'image';
+		$image_id = isset( $settings['hero_visual_image_id'] ) ? absint( $settings['hero_visual_image_id'] ) : 0;
+		$default_asset = get_theme_file_path( 'assets/images/hero-smart-patterns.webp.b64' );
+		$default_encoded = is_readable( $default_asset ) ? trim( (string) file_get_contents( $default_asset ) ) : '';
+		$default_image = $default_encoded && preg_match( '/^[A-Za-z0-9+\/=]+$/', $default_encoded ) ? 'data:image/webp;base64,' . $default_encoded : '';
+		$image_preview = $image_id && wp_attachment_is_image( $image_id ) ? wp_get_attachment_image_url( $image_id, 'large' ) : '';
+		$image_preview = $image_preview ? $image_preview : $default_image;
+		?>
+		<section class="cforex-admin-panel cforex-hero-settings">
+			<?php $this->section_heading( 'طراحی صفحه اصلی', 'انتخاب نمای بخش Hero', 'نمایی را که در سمت راست عنوان اصلی سایت دیده می‌شود انتخاب کن. هر زمان بخواهی می‌توانی بین چارت متحرک و اسکرین‌شات محصول جابه‌جا شوی.' ); ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form">
+				<input type="hidden" name="action" value="cforex_save_hero">
+				<?php wp_nonce_field( 'cforex_save_hero' ); ?>
+				<div class="cforex-hero-choice-grid">
+					<label class="cforex-hero-choice">
+						<input type="radio" name="hero_visual_mode" value="image" <?php checked( $mode, 'image' ); ?>>
+						<span class="cforex-hero-choice__body"><strong>اسکرین‌شات محصول</strong><small>تصویر محیط ابزار با قاب مدرن، درخشش ظریف و افکت حرکتی هماهنگ با سایت.</small></span>
+					</label>
+					<label class="cforex-hero-choice">
+						<input type="radio" name="hero_visual_mode" value="chart" <?php checked( $mode, 'chart' ); ?>>
+						<span class="cforex-hero-choice__body"><strong>چارت متحرک نمایشی</strong><small>نمودار کندلی متحرک فعلی با نواحی و نشانه‌های تحلیلی؛ داده‌ها شبیه‌سازی‌شده‌اند.</small></span>
+					</label>
+				</div>
+				<div class="cforex-hero-image-picker">
+					<div class="cforex-hero-image-picker__preview">
+						<?php if ( $image_preview ) : ?><img id="cforex-hero-image-preview" src="<?php echo esc_attr( $image_preview ); ?>" data-cforex-default-src="<?php echo esc_attr( $default_image ); ?>" alt="پیش‌نمایش تصویر بخش هرو"><?php else : ?><div class="cforex-hero-image-picker__empty">پس از افزودن تصویر پیش‌فرض یا انتخاب تصویر از کتابخانه رسانه، پیش‌نمایش اینجا نمایش داده می‌شود.</div><?php endif; ?>
+					</div>
+					<input type="hidden" id="cforex-hero-image-id" name="hero_visual_image_id" value="<?php echo esc_attr( $image_id ); ?>">
+					<div class="cforex-hero-image-picker__actions">
+						<button type="button" class="button button-primary" data-cforex-select-hero-image>انتخاب یا بارگذاری تصویر</button>
+						<button type="button" class="button" data-cforex-reset-hero-image>بازگشت به تصویر پیش‌فرض</button>
+					</div>
+					<p class="description">تصویر را از کتابخانه رسانه وردپرس انتخاب کن یا همان‌جا تصویر جدید بارگذاری کن. تصویر فعلی فقط برای حالت «اسکرین‌شات محصول» استفاده می‌شود.</p>
+				</div>
+				<div class="cforex-form-footer"><button type="submit" class="button button-primary">ذخیره تنظیمات نمای هرو</button><span>تغییرات پس از ذخیره در صفحه اصلی اعمال می‌شود.</span></div>
+			</form>
+		</section>
+		<?php
+	}
+
 	private function render_business( $settings ) {
 		?>
 		<section class="cforex-admin-panel">
@@ -592,7 +655,7 @@ class CFOREX_Admin {
 		$settings = cforex_core_get_settings();
 		$pages = CFOREX_Site_Setup::get_page_status();
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
-		$allowed_tabs = array( 'overview', 'content', 'languages', 'business', 'payments', 'setup' );
+		$allowed_tabs = array( 'overview', 'content', 'hero', 'languages', 'business', 'payments', 'setup' );
 		if ( ! in_array( $tab, $allowed_tabs, true ) ) {
 			$tab = 'overview';
 		}
@@ -608,6 +671,9 @@ class CFOREX_Admin {
 			switch ( $tab ) {
 				case 'content':
 					$this->render_content( $pages );
+					break;
+				case 'hero':
+					$this->render_hero( $settings );
 					break;
 				case 'languages':
 					$this->render_languages();

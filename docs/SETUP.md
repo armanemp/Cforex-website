@@ -89,3 +89,8 @@ The seller build script compiles four EX5 files for each of the three plans usin
 
 ### YouTube and brand assets
 The CFOREX wordmark and compact icon are supplied as editable SVG assets in the active theme. The header, footer and fallback favicon use the same brand system. Set the actual channel URL under **CFOREX → اطلاعات کسب‌وکار → YouTube**; until then the YouTube icon opens a CFOREX Atlas search on YouTube.
+
+
+## Homepage hero visual
+
+Open **CFOREX → نمای هرو** to choose either the animated illustrative chart or the product screenshot for the homepage. The screenshot can be replaced at any time from the WordPress Media Library; selecting the chart does not remove the saved image. The recommended initial mode is the product screenshot, because it shows the trading interface rather than a synthetic illustration.

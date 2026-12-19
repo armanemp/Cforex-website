@@ -93,3 +93,21 @@ body.wp-admin .cforex-admin-wrap :where(code,pre,kbd,samp) { font-family:ui-mono
 .cforex-admin-action-form>span{max-width:560px;color:#91a3b8;font-size:11px;line-height:1.9}
 .cforex-admin-wrap .cforex-side-copy{font-size:11px;line-height:1.9}
 @media(max-width:650px){.cforex-price-suggestions{grid-template-columns:1fr}.cforex-admin-action-form{align-items:flex-start;flex-direction:column}}
+
+
+/* Homepage hero visual controls */
+.cforex-hero-settings{max-width:1120px}
+.cforex-hero-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 24px}
+.cforex-hero-choice{display:flex;align-items:flex-start;gap:12px;padding:18px;border:1px solid rgba(124,155,185,.24);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(8,20,34,.2));cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+.cforex-hero-choice:hover{border-color:rgba(55,158,232,.55);transform:translateY(-2px)}
+.cforex-hero-choice input{flex:0 0 auto;margin:3px 0 0}
+.cforex-hero-choice__body{display:grid;gap:6px}
+.cforex-hero-choice__body strong{color:#edf5fc;font-size:14px;font-weight:800}
+.cforex-hero-choice__body small{color:#a7b9ca;font-size:12px;line-height:1.9}
+.cforex-hero-image-picker{max-width:800px;padding:16px;border:1px solid rgba(124,155,185,.2);border-radius:16px;background:rgba(4,14,24,.34)}
+.cforex-hero-image-picker__preview{overflow:hidden;border:1px solid rgba(91,165,216,.35);border-radius:12px;background:#07111d;box-shadow:0 14px 36px rgba(0,0,0,.22)}
+.cforex-hero-image-picker__preview img{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}
+.cforex-hero-image-picker__empty{padding:54px 24px;color:#9eb0c1;text-align:center;line-height:1.9}
+.cforex-hero-image-picker__actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.cforex-hero-image-picker .description{margin:12px 0 0;color:#9eb0c1;line-height:1.9}
+@media(max-width:782px){.cforex-hero-choice-grid{grid-template-columns:1fr}.cforex-hero-image-picker{padding:11px}}

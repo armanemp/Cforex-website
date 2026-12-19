@@ -40,7 +40,9 @@ jobs:
         run: node tests/chart-major-swings.js
 
       - name: JavaScript syntax
-        run: node --check wp-content/themes/cforex/assets/js/site.js
+        run: |
+          node --check wp-content/themes/cforex/assets/js/site.js
+          node --check wp-content/plugins/cforex-core/assets/js/admin.js
 
       - name: Validate theme.json
         run: php -r '$j=json_decode(file_get_contents("wp-content/themes/cforex/theme.json"), true); if (!is_array($j) || json_last_error() !== JSON_ERROR_NONE) { fwrite(STDERR, "Invalid theme.json\n"); exit(1); } echo "theme.json valid\n";'
@@ -202,10 +204,10 @@ jobs:
           ! grep -q 'cf-chart-legend' wp-content/themes/cforex/functions.php
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.6.8' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.6.9' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.6.0' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.7.0' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
@@ -232,6 +234,14 @@ jobs:
           grep -q "cforex_core_get_success_url" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "cforex_footer_links" wp-content/themes/cforex/functions.php
           grep -q "cforex_footer_copy" wp-content/themes/cforex/parts/footer.html
+          grep -q "'hero_visual_mode'     => 'image'" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "admin_post_cforex_save_hero" wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q "data-cforex-select-hero-image" wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q "data-cforex-select-hero-image" wp-content/plugins/cforex-core/assets/js/admin.js
+          grep -q "hero-smart-patterns.webp.b64" wp-content/themes/cforex/functions.php
+          test -s wp-content/themes/cforex/assets/images/hero-smart-patterns.webp.b64
+          grep -q "cf-hero-screenshot" wp-content/themes/cforex/assets/css/site.css
+          grep -q "render_hero( \\$settings )" wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q "cforex_core_geo_preferred_language" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "HTTP_CF_IPCOUNTRY" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "cforex_setup_recommended_languages" wp-content/plugins/cforex-core/includes/class-admin.php

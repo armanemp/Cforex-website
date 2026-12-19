@@ -52,3 +52,8 @@ Activate the bundled **CFOREX Core** plugin from this repository. For the comple
 
 ## Sales setup
 CFOREX Core can create the single CFOREX Atlas EDD Download and its three named price-option placeholders. The placeholders start at zero and are not offered for purchase. The store owner must set the actual amounts and assign the correct ZIP to each individual price option; only then do the public plan buttons activate. The checkout, confirmation and purchase-history pages use EDD's standard pages and shortcodes.
+
+
+## Homepage hero visual
+
+Choose the homepage hero visual under **CFOREX → نمای هرو** in the WordPress dashboard. The owner can switch between the animated illustrative chart and the product screenshot, and replace the screenshot through the WordPress Media Library. The screenshot is the initial recommended mode; the chart remains available as an alternative and uses synthetic illustrative data rather than a live MT5 feed.

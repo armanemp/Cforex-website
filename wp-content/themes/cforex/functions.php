@@ -271,6 +271,54 @@ add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );
 /** Render the animated, explicitly simulated CFOREX Atlas hero chart. */
 function cforex_theme_hero_chart_shortcode() {
 	$language = cforex_theme_language();
+	$settings = function_exists( 'cforex_core_get_settings' ) ? cforex_core_get_settings() : array();
+	$mode = isset( $settings['hero_visual_mode'] ) ? sanitize_key( $settings['hero_visual_mode'] ) : 'image';
+
+	if ( 'image' === $mode ) {
+		$labels = array(
+			'fa' => array( 'aria' => 'اسکرین‌شات محیط معاملاتی CFOREX Atlas', 'alt' => 'نمایی از داشبورد و ابزار تشخیص الگوهای معاملاتی CFOREX Atlas در MetaTrader 5' ),
+			'en' => array( 'aria' => 'CFOREX Atlas trading workspace screenshot', 'alt' => 'CFOREX Atlas MetaTrader 5 trading dashboard with market pattern analysis' ),
+			'de' => array( 'aria' => 'Screenshot der CFOREX Atlas Handelsoberfläche', 'alt' => 'CFOREX Atlas MetaTrader 5 Dashboard mit Marktstruktur- und Musteranalyse' ),
+		);
+		$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
+		$image_id = isset( $settings['hero_visual_image_id'] ) ? absint( $settings['hero_visual_image_id'] ) : 0;
+		$image_html = '';
+
+		if ( $image_id && wp_attachment_is_image( $image_id ) ) {
+			$image_html = wp_get_attachment_image(
+				$image_id,
+				'full',
+				false,
+				array( 'class' => 'cf-hero-screenshot__image', 'alt' => $copy['alt'], 'loading' => 'eager', 'decoding' => 'async', 'fetchpriority' => 'high' )
+			);
+		}
+
+		if ( ! $image_html ) {
+			$asset_path = get_theme_file_path( 'assets/images/hero-smart-patterns.webp.b64' );
+			$encoded_image = is_readable( $asset_path ) ? trim( (string) file_get_contents( $asset_path ) ) : '';
+			if ( $encoded_image && preg_match( '/^[A-Za-z0-9+\\/=]+$/', $encoded_image ) ) {
+				$image_html = '<img class="cf-hero-screenshot__image" src="data:image/webp;base64,' . esc_attr( $encoded_image ) . '" width="512" height="341" alt="' . esc_attr( $copy['alt'] ) . '" loading="eager" decoding="async" fetchpriority="high">';
+			}
+		}
+		if ( ! $image_html ) return '';
+
+		ob_start();
+		?>
+		<div class="cf-hero-screenshot" role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
+			<div class="cf-hero-screenshot__chrome">
+				<div class="cf-hero-screenshot__topbar" aria-hidden="true">
+					<span class="cf-hero-screenshot__lights"><i></i><i></i><i></i></span>
+					<span class="cf-hero-screenshot__topbar-label">CFOREX <b>ATLAS</b> <span>·</span> MT5 WORKSPACE</span>
+					<span class="cf-hero-screenshot__topbar-meta">PRODUCT VIEW</span>
+				</div>
+				<div class="cf-hero-screenshot__media"><?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress generated image markup or escaped bundled data URI. ?></div>
+			</div>
+			<span class="cf-hero-screenshot__badge"><i aria-hidden="true"></i> SMART PATTERN ANALYSIS</span>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
 	$labels = array(
 		'fa' => array(
 			'aria' => 'نمودار نمایشی و متحرک XAUUSD با ساختار سوینگ، سیگنال‌ها و نواحی تحلیلی',
@@ -286,13 +334,10 @@ function cforex_theme_hero_chart_shortcode() {
 		),
 	);
 	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
-
 	ob_start();
 	?>
 	<div class="cf-chart-widget" data-cforex-chart-widget role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
-		<div class="cf-chart-stage">
-			<canvas data-cf-price-chart aria-hidden="true"></canvas>
-		</div>
+		<div class="cf-chart-stage"><canvas data-cf-price-chart aria-hidden="true"></canvas></div>
 		<span class="screen-reader-text"><?php echo esc_html( $copy['screen_reader'] ); ?></span>
 	</div>
 	<?php
