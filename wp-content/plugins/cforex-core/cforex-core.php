@@ -32,7 +32,8 @@ require_once CFOREX_CORE_PATH . 'includes/class-admin.php';
 function cforex_core_country_language_map() {
 	return array(
 		'fa' => array( 'IR', 'AF' ),
-		'de' => array( 'DE', 'AT', 'CH', 'LI' ),
+		'en' => array( 'US', 'GB', 'IE', 'AU', 'NZ', 'ZA' ),
+		'de' => array( 'DE', 'AT', 'LI' ),
 		'es' => array( 'ES', 'MX', 'AR', 'BO', 'CL', 'CO', 'CR', 'CU', 'DO', 'EC', 'GT', 'HN', 'NI', 'PA', 'PE', 'PR', 'PY', 'SV', 'UY', 'VE' ),
 		'fr' => array( 'FR', 'BE', 'LU', 'MC', 'SN', 'CI', 'ML', 'BF', 'NE', 'TG', 'BJ', 'CD', 'CG', 'GA', 'GN', 'MG' ),
 		'pt' => array( 'BR', 'PT', 'AO', 'MZ' ),
