@@ -21,7 +21,7 @@ docs/                    Setup, payment and deployment documentation
 - **Theme:** custom WordPress block theme with a dark-only storefront, responsive layouts and logical CSS for RTL/LTR.
 - **Admin:** a dedicated Persian RTL dark CFOREX control panel. Other WordPress admin screens remain governed by WordPress and the active admin locale.
 
-The product is one EDD Download with three Variable Pricing options (30 days, 365 days, lifetime); each option must have its matching plan ZIP assigned in EDD. Market Signals, Smart Zones and Position Manager have independent 30/365-day timers; Candle Timer is perpetual in all tiers. The hero chart uses synthetic illustrative data and is not a live MT5 feed. The payment gateway is intentionally disabled until the EDD bundle, NOWPayments API key, IPN secret and a public HTTPS callback endpoint are configured. The webhook verifies the NOWPayments HMAC-SHA512 signature and rechecks the payment through the provider API before completing an EDD order.
+The product is one EDD Download with three Variable Pricing options (30 days, 365 days, lifetime); each option must have its matching customer ZIP assigned in EDD. The public buy buttons stay disabled until all three prices, plan-specific files and single-option purchase mode are valid. The hero chart uses synthetic illustrative data and is not a live MT5 feed. The payment gateway is intentionally disabled until the EDD bundle, NOWPayments API key, IPN secret and a public HTTPS callback endpoint are configured. The webhook verifies the NOWPayments HMAC-SHA512 signature and rechecks the payment through the provider API before completing an EDD order.
 
 ## Project roadmap
 
@@ -48,3 +48,7 @@ Theme and companion plugin source are released under GPL-2.0-or-later. Third-par
 CFOREX is a native WordPress block theme. Edit page content with Gutenberg under **Pages**, and edit the global header, footer, templates, typography, palette and spacing under **Appearance → Editor**. The theme includes editable block patterns for common storefront sections. No page builder is required.
 
 Activate the bundled **CFOREX Core** plugin from this repository. For the complete store experience, install only **Easy Digital Downloads** and **Polylang** from the official WordPress plugin directory. EDD creates the checkout, confirmation, receipt and order-history pages; the CFOREX setup service creates the public marketing, product, support and legal pages. Legal/contact pages stay in draft until verified business information and legally reviewed wording are supplied.
+
+
+## Sales setup
+CFOREX Core can create the single CFOREX Atlas EDD Download and its three named price-option placeholders. The placeholders start at zero and are not offered for purchase. The store owner must set the actual amounts and assign the correct ZIP to each individual price option; only then do the public plan buttons activate. The checkout, confirmation and purchase-history pages use EDD's standard pages and shortcodes.
