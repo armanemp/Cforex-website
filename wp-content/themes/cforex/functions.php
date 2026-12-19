@@ -256,6 +256,8 @@ function cforex_theme_navigation() {
 	foreach ( $links as $link ) {
 		$html .= '<li><a href="' . esc_url( $link[0] ) . '">' . esc_html( $link[1] ) . '</a></li>';
 	}
+	$youtube_url = cforex_theme_youtube_url();
+	$html .= '<li class="cforex-nav-youtube"><a href="' . esc_url( $youtube_url ) . '" target="_blank" rel="noopener noreferrer" aria-label="CFOREX on YouTube" title="CFOREX on YouTube">' . cforex_theme_youtube_icon_svg() . '<span>YouTube</span></a></li>';
 	$html .= '<li class="cforex-nav-cta"><a href="' . esc_url( $product ) . '">' . esc_html( isset( $buy_labels[ $language ] ) ? $buy_labels[ $language ] : $buy_labels['en'] ) . '<span aria-hidden="true">↗</span></a></li>';
 	$language_menu = cforex_theme_language_switcher();
 	if ( $language_menu ) {
@@ -562,6 +564,50 @@ function cforex_theme_footer_tagline() {
 	return '<p class="cf-footer-tagline">' . esc_html( $message ) . '</p>';
 }
 add_shortcode( 'cforex_footer_tagline', 'cforex_theme_footer_tagline' );
+
+/** Shared CFOREX wordmark used by the editable header and footer template parts. */
+function cforex_theme_brand_logo() {
+	$home = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
+	$logo = get_theme_file_uri( 'assets/images/cforex-logo.svg' );
+	return '<a class="cf-brand-logo" href="' . esc_url( $home ) . '" aria-label="CFOREX home"><img src="' . esc_url( $logo ) . '" width="216" height="52" alt="CFOREX" decoding="async"></a>';
+}
+add_shortcode( 'cforex_brand_logo', 'cforex_theme_brand_logo' );
+
+/** Use the YouTube destination saved in CFOREX settings; fall back to a safe brand search. */
+function cforex_theme_youtube_url() {
+	$url = 'https://www.youtube.com/results?search_query=CFOREX+Atlas';
+	if ( function_exists( 'cforex_core_get_settings' ) ) {
+		$settings = cforex_core_get_settings();
+		$candidate = ! empty( $settings['youtube_url'] ) ? esc_url_raw( $settings['youtube_url'] ) : '';
+		$host = strtolower( (string) wp_parse_url( $candidate, PHP_URL_HOST ) );
+		if ( $candidate && in_array( $host, array( 'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be' ), true ) ) {
+			$url = $candidate;
+		}
+	}
+	return $url;
+}
+
+/** Compact YouTube brand mark shared by navigation and footer links. */
+function cforex_theme_youtube_icon_svg() {
+	return '<svg class="cf-youtube-icon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.13C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.52A3.02 3.02 0 0 0 .5 6.2C0 8.08 0 12 0 12s0 3.92.5 5.8a3.02 3.02 0 0 0 2.12 2.13c1.88.52 9.38.52 9.38.52s7.5 0 9.38-.52a3.02 3.02 0 0 0 2.12-2.13c.5-1.88.5-5.8.5-5.8s0-3.92-.5-5.8Z"/><path fill="#fff" d="m9.55 15.58 6.26-3.58-6.26-3.58v7.16Z"/></svg>';
+}
+
+/** Footer social link; channel URL remains editable in CFOREX business settings. */
+function cforex_theme_footer_social() {
+	$url = cforex_theme_youtube_url();
+	return '<nav class="cf-footer-social" aria-label="Social channels"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer" aria-label="CFOREX on YouTube">' . cforex_theme_youtube_icon_svg() . '<span>YouTube</span></a></nav>';
+}
+add_shortcode( 'cforex_footer_social', 'cforex_theme_footer_social' );
+
+/** Add an SVG favicon until the site owner uploads a custom site icon. */
+function cforex_theme_brand_favicon() {
+	if ( get_option( 'site_icon' ) ) {
+		return;
+	}
+	$icon = get_theme_file_uri( 'assets/images/cforex-mark.svg' );
+	echo '<link rel="icon" href="' . esc_url( $icon ) . '" type="image/svg+xml" sizes="any">' . "\n";
+}
+add_action( 'wp_head', 'cforex_theme_brand_favicon', 1 );
 
 /** Register the CFOREX pattern category for the WordPress block inserter. */
 function cforex_theme_register_pattern_category() {
