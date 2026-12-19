@@ -350,24 +350,24 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 
 	$plans = array(
 		array(
-			'name' => cforex_core_public_text( '۱ ماهه', '1 month', '1 Monat' ),
-			'days' => cforex_core_public_text( '۳۰ روز از اولین اجرای ابزار زمان‌دار', '30 days from first launch of each timed tool', '30 Tage ab dem ersten Start jedes zeitbegrenzten Tools' ),
-			'detail' => cforex_core_public_text( 'هر سه ابزار Market Signals، Smart Zones و Position Manager تایمر مستقل دارند؛ Candle Timer بدون انقضا است.', 'Market Signals, Smart Zones and Position Manager each have an independent expiry timer. Candle Timer does not expire.', 'Market Signals, Smart Zones und Position Manager haben jeweils einen eigenen Ablauf-Timer. Candle Timer läuft nicht ab.' ),
+			'name' => cforex_core_public_text( 'ماهانه', 'Monthly', 'Monatlich' ),
+			'subtitle' => cforex_core_public_text( 'برای شروع و آشنایی با مجموعه', 'A simple way to get started', 'Der ideale Einstieg in das Toolkit' ),
+			'duration' => cforex_core_public_text( '۳۰ روز دسترسی', '30 days of access', '30 Tage Zugriff' ),
 		),
 		array(
-			'name' => cforex_core_public_text( '۱ ساله', '1 year', '1 Jahr' ),
-			'days' => cforex_core_public_text( '۳۶۵ روز از اولین اجرای هر ابزار زمان‌دار', '365 days from first launch of each timed tool', '365 Tage ab dem ersten Start jedes zeitbegrenzten Tools' ),
-			'detail' => cforex_core_public_text( 'هر سه ابزار Market Signals، Smart Zones و Position Manager تایمر مستقل دارند؛ Candle Timer بدون انقضا است.', 'Market Signals, Smart Zones and Position Manager each have an independent expiry timer. Candle Timer does not expire.', 'Market Signals, Smart Zones und Position Manager haben jeweils einen eigenen Ablauf-Timer. Candle Timer läuft nicht ab.' ),
+			'name' => cforex_core_public_text( 'سالانه', 'Annual', 'Jährlich' ),
+			'subtitle' => cforex_core_public_text( 'برای استفادهٔ پیوسته در طول سال', 'For uninterrupted use throughout the year', 'Für die kontinuierliche Nutzung im Jahresverlauf' ),
+			'duration' => cforex_core_public_text( '۳۶۵ روز دسترسی', '365 days of access', '365 Tage Zugriff' ),
 		),
 		array(
-			'name' => cforex_core_public_text( 'نامحدود', 'Lifetime', 'Unbegrenzt' ),
-			'days' => cforex_core_public_text( 'بدون زمان انقضا', 'No expiry', 'Ohne Ablaufdatum' ),
-			'detail' => cforex_core_public_text( 'هر چهار ابزار بدون تایمر انقضا هستند.', 'All four tools have no expiry timer.', 'Alle vier Tools haben keinen Ablauf-Timer.' ),
+			'name' => cforex_core_public_text( 'دائمی', 'Lifetime', 'Dauerhaft' ),
+			'subtitle' => cforex_core_public_text( 'یک انتخاب برای استفادهٔ بلندمدت', 'One purchase for lasting access', 'Ein Kauf für dauerhaften Zugriff' ),
+			'duration' => cforex_core_public_text( 'بدون محدودیت زمانی', 'Lifetime access', 'Zeitlich unbegrenzter Zugriff' ),
 		),
 	);
 
-	$button_label = cforex_core_public_text( 'انتخاب این بسته', 'Choose this package', 'Dieses Paket wählen' );
-	$pending_label = cforex_core_public_text( 'قیمت در حال ثبت', 'Price not configured yet', 'Preis noch nicht festgelegt' );
+	$button_label = cforex_core_public_text( 'انتخاب پلن', 'Choose plan', 'Tarif wählen' );
+	$pending_label = cforex_core_public_text( 'به‌زودی', 'Coming soon', 'Demnächst' );
 	$cards = '';
 
 	foreach ( $plans as $index => $plan ) {
@@ -389,27 +389,21 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 			$card_class = 'cf-plan-card';
 		}
 
-		$cards .= '<li class="' . esc_attr( $card_class ) . '"><div class="cf-plan-card__top"><span class="cf-plan-card__name">' . esc_html( $plan['name'] ) . '</span>' . $price_html . '</div><p class="cf-plan-card__duration">' . esc_html( $plan['days'] ) . '</p><p class="cf-plan-card__description">' . esc_html( $plan['detail'] ) . '</p>' . $button_html . '</li>';
+		$cards .= '<li class="' . esc_attr( $card_class ) . '"><div class="cf-plan-card__top"><span class="cf-plan-card__name">' . esc_html( $plan['name'] ) . '</span>' . $price_html . '</div><p class="cf-plan-card__subtitle">' . esc_html( $plan['subtitle'] ) . '</p><p class="cf-plan-card__duration">' . esc_html( $plan['duration'] ) . '</p>' . $button_html . '</li>';
 	}
 
 	$shared_note = cforex_core_public_text(
-		'هر ابزار مستقل است و برای اجرا به ابزار دیگر نیاز ندارد. تمدید تایمر هر ابزار زمان‌دار نیز مستقل از ابزار دیگر انجام می‌شود.',
-		'All four tools are standalone. Market Signals, Smart Zones and Position Manager each have a separate activation timer; Candle Timer is perpetual.',
-		'Alle vier Tools sind eigenständig. Market Signals, Smart Zones und Position Manager haben jeweils einen separaten Aktivierungstimer; Candle Timer ist dauerhaft verfügbar.'
+		'هر سه پلن شامل مجموعهٔ کامل CFOREX Atlas هستند. Candle Timer در تمام پلن‌ها دائمی است و مدت دسترسی سایر ابزارها مطابق پلن انتخابی خواهد بود.',
+		'Every plan includes the complete CFOREX Atlas suite. Candle Timer is permanent in all plans; access to the other tools follows the selected term.',
+		'Alle Tarife enthalten das vollständige CFOREX-Atlas-Toolkit. Candle Timer bleibt dauerhaft verfügbar; für die übrigen Tools gilt die gewählte Laufzeit.'
 	);
-	$setup_note = $ready ? '' : '<p class="cf-plan-grid__notice">' . esc_html( cforex_core_public_text(
-		'برای فعال‌شدن خرید، در EDD دقیقاً سه گزینه قیمت را به همین ترتیب ایجاد کن: ۱) یک‌ماهه، ۲) یک‌ساله، ۳) نامحدود؛ سپس ZIP متناظر هر بسته را به همان گزینه قیمت متصل کن.',
-		'Checkout activates only after EDD has exactly three price options in this order: 1) one month, 2) one year, 3) lifetime. Assign the matching ZIP to each price option.',
-		'Der Checkout wird erst aktiviert, wenn EDD genau drei Preisoptionen in dieser Reihenfolge enthält: 1) ein Monat, 2) ein Jahr, 3) unbegrenzt. Weise jeder Preisoption die passende ZIP-Datei zu.'
-	) ) . '</p>';
+	$guide_note = cforex_core_public_text(
+		'راهنمای نصب و استفاده همراه بسته ارائه می‌شود.',
+		'An installation and user guide is included with the package.',
+		'Eine Installations- und Bedienungsanleitung ist im Paket enthalten.'
+	);
 
-	$guide_note = '<p class="cf-plan-guide-link">' . esc_html( cforex_core_public_text(
-		'فایل راهنمای HTML نصب، استفاده و تنظیمات هر چهار ابزار به ۲۱ زبان، داخل هر بسته دانلودی قرار دارد.',
-		'A 21-language HTML guide for installing, using and configuring all four tools is included in every download.',
-		'Eine HTML-Anleitung in 21 Sprachen zur Installation, Nutzung und Konfiguration aller vier Tools ist in jedem Download enthalten.'
-	) ) . '</p>';
-
-	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'بسته‌های خرید CFOREX Atlas', 'CFOREX Atlas purchase plans', 'CFOREX Atlas-Kaufpakete' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p>' . $setup_note . $guide_note . '</section>';
+	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'پلن‌های CFOREX Atlas', 'CFOREX Atlas plans', 'CFOREX Atlas-Tarife' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p><p class="cf-plan-guide-link">' . esc_html( $guide_note ) . '</p></section>';
 }
 
 /** Render the configured product catalogue card. */
