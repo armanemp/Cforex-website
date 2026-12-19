@@ -245,6 +245,7 @@ function cforex_theme_navigation() {
 	$html .= '</ul></nav>';
 	return $html;
 }
+add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );
 
 
 /** Accessible mobile menu control with labels in the active public language. */
