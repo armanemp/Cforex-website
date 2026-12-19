@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.5.0
+ * Version: 2.6.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.5.0' );
+define( 'CFOREX_CORE_VERSION', '2.6.0' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -140,6 +140,7 @@ function cforex_core_get_settings() {
 		'business_country'     => '',
 		'registration_number'  => '',
 		'vat_number'           => '',
+		'youtube_url'          => 'https://www.youtube.com/results?search_query=CFOREX+Atlas',
 	);
 	$settings = get_option( 'cforex_core_settings', array() );
 	return wp_parse_args( is_array( $settings ) ? $settings : array(), $defaults );
@@ -190,6 +191,11 @@ function cforex_core_gateway_readiness() {
 	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) {
 		return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
 	}
+	if ( ! cforex_core_bundle_purchase_is_ready( absint( $settings['download_id'] ) ) ) {
+		return 'سه قیمت معتبر، فایل ZIP اختصاصی هر پلن و حالت انتخاب یک پلن در EDD باید تکمیل شوند.';
+	}
+	$checkout_page = absint( edd_get_option( 'purchase_page', 0 ) );
+	if ( ! $checkout_page || 'publish' !== get_post_status( $checkout_page ) ) return 'صفحه Checkout فروشگاه ایجاد یا منتشر نشده است.';
 	if ( empty( $settings['nowpayments_api_key'] ) || empty( $settings['ipn_secret'] ) ) {
 		return 'اطلاعات API و IPN درگاه پرداخت تکمیل نشده است.';
 	}
@@ -332,78 +338,76 @@ function cforex_core_bundle_plans_are_ready( $download_id ) {
 	return true;
 }
 
+/** Require one correctly assigned customer ZIP for every public price option. */
+function cforex_core_bundle_plan_files_are_ready( $download_id ) {
+	if ( ! $download_id || ! cforex_core_bundle_plans_are_ready( $download_id ) ) return false;
+	$prices = cforex_core_get_bundle_variable_prices( $download_id );
+	$files = get_post_meta( $download_id, 'edd_download_files', true );
+	if ( ! is_array( $files ) || empty( $files ) ) return false;
+	foreach ( array_keys( $prices ) as $price_id ) {
+		$assigned = false;
+		foreach ( $files as $file ) {
+			if ( ! is_array( $file ) || ! isset( $file['condition'] ) || (string) $price_id !== (string) $file['condition'] ) continue;
+			if ( ! empty( $file['file'] ) || ! empty( $file['attachment_id'] ) ) { $assigned = true; break; }
+		}
+		if ( ! $assigned ) return false;
+	}
+	return true;
+}
 
-/** Render the configured EDD variable-price choices as individual plan cards. */
+/** Require EDD single-price-option mode for the one-bundle store. */
+function cforex_core_bundle_single_option_mode_is_ready( $download_id ) {
+	if ( ! $download_id ) return false;
+	if ( function_exists( 'edd_single_price_option_mode' ) ) return (bool) edd_single_price_option_mode( $download_id );
+	return (bool) get_post_meta( $download_id, '_edd_price_options_mode', true );
+}
+
+/** All conditions required before the public plan buttons become active. */
+function cforex_core_bundle_purchase_is_ready( $download_id ) {
+	return cforex_core_bundle_plans_are_ready( $download_id )
+		&& cforex_core_bundle_plan_files_are_ready( $download_id )
+		&& cforex_core_bundle_single_option_mode_is_ready( $download_id );
+}
+
+
+/** Render EDD plan choices with per-tier, direct-to-checkout links. */
 function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 	$prices = cforex_core_get_bundle_variable_prices( $download_id );
 	$price_ids = array_keys( $prices );
-	$ready = cforex_core_bundle_plans_are_ready( $download_id );
-
-	if ( $ready ) {
-		foreach ( $prices as $price ) {
-			if ( ! is_array( $price ) || ! isset( $price['amount'] ) || (float) $price['amount'] <= 0 ) {
-				$ready = false;
-				break;
-			}
-		}
-	}
-
+	$prices_ready = cforex_core_bundle_plans_are_ready( $download_id );
+	$files_ready = cforex_core_bundle_plan_files_are_ready( $download_id );
+	$single_mode_ready = cforex_core_bundle_single_option_mode_is_ready( $download_id );
+	$purchase_ready = $prices_ready && $files_ready && $single_mode_ready && '' === cforex_core_gateway_readiness();
 	$plans = array(
-		array(
-			'name' => cforex_core_public_text( 'ماهانه', 'Monthly', 'Monatlich' ),
-			'subtitle' => cforex_core_public_text( 'برای شروع و آشنایی با مجموعه', 'A simple way to get started', 'Der ideale Einstieg in das Toolkit' ),
-			'duration' => cforex_core_public_text( '۳۰ روز دسترسی', '30 days of access', '30 Tage Zugriff' ),
-		),
-		array(
-			'name' => cforex_core_public_text( 'سالانه', 'Annual', 'Jährlich' ),
-			'subtitle' => cforex_core_public_text( 'برای استفادهٔ پیوسته در طول سال', 'For uninterrupted use throughout the year', 'Für die kontinuierliche Nutzung im Jahresverlauf' ),
-			'duration' => cforex_core_public_text( '۳۶۵ روز دسترسی', '365 days of access', '365 Tage Zugriff' ),
-		),
-		array(
-			'name' => cforex_core_public_text( 'دائمی', 'Lifetime', 'Dauerhaft' ),
-			'subtitle' => cforex_core_public_text( 'یک انتخاب برای استفادهٔ بلندمدت', 'One purchase for lasting access', 'Ein Kauf für dauerhaften Zugriff' ),
-			'duration' => cforex_core_public_text( 'بدون محدودیت زمانی', 'Lifetime access', 'Zeitlich unbegrenzter Zugriff' ),
-		),
+		array( 'name' => cforex_core_public_text( 'ماهانه', 'Monthly', 'Monatlich' ), 'subtitle' => cforex_core_public_text( 'دسترسی ۳۰ روزه', '30-day access', '30 Tage Zugriff' ), 'duration' => cforex_core_public_text( '۳۰ روز', '30 days', '30 Tage' ) ),
+		array( 'name' => cforex_core_public_text( 'سالانه', 'Annual', 'Jährlich' ), 'subtitle' => cforex_core_public_text( 'دسترسی ۳۶۵ روزه', '365-day access', '365 Tage Zugriff' ), 'duration' => cforex_core_public_text( '۳۶۵ روز', '365 days', '365 Tage' ) ),
+		array( 'name' => cforex_core_public_text( 'دائمی', 'Lifetime', 'Dauerhaft' ), 'subtitle' => cforex_core_public_text( 'پرداخت یک‌باره', 'One-time purchase', 'Einmaliger Kauf' ), 'duration' => cforex_core_public_text( 'بدون محدودیت زمانی', 'No time limit', 'Ohne zeitliche Begrenzung' ) ),
 	);
-
-	$button_label = cforex_core_public_text( 'انتخاب پلن', 'Choose plan', 'Tarif wählen' );
-	$pending_label = cforex_core_public_text( 'به‌زودی', 'Coming soon', 'Demnächst' );
+	$button_label = cforex_core_public_text( 'خرید پلن', 'Buy plan', 'Tarif kaufen' );
+	$pending_label = cforex_core_public_text( 'قیمت ثبت نشده', 'Price not set', 'Preis nicht festgelegt' );
+	$pending_button = cforex_core_public_text( 'در حال آماده‌سازی خرید', 'Preparing checkout', 'Checkout wird vorbereitet' );
 	$cards = '';
-
 	foreach ( $plans as $index => $plan ) {
 		$price_html = '<span class="cf-plan-card__pending">' . esc_html( $pending_label ) . '</span>';
-		$button_html = '';
+		$button_html = '<span class="cf-plan-card__status">' . esc_html( $pending_button ) . '</span>';
 		$card_class = 'cf-plan-card is-coming-soon';
-
-		if ( $ready ) {
+		if ( $prices_ready && isset( $price_ids[ $index ] ) ) {
 			$price_id = $price_ids[ $index ];
-			$price = $prices[ $price_id ];
-			$amount = (float) $price['amount'];
-			$formatted = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' )
-				? edd_currency_filter( edd_format_amount( $amount ) )
-				: esc_html( number_format_i18n( $amount, 2 ) );
+			$amount = (float) $prices[ $price_id ]['amount'];
+			$formatted = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' ) ? edd_currency_filter( edd_format_amount( $amount ) ) : esc_html( number_format_i18n( $amount, 2 ) );
 			$price_html = '<strong class="cf-plan-card__price">' . wp_kses_post( $formatted ) . '</strong>';
-			$button_html = do_shortcode(
-				'[purchase_link id="' . absint( $download_id ) . '" price_id="' . absint( $price_id ) . '" text="' . esc_attr( $button_label ) . '" style="button" class="cf-plan-card__button"]'
-			);
 			$card_class = 'cf-plan-card';
+			if ( $purchase_ready ) {
+				$purchase_url = add_query_arg( array( 'edd_action' => 'add_to_cart', 'download_id' => absint( $download_id ), 'edd_options[price_id]' => absint( $price_id ) ), cforex_core_get_checkout_url() );
+				$button_html = '<a class="edd-submit button cf-plan-card__button" href="' . esc_url( $purchase_url ) . '">' . esc_html( $button_label ) . '</a>';
+			}
 		}
-
 		$cards .= '<li class="' . esc_attr( $card_class ) . '"><div class="cf-plan-card__top"><span class="cf-plan-card__name">' . esc_html( $plan['name'] ) . '</span>' . $price_html . '</div><p class="cf-plan-card__subtitle">' . esc_html( $plan['subtitle'] ) . '</p><p class="cf-plan-card__duration">' . esc_html( $plan['duration'] ) . '</p>' . $button_html . '</li>';
 	}
-
-	$shared_note = cforex_core_public_text(
-		'هر سه پلن شامل مجموعهٔ کامل CFOREX Atlas هستند. Candle Timer در تمام پلن‌ها دائمی است و مدت دسترسی سایر ابزارها مطابق پلن انتخابی خواهد بود.',
-		'Every plan includes the complete CFOREX Atlas suite. Candle Timer is permanent in all plans; access to the other tools follows the selected term.',
-		'Alle Tarife enthalten das vollständige CFOREX-Atlas-Toolkit. Candle Timer bleibt dauerhaft verfügbar; für die übrigen Tools gilt die gewählte Laufzeit.'
-	);
-	$guide_note = cforex_core_public_text(
-		'راهنمای نصب و استفاده همراه بسته ارائه می‌شود.',
-		'An installation and user guide is included with the package.',
-		'Eine Installations- und Bedienungsanleitung ist im Paket enthalten.'
-	);
-
+	$shared_note = cforex_core_public_text( 'هر پلن شامل چهار ابزار CFOREX Atlas برای MetaTrader 5 است.', 'Every plan includes all four CFOREX Atlas tools for MetaTrader 5.', 'Jeder Tarif enthält alle vier CFOREX-Atlas-Tools für MetaTrader 5.' );
+	$guide_note = cforex_core_public_text( 'راهنمای نصب همراه بسته ارائه می‌شود.', 'An installation guide is included.', 'Eine Installationsanleitung ist enthalten.' );
 	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'پلن‌های CFOREX Atlas', 'CFOREX Atlas plans', 'CFOREX Atlas-Tarife' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p><p class="cf-plan-guide-link">' . esc_html( $guide_note ) . '</p></section>';
+}
 }
 
 /** Render the configured product catalogue card. */
@@ -427,7 +431,7 @@ function cforex_core_product_catalog_shortcode() {
 	}
 
 	$purchase_options = cforex_core_get_bundle_plan_cards_html( $download_id );
-	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX ATLAS · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description">' . wp_kses_post( wpautop( wp_trim_words( wp_strip_all_tags( $description ), 64 ) ) ) . '</div>' . $purchase_options . '</article>';
+	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX ATLAS · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description">' . wp_kses_post( wpautop( wp_trim_words( wp_strip_all_tags( $description ), 28 ) ) ) . '</div>' . $purchase_options . '</article>';
 }
 
 /** Render the purchase panel for the one configured bundle. */
@@ -467,6 +471,7 @@ register_activation_hook( CFOREX_CORE_FILE, 'cforex_core_activate' );
 function cforex_core_init() {
 	load_plugin_textdomain( 'cforex-core', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	CFOREX_Polylang_Bridge::instance();
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'ensure_edd_store_pages' ), 6 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_position_manager_copy' ), 99 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_branding' ), 101 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_hero_chart' ), 102 );
