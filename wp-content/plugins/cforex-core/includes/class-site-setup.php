@@ -286,7 +286,7 @@ class CFOREX_Site_Setup {
 	 * User-authored text and unrelated page content remain untouched.
 	 */
 	public static function migrate_position_manager_copy() {
-		$version = '2.1.0';
+		$version = '2.1.1';
 		if ( get_option( 'cforex_core_position_copy_version' ) === $version ) {
 			return;
 		}
