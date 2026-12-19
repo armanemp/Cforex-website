@@ -189,6 +189,8 @@ jobs:
           grep -q 'cforex_hero_chart' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_block' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
+          ! grep -q 'cf-chart-topbar' wp-content/themes/cforex/functions.php
+          ! grep -q 'cf-chart-legend' wp-content/themes/cforex/functions.php
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
           grep -q 'Version: 2.6.7' wp-content/themes/cforex/style.css
