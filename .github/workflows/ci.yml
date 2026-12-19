@@ -202,10 +202,10 @@ jobs:
           ! grep -q 'cf-chart-legend' wp-content/themes/cforex/functions.php
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.6.7' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.6.8' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.5.0' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.6.0' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
@@ -267,3 +267,13 @@ jobs:
           grep -q 'cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'Multi-option purchase mode' wp-content/plugins/cforex-core/includes/class-admin.php
           echo "CFOREX architecture checks passed"
+
+          grep -q 'cforex_core_bundle_plan_files_are_ready' wp-content/plugins/cforex-core/cforex-core.php
+          grep -Fq 'edd_options[price_id]' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'ensure_edd_store_pages' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'cforex_create_bundle_product' wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q 'youtube_url' wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q 'cforex-nav-youtube' wp-content/themes/cforex/functions.php
+          grep -q 'cforex_brand_logo' wp-content/themes/cforex/functions.php
+          test -f wp-content/themes/cforex/assets/images/cforex-logo.svg
+          test -f wp-content/themes/cforex/assets/images/cforex-mark.svg
