@@ -53,9 +53,6 @@ add_action( 'wp_enqueue_scripts', 'cforex_theme_assets' );
 function cforex_theme_font_resource_hints( $urls, $relation_type ) {
 	if ( 'preconnect' === $relation_type ) {
 		$urls[] = array(
-			'href' => 'https://fonts.bunny.net',
-		);
-		$urls[] = array(
 			'href'        => 'https://fonts.bunny.net',
 			'crossorigin' => 'anonymous',
 		);
