@@ -102,7 +102,7 @@ function cforex_theme_admin_typography() {
 		.wp-admin .cforex-admin-wrap, .wp-admin .cforex-admin-wrap button,
 		.wp-admin .cforex-admin-wrap input, .wp-admin .cforex-admin-wrap select,
 		.wp-admin .cforex-admin-wrap textarea, .wp-admin .cforex-admin-wrap table {
-			font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+			font-family: Inter, "Vazirmatn", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
 			font-size: 14px;
 			line-height: 1.8;
 		}
@@ -121,6 +121,25 @@ function cforex_theme_admin_typography() {
 		.wp-admin .cforex-admin-wrap .cforex-field small,
 		.wp-admin .cforex-admin-wrap .cforex-form-footer span { font-size: 12px; line-height: 1.8; }
 		.wp-admin code, .wp-admin pre, .wp-admin kbd, .wp-admin samp { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+		.wp-admin.locale-fa-ir, html[lang^="fa"] .wp-admin,
+		.wp-admin.locale-fa-ir button, .wp-admin.locale-fa-ir input, .wp-admin.locale-fa-ir select,
+		.wp-admin.locale-fa-ir textarea, .wp-admin.locale-fa-ir .cforex-admin-wrap,
+		html[lang^="fa"] .wp-admin .cforex-admin-wrap {
+			font-family: "Vazirmatn", "Inter", "Noto Sans Arabic", Tahoma, sans-serif;
+			letter-spacing: 0;
+		}
+		.wp-admin.locale-ar, html[lang^="ar"] .wp-admin,
+		.wp-admin.locale-ar button, .wp-admin.locale-ar input, .wp-admin.locale-ar select,
+		.wp-admin.locale-ar textarea, .wp-admin.locale-ar .cforex-admin-wrap,
+		html[lang^="ar"] .wp-admin .cforex-admin-wrap {
+			font-family: "Noto Sans Arabic", "Vazirmatn", "Inter", Tahoma, sans-serif;
+			letter-spacing: 0;
+		}
+		.wp-admin.locale-fa-ir .wrap > h1, .wp-admin.locale-fa-ir .wrap > h2,
+		.wp-admin.locale-ar .wrap > h1, .wp-admin.locale-ar .wrap > h2 {
+			letter-spacing: 0;
+			line-height: 1.65;
+		}
 	';
 	wp_add_inline_style( 'cforex-admin-fonts', $css );
 }
@@ -254,7 +273,7 @@ function cforex_theme_hero_chart_shortcode() {
 		'fa' => array(
 			'aria' => 'نمودار نمایشی CFOREX Atlas با کندل‌ها، نقاط سوینگ، نواحی FVG و مدیریت پوزیشن',
 			'demo' => 'داده آزمایشی', 'price' => 'USD / اونس',
-			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG', 'volume' => 'حجم', 'ema' => 'EMA 20',
+			'supply' => 'ناحیه عرضه', 'demand' => 'ناحیه تقاضا', 'fvg' => 'FVG',
 			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز', 'sell' => 'فروش · باز',
 			'stop' => 'حد ضرر', 'trailing' => 'در حال دنبال‌کردن', 'locked' => 'محافظت‌شده',
 			'target' => 'حد سود', 'target_set' => 'هدف تنظیم‌شده',
@@ -263,7 +282,7 @@ function cforex_theme_hero_chart_shortcode() {
 		'en' => array(
 			'aria' => 'CFOREX Atlas illustrative chart with OHLC candles, swing points, FVG zones and position management',
 			'demo' => 'DEMO DATA', 'price' => 'USD / OZ',
-			'supply' => 'SUPPLY', 'demand' => 'DEMAND', 'fvg' => 'FVG', 'volume' => 'VOL', 'ema' => 'EMA 20',
+			'supply' => 'SUPPLY', 'demand' => 'DEMAND', 'fvg' => 'FVG',
 			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN', 'sell' => 'SELL · OPEN',
 			'stop' => 'STOP LOSS', 'trailing' => 'TRAILING', 'locked' => 'PROTECTED',
 			'target' => 'TAKE PROFIT', 'target_set' => 'TARGET SET',
@@ -272,7 +291,7 @@ function cforex_theme_hero_chart_shortcode() {
 		'de' => array(
 			'aria' => 'CFOREX Atlas Beispieldiagramm mit OHLC-Kerzen, Swing-Punkten, FVG-Zonen und Positionsmanagement',
 			'demo' => 'DEMO-DATEN', 'price' => 'USD / OZ',
-			'supply' => 'ANGEBOT', 'demand' => 'NACHFRAGE', 'fvg' => 'FVG', 'volume' => 'VOL', 'ema' => 'EMA 20',
+			'supply' => 'ANGEBOT', 'demand' => 'NACHFRAGE', 'fvg' => 'FVG',
 			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN', 'sell' => 'VERKAUF · OFFEN',
 			'stop' => 'STOP-LOSS', 'trailing' => 'NACHGEZOGEN', 'locked' => 'GESICHERT',
 			'target' => 'TAKE-PROFIT', 'target_set' => 'ZIEL GESETZT',
@@ -305,8 +324,6 @@ function cforex_theme_hero_chart_shortcode() {
 				<span><i class="cf-chart-legend__supply"></i><?php echo esc_html( $copy['supply'] ); ?></span>
 				<span><i class="cf-chart-legend__demand"></i><?php echo esc_html( $copy['demand'] ); ?></span>
 				<span><i class="cf-chart-legend__fvg"></i><?php echo esc_html( $copy['fvg'] ); ?></span>
-				<span><i class="cf-chart-legend__volume"></i><?php echo esc_html( $copy['volume'] ); ?></span>
-				<span><i class="cf-chart-legend__ema"></i><?php echo esc_html( $copy['ema'] ); ?></span>
 			</div>
 		</div>
 		<div class="cf-chart-bottom">
@@ -317,12 +334,12 @@ function cforex_theme_hero_chart_shortcode() {
 				</div>
 				<div class="cf-chart-position__item">
 					<span><?php echo esc_html( $copy['stop'] ); ?></span>
-					<strong data-cf-sl-price>3,652.00</strong>
+					<strong data-cf-sl-price>—</strong>
 					<small data-cf-sl-state><?php echo esc_html( $copy['trailing'] ); ?></small>
 				</div>
 				<div class="cf-chart-position__item">
 					<span><?php echo esc_html( $copy['target'] ); ?></span>
-					<strong data-cf-tp-price>3,669.00</strong>
+					<strong data-cf-tp-price>—</strong>
 				</div>
 			</div>
 		</div>
