@@ -373,7 +373,7 @@
 
           // The target must be an opposing swing that was already confirmed at this candle.
           const knownSwings = findMajorSwings(prefix);
-          const targetSwing = [...knownSwings].reverse().find(
+          let targetSwing = [...knownSwings].reverse().find(
             (item) => item.type !== pivot.type && item.index < pivot.index
           );
           if (!targetSwing) continue;
@@ -390,6 +390,12 @@
             } else {
               // Counter-trend sells need a close below the latest structural higher low.
               if (!latestLow || bar.close >= latestLow.price - confirmationAtr * CHOCH_CONFIRMATION_ATR) continue;
+              const targetBuffer = Math.max(confirmationAtr * 0.42, 1.2);
+              const counterTrendTarget = [...knownSwings].reverse().find(
+                (item) => item.type === 'low' && item.price + targetBuffer < bar.close
+              );
+              if (!counterTrendTarget) continue;
+              targetSwing = counterTrendTarget;
             }
           } else if (marketBias === 'bearish') {
             if (side === 'sell') {
@@ -398,6 +404,12 @@
             } else {
               // Counter-trend buys need a close above the latest structural lower high.
               if (!latestHigh || bar.close <= latestHigh.price + confirmationAtr * CHOCH_CONFIRMATION_ATR) continue;
+              const targetBuffer = Math.max(confirmationAtr * 0.42, 1.2);
+              const counterTrendTarget = [...knownSwings].reverse().find(
+                (item) => item.type === 'high' && item.price - targetBuffer > bar.close
+              );
+              if (!counterTrendTarget) continue;
+              targetSwing = counterTrendTarget;
             }
           }
 
