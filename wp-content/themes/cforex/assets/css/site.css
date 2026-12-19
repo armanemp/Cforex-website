@@ -2863,3 +2863,24 @@ html[lang^="fa"] .cf-plan-card__duration,html[lang^="fa"] .cf-plan-card__descrip
 .cf-plan-guide-link{margin:5px auto 0;color:var(--cf-muted);font-size:.72rem;line-height:1.8;text-align:center}
 @media(max-width:900px){.cf-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.cf-plan-grid{grid-template-columns:minmax(0,1fr);max-width:440px;gap:12px;margin-top:14px}.cf-plan-card{min-height:0;padding:19px;border-radius:17px}.cf-plan-card__top{gap:8px}.cf-plan-card__price{font-size:1.55rem}.cf-plan-card__subtitle{font-size:.78rem}.cf-plan-card__duration{font-size:.73rem}}
+
+
+/* CFOREX brand system and social navigation */
+.cf-brand-logo{display:inline-flex;align-items:center;flex:0 0 auto;line-height:0}
+.cf-brand-logo img{display:block;width:clamp(148px,15vw,194px);height:auto;max-height:48px;object-fit:contain}
+.cf-footer-brand .cf-brand-logo img{width:160px;max-height:44px}
+.cf-brand{gap:0}
+.cforex-primary-nav .cforex-nav-youtube a{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--cf-border);border-radius:999px;color:var(--cf-text);background:color-mix(in srgb,var(--cf-surface) 86%,transparent)}
+.cforex-primary-nav .cforex-nav-youtube a:hover{border-color:#ff0033;color:var(--cf-text);background:color-mix(in srgb,#ff0033 9%,var(--cf-surface))}
+.cf-youtube-icon{display:inline-block;flex:0 0 auto;vertical-align:middle}
+.cf-footer-social{display:flex;align-items:center}
+.cf-footer-social a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--cf-border);border-radius:999px;color:var(--cf-text);font-size:.82rem;font-weight:700}
+.cf-footer-social a:hover{border-color:#ff0033;color:var(--cf-text)}
+.cf-plan-card__status{display:block;margin-top:12px;color:var(--cf-muted);font-size:.78rem;text-align:center}
+.cf-plan-card__button{display:flex!important;align-items:center;justify-content:center;width:100%;margin-top:20px;text-align:center}
+.cforex-price-suggestions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cforex-price-suggestions>div{display:grid;gap:4px;padding:17px;border:1px solid var(--cf-border);border-radius:14px;background:var(--cf-surface)}
+.cforex-price-suggestions b{color:var(--cf-muted);font-size:.8rem}
+.cforex-price-suggestions strong{font-size:1.55rem;letter-spacing:-.04em;color:var(--cf-text)}
+.cforex-price-suggestions small{color:var(--cf-muted);font-size:.74rem}
+@media(max-width:760px){.cf-brand-logo img{width:148px;max-height:42px}.cforex-primary-nav .cforex-nav-youtube a{padding:6px 9px}.cforex-primary-nav .cforex-nav-youtube a span{display:none}.cforex-price-suggestions{grid-template-columns:1fr}}
