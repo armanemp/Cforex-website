@@ -54,9 +54,9 @@ class CFOREX_Site_Setup {
 			'faq' => array(
 				'status' => 'publish',
 				'slugs' => array( 'fa' => 'faq', 'en' => 'faq-en', 'de' => 'faq-de' ),
-				'fa' => array( 'title' => 'سؤالات متداول', 'eyebrow' => 'پاسخ پرسش‌ها', 'headline' => 'پیش از خرید و استفاده بدانید', 'intro' => 'پاسخ پرسش‌های متداول درباره محصول، پلتفرم، نصب، تحویل و پرداخت.', 'sections' => array( array( 'title' => 'بسته CFOREX شامل چیست؟', 'text' => 'بسته شامل مجموعه اندیکاتورهای CFOREX و یک اکسپرت مدیریت پوزیشن برای MetaTrader 5 است. جزئیات کامل هر ابزار در مستندات محصول درج می‌شود.' ), array( 'title' => 'برای استفاده به چه پلتفرمی نیاز دارم؟', 'text' => 'ابزارها برای MetaTrader 5 طراحی شده‌اند. لطفاً نسخه ترمینال و الزامات فنی اعلام‌شده در صفحه محصول را بررسی کنید.' ), array( 'title' => 'پس از خرید چگونه فایل‌ها را دریافت می‌کنم؟', 'text' => 'پس از تأیید پرداخت، دسترسی دانلود در حساب کاربری و رسید سفارش فراهم می‌شود.' ), array( 'title' => 'چه شبکه‌هایی برای پرداخت تتر پشتیبانی می‌شوند؟', 'text' => 'پرداخت تتر از طریق شبکه‌های TRON (TRC20)، Ethereum (ERC20) و BNB Smart Chain (BEP20) انجام می‌شود. شبکه کیف پول باید دقیقاً با شبکه انتخابی فاکتور یکسان باشد.' ), array( 'title' => 'آیا سود معاملات تضمین می‌شود؟', 'text' => 'خیر. ابزارهای نرم‌افزاری هیچ نتیجه معاملاتی یا سودی را تضمین نمی‌کنند. معامله‌گری با ریسک همراه است.' ) ), 'cta' => 'مشاهده بسته کامل', 'risk' => 'در صورت نیاز به راهنمایی فنی، شماره سفارش و نسخه MetaTrader 5 خود را آماده داشته باشید.' ),
-				'en' => array( 'title' => 'Frequently Asked Questions', 'eyebrow' => 'HELP & INFORMATION', 'headline' => 'Before you buy or get started', 'intro' => 'Answers to common questions about the product, platform, installation, delivery and payment.', 'sections' => array( array( 'title' => 'What is included in the CFOREX bundle?', 'text' => 'The bundle includes the CFOREX indicator suite and one Expert Advisor for MetaTrader 5. Product documentation provides the details for each included tool.' ), array( 'title' => 'Which platform do I need?', 'text' => 'The tools are designed for MetaTrader 5. Review the terminal version and technical requirements stated on the product page.' ), array( 'title' => 'How do I receive the files after purchase?', 'text' => 'After payment is verified, download access is made available in your customer account and order receipt.' ), array( 'title' => 'Which USDT networks are supported?', 'text' => 'Tether payments are supported on TRON (TRC20), Ethereum (ERC20) and BNB Smart Chain (BEP20). Your wallet network must exactly match the network selected on the invoice.' ), array( 'title' => 'Are trading profits guaranteed?', 'text' => 'No. Software tools cannot guarantee trading results or profits. Trading involves risk.' ) ), 'cta' => 'Explore the complete bundle', 'risk' => 'For technical assistance, have your order number and MetaTrader 5 terminal version available.' ),
-				'de' => array( 'title' => 'Häufig gestellte Fragen', 'eyebrow' => 'HILFE & INFORMATIONEN', 'headline' => 'Wichtige Informationen vor Kauf und Nutzung', 'intro' => 'Antworten auf häufige Fragen zu Produkt, Plattform, Installation, Bereitstellung und Zahlung.', 'sections' => array( array( 'title' => 'Was ist im CFOREX-Bundle enthalten?', 'text' => 'Das Bundle umfasst das CFOREX-Indikatorenpaket und einen Expert Advisor für MetaTrader 5. Die Produktdokumentation beschreibt die enthaltenen Tools im Detail.' ), array( 'title' => 'Welche Plattform benötige ich?', 'text' => 'Die Tools sind für MetaTrader 5 konzipiert. Prüfen Sie die Terminal-Version und die technischen Anforderungen auf der Produktseite.' ), array( 'title' => 'Wie erhalte ich die Dateien nach dem Kauf?', 'text' => 'Nach erfolgreicher Zahlungsprüfung wird der Download in Ihrem Kundenkonto und in der Bestellbestätigung bereitgestellt.' ), array( 'title' => 'Welche USDT-Netzwerke werden unterstützt?', 'text' => 'Tether-Zahlungen sind über TRON (TRC20), Ethereum (ERC20) und BNB Smart Chain (BEP20) möglich. Das Wallet-Netzwerk muss exakt dem Netzwerk auf der Rechnung entsprechen.' ), array( 'title' => 'Sind Handelsgewinne garantiert?', 'text' => 'Nein. Softwarewerkzeuge können weder Handelsergebnisse noch Gewinne garantieren. Trading ist mit Risiken verbunden.' ) ), 'cta' => 'Komplettes Bundle ansehen', 'risk' => 'Halten Sie für technische Unterstützung Ihre Bestellnummer und die Version Ihres MetaTrader-5-Terminals bereit.' ),
+				'fa' => array( 'title' => 'سؤالات متداول', 'eyebrow' => 'پاسخ پرسش‌ها', 'headline' => 'پیش از خرید و استفاده بدانید', 'intro' => 'پاسخ پرسش‌های مهم درباره محتویات بسته، سازگاری با MetaTrader 5، نصب و دریافت محصول.', 'sections' => array( array( 'title' => 'بسته CFOREX شامل چیست؟', 'text' => 'بسته شامل مجموعه اندیکاتورهای CFOREX و یک اکسپرت مدیریت پوزیشن برای MetaTrader 5 است. جزئیات کامل هر ابزار در مستندات محصول درج می‌شود.' ), array( 'title' => 'برای استفاده به چه پلتفرمی نیاز دارم؟', 'text' => 'ابزارها برای MetaTrader 5 طراحی شده‌اند. لطفاً نسخه ترمینال و الزامات فنی اعلام‌شده در صفحه محصول را بررسی کنید.' ), array( 'title' => 'پس از خرید چگونه فایل‌ها را دریافت می‌کنم؟', 'text' => 'پس از تأیید پرداخت، دسترسی دانلود در حساب کاربری و رسید سفارش فراهم می‌شود.' ), array( 'title' => 'آیا سود معاملات تضمین می‌شود؟', 'text' => 'خیر. ابزارهای نرم‌افزاری هیچ نتیجه معاملاتی یا سودی را تضمین نمی‌کنند. معامله‌گری با ریسک همراه است.' ) ), 'cta' => 'مشاهده بسته کامل', 'risk' => 'در صورت نیاز به راهنمایی فنی، شماره سفارش و نسخه MetaTrader 5 خود را آماده داشته باشید.' ),
+				'en' => array( 'title' => 'Frequently Asked Questions', 'eyebrow' => 'HELP & INFORMATION', 'headline' => 'Before you buy or get started', 'intro' => 'Clear answers about what is included, MetaTrader 5 compatibility, installation and product delivery.', 'sections' => array( array( 'title' => 'What is included in the CFOREX bundle?', 'text' => 'The bundle includes the CFOREX indicator suite and one Expert Advisor for MetaTrader 5. Product documentation provides the details for each included tool.' ), array( 'title' => 'Which platform do I need?', 'text' => 'The tools are designed for MetaTrader 5. Review the terminal version and technical requirements stated on the product page.' ), array( 'title' => 'How do I receive the files after purchase?', 'text' => 'After payment is verified, download access is made available in your customer account and order receipt.' ), array( 'title' => 'Are trading profits guaranteed?', 'text' => 'No. Software tools cannot guarantee trading results or profits. Trading involves risk.' ) ), 'cta' => 'Explore the complete bundle', 'risk' => 'For technical assistance, have your order number and MetaTrader 5 terminal version available.' ),
+				'de' => array( 'title' => 'Häufig gestellte Fragen', 'eyebrow' => 'HILFE & INFORMATIONEN', 'headline' => 'Wichtige Informationen vor Kauf und Nutzung', 'intro' => 'Antworten zu Lieferumfang, MetaTrader-5-Kompatibilität, Installation und digitaler Bereitstellung.', 'sections' => array( array( 'title' => 'Was ist im CFOREX-Bundle enthalten?', 'text' => 'Das Bundle umfasst das CFOREX-Indikatorenpaket und einen Expert Advisor für MetaTrader 5. Die Produktdokumentation beschreibt die enthaltenen Tools im Detail.' ), array( 'title' => 'Welche Plattform benötige ich?', 'text' => 'Die Tools sind für MetaTrader 5 konzipiert. Prüfen Sie die Terminal-Version und die technischen Anforderungen auf der Produktseite.' ), array( 'title' => 'Wie erhalte ich die Dateien nach dem Kauf?', 'text' => 'Nach erfolgreicher Zahlungsprüfung wird der Download in Ihrem Kundenkonto und in der Bestellbestätigung bereitgestellt.' ), array( 'title' => 'Sind Handelsgewinne garantiert?', 'text' => 'Nein. Softwarewerkzeuge können weder Handelsergebnisse noch Gewinne garantieren. Trading ist mit Risiken verbunden.' ) ), 'cta' => 'Komplettes Bundle ansehen', 'risk' => 'Halten Sie für technische Unterstützung Ihre Bestellnummer und die Version Ihres MetaTrader-5-Terminals bereit.' ),
 			),
 			'contact' => array(
 				'status' => 'draft',
@@ -128,14 +128,10 @@ class CFOREX_Site_Setup {
 	private static function home_content( $copy, $language ) {
 		$ui = array(
 			'fa' => array(
-				'features_eye' => 'یک مجموعه هماهنگ', 'features_title' => 'ابزارهای هدفمند برای جریان کاری حرفه‌ای‌تر',
-				'feature_1' => 'هماهنگ در طراحی', 'feature_1_text' => 'اندیکاتورها و اکسپرت در یک مجموعه واحد و با ساختار کاری هماهنگ ارائه می‌شوند.',
-				'feature_2' => 'تحویل دیجیتال امن', 'feature_2_text' => 'ثبت سفارش مشخص و دسترسی به فایل‌ها پس از تأیید پرداخت.',
-				'feature_3' => 'ویژه متاتریدر ۵', 'feature_3_text' => 'ابزارهای تحلیل تکنیکال و مدیریت پوزیشن در محیط MetaTrader 5.',
-				'payment_eye' => 'پرداخت با تتر', 'payment_title' => 'شبکه پرداخت را با دقت انتخاب کنید',
-				'payment_text' => 'پرداخت با USDT روی شبکه ترون، اتریوم و BNB Smart Chain پشتیبانی می‌شود. شبکه کیف پول باید دقیقاً با شبکه انتخابی فاکتور یکسان باشد.',
-				'network_1' => 'ترون · TRC20', 'network_2' => 'اتریوم · ERC20', 'network_3' => 'BNB اسمارت چین · BEP20',
-				'payment_note' => 'دانلود فقط پس از تأیید پرداخت فعال می‌شود.',
+				'features_eye' => 'طراحی‌شده برای کار واقعی با نمودار', 'features_title' => 'از تحلیل بازار تا مدیریت پوزیشن، بدون شلوغی اضافه',
+				'feature_1' => 'دید بهتر از بازار', 'feature_1_text' => 'اندیکاتورهای تخصصی برای بررسی ساختار، روند و شرایط بازار در محیط آشنای MetaTrader 5.',
+				'feature_2' => 'تمرکز بر مدیریت پوزیشن', 'feature_2_text' => 'یک اکسپرت اختصاصی برای کمک به مدیریت پوزیشن‌ها؛ نه سیستم معامله‌گر خودکار.',
+				'feature_3' => 'یک مجموعه منسجم', 'feature_3_text' => 'ابزارهای تحلیل و مدیریت در یک بسته دیجیتال، همراه با مستندات و مسیر دریافت مشخص.',
 				'faq_eye' => 'پرسش‌های متداول', 'faq_title' => 'پیش از خرید بدانید',
 				'q1' => 'در بسته CFOREX چه چیزهایی وجود دارد؟', 'a1' => 'مجموعه اندیکاتورهای CFOREX و یک اکسپرت مدیریت پوزیشن برای متاتریدر ۵ در قالب یک محصول دیجیتال کامل ارائه می‌شوند.',
 				'q2' => 'برای استفاده به چه پلتفرمی نیاز دارم؟', 'a2' => 'ابزارها برای MetaTrader 5 طراحی شده‌اند. نسخه ترمینال و الزامات فنی را در مستندات محصول بررسی کنید.',
@@ -146,14 +142,10 @@ class CFOREX_Site_Setup {
 			'visual_kicker' => 'محیط کاری CFOREX', 'visual_title' => 'تحلیل بازار و مدیریت پوزیشن در یک محیط', 'metric_title_1' => 'اندیکاتورها', 'metric_title_2' => 'اکسپرت مدیریت پوزیشن', 'metric_1' => 'تحلیل تکنیکال', 'metric_2' => 'مدیریت پوزیشن', 'value_1' => 'متاتریدر ۵', 'value_2' => 'اندیکاتورها', 'value_3' => 'اکسپرت مدیریت پوزیشن', 'visual_foot' => 'مجموعه هماهنگ ابزارها برای MetaTrader 5',
 		),
 			'en' => array(
-				'features_eye' => 'A COORDINATED TOOLKIT', 'features_title' => 'Purposeful tools for a more considered workflow',
-				'feature_1' => 'Designed as one system', 'feature_1_text' => 'The indicators and Expert Advisor are presented together with a coherent setup and workflow.',
-				'feature_2' => 'Secure digital delivery', 'feature_2_text' => 'A clear order record and download access after payment verification.',
-				'feature_3' => 'Built for MetaTrader 5', 'feature_3_text' => 'Technical analysis and position management tools within the MetaTrader 5 environment.',
-				'payment_eye' => 'USDT CHECKOUT', 'payment_title' => 'Choose your payment network carefully',
-				'payment_text' => 'Pay with USDT on TRON, Ethereum or BNB Smart Chain. Your wallet network must exactly match the network selected on the invoice.',
-				'network_1' => 'TRON · TRC20', 'network_2' => 'ETHEREUM · ERC20', 'network_3' => 'BNB SMART CHAIN · BEP20',
-				'payment_note' => 'Downloads are released only after payment verification.',
+				'features_eye' => 'BUILT FOR YOUR CHART WORKFLOW', 'features_title' => 'From market context to position management — with less clutter',
+				'feature_1' => 'Read the market with clarity', 'feature_1_text' => 'A focused set of indicators for studying market structure, trend context and trading conditions inside MetaTrader 5.',
+				'feature_2' => 'Keep position management in focus', 'feature_2_text' => 'A dedicated Expert Advisor to help manage existing trading positions — not an automated trading system.',
+				'feature_3' => 'One considered toolkit', 'feature_3_text' => 'Analysis and position-management tools brought together in one digital bundle, with clear product documentation.',
 				'faq_eye' => 'FREQUENTLY ASKED QUESTIONS', 'faq_title' => 'Good to know before you buy',
 				'q1' => 'What is included in the CFOREX bundle?', 'a1' => 'The CFOREX indicator suite and a dedicated position management Expert Advisor for MetaTrader 5 are supplied together as one complete digital product.',
 				'q2' => 'Which platform do I need?', 'a2' => 'The tools are designed for MetaTrader 5. Check the terminal version and technical requirements in the product documentation.',
@@ -164,14 +156,10 @@ class CFOREX_Site_Setup {
 			'visual_kicker' => 'CFOREX WORKSPACE', 'visual_title' => 'Market analysis and position management in one workspace', 'metric_title_1' => 'Indicators', 'metric_title_2' => 'POSITION MANAGER EA', 'metric_1' => 'TECHNICAL ANALYSIS', 'metric_2' => 'POSITION MANAGEMENT', 'value_1' => 'MetaTrader 5', 'value_2' => 'Indicators', 'value_3' => 'Position Manager EA', 'visual_foot' => 'A coordinated collection of tools for MetaTrader 5',
 		),
 			'de' => array(
-				'features_eye' => 'EIN ABGESTIMMTES TOOLKIT', 'features_title' => 'Gezielte Werkzeuge für einen klaren Workflow',
-				'feature_1' => 'Als System entwickelt', 'feature_1_text' => 'Indikatoren und Expert Advisor werden gemeinsam mit abgestimmter Einrichtung und Arbeitsweise angeboten.',
-				'feature_2' => 'Sichere digitale Bereitstellung', 'feature_2_text' => 'Eine klare Bestellübersicht und Downloadzugriff nach erfolgreicher Zahlungsprüfung.',
-				'feature_3' => 'Für MetaTrader 5', 'feature_3_text' => 'Werkzeuge für technische Analyse und Positionsmanagement innerhalb der MetaTrader-5-Umgebung.',
-				'payment_eye' => 'USDT-ZAHLUNG', 'payment_title' => 'Wählen Sie das Zahlungsnetzwerk sorgfältig aus',
-				'payment_text' => 'Zahlen Sie mit USDT über TRON, Ethereum oder BNB Smart Chain. Das Wallet-Netzwerk muss exakt dem Netzwerk auf der Rechnung entsprechen.',
-				'network_1' => 'TRON · TRC20', 'network_2' => 'ETHEREUM · ERC20', 'network_3' => 'BNB SMART CHAIN · BEP20',
-				'payment_note' => 'Downloads werden erst nach erfolgreicher Zahlungsprüfung freigeschaltet.',
+				'features_eye' => 'FÜR DEN ARBEITSALLTAG AM CHART', 'features_title' => 'Von der Marktanalyse bis zum Positionsmanagement — klar strukturiert',
+				'feature_1' => 'Den Markt klarer lesen', 'feature_1_text' => 'Gezielte Indikatoren zur Einschätzung von Marktstruktur, Trendkontext und Handelssituationen in MetaTrader 5.',
+				'feature_2' => 'Positionsmanagement im Fokus', 'feature_2_text' => 'Ein dedizierter Expert Advisor zur Unterstützung beim Verwalten bestehender Positionen — kein automatisches Handelssystem.',
+				'feature_3' => 'Ein durchdachtes Toolkit', 'feature_3_text' => 'Analyse- und Positionsmanagement-Werkzeuge in einem digitalen Paket mit klarer Produktdokumentation.',
 				'faq_eye' => 'HÄUFIGE FRAGEN', 'faq_title' => 'Wichtige Informationen vor dem Kauf',
 				'q1' => 'Was ist im CFOREX-Bundle enthalten?', 'a1' => 'Das CFOREX-Indikatorenpaket und ein Expert Advisor für das Positionsmanagement werden gemeinsam als ein vollständiges digitales Produkt bereitgestellt.',
 				'q2' => 'Welche Plattform benötige ich?', 'a2' => 'Die Tools sind für MetaTrader 5 konzipiert. Prüfen Sie Terminal-Version und technische Anforderungen in der Produktdokumentation.',
@@ -216,13 +204,6 @@ class CFOREX_Site_Setup {
 			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-feature-item","layout":{"type":"constrained"}} --><div class="wp-block-group cf-feature-item">' . self::paragraph( sprintf( '%02d', $index ), 'cf-feature-symbol' ) . self::heading( $u[ 'feature_' . $index ], 3 ) . self::paragraph( $u[ 'feature_' . $index . '_text' ] ) . '</div><!-- /wp:group --></div><!-- /wp:column -->';
 		}
 		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
-
-		$blocks[] = '<!-- wp:group {"align":"full","className":"cf-payment-section","layout":{"type":"constrained"}} --><div id="payment" class="wp-block-group alignfull cf-payment-section"><!-- wp:columns {"align":"wide","verticalAlignment":"center","className":"cf-payment-panel"} --><div class="wp-block-columns alignwide are-vertically-aligned-center cf-payment-panel"><!-- wp:column {"width":"48%"} --><div class="wp-block-column" style="flex-basis:48%">' . self::paragraph( $u['payment_eye'], 'cf-eyebrow' ) . self::heading( $u['payment_title'], 2 ) . self::paragraph( $u['payment_text'], 'cf-lead' ) . self::paragraph( '✓  ' . $u['payment_note'], 'cf-payment-security' ) . '</div><!-- /wp:column --><!-- wp:column {"width":"52%"} --><div class="wp-block-column" style="flex-basis:52%"><!-- wp:group {"className":"cf-network-list","layout":{"type":"constrained"}} --><div class="wp-block-group cf-network-list">';
-		for ( $index = 1; $index <= 3; $index++ ) {
-			$network = $u[ 'network_' . $index ];
-			$blocks[] = '<!-- wp:group {"className":"cf-network-card","layout":{"type":"flex","justifyContent":"space-between","verticalAlignment":"center"}} --><div class="wp-block-group cf-network-card"><!-- wp:paragraph {"className":"cf-network-name"} --><p class="cf-network-name">' . esc_html( $network ) . '</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"cf-network-token"} --><p class="cf-network-token">USDT</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
-		}
-		$blocks[] = '</div><!-- /wp:group --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
 
 		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-faq-section","layout":{"type":"constrained"}} --><div id="faq" class="wp-block-group alignwide cf-section cf-faq-section"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"width":"34%"} --><div class="wp-block-column" style="flex-basis:34%">' . self::paragraph( $u['faq_eye'], 'cf-eyebrow' ) . self::heading( $u['faq_title'], 2 ) . self::paragraph( $language === 'fa' ? 'اطلاعات کاربردی درباره محصول، پرداخت و دریافت فایل‌ها.' : ( 'de' === $language ? 'Informationen zu Produkt, Zahlung und Download.' : 'Practical information about the product, payment and downloads.' ) ) . '</div><!-- /wp:column --><!-- wp:column {"width":"66%"} --><div class="wp-block-column" style="flex-basis:66%">';
 		for ( $index = 1; $index <= 4; $index++ ) {
@@ -377,6 +358,88 @@ class CFOREX_Site_Setup {
 		}
 
 		update_option( 'cforex_core_position_copy_version', $version, false );
+	}
+
+	/**
+	 * Remove sales-page clutter from CFOREX-managed home and FAQ pages only.
+	 * User-authored pages and unrelated Gutenberg blocks are left untouched.
+	 */
+	public static function migrate_marketing_layout() {
+		$version = '2.2.1';
+		if ( get_option( 'cforex_core_marketing_layout_version' ) === $version ) {
+			return;
+		}
+		$map = self::get_page_map();
+		if ( ! is_array( $map ) || empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) {
+			return;
+		}
+		$removed_home = 0;
+		$removed_faq  = 0;
+		$network_questions = array(
+			'چه شبکه‌هایی برای پرداخت تتر پشتیبانی می‌شوند؟',
+			'Which USDT networks are supported?',
+			'Welche USDT-Netzwerke werden unterstützt?',
+		);
+
+		foreach ( $map as $language => $pages ) {
+			if ( ! is_array( $pages ) ) {
+				continue;
+			}
+			foreach ( array( 'home', 'faq' ) as $key ) {
+				if ( empty( $pages[ $key ] ) ) {
+					continue;
+				}
+				$page_id = absint( $pages[ $key ] );
+				$post = get_post( $page_id );
+				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
+					continue;
+				}
+				$blocks = parse_blocks( $post->post_content );
+				$filtered = array();
+				$removed = 0;
+				foreach ( $blocks as $block ) {
+					$class_name = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+					$serialized = serialize_blocks( array( $block ) );
+					$remove_block = 'home' === $key && false !== strpos( $class_name, 'cf-payment-section' );
+					if ( 'faq' === $key && false !== strpos( $class_name, 'cf-content-section' ) ) {
+						foreach ( $network_questions as $question ) {
+							if ( false !== strpos( $serialized, $question ) ) {
+								$remove_block = true;
+								break;
+							}
+						}
+					}
+					if ( $remove_block ) {
+						$removed++;
+						continue;
+					}
+					$filtered[] = $block;
+				}
+				if ( $removed ) {
+					wp_update_post(
+						array(
+							'ID'           => $page_id,
+							'post_content' => serialize_blocks( $filtered ),
+						)
+					);
+					if ( 'home' === $key ) {
+						$removed_home += $removed;
+					} else {
+						$removed_faq += $removed;
+					}
+				}
+			}
+		}
+		update_option(
+			'cforex_core_marketing_layout_version',
+			$version,
+			false
+		);
+		update_option(
+			'cforex_core_marketing_layout_migration',
+			array( 'home_sections_removed' => $removed_home, 'faq_sections_removed' => $removed_faq ),
+			false
+		);
 	}
 
 	/** Create or repair pages without overwriting existing page content. */
