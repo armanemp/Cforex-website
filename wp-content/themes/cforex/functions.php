@@ -360,8 +360,7 @@ function cforex_theme_replace_legacy_hero_markup( $content ) {
 	if (
 		! is_string( $content ) ||
 		false !== strpos( $content, '[cforex_hero_chart]' ) ||
-		false === strpos( $content, 'cf-visual-panel' ) ||
-		( false === strpos( $content, 'cf-visual-orbit' ) && false === strpos( $content, 'cf-visual-module' ) )
+		false === strpos( $content, 'cf-visual-panel' )
 	) {
 		return $content;
 	}
