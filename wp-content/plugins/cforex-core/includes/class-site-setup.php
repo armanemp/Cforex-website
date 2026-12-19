@@ -273,12 +273,14 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 	/** One-time, page-safe copy and education-section migration for managed sales pages. */
 	public static function migrate_smart_trading_content() {
-		$version = '2.4.4';
+		$version = '2.4.5';
 		if ( get_option( 'cforex_core_smart_trading_content_version' ) === $version ) return;
 		$map = self::get_page_map();
 		if ( ! is_array( $map ) || empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) return;
 
 		$home = array(
+			'جریان معاملاتی خود را منظم‌تر کنید' => 'جریان معاملاتی خود را هوشمندتر کنید',
+			'جریان معاملاتی خود را منظم تر کنید' => 'جریان معاملاتی خود را هوشمندتر کنید',
 			'تحلیل بازار. مدیریت پوزیشن.' => 'هوشمندتر معامله کنید؛ بازار را دقیق‌تر بخوانید.',
 			'مجموعه اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن برای MetaTrader 5.' => 'با ابزار درست، تحلیل بازار ساده‌تر و شفاف‌تر می‌شود؛ اما تصمیم هوشمندانه به دانش عرضه و تقاضا، تأیید رفتار قیمت و مدیریت ریسک نیاز دارد.',
 			'یک مجموعه کامل برای MT5' => 'ابزار مناسب، در کنار دانش بازار',
@@ -314,6 +316,8 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			'Nein. Trading ist mit Risiken verbunden, und kein Softwarewerkzeug kann Gewinne oder Handelsergebnisse garantieren.' => 'Nein. Wir garantieren weder eine feste Trefferquote noch Gewinne. Ergebnisse hängen von Marktbedingungen, Wissen, Ausführung und Risikomanagement ab.'
 		);
 		$about = array(
+			'جریان معاملاتی خود را منظم‌تر کنید' => 'جریان معاملاتی خود را هوشمندتر کنید',
+			'جریان معاملاتی خود را منظم تر کنید' => 'جریان معاملاتی خود را هوشمندتر کنید',
 			'ابزارهایی برای جریان کاری منظم‌تر در معامله‌گری' => 'تحلیل هوشمندتر؛ تصمیم‌گیری آگاهانه‌تر',
 			'CFOREX بر توسعه و ارائه ابزارهای نرم‌افزاری برای تحلیل تکنیکال و مدیریت پوزیشن در بستر MetaTrader 5 تمرکز دارد.' => 'CFOREX ابزارهای MetaTrader 5 را برای پشتیبانی از خوانش ساختار بازار، نواحی عرضه و تقاضا و مدیریت سنجیده پوزیشن ارائه می‌کند؛ تصمیم نهایی همچنان به دانش و مدیریت ریسک معامله‌گر وابسته است.',
 			'ارائه ابزارهای کاربردی، مستندات روشن، اطلاعات دقیق محصول و تجربه خرید و تحویل دیجیتال قابل‌اعتماد، محورهای اصلی تجربه CFOREX هستند.' => 'رویکرد ما ترکیب ابزارهای روشن و کاربردی با دانش بازار است: شناخت عرضه و تقاضا، مشاهده واکنش قیمت، انتظار برای تأیید و سپس مدیریت سنجیده پوزیشن.',
@@ -327,6 +331,8 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			'Praktische Werkzeuge, klare Dokumentation, genaue Produktinformationen und ein zuverlässiger digitaler Kauf- und Bereitstellungsprozess prägen das CFOREX-Angebot.' => 'Unser Ansatz verbindet praktische Werkzeuge mit Marktwissen: Angebot und Nachfrage verstehen, Preisreaktionen beobachten, Bestätigung abwarten und Positionen bewusst steuern.'
 		);
 		$product = array(
+			'جریان معاملاتی خود را منظم‌تر کنید' => 'جریان معاملاتی خود را هوشمندتر کنید',
+			'جریان معاملاتی خود را منظم تر کنید' => 'جریان معاملاتی خود را هوشمندتر کنید',
 			'تحلیل تکنیکال. مدیریت پوزیشن.' => 'تحلیل هوشمندانه‌تر. مدیریت سنجیده‌تر پوزیشن.',
 			'یک بسته دیجیتال شامل اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن برای MetaTrader 5.' => 'ابزارهای درست می‌توانند تحلیل را ساده‌تر و شفاف‌تر کنند؛ CFOREX Atlas اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن را برای MetaTrader 5 کنار هم قرار می‌دهد.',
 			'Technical analysis. Position management.' => 'Smarter market analysis. Considered position management.',
