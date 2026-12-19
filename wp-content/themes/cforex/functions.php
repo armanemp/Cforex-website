@@ -258,7 +258,7 @@ function cforex_theme_hero_chart_shortcode() {
 			'position' => 'پوزیشن نمونه', 'buy' => 'خرید · باز', 'sell' => 'فروش · باز',
 			'stop' => 'حد ضرر', 'trailing' => 'در حال دنبال‌کردن', 'locked' => 'محافظت‌شده',
 			'target' => 'حد سود', 'target_set' => 'هدف تنظیم‌شده',
-			'screen_reader' => 'نمودار نمونه با داده‌های شبیه‌سازی‌شده، کندل‌های OHLC، فلش‌های نقاط سوینگ های و لو، نواحی عرضه و تقاضا، شکاف ارزش منصفانه و یک پوزیشن فرضی با حد ضرر متحرک و حد سود.',
+			'screen_reader' => 'نمودار نمونه با داده‌های آزمایشی، کندل‌های OHLC، فلش‌های نقاط سوینگ های و لو، نواحی عرضه و تقاضا، شکاف ارزش منصفانه و یک پوزیشن فرضی با حد ضرر متحرک و حد سود.',
 		),
 		'en' => array(
 			'aria' => 'CFOREX Atlas illustrative chart with OHLC candles, swing points, FVG zones and position management',
@@ -267,7 +267,7 @@ function cforex_theme_hero_chart_shortcode() {
 			'position' => 'DEMO POSITION', 'buy' => 'BUY · OPEN', 'sell' => 'SELL · OPEN',
 			'stop' => 'STOP LOSS', 'trailing' => 'TRAILING', 'locked' => 'PROTECTED',
 			'target' => 'TAKE PROFIT', 'target_set' => 'TARGET SET',
-			'screen_reader' => 'Illustrative chart using simulated OHLC candles, swing-high and swing-low arrows, supply and demand zones, fair-value gaps and a hypothetical position with a managed stop-loss and take-profit.',
+			'screen_reader' => 'Illustrative chart using sample OHLC candles, swing-high and swing-low arrows, supply and demand zones, fair-value gaps and a hypothetical position with a managed stop-loss and take-profit.',
 		),
 		'de' => array(
 			'aria' => 'CFOREX Atlas Beispieldiagramm mit OHLC-Kerzen, Swing-Punkten, FVG-Zonen und Positionsmanagement',
@@ -276,7 +276,7 @@ function cforex_theme_hero_chart_shortcode() {
 			'position' => 'BEISPIELPOSITION', 'buy' => 'KAUF · OFFEN', 'sell' => 'VERKAUF · OFFEN',
 			'stop' => 'STOP-LOSS', 'trailing' => 'NACHGEZOGEN', 'locked' => 'GESICHERT',
 			'target' => 'TAKE-PROFIT', 'target_set' => 'ZIEL GESETZT',
-			'screen_reader' => 'Beispiel mit simulierten OHLC-Kerzen, Swing-High- und Swing-Low-Pfeilen, Angebots- und Nachfragezonen, Fair-Value-Gaps und einer hypothetischen Position mit Stop-Loss und Take-Profit.',
+			'screen_reader' => 'Beispiel mit OHLC-Testdaten, Swing-High- und Swing-Low-Pfeilen, Angebots- und Nachfragezonen, Fair-Value-Gaps und einer hypothetischen Position mit Stop-Loss und Take-Profit.',
 		),
 	);
 	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
