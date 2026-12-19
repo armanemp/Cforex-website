@@ -59,6 +59,19 @@ jobs:
           grep -q 'cf-language-options' wp-content/themes/cforex/functions.php
           grep -q 'data-cforex-menu-toggle' wp-content/themes/cforex/functions.php
           grep -Fq "add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );" wp-content/themes/cforex/functions.php
+          grep -Fq "add_shortcode( 'cforex_hero_chart', 'cforex_theme_hero_chart_shortcode' );" wp-content/themes/cforex/functions.php
+          grep -q 'data-cf-price-chart' wp-content/themes/cforex/functions.php
+          grep -q 'data-cforex-chart-widget' wp-content/themes/cforex/functions.php
+          grep -q 'requestAnimationFrame' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'prefers-reduced-motion' wp-content/themes/cforex/assets/js/site.js
+          grep -q 'migrate_hero_chart' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'cforex_hero_chart' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'replace_legacy_hero_visual_block' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'cf-chart-stage' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
+          grep -q 'Version: 2.5.0' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.4.0' wp-content/plugins/cforex-core/cforex-core.php
           ! grep -q 'data-cforex-theme-toggle' wp-content/themes/cforex/parts/header.html
           ! grep -q 'data-cforex-theme-toggle' wp-content/themes/cforex/assets/js/site.js
           ! grep -Fq ':root[data-cforex-theme="light"]' wp-content/themes/cforex/assets/css/site.css
