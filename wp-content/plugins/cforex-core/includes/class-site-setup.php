@@ -30,13 +30,6 @@ class CFOREX_Site_Setup {
 				'en' => array( 'title' => 'CFOREX Atlas — MT5 Suite', 'eyebrow' => 'THE CFOREX ATLAS PRODUCT', 'headline' => 'Clearer market analysis. More considered position management.', 'intro' => 'CFOREX Atlas brings together specialist chart-analysis tools and practical position management for MetaTrader 5.', 'sections' => array( array( 'title' => 'What’s included', 'text' => 'Three indicators—Market Signals, Smart Zones and Candle Timer—plus the Position Manager M1 EA for MetaTrader 5.' ), array( 'title' => 'Built for MetaTrader 5', 'text' => 'Run the tools individually on your MetaTrader 5 charts. Installation, usage and settings guidance is included with the product files.' ), array( 'title' => 'Simple digital delivery', 'text' => 'Once your payment is verified, your product files are available from your customer account.' ) ), 'cta' => 'Choose the plan that suits you', 'risk' => 'No trading tool guarantees profits, a particular win rate or future performance.' ),
 				'de' => array( 'title' => 'CFOREX Atlas — MT5-Toolkit', 'eyebrow' => 'DAS CFOREX ATLAS PRODUKT', 'headline' => 'Klarere Marktanalyse. Bewussteres Positionsmanagement.', 'intro' => 'CFOREX Atlas vereint spezialisierte Chartanalyse und praktische Positionsverwaltung für MetaTrader 5.', 'sections' => array( array( 'title' => 'Im Paket enthalten', 'text' => 'Drei Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der Position Manager M1 für MetaTrader 5.' ), array( 'title' => 'Für MetaTrader 5 entwickelt', 'text' => 'Die Tools lassen sich einzeln auf Ihren MetaTrader-5-Charts ausführen. Eine Anleitung zu Installation, Nutzung und Einstellungen ist in den Produktdateien enthalten.' ), array( 'title' => 'Einfache digitale Bereitstellung', 'text' => 'Nach erfolgreicher Zahlungsprüfung stehen Ihre Produktdateien in Ihrem Kundenkonto zum Download bereit.' ) ), 'cta' => 'Passenden Tarif auswählen', 'risk' => 'Kein Trading-Tool garantiert Gewinne, eine bestimmte Trefferquote oder zukünftige Ergebnisse.' ),
 			),
-			'shop' => array(
-				'status' => 'publish',
-				'slugs' => array( 'fa' => 'shop', 'en' => 'shop-en', 'de' => 'shop' ),
-				'fa' => array( 'title' => 'فروشگاه CFOREX Atlas', 'eyebrow' => 'فروشگاه رسمی', 'headline' => 'سه انتخاب ساده برای CFOREX Atlas', 'intro' => 'مدت دسترسی دلخواهتان را انتخاب کنید و از مجموعهٔ کامل ابزارهای CFOREX Atlas در MetaTrader 5 استفاده کنید.', 'sections' => array( array( 'title' => 'سه پلن، یک مجموعهٔ کامل', 'text' => 'هر سه پلن شامل مجموعهٔ کامل ابزارهای CFOREX Atlas هستند؛ تفاوت آن‌ها در مدت دسترسی است.' ) ), 'cta' => 'انتخاب پلن', 'risk' => '' ),
-				'en' => array( 'title' => 'CFOREX Atlas Store', 'eyebrow' => 'OFFICIAL STORE', 'headline' => 'Choose your CFOREX Atlas plan', 'intro' => 'Select the access term that suits you and get the complete CFOREX Atlas toolkit for MetaTrader 5.', 'sections' => array( array( 'title' => 'Three plans. One complete toolkit.', 'text' => 'Every plan includes the full CFOREX Atlas suite. The only difference is the access term.' ) ), 'cta' => 'Choose a plan', 'risk' => '' ),
-				'de' => array( 'title' => 'CFOREX Atlas Shop', 'eyebrow' => 'OFFIZIELLER SHOP', 'headline' => 'Wählen Sie Ihren CFOREX Atlas Tarif', 'intro' => 'Wählen Sie die passende Laufzeit und nutzen Sie das komplette CFOREX-Atlas-Toolkit für MetaTrader 5.', 'sections' => array( array( 'title' => 'Drei Tarife. Ein komplettes Toolkit.', 'text' => 'Jeder Tarif enthält das vollständige CFOREX-Atlas-Toolkit. Der Unterschied liegt ausschließlich in der Zugriffsdauer.' ) ), 'cta' => 'Tarif auswählen', 'risk' => '' ),
-			),
 			'about' => array(
 				'status' => 'publish',
 				'slugs' => array( 'fa' => 'about', 'en' => 'about-en', 'de' => 'ueber-cforex' ),
@@ -248,7 +241,7 @@ class CFOREX_Site_Setup {
 
 	/** Escape a string into a regular Gutenberg paragraph block. */
 	private static function paragraph( $text, $class = '' ) {
-		if ( in_array( $text, array( '[cforex_support_email]', '[cforex_product_catalog]' ), true ) ) {
+		if ( '[cforex_support_email]' === $text ) {
 			return '<!-- wp:shortcode -->' . $text . '<!-- /wp:shortcode -->';
 		}
 		$class_attr = $class ? ' class="' . esc_attr( $class ) . '"' : '';
@@ -553,31 +546,15 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			return self::home_content( $copy, $language );
 		}
 		$blocks = array();
-		if ( 'home' === $key ) {
-			$blocks[] = '<!-- wp:group {"align":"full","className":"cf-hero","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull cf-hero">';
-			$blocks[] = self::paragraph( $copy['eyebrow'], 'cf-eyebrow' );
-			$blocks[] = self::heading( $copy['headline'], 1, 'cf-display-title' );
-			$blocks[] = self::paragraph( $copy['intro'], 'cf-lead' );
-			$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $copy['cta'] ) . '</a></div><!-- /wp:button --><!-- wp:button {"className":"is-style-outline cf-button-outline"} --><div class="wp-block-button is-style-outline cf-button-outline"><a class="wp-block-button__link wp-element-button" href="#features"> ' . ( 'fa' === self::language_from_copy( $copy ) ? 'ویژگی‌ها' : ( 'de' === $language ? 'Funktionen' : 'Features' ) ) . ' </a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:group -->';
-			$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-value-strip"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column --><div class="wp-block-column">' . self::heading( '01', 4 ) . self::paragraph( 'MetaTrader 5' ) . '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column">' . self::heading( '02', 4 ) . self::paragraph( 'Indicators' ) . '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column">' . self::heading( '03', 4 ) . self::paragraph( 'Expert Advisor' ) . '</div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
-		}
 		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-page-sections","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-page-sections">';
-		foreach ( $copy['sections'] as $index => $section ) {
-			$section_id = '';
-			if ( 'home' === $key && 0 === $index ) {
-				$section_id = ' id="bundle"';
-			} elseif ( 'home' === $key && 1 === $index ) {
-				$section_id = ' id="features"';
-			}
-			$blocks[] = '<!-- wp:group {"className":"cf-content-section","layout":{"type":"constrained"}} --><div class="wp-block-group cf-content-section"' . $section_id . '>' . self::heading( $section['title'], 2 ) . self::paragraph( $section['text'] ) . '</div><!-- /wp:group -->';
+		foreach ( $copy['sections'] as $section ) {
+			$blocks[] = '<!-- wp:group {"className":"cf-content-section","layout":{"type":"constrained"}} --><div class="wp-block-group cf-content-section">' . self::heading( $section['title'], 2 ) . self::paragraph( $section['text'] ) . '</div><!-- /wp:group -->';
 		}
 		$blocks[] = '</div><!-- /wp:group -->';
-		if ( 'shop' === $key ) {
-			$blocks[] = '<!-- wp:group {"className":"cf-product-buy-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-product-buy-panel">' . self::heading( $copy['cta'], 3 ) . self::paragraph( '[cforex_product_catalog]' ) . '</div><!-- /wp:group -->';
-		} elseif ( 'product' === $key ) {
+		if ( 'product' === $key ) {
 			$blocks[] = '<!-- wp:group {"className":"cf-product-buy-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-product-buy-panel">' . self::heading( $copy['cta'], 3 ) . '<!-- wp:shortcode -->[cforex_purchase_panel]<!-- /wp:shortcode --></div><!-- /wp:group -->';
 		} elseif ( 'contact' !== $key && ! in_array( $key, array( 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint' ), true ) ) {
-			$target_key = in_array( $key, array( 'shop', 'product' ), true ) ? ( 'shop' === $key ? 'product' : 'shop' ) : 'product';
+			$target_key = 'product';
 			$target_id = ! empty( $map[ $language ][ $target_key ] ) ? absint( $map[ $language ][ $target_key ] ) : 0;
 			$target_url = $target_id ? get_permalink( $target_id ) : home_url( '/' );
 			$blocks[] = '<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="' . esc_url( $target_url ) . '">' . esc_html( $copy['cta'] ) . '</a></div><!-- /wp:button --></div><!-- /wp:buttons -->';
@@ -586,11 +563,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			$blocks[] = '<!-- wp:group {"className":"cf-legal-callout","layout":{"type":"constrained"}} --><div class="wp-block-group cf-legal-callout">' . self::paragraph( $copy['risk'] ) . '</div><!-- /wp:group -->';
 		}
 		return implode( "\n", $blocks );
-	}
-
-	/** Detect whether a localized translation is Persian without coupling to the current request. */
-	private static function language_from_copy( $copy ) {
-		return ( isset( $copy['eyebrow'] ) && false !== strpos( $copy['eyebrow'], 'CFOREX ·' ) && preg_match( '/[\x{0600}-\x{06FF}]/u', $copy['headline'] ) ) ? 'fa' : 'en';
 	}
 
 	/**
@@ -1186,40 +1158,80 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	/** Create or repair pages without overwriting existing page content. */
 	public static function create_pages() {
 		$definitions = self::definitions();
-		$languages = array( 'fa' );
-		$default_language = 'fa';
-		$polylang_active = function_exists( 'pll_languages_list' ) && function_exists( 'pll_set_post_language' ) && function_exists( 'pll_save_post_translations' );
-		if ( $polylang_active ) {
-			$configured = pll_languages_list( array( 'fields' => 'slug' ) );
-			if ( is_array( $configured ) && ! empty( $configured ) ) {
-				$languages = array_values( array_unique( array_map( 'sanitize_key', $configured ) ) );
+		$content_languages = null;
+		foreach ( $definitions as $page_definition ) {
+			if ( ! is_array( $page_definition ) ) {
+				continue;
 			}
-			$pll_default = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
-			$default_language = $pll_default ? sanitize_key( $pll_default ) : 'fa';
-			if ( ! in_array( $default_language, $languages, true ) ) {
-				$default_language = reset( $languages );
+			$page_languages = array();
+			foreach ( $page_definition as $language_slug => $copy ) {
+				if ( is_array( $copy ) && isset( $copy['title'], $copy['sections'] ) ) {
+					$page_languages[] = sanitize_key( $language_slug );
+				}
 			}
+			$content_languages = null === $content_languages
+				? $page_languages
+				: array_values( array_intersect( $content_languages, $page_languages ) );
 		}
+		$content_languages = is_array( $content_languages ) ? array_values( array_unique( $content_languages ) ) : array();
 
 		$map = get_option( self::OPTION_PAGES, array() );
 		if ( ! is_array( $map ) ) {
 			$map = array();
 		}
+
+		$polylang_active = function_exists( 'pll_languages_list' ) && function_exists( 'pll_set_post_language' ) && function_exists( 'pll_save_post_translations' );
+		$default_language = 'fa';
+		if ( $polylang_active ) {
+			$configured = pll_languages_list( array( 'fields' => 'slug' ) );
+			$configured = is_array( $configured ) ? array_values( array_unique( array_map( 'sanitize_key', $configured ) ) ) : array();
+			$languages = array_values( array_intersect( $configured, $content_languages ) );
+			$pll_default = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
+			$default_language = $pll_default ? sanitize_key( $pll_default ) : 'fa';
+
+			// Polylang owns language configuration. CFOREX only seeds a page when
+			// an authored translation exists; it never creates fallback draft copies.
+			if ( empty( $languages ) || ! in_array( $default_language, $languages, true ) ) {
+				return array(
+					'created'      => 0,
+					'existing'     => 0,
+					'drafts'       => 0,
+					'languages'    => $languages,
+					'translations' => 0,
+					'polylang'     => true,
+					'pages'        => $map,
+					'reason'       => 'default-language-copy-missing',
+				);
+			}
+		} else {
+			$languages = in_array( 'fa', $content_languages, true ) ? array( 'fa' ) : array_slice( $content_languages, 0, 1 );
+			$default_language = ! empty( $languages ) ? reset( $languages ) : '';
+		}
+
+		if ( empty( $languages ) ) {
+			return array(
+				'created'      => 0,
+				'existing'     => 0,
+				'drafts'       => 0,
+				'languages'    => array(),
+				'translations' => 0,
+				'polylang'     => $polylang_active,
+				'pages'        => $map,
+				'reason'       => 'no-authored-language-copy',
+			);
+		}
+
 		$created = 0;
 		$existing = 0;
 		$drafts = 0;
 		$translations = array();
 
-		$page_order = array( 'product', 'shop', 'about', 'installation', 'faq', 'contact', 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint', 'home' );
+		$page_order = array( 'product', 'about', 'installation', 'faq', 'contact', 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint', 'home' );
 		foreach ( $page_order as $key ) {
 			$definition = $definitions[ $key ];
 			$page_ids = array();
 			foreach ( $languages as $language ) {
-				$copy_language = isset( $definition[ $language ] ) ? $language : ( 'de' === $language ? 'de' : 'en' );
-				if ( ! isset( $definition[ $copy_language ] ) ) {
-					$copy_language = 'en';
-				}
-				$copy = $definition[ $copy_language ];
+				$copy = $definition[ $language ];
 				$slug = isset( $definition['slugs'][ $language ] ) ? $definition['slugs'][ $language ] : ( 'en' === $language ? $definition['slugs']['en'] : $definition['slugs']['en'] . '-' . $language );
 				$found_id = 0;
 
@@ -1266,9 +1278,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				}
 
 				$status = isset( $definition['status'] ) ? $definition['status'] : 'publish';
-				if ( 'fa' !== $language && empty( $definition[ $language ] ) ) {
-					$status = 'draft';
-				}
 				$content = self::build_content( $key, $copy, $language, $map );
 				$post_id = wp_insert_post( array(
 					'post_type'    => 'page',
@@ -1684,7 +1693,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		$map = self::get_page_map();
 		$default = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : 'fa';
 		$default = $default ? $default : 'fa';
-		$keys = array( 'home', 'product', 'shop', 'about', 'installation', 'faq', 'contact', 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint' );
+		$keys = array( 'home', 'product', 'about', 'installation', 'faq', 'contact', 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint' );
 		$status = array();
 		foreach ( $keys as $key ) {
 			$id = isset( $map[ $default ][ $key ] ) ? absint( $map[ $default ][ $key ] ) : 0;

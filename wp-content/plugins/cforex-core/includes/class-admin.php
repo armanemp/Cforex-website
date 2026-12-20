@@ -70,8 +70,8 @@ class CFOREX_Admin {
 			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
 		}
 		check_admin_referer( 'cforex_create_pages' );
-		CFOREX_Site_Setup::create_pages();
-		$this->redirect( 'content', 'pages-created' );
+		$result = CFOREX_Site_Setup::create_pages();
+		$this->redirect( 'content', ! empty( $result['reason'] ) ? 'pages-no-localized-default' : 'pages-created' );
 	}
 
 	/** Add the optional starter language set to Polylang; Polylang remains the source of truth. */
@@ -258,7 +258,7 @@ class CFOREX_Admin {
 		}
 		$notice = sanitize_key( wp_unslash( $_GET['cforex_notice'] ) );
 		$messages = array(
-			'pages-created'             => 'ساختار صفحه‌ها بررسی شد. صفحه‌های موجود حفظ شدند و فقط موارد جدید ایجاد شدند.',
+			'pages-created'             => 'ساختار ۱۱ صفحهٔ اصلی بررسی شد. صفحه‌های موجود و محتوای ویرایش‌شده حفظ شدند و فقط موارد لازم ایجاد شدند.',
 			'bundle-created'            => 'محصول CFOREX Atlas و سه گزینه قیمت اولیه در EDD ساخته شد. مبلغ‌ها و فایل‌های ZIP را در محصول تکمیل کن.',
 			'bundle-exists'             => 'محصول CFOREX Atlas از قبل ثبت شده است؛ از لینک ویرایش محصول استفاده کن.',
 			'bundle-create-failed'      => 'ساخت محصول در EDD ناموفق بود. دسترسی‌ها و گزارش خطای وردپرس را بررسی کن.',
@@ -267,16 +267,17 @@ class CFOREX_Admin {
 			'hero-saved'                => 'تنظیمات نمای هرو ذخیره شد.',
 			'payments-saved'            => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
 			'payment-blocked'           => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
-			'languages-created'         => 'زبان‌های پیشنهادی بررسی و اضافه شدند؛ صفحه‌های بدون ترجمه به‌صورت پیش‌نویس ساخته شدند.',
+			'languages-created'         => 'زبان‌های پیشنهادی در Polylang ثبت شدند؛ صفحه فقط برای زبان‌هایی ساخته می‌شود که متن ترجمه‌شدهٔ واقعی در CFOREX دارند.',
 			'languages-failed'          => 'بخشی از زبان‌ها اضافه نشدند. نسخه Polylang و دسترسی REST API را بررسی کن.',
 			'languages-api-unavailable' => 'برای افزودن خودکار زبان‌ها، نسخه Polylang 3.7 یا بالاتر لازم است.',
 			'languages-polylang-missing'=> 'ابتدا Polylang را نصب و فعال کن.',
+			'pages-no-localized-default' => 'زبان پیش‌فرض Polylang هنوز متن ترجمه‌شدهٔ آماده در CFOREX ندارد. زبان پیش‌فرض را روی fa، en یا de بگذار یا ابتدا محتوای واقعی آن زبان را اضافه کن.',
 		);
 		if ( ! isset( $messages[ $notice ] ) ) {
 			return;
 		}
 
-		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing' ), true ) ? 'warning' : 'success';
+		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default' ), true ) ? 'warning' : 'success';
 		if ( 'languages-created' === $notice ) {
 			$stats = get_transient( 'cforex_languages_setup_stats' );
 			if ( is_array( $stats ) ) {
@@ -353,7 +354,7 @@ class CFOREX_Admin {
 			<?php $this->status_card( 'قالب وب‌سایت', 'CFOREX Block Theme', $theme, $theme ? 'قالب اختصاصی فعال است' : 'قالب اختصاصی فعال نیست' ); ?>
 			<?php $this->status_card( 'فروشگاه دیجیتال', 'Easy Digital Downloads', $edd, $edd ? 'افزونه فروشگاه فعال است' : 'برای فروش و تحویل دیجیتال نصب شود' ); ?>
 			<?php $this->status_card( 'چندزبانه‌سازی سایت', 'Polylang', $polylang, $polylang ? 'مدیریت زبان‌ها فعال است' : 'برای زبان‌های سایت نصب شود' ); ?>
-			<?php $this->status_card( 'صفحه‌های اصلی', $site_page_count . ' / 12', $site_page_count >= 8, 'صفحه‌های مدیریتی و محتوایی ثبت‌شده' ); ?>
+			<?php $this->status_card( 'صفحه‌های اصلی', $site_page_count . ' / 11', $site_page_count >= 8, 'صفحه‌های مدیریتی و محتوایی ثبت‌شده' ); ?>
 			<?php $this->status_card( 'اطلاعات حقوقی', $business_ready ? 'اطلاعات ثبت شده' : 'تکمیل نشده', $business_ready, 'برای انتشار اسناد حقوقی لازم است' ); ?>
 			<?php $this->status_card( 'پرداخت USDT', $gateway_active ? 'فعال' : 'غیرفعال', $gateway_active, $gateway_label ); ?>
 		</section>
@@ -362,7 +363,7 @@ class CFOREX_Admin {
 			<section class="cforex-admin-panel">
 				<?php $this->section_heading( 'شروع کار', 'راه‌اندازی ساختار CFOREX', 'صفحه‌ها، زبان‌ها و اطلاعات فروشگاه را از همین مرکز مدیریت کن.' ); ?>
 				<ol class="cforex-admin-steps">
-					<li class="<?php echo $site_page_count >= 8 ? 'is-done' : ''; ?>"><span>۱</span><div><b>ایجاد صفحه‌های اصلی سایت</b><small>صفحه‌های خانه، محصول، فروشگاه، درباره ما، راهنما، پرسش‌های متداول و اسناد حقوقی.</small></div></li>
+					<li class="<?php echo $site_page_count >= 8 ? 'is-done' : ''; ?>"><span>۱</span><div><b>ایجاد صفحه‌های اصلی سایت</b><small>صفحه‌های خانه و محصول، درباره ما، راهنما، پرسش‌های متداول، تماس و اسناد حقوقی.</small></div></li>
 					<li class="<?php echo $edd ? 'is-done' : ''; ?>"><span>۲</span><div><b>فعال‌سازی Easy Digital Downloads</b><small>مدیریت محصول دیجیتال، سفارش‌ها، رسیدها و لینک دانلود امن.</small></div></li>
 					<li class="<?php echo $polylang ? 'is-done' : ''; ?>"><span>۳</span><div><b>راه‌اندازی زبان‌های بین‌المللی</b><small>فارسی، انگلیسی، آلمانی و زبان‌های پرکاربرد بازارهای جهانی؛ زبان پیشخوان مستقل می‌ماند.</small></div></li>
 					<li class="<?php echo $business_ready ? 'is-done' : ''; ?>"><span>۴</span><div><b>ثبت هویت و اطلاعات تماس کسب‌وکار</b><small>برای تکمیل صفحات حقوقی و مسیر پشتیبانی مشتریان.</small></div></li>
@@ -396,7 +397,6 @@ class CFOREX_Admin {
 		$labels = array(
 			'home'            => 'صفحه اصلی',
 			'product'         => 'بسته CFOREX / محصول',
-			'shop'            => 'فروشگاه',
 			'about'           => 'درباره CFOREX',
 			'installation'    => 'راهنمای نصب',
 			'faq'             => 'سؤالات متداول',
@@ -416,7 +416,7 @@ class CFOREX_Admin {
 					<?php wp_nonce_field( 'cforex_create_pages' ); ?>
 					<button type="submit" class="button button-primary">بررسی و ایجاد صفحات ترجمه‌شده</button>
 				</form>
-				<span>صفحات ترجمه‌شده فقط برای زبان‌های ثبت‌شده در Polylang ساخته می‌شوند.</span>
+				<span>صفحه‌ها فقط برای زبان‌های ثبت‌شده در Polylang که متن ترجمه‌شدهٔ واقعی در CFOREX دارند ساخته می‌شوند؛ زبان‌های دیگر در Polylang باقی می‌مانند، بدون پیش‌نویس تکراری.</span>
 			</div>
 			<div class="cforex-page-table-wrap">
 				<table class="cforex-page-table">

@@ -16,7 +16,7 @@ docs/                    Setup, payment and deployment documentation
 ## Product and technology decisions
 
 - **Store:** Easy Digital Downloads (EDD 3.3.9+), designed around one bundle download.
-- **Languages:** Polylang; curated starter page content is currently Persian (`fa`), English (`en`) and German (`de`). The admin setup supports a broader 21-language set, but a language must have reviewed page, product and checkout translations before it is published.
+- **Languages:** Polylang is the only language authority and can be provisioned with the recommended 21-language set. CFOREX currently contains authored page copy in Persian (`fa`), English (`en`) and German (`de`); automatic page seeding creates pages only for configured locales with real copy, never fallback-language draft duplicates.
 - **Payments:** NOWPayments invoices for USDT on Tron (`usdttrc20`), Ethereum (`usdterc20`) and BNB Smart Chain (`usdtbsc`) only.
 - **Theme:** custom WordPress block theme with a dark-only storefront, responsive layouts and logical CSS for RTL/LTR.
 - **Admin:** a dedicated Persian RTL dark CFOREX control panel. Other WordPress admin screens remain governed by WordPress and the active admin locale.
@@ -47,7 +47,7 @@ Theme and companion plugin source are released under GPL-2.0-or-later. Third-par
 
 CFOREX is a native WordPress block theme. Edit page content with Gutenberg under **Pages**, and edit the global header, footer, templates, typography, palette and spacing under **Appearance → Editor**. The theme includes editable block patterns for common storefront sections. No page builder is required.
 
-Activate the bundled **CFOREX Core** plugin from this repository. For the complete store experience, install only **Easy Digital Downloads** and **Polylang** from the official WordPress plugin directory. EDD creates the checkout, confirmation, receipt and order-history pages; the CFOREX setup service creates the public marketing, product, support and legal pages. Legal/contact pages stay in draft until verified business information and legally reviewed wording are supplied.
+Activate the bundled **CFOREX Core** plugin from this repository. For the complete store experience, install only **Easy Digital Downloads** and **Polylang** from the official WordPress plugin directory. EDD creates the checkout, confirmation, receipt and order-history pages; CFOREX creates the 11 managed marketing, product, support and legal pages. The product page contains the three EDD plan choices; a separate duplicate shop page is no longer generated, and existing managed shop URLs redirect to the product page. Legal/contact pages stay in draft until verified business information and legally reviewed wording are supplied.
 
 
 ## Sales setup

@@ -25,12 +25,10 @@ add_action( 'after_setup_theme', 'cforex_theme_setup' );
 /** Enqueue the theme design system. */
 function cforex_theme_assets() {
 	$version  = wp_get_theme()->get( 'Version' );
-	$css_path      = get_theme_file_path( 'assets/css/site.css' );
-	$redesign_path = get_theme_file_path( 'assets/css/redesign.css' );
-	$js_path       = get_theme_file_path( 'assets/js/site.js' );
-	$css_ver       = file_exists( $css_path ) ? (string) filemtime( $css_path ) : $version;
-	$redesign_ver  = file_exists( $redesign_path ) ? (string) filemtime( $redesign_path ) : $version;
-	$js_ver        = file_exists( $js_path ) ? (string) filemtime( $js_path ) : $version;
+	$css_path = get_theme_file_path( 'assets/css/site.css' );
+	$js_path  = get_theme_file_path( 'assets/js/site.js' );
+	$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : $version;
+	$js_ver   = file_exists( $js_path ) ? (string) filemtime( $js_path ) : $version;
 
 	// A Latin UI family and a native Persian typeface keep all storefront languages consistent.
 	wp_enqueue_style(
@@ -56,12 +54,6 @@ function cforex_theme_assets() {
 		get_theme_file_uri( 'assets/css/site.css' ),
 		array( 'cforex-font-inter', 'cforex-font-vazirmatn', 'cforex-regional-fonts' ),
 		$css_ver
-	);
-	wp_enqueue_style(
-		'cforex-redesign',
-		get_theme_file_uri( 'assets/css/redesign.css' ),
-		array( 'cforex-theme' ),
-		$redesign_ver
 	);
 	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $js_ver, true );
 }
@@ -220,6 +212,29 @@ function cforex_theme_page_url( $page_key, $fallback = '' ) {
 
 	return $fallback ? $fallback : '';
 }
+
+/** Redirect retired managed shop pages to the single product and pricing page. */
+function cforex_theme_redirect_legacy_shop_page() {
+	if ( is_admin() || is_preview() || ! is_page() ) {
+		return;
+	}
+
+	$page_id = absint( get_queried_object_id() );
+	if (
+		! $page_id ||
+		! get_post_meta( $page_id, '_cforex_core_managed', true ) ||
+		'shop' !== get_post_meta( $page_id, '_cforex_core_page_key', true )
+	) {
+		return;
+	}
+
+	$product_url = cforex_theme_page_url( 'product' );
+	if ( $product_url ) {
+		wp_safe_redirect( $product_url, 301, 'CFOREX legacy shop redirect' );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'cforex_theme_redirect_legacy_shop_page', 1 );
 
 /** Build a focused, conversion-led navigation in the active storefront language. */
 function cforex_theme_navigation() {

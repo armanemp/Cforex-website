@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.7.4
+ * Version: 2.7.5
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.7.4' );
+define( 'CFOREX_CORE_VERSION', '2.7.5' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -290,38 +290,6 @@ function cforex_core_get_success_url() {
 	return $page_id ? get_permalink( $page_id ) : edd_get_success_page_uri();
 }
 
-/** Resolve the product page so every purchase path requires an explicit plan choice. */
-function cforex_core_get_bundle_url() {
-	$page_map = get_option( 'cforex_core_page_map', array() );
-	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : '';
-	$default_language = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : 'fa';
-	$product_page_id = 0;
-
-	if ( is_array( $page_map ) ) {
-		if ( $language && ! empty( $page_map[ $language ]['product'] ) ) {
-			$product_page_id = absint( $page_map[ $language ]['product'] );
-		}
-		if ( ! $product_page_id && $default_language && ! empty( $page_map[ $default_language ]['product'] ) ) {
-			$product_page_id = absint( $page_map[ $default_language ]['product'] );
-		}
-	}
-
-	return $product_page_id ? get_permalink( $product_page_id ) : home_url( '/product/' );
-}
-
-/** Return the real EDD price; never display a fabricated placeholder. */
-function cforex_core_get_bundle_price_html() {
-	$download_id = cforex_core_get_localized_download_id();
-	if ( ! function_exists( 'edd_get_download_price' ) || ! cforex_core_bundle_is_ready() || ! $download_id ) {
-		return '';
-	}
-	$price = edd_get_download_price( $download_id );
-	if ( function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' ) ) {
-		return edd_currency_filter( edd_format_amount( $price ) );
-	}
-	return esc_html( number_format_i18n( (float) $price, 2 ) );
-}
-
 /** Return EDD variable-price options. EDD remains the single source of truth for plans and amounts. */
 function cforex_core_get_bundle_variable_prices( $download_id ) {
 	if ( ! $download_id || ! function_exists( 'edd_has_variable_prices' ) || ! function_exists( 'edd_get_variable_prices' ) || ! edd_has_variable_prices( $download_id ) ) {
@@ -448,18 +416,6 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'پلن‌های CFOREX Atlas', 'CFOREX Atlas plans', 'CFOREX Atlas-Tarife' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p><p class="cf-plan-guide-link">' . esc_html( $guide_note ) . '</p></section>';
 }
 
-/** Render the configured product catalogue card. */
-/** Render the configured product catalogue card with concise localized copy. */
-function cforex_core_product_catalog_shortcode() {
-	$download_id = cforex_core_get_localized_download_id();
-	$configured = function_exists( 'edd_get_download_price' ) && cforex_core_bundle_is_ready() && $download_id > 0;
-	$title = $configured ? get_the_title( $download_id ) : 'CFOREX Atlas';
-	$description = cforex_core_product_summary_text();
-	$purchase_options = cforex_core_get_bundle_plan_cards_html( $download_id );
-
-	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX ATLAS · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description"><p>' . esc_html( $description ) . '</p></div>' . $purchase_options . '</article>';
-}
-
 /** Render the purchase panel for the one configured bundle. */
 function cforex_core_purchase_panel_shortcode() {
 	$download_id = cforex_core_get_localized_download_id();
@@ -478,7 +434,6 @@ function cforex_core_support_email_shortcode() {
 
 /** Register frontend shortcodes used inside editable WordPress Shortcode blocks. */
 function cforex_core_register_shortcodes() {
-	add_shortcode( 'cforex_product_catalog', 'cforex_core_product_catalog_shortcode' );
 	add_shortcode( 'cforex_purchase_panel', 'cforex_core_purchase_panel_shortcode' );
 	add_shortcode( 'cforex_support_email', 'cforex_core_support_email_shortcode' );
 }
@@ -509,7 +464,7 @@ function cforex_core_init() {
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_repair_numbered_copy' ), 106 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_customer_facing_copy' ), 107 );
 	add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 );
-	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_suite_copy' ), 104 );
+
 	if ( class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
 		require_once CFOREX_CORE_PATH . 'includes/class-edd-gateway-classes.php';
 	}

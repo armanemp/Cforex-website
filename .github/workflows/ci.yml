@@ -33,6 +33,9 @@ jobs:
       - name: Homepage copy regression
         run: php tests/numbered-copy-repair.php
 
+      - name: Site architecture regression
+        run: php tests/site-architecture-regression.php
+
       - name: Synthetic chart candle distribution
         run: node tests/chart-candle-model.js
 
@@ -216,10 +219,10 @@ jobs:
           ! grep -q 'cf-chart-legend' wp-content/themes/cforex/functions.php
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.6.9' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.7.0' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.7.4' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.7.5' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
@@ -291,7 +294,15 @@ jobs:
           grep -q "'es' => 'inicio'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "'uk' => 'holovna'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex-managed-home' wp-content/themes/cforex/functions.php
-          grep -q 'cforex-managed-home .cf-page-title' wp-content/themes/cforex/assets/css/redesign.css
+          grep -q 'cforex-managed-home .cf-page-title' wp-content/themes/cforex/assets/css/site.css
+          grep -q "array_intersect( \$configured, \$content_languages )" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q "\$page_order = array( 'product', 'about'" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          ! grep -q "'shop' => array(" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          ! grep -q "'shop'            => 'فروشگاه'" wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q 'cforex_theme_redirect_legacy_shop_page' wp-content/themes/cforex/functions.php
+          test ! -f wp-content/themes/cforex/assets/css/redesign.css
+          ! grep -q 'redesign.css\|cforex-redesign' wp-content/themes/cforex/functions.php
+          test "$(grep -c "migrate_atlas_suite_copy' ), 104" wp-content/plugins/cforex-core/cforex-core.php)" -eq 1
           echo "CFOREX architecture checks passed"
 
           grep -q 'cforex_core_bundle_plan_files_are_ready' wp-content/plugins/cforex-core/cforex-core.php

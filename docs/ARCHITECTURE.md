@@ -8,7 +8,7 @@ CFOREX is a focused digital storefront for a single future MT5 bundle. The initi
 
 | Component | Responsibility |
 |---|---|
-| `wp-content/themes/cforex` | Front-end design system, responsive block templates, bilingual-direction styling and translated landing page |
+| `wp-content/themes/cforex` | Front-end design system, responsive block templates, RTL/LTR-aware layout and translated landing page |
 | `wp-content/plugins/cforex-core` | Persian dark admin dashboard, setup checks, EDD/Polylang bridge and NOWPayments USDT gateway |
 | Easy Digital Downloads | Product record, checkout, customer/order records and protected digital delivery |
 | Polylang | Language routes and translated page/product records |
@@ -16,7 +16,11 @@ CFOREX is a focused digital storefront for a single future MT5 bundle. The initi
 
 ## Languages
 
-Initial language set: Persian (fa, RTL), English (en, LTR), German (de, LTR). The theme uses logical CSS properties and detects the active Polylang language; it does not hard-code the page direction. Translate the front page and the single EDD download separately in Polylang; the theme supplies localized landing-page copy, and CFOREX Core resolves the translated download and checkout page for the active language when translations exist.
+Polylang is the sole source of truth for configured languages, native names, ordering, URLs, direction and translation relationships. CFOREX can provision the recommended 21-language set through Polylang, but authored page copy currently exists only in Persian (fa), English (en) and German (de). The page seeder intersects configured Polylang languages with the actual copy available in CFOREX; it never creates English-fallback draft pages for languages without translations. The theme reads the active locale and direction from Polylang. Add a language's reviewed page copy before expecting CFOREX to generate its public pages.
+
+## Page model
+
+CFOREX manages 11 public-site pages: home, product, about, installation, FAQ, contact, privacy, terms, refund, risk disclosure and imprint. Contact and legal pages remain drafts until their real business and jurisdiction-specific content is reviewed. The product page is the single storefront page and contains the EDD plan selector; a second shop/catalogue page was redundant and is no longer generated. Existing managed shop URLs are preserved as legacy records and permanently redirect to the translated product page, so old bookmarks do not break.
 
 ## Product model
 
