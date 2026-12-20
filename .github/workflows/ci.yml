@@ -108,7 +108,8 @@ jobs:
           grep -q "'raw'.*=> true" wp-content/themes/cforex/functions.php
           grep -q 'cf-language-options' wp-content/themes/cforex/functions.php
           grep -Fq 'pll_the_languages(' wp-content/themes/cforex/functions.php
-          grep -Fq "'hide_if_empty'          => false" wp-content/themes/cforex/functions.php
+          grep -Fq "'hide_if_empty'          => true" wp-content/themes/cforex/functions.php
+          grep -Fq "'show_labels'            => 'names'" wp-content/themes/cforex/functions.php
           grep -Fq "'hide_if_no_translation' => false" wp-content/themes/cforex/functions.php
           grep -Fq "['url']" wp-content/themes/cforex/functions.php
           grep -Fq "pll_default_language( 'slug' )" wp-content/themes/cforex/functions.php
