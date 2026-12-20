@@ -27,12 +27,28 @@ $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
 $localized_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-page-copy.php' );
 $localized_product_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-product-copy.php' );
 $localized_method_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-method-copy.php' );
+$commerce_copy_file = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-commerce-copy.php' );
+if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', $root . '/' ); }
+$commerce_copy = require $root . '/wp-content/plugins/cforex-core/includes/data/multilingual-commerce-copy.php';
+$read_json_heredoc = static function ( $source, $label ) {
+	$marker = "<<<'" . $label . "'";
+	$start = strpos( $source, $marker );
+	if ( false === $start ) { return array(); }
+	$line_end = strpos( $source, "\n", $start );
+	$end = false === $line_end ? false : strpos( $source, "\n" . $label, $line_end );
+	if ( false === $end ) { return array(); }
+	$data = json_decode( substr( $source, $line_end + 1, $end - $line_end - 1 ), true );
+	return is_array( $data ) ? $data : array();
+};
+$product_copy_data = $read_json_heredoc( $localized_product_copy, 'CFOREX_PRODUCT_TRANSLATIONS' );
+$page_copy_data = $read_json_heredoc( $localized_copy, 'CFOREX_TRANSLATIONS' );
+$method_copy_data = $read_json_heredoc( $localized_method_copy, 'CFOREX_METHOD_TRANSLATIONS' );
 $admin_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin.css' );
 $editor_styles = $read( 'wp-content/themes/cforex/assets/css/editor.css' );
 $site_script   = $read( 'wp-content/themes/cforex/assets/js/site.js' );
 $theme_json    = json_decode( $read( 'wp-content/themes/cforex/theme.json' ), true );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.7.8' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.1' );" ), 'plugin version metadata must be synchronized' );
 $assert( 1 === substr_count( $core, "'migrate_atlas_suite_copy' ), 104" ), 'the Atlas suite migration must be registered exactly once' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_url' ), 'unused bundle URL helper must be removed' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_price_html' ), 'unused static-price helper must be removed' );
@@ -54,7 +70,7 @@ $assert( false === strpos( $theme, 'cforex-redesign' ), 'the obsolete second sty
 $assert( false !== strpos( $styles, 'CFOREX ATLAS — unified storefront design system' ), 'the former redesign layer must be preserved in the main stylesheet' );
 $assert( false === strpos( $styles, '.cf-store-product' ), 'catalogue-only styles must not remain after removing the duplicate catalogue' );
 $assert( false !== strpos( $styles, 'body.cforex-managed-home .cf-page-title' ), 'homepage-specific title treatment must survive stylesheet consolidation' );
-$assert( false !== strpos( $theme_meta, 'Version: 2.7.2' ), 'theme version metadata must be updated' );
+$assert( false !== strpos( $theme_meta, 'Version: 2.7.3' ), 'theme version metadata must be updated' );
 $assert( ! is_file( $root . '/wp-content/themes/cforex/assets/css/redesign.css' ), 'the redundant second stylesheet file must be removed' );
 
 
@@ -112,6 +128,47 @@ $assert( false !== strpos( $styles, 'html[dir="ltr"] body.cforex-site' ), 'LTR m
 $assert( false !== strpos( $localized_copy, '"es":' ) && false !== strpos( $localized_copy, '"uk":' ), 'page-specific copy must cover the full 18-locale starter set' );
 $assert( false !== strpos( $localized_copy, '"about":' ) && false !== strpos( $localized_copy, '"faq":' ) && false !== strpos( $localized_copy, '"risk":' ), 'page-specific about, FAQ and risk translations must be supplied separately' );
 $assert( false !== strpos( $localized_product_copy, '"es":' ) && false !== strpos( $localized_product_copy, '"uk":' ), 'product copy must be translated for the full starter locale set' );
+$supported_languages = array( 'fa', 'en', 'de', 'es', 'fr', 'pt', 'ar', 'ru', 'zh', 'ja', 'tr', 'it', 'hi', 'id', 'nl', 'pl', 'ko', 'vi', 'th', 'ms', 'uk' );
+$recommended_start = strpos( $admin, 'private static function recommended_languages()' );
+$recommended_end = false === $recommended_start ? false : strpos( $admin, 'private function render_languages()', $recommended_start );
+$recommended_source = false === $recommended_end ? '' : substr( $admin, $recommended_start, $recommended_end - $recommended_start );
+preg_match_all( "/'slug'\\s*=>\\s*'([^']+)'/", $recommended_source, $recommended_matches );
+$assert( isset( $recommended_matches[1] ) && $supported_languages === $recommended_matches[1], 'all 21 recommended languages must remain present and in the canonical order' );
+$non_base_languages = array_slice( $supported_languages, 3 );
+$assert( 18 === count( $product_copy_data ) && array_values( array_diff( $non_base_languages, array_keys( $product_copy_data ) ) ) === array(), 'all 18 non-base product translations must remain present' );
+$assert( 18 === count( $page_copy_data ) && array_values( array_diff( $non_base_languages, array_keys( $page_copy_data ) ) ) === array(), 'all 18 non-base page translations must remain present' );
+$assert( 18 === count( $method_copy_data ) && array_values( array_diff( $non_base_languages, array_keys( $method_copy_data ) ) ) === array(), 'all 18 non-base method translations must remain present' );
+$commerce_keys = array( 'product_summary', 'buy_button', 'access_note', 'price_label', 'price_pending', 'price_missing', 'file_missing', 'checkout_pending', 'footnote', 'support_missing', 'payment_error' );
+$assert( is_array( $commerce_copy ) && $supported_languages === array_keys( $commerce_copy ), 'commerce UI translations must cover all 21 supported locales in the same order' );
+foreach ( $supported_languages as $locale ) {
+	$assert( isset( $commerce_copy[ $locale ] ) && $commerce_keys === array_keys( $commerce_copy[ $locale ] ), 'commerce UI translation keys must be complete for ' . $locale );
+	foreach ( $commerce_keys as $commerce_key ) {
+		$assert( is_string( $commerce_copy[ $locale ][ $commerce_key ] ) && '' !== trim( $commerce_copy[ $locale ][ $commerce_key ] ), 'commerce UI copy must not be empty for ' . $locale . ':' . $commerce_key );
+	}
+}
+foreach ( $non_base_languages as $locale ) {
+	$translation = $product_copy_data[ $locale ];
+	$assert( is_array( $translation ) && 6 === count( $translation ), 'product copy must expose the same six fields for ' . $locale );
+	$sections = isset( $translation[3] ) && is_array( $translation[3] ) ? $translation[3] : array();
+	$assert( 6 === count( $sections ), 'product copy must contain exactly six ordered sections for ' . $locale );
+	foreach ( $sections as $section_index => $section ) {
+		$assert( is_array( $section ) && 2 === count( $section ) && ! empty( $section[0] ) && ! empty( $section[1] ), 'product section ' . $section_index . ' must have translated title and text in ' . $locale );
+	}
+	$assert( isset( $page_copy_data[ $locale ]['about'], $page_copy_data[ $locale ]['faq'], $page_copy_data[ $locale ]['risk'] ), 'page-specific copy must remain present for ' . $locale );
+}
+$product_definition_start = strpos( $setup, "'product' => array(" );
+$product_definition_end = false === $product_definition_start ? false : strpos( $setup, "'about' => array(", $product_definition_start );
+$product_definition_source = false === $product_definition_end ? '' : substr( $setup, $product_definition_start, $product_definition_end - $product_definition_start );
+$assert( 18 === substr_count( $product_definition_source, "array( 'title' =>" ), 'Persian, English and German product definitions must each contain six sections' );
+$assert( false !== strpos( $core, 'cforex_core_commerce_text' ) && false !== strpos( $core, 'multilingual-commerce-copy.php' ), 'product summary and purchase UI must use the dedicated all-locale translation map' );
+$assert( false === strpos( $core, 'cforex_core_public_text' ) && false === strpos( $core, 'cforex_core_get_bundle_variable_prices' ) && false === strpos( $core, 'cforex_core_get_bundle_plan_cards_html' ), 'legacy three-language fallback and tier checkout helpers must be removed' );
+$assert( false !== strpos( $core, 'edd_get_download' ) && false !== strpos( $core, 'has_variable_prices' ) && false !== strpos( $core, 'get_files' ), 'fixed price and single-file validation must use the EDD download API' );
+$assert( false !== strpos( $admin, "'post_status' => 'draft'" ) && false !== strpos( $admin, 'edd_download_files' ), 'the EDD helper must create a non-public product draft without an archive' );
+$assert( false === strpos( $admin, 'US$29' ) && false === strpos( $admin, 'US$149' ) && false === strpos( $admin, 'three named, zero-priced placeholders' ), 'the admin must not invent prices or retain three-plan setup' );
+$assert( false === strpos( $styles, 'cf-plan-' ) && false !== strpos( $styles, '.cf-product-purchase__card' ), 'storefront CSS must contain one purchase component and no legacy tier-card styles' );
+$assert( false !== strpos( $setup, 'public static function migrate_atlas_lifetime_copy()' ) && false !== strpos( $setup, 'pll_languages_list( array( \'fields\' => \'slug\' ) )' ), 'product migration must preflight every active language before completion' );
+$assert( false !== strpos( $setup, "'post_status' => isset( $definitions[ $key ]['status'] )" ) && false !== strpos( $setup, "'status' => $post->post_status" ), 'migration must preserve a backup and enforce published product / draft legal-page states' );
+
 $assert( false !== strpos( $localized_method_copy, '"es":' ) && false !== strpos( $localized_method_copy, '"uk":' ), 'method-section copy must be translated for the full starter locale set' );
 $assert( false !== strpos( $setup, 'foreach ( (array) $translation[3] as $card )' ), 'method translations must build four translated cards from the authored tuple data' );
 $assert( false !== strpos( $setup, 'public static function rebuild_translations_from_english()' ), 'a dedicated destructive rebuild path must exist' );
