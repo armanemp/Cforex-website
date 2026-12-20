@@ -303,6 +303,8 @@ class CFOREX_Admin {
 			'hero-saved'                => 'تنظیمات نمای هرو ذخیره شد.',
 			'payments-saved'            => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
 			'payment-blocked'           => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
+			'checkout-preview-error'     => 'شبیه‌سازی شروع نشد. محیط باید Local/Development/Staging یا EDD Test Mode باشد؛ EDD باید فعال و واحد پول USD باشد و ZIP نمونه نیز قابل ساخت باشد.',
+			'checkout-preview-cleaned'   => 'تمام سفارش‌ها، محصول موقت و فایل ZIP آزمایشی همین حساب مدیر پاک‌سازی شدند. محصول اصلی و درگاه‌های واقعی تغییری نکردند.',
 			'languages-created'         => 'زبان‌های پیشنهادی در Polylang ثبت شدند؛ صفحه فقط برای زبان‌هایی ساخته می‌شود که متن ترجمه‌شدهٔ واقعی در CFOREX دارند.',
 			'languages-failed'          => 'بخشی از زبان‌ها اضافه نشدند. نسخه Polylang و دسترسی REST API را بررسی کن.',
 			'languages-api-unavailable' => 'برای افزودن خودکار زبان‌ها، نسخه Polylang 3.7 یا بالاتر لازم است.',
@@ -313,7 +315,7 @@ class CFOREX_Admin {
 			return;
 		}
 
-		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
+		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed', 'checkout-preview-error' ), true ) ? 'warning' : 'success';
 		if ( 'translations-rebuilt' === $notice || 'translations-rebuild-failed' === $notice ) {
 			$stats = get_transient( 'cforex_translation_rebuild_stats' );
 			if ( is_array( $stats ) ) {
@@ -719,6 +721,7 @@ class CFOREX_Admin {
 				</section>
 			</aside>
 		</div>
+		<?php if ( class_exists( 'CFOREX_Checkout_Preview' ) ) : CFOREX_Checkout_Preview::render_admin_panel(); endif; ?>
 		<?php
 	}
 
