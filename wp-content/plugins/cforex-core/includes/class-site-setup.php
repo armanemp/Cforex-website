@@ -187,31 +187,38 @@ class CFOREX_Site_Setup {
 			'visual_kicker' => 'CFOREX ATLAS WORKSPACE', 'visual_title' => 'Analyse und Kontrolle in einem Workspace', 'metric_title_1' => 'Indikatoren', 'metric_title_2' => 'Positionsmanagement-EA', 'metric_1' => 'TECHNISCHE ANALYSE', 'metric_2' => 'POSITIONSMANAGEMENT', 'value_1' => 'MetaTrader 5', 'value_2' => 'Indikatoren', 'value_3' => 'Positionsmanagement-EA', 'visual_foot' => 'Ein abgestimmtes Toolkit für MetaTrader 5',
 		),
 		);
-		$u = isset( $ui[ $language ] ) ? $ui[ $language ] : $ui['en'];
 		$sections = isset( $copy['sections'] ) ? $copy['sections'] : array();
 		$blocks = array();
+		$u = isset( $ui[ $language ] ) ? $ui[ $language ] : array();
 
-		// Fully localized compact homepage for the additional international languages.
-		// It uses only translated copy and avoids mixing English-only UI strings into these pages.
 		if ( ! isset( $ui[ $language ] ) ) {
-			$blocks[] = '<!-- wp:group {"align":"full","className":"cf-hero","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull cf-hero">';
-			$blocks[] = '<!-- wp:columns {"verticalAlignment":"center","className":"cf-hero-grid"} --><div class="wp-block-columns are-vertically-aligned-center cf-hero-grid"><!-- wp:column {"verticalAlignment":"center","width":"42%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:42%">';
-			$blocks[] = self::paragraph( $copy['eyebrow'], 'cf-eyebrow' );
-			$blocks[] = self::heading( $copy['headline'], 1, 'cf-display-title' );
-			$blocks[] = self::paragraph( $copy['intro'], 'cf-lead' );
-			$blocks[] = '<!-- wp:buttons {"className":"cf-hero-actions"} --><div class="wp-block-buttons cf-hero-actions"><!-- wp:button {"className":"cf-button-primary"} --><div class="wp-block-button cf-button-primary"><a class="wp-block-button__link wp-element-button" href="#bundle">' . esc_html( $copy['cta'] ) . '<span class="cf-button-arrow" aria-hidden="true">↗</span></a></div><!-- /wp:button --></div><!-- /wp:buttons -->';
-			$blocks[] = '</div><!-- /wp:column --><!-- wp:column {"verticalAlignment":"center","width":"58%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:58%"><!-- wp:group {"className":"cf-visual-panel cf-chart-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-visual-panel cf-chart-panel"><!-- wp:shortcode -->[cforex_hero_chart]<!-- /wp:shortcode --></div><!-- /wp:group --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
-			$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-page-sections","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-page-sections">';
-			foreach ( $sections as $index => $section ) {
-				$anchor = 0 === $index ? ' id="bundle"' : ( 1 === $index ? ' id="features"' : ( 2 === $index ? ' id="about"' : ( 3 === $index ? ' id="faq"' : '' ) ) );
-				$blocks[] = '<!-- wp:group {"className":"cf-content-section","layout":{"type":"constrained"}} --><div class="wp-block-group cf-content-section"' . $anchor . '>' . self::heading( $section['title'], 2 ) . self::paragraph( $section['text'] ) . '</div><!-- /wp:group -->';
-			}
-			$blocks[] = '</div><!-- /wp:group -->';
-			$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-cta-panel","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-cta-panel"><!-- wp:group {"layout":{"type":"constrained"}} --><div class="wp-block-group">' . self::paragraph( 'CFOREX · METATRADER 5', 'cf-eyebrow' ) . self::heading( $copy['cta'], 2 ) . self::paragraph( $copy['intro'] ) . '</div><!-- /wp:group --></div><!-- /wp:group -->';
-			if ( ! empty( $copy['risk'] ) ) {
-				$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-legal-callout","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-legal-callout">' . self::paragraph( $copy['risk'] ) . '</div><!-- /wp:group -->';
-			}
-			return implode( "\n", $blocks );
+			$localized_ui = json_decode( '{"es":["PREGUNTAS FRECUENTES","Respuestas antes de comprar","¿Qué incluye el paquete CFOREX?","¿Qué plataforma necesito?","¿Cómo recibo los archivos después de comprar?","¿Se garantizan los beneficios o resultados?","Ver características","Análisis y gestión en un solo espacio","Los instrumentos están diseñados para MetaTrader 5. Consulte la documentación del producto para conocer la versión compatible y los requisitos técnicos."],"fr":["QUESTIONS FRÉQUENTES","À savoir avant l’achat","Que comprend le pack CFOREX ?","De quelle plateforme ai-je besoin ?","Comment recevoir les fichiers après l’achat ?","Les bénéfices ou les résultats sont-ils garantis ?","Voir les fonctionnalités","Analyse et gestion dans un même espace","Les outils sont conçus pour MetaTrader 5. Consultez la documentation du produit pour connaître la version compatible et les exigences techniques."],"pt":["PERGUNTAS FREQUENTES","Saiba antes de comprar","O que está incluído no pacote CFOREX?","De qual plataforma preciso?","Como recebo os arquivos após a compra?","Os lucros ou resultados são garantidos?","Ver recursos","Análise e gestão em um só espaço","As ferramentas foram desenvolvidas para MetaTrader 5. Consulte a documentação do produto para verificar a versão compatível e os requisitos técnicos."],"ar":["الأسئلة الشائعة","معلومات مهمة قبل الشراء","ماذا تتضمن حزمة CFOREX؟","ما المنصة التي أحتاج إليها؟","كيف أحصل على الملفات بعد الشراء؟","هل الأرباح أو النتائج مضمونة؟","عرض الميزات","التحليل والإدارة في مساحة واحدة","تم تصميم الأدوات للعمل على MetaTrader 5. راجع وثائق المنتج لمعرفة الإصدار المتوافق والمتطلبات الفنية."],"ru":["ЧАСТЫЕ ВОПРОСЫ","Что важно знать перед покупкой","Что входит в пакет CFOREX?","Какая платформа мне нужна?","Как получить файлы после покупки?","Гарантируются ли прибыль или результаты?","Посмотреть возможности","Анализ и управление в одном пространстве","Инструменты разработаны для MetaTrader 5. Совместимую версию и технические требования смотрите в документации продукта."],"zh":["常见问题","购买前请了解","CFOREX 套装包含哪些内容？","需要使用哪个平台？","购买后如何获取文件？","是否保证盈利或交易结果？","查看功能","在同一空间中分析与管理","这些工具专为 MetaTrader 5 设计。请参阅产品文档，确认兼容版本和技术要求。"],"ja":["よくある質問","購入前にご確認ください","CFOREX パッケージには何が含まれますか？","必要なプラットフォームは何ですか？","購入後、ファイルはどのように受け取れますか？","利益や取引結果は保証されますか？","機能を見る","分析と管理をひとつの場所で","各ツールは MetaTrader 5 向けに設計されています。対応バージョンと技術要件は製品ドキュメントをご確認ください。"],"tr":["SIK SORULAN SORULAR","Satın almadan önce bilin","CFOREX paketi neleri içerir?","Hangi platforma ihtiyacım var?","Satın aldıktan sonra dosyaları nasıl alırım?","Kâr veya işlem sonucu garanti edilir mi?","Özellikleri inceleyin","Analiz ve yönetim tek çalışma alanında","Araçlar MetaTrader 5 için tasarlanmıştır. Uyumlu sürüm ve teknik gereksinimler için ürün belgelerini inceleyin."],"it":["DOMANDE FREQUENTI","Da sapere prima dell’acquisto","Che cosa include il pacchetto CFOREX?","Quale piattaforma serve?","Come ricevo i file dopo l’acquisto?","Profitti o risultati sono garantiti?","Scopri le funzionalità","Analisi e gestione in un unico spazio","Gli strumenti sono progettati per MetaTrader 5. Consulta la documentazione del prodotto per la versione compatibile e i requisiti tecnici."],"hi":["अक्सर पूछे जाने वाले प्रश्न","खरीदने से पहले जानें","CFOREX पैकेज में क्या शामिल है?","मुझे किस प्लेटफ़ॉर्म की आवश्यकता है?","खरीद के बाद फ़ाइलें कैसे प्राप्त होंगी?","क्या लाभ या परिणाम की गारंटी है?","विशेषताएँ देखें","एक ही कार्यक्षेत्र में विश्लेषण और प्रबंधन","ये टूल MetaTrader 5 के लिए बनाए गए हैं। संगत संस्करण और तकनीकी आवश्यकताओं के लिए उत्पाद दस्तावेज़ देखें।"],"id":["PERTANYAAN UMUM","Ketahui sebelum membeli","Apa saja isi paket CFOREX?","Platform apa yang saya perlukan?","Bagaimana cara menerima file setelah pembelian?","Apakah keuntungan atau hasil dijamin?","Lihat fitur","Analisis dan pengelolaan dalam satu ruang kerja","Perangkat ini dirancang untuk MetaTrader 5. Periksa dokumentasi produk untuk versi yang kompatibel dan persyaratan teknis."],"nl":["VEELGESTELDE VRAGEN","Goed om te weten vóór aankoop","Wat zit er in het CFOREX-pakket?","Welk platform heb ik nodig?","Hoe ontvang ik de bestanden na aankoop?","Worden winst of resultaten gegarandeerd?","Bekijk functies","Analyse en beheer in één werkruimte","De tools zijn ontworpen voor MetaTrader 5. Raadpleeg de productdocumentatie voor de compatibele versie en technische vereisten."],"pl":["CZĘSTE PYTANIA","Warto wiedzieć przed zakupem","Co zawiera pakiet CFOREX?","Jakiej platformy potrzebuję?","Jak otrzymam pliki po zakupie?","Czy zysk lub wyniki są gwarantowane?","Poznaj funkcje","Analiza i zarządzanie w jednym miejscu","Narzędzia są przeznaczone do MetaTrader 5. W dokumentacji produktu sprawdź zgodną wersję i wymagania techniczne."],"ko":["자주 묻는 질문","구매 전에 확인하세요","CFOREX 패키지에는 무엇이 포함되어 있나요?","어떤 플랫폼이 필요한가요?","구매 후 파일은 어떻게 받나요?","수익이나 거래 결과가 보장되나요?","기능 살펴보기","하나의 작업 공간에서 분석과 관리","이 도구는 MetaTrader 5용으로 설계되었습니다. 호환 버전과 기술 요구 사항은 제품 문서를 확인하세요."],"vi":["CÂU HỎI THƯỜNG GẶP","Thông tin cần biết trước khi mua","Gói CFOREX bao gồm những gì?","Tôi cần nền tảng nào?","Làm thế nào để nhận tệp sau khi mua?","Lợi nhuận hoặc kết quả có được bảo đảm không?","Xem tính năng","Phân tích và quản lý trong cùng một không gian","Các công cụ được thiết kế cho MetaTrader 5. Vui lòng xem tài liệu sản phẩm để biết phiên bản tương thích và yêu cầu kỹ thuật."],"th":["คำถามที่พบบ่อย","สิ่งที่ควรรู้ก่อนซื้อ","แพ็กเกจ CFOREX มีอะไรบ้าง?","ต้องใช้แพลตฟอร์มใด?","จะรับไฟล์หลังซื้อได้อย่างไร?","มีการรับประกันกำไรหรือผลลัพธ์หรือไม่?","ดูคุณสมบัติ","วิเคราะห์และจัดการได้ในพื้นที่เดียว","เครื่องมือเหล่านี้ออกแบบมาสำหรับ MetaTrader 5 โปรดตรวจสอบเวอร์ชันที่รองรับและข้อกำหนดทางเทคนิคในเอกสารผลิตภัณฑ์"],"ms":["SOALAN LAZIM","Perkara penting sebelum membeli","Apakah yang terkandung dalam pakej CFOREX?","Platform apakah yang diperlukan?","Bagaimanakah saya menerima fail selepas pembelian?","Adakah keuntungan atau hasil dijamin?","Lihat ciri-ciri","Analisis dan pengurusan dalam satu ruang kerja","Alat ini direka untuk MetaTrader 5. Rujuk dokumentasi produk untuk versi yang serasi dan keperluan teknikal."],"uk":["ПОШИРЕНІ ЗАПИТАННЯ","Що варто знати перед покупкою","Що входить до пакета CFOREX?","Яка платформа потрібна?","Як отримати файли після покупки?","Чи гарантуються прибуток або результати?","Переглянути функції","Аналіз і керування в одному робочому просторі","Інструменти розроблені для MetaTrader 5. Сумісну версію та технічні вимоги перевіряйте в документації продукту."]}', true );
+			$labels = isset( $localized_ui[ $language ] ) ? $localized_ui[ $language ] : $localized_ui['es'];
+			$section_one = isset( $sections[0] ) ? $sections[0] : array( 'title' => $copy['eyebrow'], 'text' => $copy['intro'] );
+			$section_two = isset( $sections[1] ) ? $sections[1] : $section_one;
+			$section_three = isset( $sections[2] ) ? $sections[2] : $section_two;
+			$section_four = isset( $sections[3] ) ? $sections[3] : $section_three;
+			$u = array(
+				'features_eye' => $copy['eyebrow'], 'features_title' => $section_one['title'],
+				'feature_1' => $section_one['title'], 'feature_1_text' => $section_one['text'],
+				'feature_2' => $section_two['title'], 'feature_2_text' => $section_two['text'],
+				'feature_3' => $section_three['title'], 'feature_3_text' => $section_three['text'],
+				'faq_eye' => $labels[0], 'faq_title' => $labels[1],
+				'q1' => $labels[2], 'a1' => $section_two['text'],
+				'q2' => $labels[3], 'a2' => $labels[8],
+				'q3' => $labels[4], 'a3' => $section_four['text'],
+				'q4' => $labels[5], 'a4' => $copy['risk'],
+				'cta_title' => $copy['cta'], 'cta_text' => $copy['intro'],
+				'cta_button' => $copy['cta'], 'button_features' => $labels[6],
+				'hero_note' => $copy['eyebrow'], 'hero_tag_1' => $section_two['title'],
+				'hero_tag_2' => $section_three['title'], 'hero_tag_3' => 'MetaTrader 5',
+				'visual_kicker' => $copy['eyebrow'], 'visual_title' => $labels[7],
+				'metric_title_1' => $section_two['title'], 'metric_title_2' => $section_three['title'],
+				'metric_1' => $section_one['title'], 'metric_2' => $section_three['title'],
+				'value_1' => 'MetaTrader 5', 'value_2' => $section_two['title'],
+				'value_3' => $section_three['title'], 'visual_foot' => $copy['intro'],
+				'faq_intro' => $copy['intro'],
+			);
 		}
 
 		$blocks[] = '<!-- wp:group {"align":"full","className":"cf-hero","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull cf-hero">';
@@ -229,7 +236,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
 
-		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-product-overview","layout":{"type":"constrained"}} --><div id="bundle" class="wp-block-group alignwide cf-section cf-product-overview"><!-- wp:group {"className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group cf-section-heading">' . self::paragraph( $language === 'fa' ? 'CFOREX Atlas برای MetaTrader 5' : ( 'de' === $language ? 'CFOREX ATLAS · MT5-TOOLKIT' : 'CFOREX ATLAS · MT5 TOOLKIT' ), 'cf-eyebrow' ) . self::heading( $language === 'fa' ? 'تحلیل و مدیریت پوزیشن برای MetaTrader 5' : ( 'de' === $language ? 'CFOREX Atlas für MetaTrader 5' : 'CFOREX Atlas for MetaTrader 5' ), 2 ) . self::paragraph( $sections[0]['text'], 'cf-lead' ) . '</div><!-- /wp:group --><!-- wp:columns {"className":"cf-card-grid"} --><div class="wp-block-columns cf-card-grid">';
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-product-overview","layout":{"type":"constrained"}} --><div id="bundle" class="wp-block-group alignwide cf-section cf-product-overview"><!-- wp:group {"className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group cf-section-heading">' . self::paragraph( 'fa' === $language ? 'CFOREX Atlas برای MetaTrader 5' : ( 'de' === $language ? 'CFOREX ATLAS · MT5-TOOLKIT' : ( 'en' === $language ? 'CFOREX ATLAS · MT5 TOOLKIT' : $copy['eyebrow'] ) ), 'cf-eyebrow' ) . self::heading( 'fa' === $language ? 'تحلیل و مدیریت پوزیشن برای MetaTrader 5' : ( 'de' === $language ? 'CFOREX Atlas für MetaTrader 5' : ( 'en' === $language ? 'CFOREX Atlas for MetaTrader 5' : $copy['sections'][0]['title'] ) ), 2 ) . self::paragraph( $sections[0]['text'], 'cf-lead' ) . '</div><!-- /wp:group --><!-- wp:columns {"className":"cf-card-grid"} --><div class="wp-block-columns cf-card-grid">';
 		for ( $index = 1; $index <= 3; $index++ ) {
 			if ( empty( $sections[ $index ] ) ) {
 				continue;
@@ -244,8 +251,8 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
 
-		$blocks[] = self::smart_method_section( $language );
-		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-faq-section","layout":{"type":"constrained"}} --><div id="faq" class="wp-block-group alignwide cf-section cf-faq-section"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"width":"34%"} --><div class="wp-block-column" style="flex-basis:34%">' . self::paragraph( $u['faq_eye'], 'cf-eyebrow' ) . self::heading( $u['faq_title'], 2 ) . self::paragraph( $language === 'fa' ? 'پاسخ کوتاه به پرسش‌های پیش از خرید و استفاده از محصول.' : ( 'de' === $language ? 'Klare Antworten vor dem Kauf und zur Nutzung des Produkts.' : 'Clear answers before purchase and while getting started.' ) ) . '</div><!-- /wp:column --><!-- wp:column {"width":"66%"} --><div class="wp-block-column" style="flex-basis:66%">';
+		$blocks[] = self::smart_method_section( $language, $copy );
+		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-faq-section","layout":{"type":"constrained"}} --><div id="faq" class="wp-block-group alignwide cf-section cf-faq-section"><!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"width":"34%"} --><div class="wp-block-column" style="flex-basis:34%">' . self::paragraph( $u['faq_eye'], 'cf-eyebrow' ) . self::heading( $u['faq_title'], 2 ) . self::paragraph( isset( $u['faq_intro'] ) ? $u['faq_intro'] : ( 'fa' === $language ? 'پاسخ کوتاه به پرسش‌های پیش از خرید و استفاده از محصول.' : ( 'de' === $language ? 'Klare Antworten vor dem Kauf und zur Nutzung des Produkts.' : 'Clear answers before purchase and while getting started.' ) ) ) . '</div><!-- /wp:column --><!-- wp:column {"width":"66%"} --><div class="wp-block-column" style="flex-basis:66%">';
 		for ( $index = 1; $index <= 4; $index++ ) {
 			$blocks[] = '<!-- wp:details --><details class="wp-block-details"><summary>' . esc_html( $u[ 'q' . $index ] ) . '</summary>' . self::paragraph( $u[ 'a' . $index ] ) . '</details><!-- /wp:details -->';
 		}
@@ -257,7 +264,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	}
 
 	/** Build an editable supply/demand learning section in the visitor's language. */
-	private static function smart_method_section( $language ) {
+	private static function smart_method_section( $language, $home_copy = array() ) {
 		$copy = array(
 			'fa' => array(
 				'eyebrow' => 'رویکرد هوشمندانه به بازار',
@@ -296,6 +303,19 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				'footnote' => 'Werkzeuge treffen keine Entscheidungen für Sie. Sie machen Marktdaten übersichtlicher, damit Sie Ihr Wissen und Urteilsvermögen gezielter einsetzen können.',
 			),
 		);
+		if ( ! isset( $copy[ $language ] ) && ! empty( $home_copy['sections'] ) ) {
+			$cards = array();
+			foreach ( $home_copy['sections'] as $section ) {
+				$cards[] = array( 'title' => $section['title'], 'text' => $section['text'] );
+			}
+			$copy[ $language ] = array(
+				'eyebrow' => $home_copy['eyebrow'],
+				'title' => $home_copy['sections'][0]['title'],
+				'lead' => $home_copy['intro'],
+				'cards' => $cards,
+				'footnote' => $home_copy['risk'],
+			);
+		}
 		$u = isset( $copy[ $language ] ) ? $copy[ $language ] : $copy['en'];
 		$markup  = '<!-- wp:group {"anchor":"smart-method","align":"wide","className":"cf-section cf-method-section","layout":{"type":"constrained"}} --><div id="smart-method" class="wp-block-group alignwide cf-section cf-method-section">';
 		$markup .= '<!-- wp:group {"className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group cf-section-heading">';
