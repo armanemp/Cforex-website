@@ -5046,3 +5046,56 @@ html[dir] body.cforex-site .cf-chart-quote { direction: ltr !important; }
     line-height: 1.35 !important;
   }
 }
+
+
+/* Easy Digital Downloads checkout, confirmation, receipt and customer account */
+body.cforex-site :where(.wp-block-edd-checkout,.wp-block-edd-confirmation,.wp-block-edd-receipt,.wp-block-edd-order-history,.wp-block-edd-profile-editor,.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor,#edd_checkout_form_wrap,#edd_purchase_form){
+  color:var(--cf-text);
+}
+body.cforex-site :where(.wp-block-edd-checkout,.wp-block-edd-confirmation,.wp-block-edd-receipt,.wp-block-edd-order-history,.wp-block-edd-profile-editor,.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor,#edd_checkout_form_wrap,#edd_purchase_form){
+  max-width:var(--cf-wide);margin-inline:auto;
+}
+body.cforex-site :where(.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor,.edd-blocks__checkout) :where(.edd-alert,.edd_errors,.edd_error){
+  padding:13px 16px;border:1px solid var(--cf-border);border-radius:12px;background:var(--cf-surface);color:var(--cf-text);
+}
+body.cforex-site :where(.edd-blocks__checkout,#edd_checkout_form_wrap,#edd_purchase_form,.edd-blocks__profile-editor) :where(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  width:100%;min-height:46px;padding:11px 13px;border:1px solid var(--cf-border);border-radius:10px;background:#0b1420;color:var(--cf-text);box-shadow:none;
+}
+body.cforex-site :where(.edd-blocks__checkout,#edd_checkout_form_wrap,#edd_purchase_form,.edd-blocks__profile-editor) :where(input,select,textarea):focus{
+  border-color:var(--cf-lime);outline:0;box-shadow:0 0 0 1px var(--cf-lime);
+}
+body.cforex-site :where(.edd-blocks__checkout,#edd_checkout_form_wrap,#edd_purchase_form) :where(label,.edd-label){
+  color:var(--cf-text);font-weight:650;
+}
+body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) :where(table,.edd-table){
+  width:100%;border:1px solid var(--cf-border);border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;background:var(--cf-surface);color:var(--cf-text);
+}
+body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) :where(th,td){
+  padding:13px 15px;border-color:var(--cf-border);color:var(--cf-text);text-align:start;
+}
+body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) :where(thead th){
+  background:#172638;color:#dce7f1;font-weight:800;
+}
+body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) :where(tbody tr:nth-child(even)){
+  background:rgba(255,255,255,.025);
+}
+body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) :where(.edd-submit,.edd-button,.wp-block-button__link,input[type=submit],button[type=submit]){
+  min-height:44px;padding:11px 20px;border:0;border-radius:999px;background:var(--cf-lime);color:#10170b;font-weight:850;cursor:pointer;
+}
+body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) a{
+  color:var(--cf-lime);text-decoration:none;
+}
+body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) a:hover{
+  text-decoration:underline;
+}
+body.cforex-site .edd-blocks__checkout :where(.edd-blocks__checkout-form,.edd-blocks__purchase-form){
+  padding:clamp(18px,3vw,30px);border:1px solid var(--cf-border);border-radius:20px;background:var(--cf-surface);box-shadow:var(--cf-shadow);
+}
+body.cforex-site .edd-blocks__confirmation,body.cforex-site .edd-blocks__receipt,body.cforex-site .edd-blocks__order-history,body.cforex-site .edd-blocks__profile-editor{
+  padding:clamp(18px,3vw,30px);border:1px solid var(--cf-border);border-radius:20px;background:var(--cf-surface);
+}
+@media(max-width:700px){
+  body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) :where(table){
+    display:block;overflow-x:auto;white-space:nowrap;
+  }
+}
