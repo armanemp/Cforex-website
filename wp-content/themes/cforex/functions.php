@@ -664,7 +664,6 @@ function cforex_theme_brand_logo() {
 	$language = cforex_theme_language();
 	$home = function_exists( 'pll_home_url' ) ? pll_home_url( $language ) : home_url( '/' );
 	$logo = get_theme_file_uri( 'assets/images/cforex-logo.svg' );
-	$language = cforex_theme_language();
 	$home_labels = array( 'fa' => 'صفحه اصلی CFOREX', 'en' => 'CFOREX home', 'de' => 'CFOREX Startseite', 'es' => 'Inicio de CFOREX', 'fr' => 'Accueil CFOREX', 'pt' => 'Página inicial da CFOREX', 'ar' => 'الصفحة الرئيسية لـ CFOREX', 'ru' => 'Главная страница CFOREX', 'zh' => 'CFOREX 首页', 'ja' => 'CFOREX ホーム', 'tr' => 'CFOREX ana sayfa', 'it' => 'Home CFOREX', 'hi' => 'CFOREX मुखपृष्ठ', 'id' => 'Beranda CFOREX', 'nl' => 'CFOREX-startpagina', 'pl' => 'Strona główna CFOREX', 'ko' => 'CFOREX 홈', 'vi' => 'Trang chủ CFOREX', 'th' => 'หน้าแรก CFOREX', 'ms' => 'Laman utama CFOREX', 'uk' => 'Головна сторінка CFOREX' );
 	$home_label = isset( $home_labels[ $language ] ) ? $home_labels[ $language ] : $home_labels['en'];
 	return '<a class="cf-brand-logo" href="' . esc_url( $home ) . '" aria-label="' . esc_attr( $home_label ) . '"><img src="' . esc_url( $logo ) . '" width="216" height="52" alt="CFOREX" decoding="async"></a>';
