@@ -303,8 +303,6 @@ class CFOREX_Admin {
 			'hero-saved'                => 'تنظیمات نمای هرو ذخیره شد.',
 			'payments-saved'            => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
 			'payment-blocked'           => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
-			'checkout-preview-error'     => 'شبیه‌سازی شروع نشد. محیط باید Local/Development/Staging یا EDD Test Mode باشد؛ EDD باید فعال و واحد پول USD باشد و ZIP نمونه نیز قابل ساخت باشد.',
-			'checkout-preview-cleaned'   => 'تمام سفارش‌ها، محصول موقت و فایل ZIP آزمایشی همین حساب مدیر پاک‌سازی شدند. محصول اصلی و درگاه‌های واقعی تغییری نکردند.',
 			'languages-created'         => 'زبان‌های پیشنهادی در Polylang ثبت شدند؛ صفحه فقط برای زبان‌هایی ساخته می‌شود که متن ترجمه‌شدهٔ واقعی در CFOREX دارند.',
 			'languages-failed'          => 'بخشی از زبان‌ها اضافه نشدند. نسخه Polylang و دسترسی REST API را بررسی کن.',
 			'languages-api-unavailable' => 'برای افزودن خودکار زبان‌ها، نسخه Polylang 3.7 یا بالاتر لازم است.',
@@ -315,7 +313,7 @@ class CFOREX_Admin {
 			return;
 		}
 
-		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed', 'checkout-preview-error' ), true ) ? 'warning' : 'success';
+		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
 		if ( 'translations-rebuilt' === $notice || 'translations-rebuild-failed' === $notice ) {
 			$stats = get_transient( 'cforex_translation_rebuild_stats' );
 			if ( is_array( $stats ) ) {
@@ -415,9 +413,6 @@ class CFOREX_Admin {
 		$theme = 'cforex' === get_stylesheet();
 		$site_page_count = count( array_filter( $pages, static function( $page ) { return ! empty( $page['exists'] ); } ) );
 		$business_ready = ! empty( $settings['legal_name'] ) && ! empty( $settings['registered_address'] ) && ! empty( $settings['business_country'] ) && ! empty( $settings['support_email'] );
-		$gateway_reason = cforex_core_gateway_readiness();
-		$gateway_active = ! empty( $settings['payment_enabled'] ) && '' === $gateway_reason;
-		$gateway_label = $gateway_active ? 'پیش‌نیازهای فنی تکمیل شده' : ( '' === $gateway_reason ? 'غیرفعال تا فعال‌سازی دستی' : $gateway_reason );
 		?>
 		<section class="cforex-status-grid">
 			<?php $this->status_card( 'قالب وب‌سایت', 'CFOREX Block Theme', $theme, $theme ? 'قالب اختصاصی فعال است' : 'قالب اختصاصی فعال نیست' ); ?>
@@ -425,7 +420,6 @@ class CFOREX_Admin {
 			<?php $this->status_card( 'چندزبانه‌سازی سایت', 'Polylang', $polylang, $polylang ? 'مدیریت زبان‌ها فعال است' : 'برای زبان‌های سایت نصب شود' ); ?>
 			<?php $this->status_card( 'صفحه‌های اصلی', $site_page_count . ' / 11', $site_page_count >= 8, 'صفحه‌های مدیریتی و محتوایی ثبت‌شده' ); ?>
 			<?php $this->status_card( 'اطلاعات حقوقی', $business_ready ? 'اطلاعات ثبت شده' : 'تکمیل نشده', $business_ready, 'برای انتشار اسناد حقوقی لازم است' ); ?>
-			<?php $this->status_card( 'پرداخت USDT', $gateway_active ? 'فعال' : 'غیرفعال', $gateway_active, $gateway_label ); ?>
 		</section>
 
 		<div class="cforex-admin-columns">
@@ -452,10 +446,6 @@ class CFOREX_Admin {
 						<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><span class="dashicons dashicons-admin-page"></span><span><b>مدیریت تمام صفحه‌ها</b><small>ویرایش متن، تصویر و ترتیب بخش‌ها</small></span><i>←</i></a>
 						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-external"></span><span><b>مشاهده وب‌سایت</b><small>بازکردن نسخه عمومی سایت</small></span><i>↗</i></a>
 					</div>
-				</section>
-				<section class="cforex-admin-panel">
-					<?php $this->section_heading( 'ایمنی فروش', 'وضعیت پرداخت' ); ?>
-					<div class="cforex-warning"><b>پرداخت واقعی فعلاً فعال نیست.</b><br><?php echo esc_html( $gateway_reason ); ?><br>تا زمان استقرار روی HTTPS عمومی و آزمایش هر سه شبکه، پرداخت را غیرفعال نگه دار.</div>
 				</section>
 			</aside>
 		</div>
@@ -655,73 +645,65 @@ class CFOREX_Admin {
 
 	private function render_payments( $settings ) {
 		$edd = function_exists( 'edd_get_currency' );
-		$ready_reason = cforex_core_gateway_readiness();
-		$gateway_ready = '' === $ready_reason;
 		$ipn_url = rest_url( CFOREX_NowPayments_Gateway::REST_NAMESPACE . '/nowpayments/ipn' );
 		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
-		$price_ready = $bundle_id && function_exists( 'cforex_core_bundle_price_is_ready' ) && cforex_core_bundle_price_is_ready( $bundle_id );
-		$file_ready = $bundle_id && function_exists( 'cforex_core_bundle_file_is_ready' ) && cforex_core_bundle_file_is_ready( $bundle_id );
-		$product_published = $bundle_id && 'publish' === get_post_status( $bundle_id ) && 'download' === get_post_type( $bundle_id );
+		$gateway_ready = '' === cforex_core_gateway_readiness() && ! cforex_core_payment_credentials_are_placeholders();
 		?>
 		<?php if ( ! $edd ) : ?>
 			<section class="cforex-admin-panel">
-				<div class="cforex-warning">برای مدیریت محصول، قیمت ثابت، Checkout و تحویل فایل ابتدا Easy Digital Downloads را نصب و فعال کن.</div>
+				<div class="cforex-warning">برای مدیریت محصول و پرداخت، ابتدا Easy Digital Downloads را نصب و فعال کن.</div>
 				<a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب Easy Digital Downloads</a>
 			</section>
-		<?php elseif ( ! $bundle_id || 'download' !== get_post_type( $bundle_id ) ) : ?>
-			<section class="cforex-admin-panel">
-				<?php $this->section_heading( 'آماده‌سازی محصول', 'ایجاد پیش‌نویس CFOREX Atlas', 'برای جلوگیری از انتشار ناخواسته، محصول ابتدا به‌صورت پیش‌نویس و بدون قیمت و فایل ساخته می‌شود.' ); ?>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
-					<input type="hidden" name="action" value="cforex_create_bundle_product">
-					<?php wp_nonce_field( 'cforex_create_bundle_product' ); ?>
-					<button type="submit" class="button button-primary">ایجاد پیش‌نویس محصول در EDD</button>
-					<span>این کار محصول را عمومی نمی‌کند و خریدی فعال نمی‌شود. قیمت و فایل فقط بعد از نهایی‌شدن بسته اضافه خواهند شد.</span>
-				</form>
-			</section>
+		<?php else : ?>
+			<?php if ( $bundle_id && 'download' === get_post_type( $bundle_id ) ) : ?>
+				<?php CFOREX_Product_Admin::render( $settings ); ?>
+			<?php else : ?>
+				<section class="cforex-admin-panel">
+					<div class="cforex-panel-heading"><div><h2>محصول CFOREX Atlas</h2></div></div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
+						<input type="hidden" name="action" value="cforex_create_bundle_product">
+						<?php wp_nonce_field( 'cforex_create_bundle_product' ); ?>
+						<button type="submit" class="button button-primary">ایجاد محصول</button>
+					</form>
+				</section>
+			<?php endif; ?>
 		<?php endif; ?>
 		<section class="cforex-admin-panel">
-			<?php $this->section_heading( 'مدل نهایی فروش', 'یک پرداخت؛ دسترسی دائمی', 'CFOREX Atlas یک محصول واحد با قیمت ثابت و یک فایل نهایی است؛ اشتراک، تمدید، گزینه قیمت یا محدودیت زمانی ندارد.' ); ?>
-			<div class="cforex-notice <?php echo $price_ready && $file_ready && $product_published ? 'cforex-notice--success' : 'cforex-notice--warning'; ?>">
-				<b>وضعیت محصول:</b>
-				<?php echo esc_html( sprintf( 'انتشار محصول: %1$s · قیمت ثابت مثبت: %2$s · یک فایل ZIP نهایی: %3$s', $product_published ? 'منتشرشده' : 'پیش‌نویس یا تنظیم‌نشده', $price_ready ? 'آماده' : 'ثبت نشده', $file_ready ? 'آماده' : 'متصل نشده' ) ); ?>
-				<small>قیمت ثابت، عنوان، توضیحات، ZIP و وضعیت انتشار را از فرم یکپارچه CFOREX در همین صفحه ویرایش کن. مدل قیمت‌گذاری متغیر برای این محصول غیرفعال است.</small>
-			</div>
-		</section>
-		<?php CFOREX_Product_Admin::render( $settings ); ?>
-		<div class="cforex-admin-columns">
-			<section class="cforex-admin-panel">
-				<?php $this->section_heading( 'پیکربندی پرداخت', 'پرداخت USDT', 'درگاه فقط سه شبکه تتر را می‌پذیرد و تا زمان تکمیل همه پیش‌نیازها غیرفعال می‌ماند.' ); ?>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form">
-					<input type="hidden" name="action" value="cforex_save_payments">
-					<?php wp_nonce_field( 'cforex_save_payments' ); ?>
-					<div class="cforex-field"><label for="cf-download-id">شناسه محصول واحد در EDD</label><input id="cf-download-id" name="download_id" type="number" min="1" step="1" value="<?php echo esc_attr( $settings['download_id'] ); ?>" placeholder="شناسه Download پس از آماده‌سازی"><small>همان محصولی که هر چهار ابزار CFOREX Atlas را در یک ZIP تحویل می‌دهد.</small></div>
-					<div class="cforex-field"><label for="cf-api-key">NOWPayments API Key</label><input id="cf-api-key" name="nowpayments_api_key" type="password" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( empty( $settings['nowpayments_api_key'] ) ? 'کلید API را وارد کنید' : 'کلید فعلی ذخیره شده است؛ برای جایگزینی مقدار جدید وارد کنید' ); ?>"><small>مقدار ذخیره‌شده هیچ‌گاه در فرم نمایش داده نمی‌شود. این کلید را در Git یا پیام عمومی قرار ندهید.</small></div>
-					<div class="cforex-field"><label for="cf-ipn-secret">NOWPayments IPN Secret</label><input id="cf-ipn-secret" name="ipn_secret" type="password" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( empty( $settings['ipn_secret'] ) ? 'کلید محرمانه IPN را وارد کنید' : 'کلید فعلی ذخیره شده است؛ برای جایگزینی مقدار جدید وارد کنید' ); ?>"><small>برای بررسی امضای HMAC اعلان‌های پرداخت استفاده می‌شود.</small></div>
-					<div class="cforex-form-footer">
-						<?php if ( $gateway_ready ) : ?>
-							<label class="cforex-switch-row"><input type="checkbox" name="payment_enabled" value="1" <?php checked( ! empty( $settings['payment_enabled'] ) ); ?>><span class="cforex-switch"></span><span><b>فعال‌سازی درگاه‌های پرداخت</b><small>پیش از روشن‌کردن، پرداخت آزمایشی هر سه شبکه را انجام بده.</small></span></label>
-						<?php else : ?>
-							<div class="cforex-warning"><b>درگاه هنوز آماده فعال‌سازی نیست.</b><br><?php echo esc_html( $ready_reason ); ?></div>
-							<input type="hidden" name="payment_enabled" value="0">
-						<?php endif; ?>
-						<button type="submit" class="button button-primary">ذخیره تنظیمات پرداخت</button>
+			<div class="cforex-panel-heading"><div><h2>تنظیمات پرداخت</h2></div></div>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form">
+				<input type="hidden" name="action" value="cforex_save_payments">
+				<input type="hidden" name="download_id" value="<?php echo esc_attr( $bundle_id ); ?>">
+				<?php wp_nonce_field( 'cforex_save_payments' ); ?>
+				<div class="cforex-form-grid">
+					<div class="cforex-field">
+						<label for="cf-api-key">NOWPayments API Key</label>
+						<input id="cf-api-key" name="nowpayments_api_key" type="text" autocomplete="off" dir="ltr" value="<?php echo esc_attr( $settings['nowpayments_api_key'] ); ?>">
 					</div>
-				</form>
-			</section>
-			<aside class="cforex-admin-side">
-				<section class="cforex-admin-panel">
-					<?php $this->section_heading( 'شبکه‌های مجاز', 'فقط این سه شبکه' ); ?>
-					<ul class="cforex-network-checks"><li><span>TRON</span><b>USDT · TRC20</b></li><li><span>ETHEREUM</span><b>USDT · ERC20</b></li><li><span>BNB SMART CHAIN</span><b>USDT · BEP20</b></li></ul>
-				</section>
-				<section class="cforex-admin-panel">
-					<?php $this->section_heading( 'اعلان پرداخت', 'نشانی IPN' ); ?>
-					<p class="cforex-side-copy">این نشانی در تنظیمات NOWPayments ثبت می‌شود. سرور ارائه‌دهنده باید از اینترنت به این آدرس دسترسی داشته باشد.</p>
-					<div class="cforex-copy-field"><code><?php echo esc_html( $ipn_url ); ?></code><button type="button" data-cforex-copy="<?php echo esc_attr( $ipn_url ); ?>">کپی</button></div>
-					<div class="cforex-warning">آدرس localhost در XAMPP برای دریافت IPN واقعی قابل استفاده نیست. هیچ پرداخت واقعی را روی محیط محلی فعال نکن.</div>
-				</section>
-			</aside>
-		</div>
-		<?php if ( class_exists( 'CFOREX_Checkout_Preview' ) ) : CFOREX_Checkout_Preview::render_admin_panel(); endif; ?>
+					<div class="cforex-field">
+						<label for="cf-ipn-secret">NOWPayments IPN Secret</label>
+						<input id="cf-ipn-secret" name="ipn_secret" type="text" autocomplete="off" dir="ltr" value="<?php echo esc_attr( $settings['ipn_secret'] ); ?>">
+					</div>
+				</div>
+				<div class="cforex-field">
+					<label>شبکه‌های پرداخت USDT</label>
+					<ul class="cforex-network-checks">
+						<li><span>TRON</span><b>USDT · TRC20</b></li>
+						<li><span>Ethereum</span><b>USDT · ERC20</b></li>
+						<li><span>BNB Smart Chain</span><b>USDT · BEP20</b></li>
+					</ul>
+				</div>
+				<div class="cforex-field">
+					<label for="cf-ipn-url">IPN Callback URL</label>
+					<div class="cforex-copy-field"><code id="cf-ipn-url" dir="ltr"><?php echo esc_html( $ipn_url ); ?></code><button type="button" data-cforex-copy="<?php echo esc_attr( $ipn_url ); ?>">کپی</button></div>
+				</div>
+				<?php if ( $gateway_ready ) : ?>
+					<label class="cforex-switch-row"><input type="checkbox" name="payment_enabled" value="1" <?php checked( ! empty( $settings['payment_enabled'] ) ); ?>><span class="cforex-switch"></span><span><b>فعال‌سازی درگاه</b></span></label>
+				<?php else : ?>
+					<input type="hidden" name="payment_enabled" value="0">
+				<?php endif; ?>
+				<div class="cforex-form-footer"><button type="submit" class="button button-primary">ذخیره تنظیمات</button></div>
+			</form>
+		</section>
 		<?php
 	}
 

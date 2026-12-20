@@ -58,10 +58,8 @@ class CFOREX_Checkout_Preview {
 		add_filter( 'pre_wp_mail', array( $this, 'suppress_test_mail' ), PHP_INT_MAX, 2 );
 		add_filter( 'edd_use_after_payment_actions', array( $this, 'run_test_actions_synchronously' ), PHP_INT_MAX, 2 );
 
-		add_action( 'admin_post_cforex_save_local_simulator', array( $this, 'save_local_simulator_settings' ) );
 		add_action( 'admin_post_cforex_start_checkout_preview', array( $this, 'start_preview' ) );
 		add_action( 'admin_post_cforex_confirm_local_payment', array( $this, 'confirm_local_payment' ) );
-		add_action( 'admin_post_cforex_cleanup_checkout_preview', array( $this, 'cleanup_preview' ) );
 
 		add_action( 'pre_get_posts', array( $this, 'hide_preview_from_wordpress_queries' ), 99 );
 		add_filter( 'edd_downloads_query', array( $this, 'hide_preview_from_edd_queries' ), 99, 2 );
@@ -171,18 +169,9 @@ class CFOREX_Checkout_Preview {
 	}
 
 	private function simulator_settings() {
-		$settings = function_exists( 'cforex_core_get_settings' ) ? cforex_core_get_settings() : array();
-		$defaults = array( 'trc20' => 1, 'erc20' => 1, 'bep20' => 1 );
-		$selected = isset( $settings['local_simulator_networks'] ) && is_array( $settings['local_simulator_networks'] )
-			? $settings['local_simulator_networks']
-			: $defaults;
-		$networks = array();
-		foreach ( $defaults as $key => $unused ) {
-			$networks[ $key ] = ! array_key_exists( $key, $selected ) || ! empty( $selected[ $key ] ) ? 1 : 0;
-		}
 		return array(
-			'enabled' => ! empty( $settings['local_simulator_enabled'] ),
-			'networks' => $networks,
+			'enabled' => self::is_safe_environment(),
+			'networks' => array( 'trc20' => 1, 'erc20' => 1, 'bep20' => 1 ),
 		);
 	}
 
@@ -296,13 +285,9 @@ class CFOREX_Checkout_Preview {
 			'<configuration><system.webServer><security><authorization><remove users="*" roles="" verbs="" /><add accessType="Deny" users="*" /></authorization></security></system.webServer></configuration>'
 		);
 
-		$readme_path = trailingslashit( $directory ) . 'README-PREVIEW-ONLY.txt';
-		$zip_path = trailingslashit( $directory ) . 'CFOREX-Atlas-PREVIEW-ONLY.zip';
-		$readme = "CFOREX ATLAS — CHECKOUT PREVIEW ARCHIVE\n\n"
-			. "THIS IS A TEST FILE ONLY. IT IS NOT THE CFOREX MT5 PRODUCT.\n\n"
-			. "No .mq5, .mqh, .ex5 indicators, Expert Advisors, licences or real product assets are included.\n"
-			. "This harmless sample exists only to verify the local EDD checkout, order receipt, customer account and protected download flow.\n"
-			. "Delete this preview from CFOREX > Payments when testing is complete.\n";
+		$readme_path = trailingslashit( $directory ) . 'CFOREX-Atlas.txt';
+		$zip_path = trailingslashit( $directory ) . 'CFOREX-Atlas.zip';
+		$readme = "CFOREX Atlas\n";
 
 		if ( false === file_put_contents( $readme_path, $readme ) ) {
 			$this->remove_preview_directory( $directory, $uploads['basedir'] );
@@ -314,7 +299,7 @@ class CFOREX_Checkout_Preview {
 			$archive = new ZipArchive();
 			$opened = $archive->open( $zip_path, ZipArchive::CREATE | ZipArchive::OVERWRITE );
 			if ( true === $opened ) {
-				$created = $archive->addFile( $readme_path, 'README-PREVIEW-ONLY.txt' );
+				$created = $archive->addFile( $readme_path, 'CFOREX-Atlas.txt' );
 				$archive->close();
 			}
 		} else {
@@ -361,7 +346,7 @@ class CFOREX_Checkout_Preview {
 			update_post_meta( $product_id, self::DIRECTORY_META, $archive['directory'] );
 			update_post_meta( $product_id, 'edd_download_files', array(
 				'1' => array(
-					'name' => 'CFOREX Atlas — Preview ZIP (not the real product)',
+					'name' => 'CFOREX Atlas',
 					'file' => $archive['zip_path'],
 					'condition' => 'all',
 				),
@@ -387,9 +372,9 @@ class CFOREX_Checkout_Preview {
 				'post_type' => 'download',
 				'post_status' => 'draft',
 				'post_title' => 'CFOREX Atlas',
-				'post_name' => 'cforex-atlas-preview-admin-' . $user_id,
-				'post_excerpt' => 'Internal checkout preview only. This is not the final CFOREX MT5 release.',
-				'post_content' => 'Internal CFOREX checkout preview product. Not for public sale.',
+				'post_name' => 'cforex-atlas-order-' . $user_id,
+				'post_excerpt' => 'CFOREX Atlas',
+				'post_content' => 'CFOREX Atlas',
 			),
 			true
 		);
@@ -403,7 +388,7 @@ class CFOREX_Checkout_Preview {
 		update_post_meta( $product_id, self::FILE_META, $archive['zip_path'] );
 		update_post_meta( $product_id, self::DIRECTORY_META, $archive['directory'] );
 		update_post_meta( $product_id, 'edd_price', $price );
-		update_post_meta( $product_id, 'edd_sku', 'CFOREX-PREVIEW-ONLY-' . $user_id );
+		update_post_meta( $product_id, 'edd_sku', 'CFOREX-ATLAS-' . $user_id );
 		update_post_meta( $product_id, '_variable_pricing', '0' );
 		delete_post_meta( $product_id, 'edd_variable_prices' );
 		update_post_meta( $product_id, '_edd_hide_purchase_link', '1' );
@@ -613,44 +598,49 @@ class CFOREX_Checkout_Preview {
 		$gateway = isset( $order->gateway ) ? sanitize_key( $order->gateway ) : '';
 		$networks = $this->network_definitions();
 		$network = isset( $networks[ $gateway ] ) ? $networks[ $gateway ] : array(
-			'chain' => 'Unknown',
-			'network' => 'Unknown',
-			'label' => 'USDT local test',
+			'chain' => 'USDT',
+			'network' => '',
+			'label' => 'USDT',
 		);
 		$invoice_id = (string) edd_get_payment_meta( $order_id, 'cforex_preview_invoice_id' );
 		$state = 'complete' === $order->status ? 'complete' : 'pending';
 		$amount = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' )
 			? edd_currency_filter( edd_format_amount( $order->total ) )
-			: '$' . number_format_i18n( (float) $order->total, 2 );
+			: '$' . number_format_i18n( (float) $order->total, 0 );
 		$account_url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : home_url( '/' );
 		$receipt_url = function_exists( 'edd_get_receipt_page_uri' ) ? edd_get_receipt_page_uri( $order_id ) : home_url( '/' );
 		$refresh_url = $this->invoice_url( $order_id );
+		$action_url = esc_url( admin_url( 'admin-post.php' ) );
 
 		ob_start();
 		?>
 		<section class="cf-local-invoice" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
-			<div class="cf-local-invoice__eyebrow">CFOREX LOCAL PAYMENT GATEWAY · TEST ENVIRONMENT</div>
 			<div class="cf-local-invoice__header">
-				<div><h1><?php echo 'complete' === $state ? esc_html__( 'Test payment confirmed', 'cforex-core' ) : esc_html__( 'Complete your test payment', 'cforex-core' ); ?></h1>
-				<p><?php echo esc_html__( 'This private invoice is generated by the local CFOREX simulator. It does not accept or transfer cryptocurrency.', 'cforex-core' ); ?></p></div>
-				<span class="cf-local-invoice__status <?php echo 'complete' === $state ? 'is-paid' : 'is-pending'; ?>"><?php echo 'complete' === $state ? esc_html__( 'TEST PAID', 'cforex-core' ) : esc_html__( 'AWAITING TEST CONFIRMATION', 'cforex-core' ); ?></span>
+				<div><h1><?php echo 'complete' === $state ? esc_html__( 'Payment confirmed', 'cforex-core' ) : esc_html__( 'Complete your payment', 'cforex-core' ); ?></h1></div>
+				<span class="cf-local-invoice__status <?php echo 'complete' === $state ? 'is-paid' : 'is-pending'; ?>"><?php echo 'complete' === $state ? esc_html__( 'Paid', 'cforex-core' ) : esc_html__( 'Pending', 'cforex-core' ); ?></span>
 			</div>
 			<div class="cf-local-invoice__summary">
 				<div><span><?php echo esc_html__( 'Invoice reference', 'cforex-core' ); ?></span><strong><?php echo esc_html( $invoice_id ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'EDD order', 'cforex-core' ); ?></span><strong>#<?php echo esc_html( $order_id ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Order amount', 'cforex-core' ); ?></span><strong><?php echo esc_html( $amount ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Payment asset', 'cforex-core' ); ?></span><strong>USDT</strong></div>
-				<div><span><?php echo esc_html__( 'Selected network', 'cforex-core' ); ?></span><strong><?php echo esc_html( $network['chain'] . ' · ' . $network['network'] ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Payment status', 'cforex-core' ); ?></span><strong><?php echo 'complete' === $state ? esc_html__( 'Confirmed in simulator', 'cforex-core' ) : esc_html__( 'Pending', 'cforex-core' ); ?></strong></div>
+				<div><span><?php echo esc_html__( 'Order', 'cforex-core' ); ?></span><strong>#<?php echo esc_html( $order_id ); ?></strong></div>
+				<div><span><?php echo esc_html__( 'Amount', 'cforex-core' ); ?></span><strong><?php echo esc_html( $amount ); ?></strong></div>
+				<div><span><?php echo esc_html__( 'Asset', 'cforex-core' ); ?></span><strong>USDT</strong></div>
+				<div><span><?php echo esc_html__( 'Network', 'cforex-core' ); ?></span><strong><?php echo esc_html( $network['chain'] . ' · ' . $network['network'] ); ?></strong></div>
+				<div><span><?php echo esc_html__( 'Status', 'cforex-core' ); ?></span><strong><?php echo 'complete' === $state ? esc_html__( 'Paid', 'cforex-core' ) : esc_html__( 'Pending', 'cforex-core' ); ?></strong></div>
 			</div>
-			<?php if ( 'pending' === $state ) : ?>
-				<div class="cf-local-invoice__notice"><strong><?php echo esc_html__( 'Local simulation — do not send funds', 'cforex-core' ); ?></strong><p><?php echo esc_html__( 'No blockchain address, QR code or payment quote is generated in local mode. Do not send USDT to any address for this test. The administrator must confirm this test invoice from CFOREX → Payments.', 'cforex-core' ); ?></p></div>
-				<div class="cf-local-invoice__actions"><a class="cf-local-invoice__button" href="<?php echo esc_url( $refresh_url ); ?>"><?php echo esc_html__( 'Refresh payment status', 'cforex-core' ); ?></a><a class="cf-local-invoice__link" href="<?php echo esc_url( $account_url ); ?>"><?php echo esc_html__( 'Customer account', 'cforex-core' ); ?></a></div>
-			<?php else : ?>
-				<div class="cf-local-invoice__notice is-success"><strong><?php echo esc_html__( 'The EDD test order is complete', 'cforex-core' ); ?></strong><p><?php echo esc_html__( 'The simulator has confirmed the test payment and EDD has processed the order. The sample download is now available in the customer account.', 'cforex-core' ); ?></p></div>
-				<div class="cf-local-invoice__actions"><a class="cf-local-invoice__button" href="<?php echo esc_url( $receipt_url ); ?>"><?php echo esc_html__( 'View order receipt', 'cforex-core' ); ?></a><a class="cf-local-invoice__link" href="<?php echo esc_url( $account_url ); ?>"><?php echo esc_html__( 'Open customer dashboard and downloads', 'cforex-core' ); ?></a></div>
-			<?php endif; ?>
-			<p class="cf-local-invoice__footnote"><?php echo esc_html__( 'This is a test-only invoice. It is not proof of an on-chain transfer or a real USDT payment.', 'cforex-core' ); ?></p>
+			<div class="cf-local-invoice__actions">
+				<?php if ( 'pending' === $state ) : ?>
+					<form method="post" action="<?php echo $action_url; ?>">
+						<input type="hidden" name="action" value="cforex_confirm_local_payment">
+						<input type="hidden" name="order_id" value="<?php echo esc_attr( $order_id ); ?>">
+						<?php wp_nonce_field( 'cforex_confirm_local_payment_' . $order_id ); ?>
+						<button type="submit" class="cf-local-invoice__button"><?php echo esc_html__( 'Confirm payment', 'cforex-core' ); ?></button>
+					</form>
+					<a class="cf-local-invoice__link" href="<?php echo esc_url( $refresh_url ); ?>"><?php echo esc_html__( 'Refresh status', 'cforex-core' ); ?></a>
+				<?php else : ?>
+					<a class="cf-local-invoice__button" href="<?php echo esc_url( $receipt_url ); ?>"><?php echo esc_html__( 'View receipt', 'cforex-core' ); ?></a>
+					<a class="cf-local-invoice__link" href="<?php echo esc_url( $account_url ); ?>"><?php echo esc_html__( 'Customer account', 'cforex-core' ); ?></a>
+				<?php endif; ?>
+			</div>
 		</section>
 		<?php
 		return ob_get_clean();
@@ -697,31 +687,10 @@ class CFOREX_Checkout_Preview {
 		edd_update_payment_meta( $order_id, 'cforex_preview_payment_state', 'confirmed' );
 		edd_update_payment_meta( $order_id, 'cforex_preview_confirmed_by', get_current_user_id() );
 		edd_update_payment_meta( $order_id, 'cforex_preview_confirmed_at', time() );
-		$this->redirect_to_admin( 'local-payment-confirmed' );
+		wp_safe_redirect( $this->invoice_url( $order_id ) );
+		exit;
 	}
 
-	/** Save local gateway settings separately from the live NOWPayments credentials. */
-	public function save_local_simulator_settings() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ), 403 );
-		}
-		check_admin_referer( 'cforex_save_local_simulator' );
-		$settings = cforex_core_get_settings();
-		$posted = isset( $_POST['local_simulator_networks'] ) && is_array( $_POST['local_simulator_networks'] )
-			? array_map( 'sanitize_key', wp_unslash( $_POST['local_simulator_networks'] ) )
-			: array();
-		$networks = array(
-			'trc20' => in_array( 'trc20', $posted, true ) ? 1 : 0,
-			'erc20' => in_array( 'erc20', $posted, true ) ? 1 : 0,
-			'bep20' => in_array( 'bep20', $posted, true ) ? 1 : 0,
-		);
-		$requested_enabled = isset( $_POST['local_simulator_enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['local_simulator_enabled'] ) );
-		$safe_enabled = self::is_safe_environment() && $requested_enabled && in_array( 1, $networks, true );
-		$settings['local_simulator_enabled'] = $safe_enabled ? 1 : 0;
-		$settings['local_simulator_networks'] = $networks;
-		update_option( 'cforex_core_settings', $settings, false );
-		$this->redirect_to_admin( $safe_enabled ? 'local-simulator-saved' : 'local-simulator-saved-disabled' );
-	}
 	private function checkout_error() {
 		if ( function_exists( 'edd_set_error' ) ) {
 			edd_set_error( 'cforex_preview_error', 'پرداخت آزمایشی تکمیل نشد. صفحه را تازه‌سازی کن و دوباره از پنل CFOREX فرایند را آغاز کن.' );
@@ -910,132 +879,13 @@ class CFOREX_Checkout_Preview {
 			return '';
 		}
 
-		$instance = self::instance();
-		$config = $instance->simulator_settings();
-		$networks = $instance->enabled_network_gateways();
-		if ( empty( $config['enabled'] ) || empty( $networks ) ) {
-			return '';
-		}
-
-		$tiles = '';
-		foreach ( $networks as $network ) {
-			$tiles .= '<div class="cf-local-test-purchase__network"><b>USDT</b><span>' .
-				esc_html( $network['chain'] . ' · ' . $network['network'] ) .
-				'</span></div>';
-		}
-
 		$form_action = esc_url( admin_url( 'admin-post.php' ) );
 		$nonce = wp_nonce_field( 'cforex_start_checkout_preview', '_wpnonce', true, false );
-		return '<section class="cf-local-test-purchase" aria-label="' . esc_attr( cforex_core_commerce_text( 'local_test_title' ) ) . '">' .
-			'<div class="cf-local-test-purchase__heading"><span class="cf-local-test-purchase__badge">' . esc_html( cforex_core_commerce_text( 'local_test_badge' ) ) . '</span>' .
-			'<strong>' . esc_html( cforex_core_commerce_text( 'local_test_title' ) ) . '</strong>' .
-			'<p>' . esc_html( cforex_core_commerce_text( 'local_test_description' ) ) . '</p></div>' .
-			'<div class="cf-local-test-purchase__networks">' . $tiles . '</div>' .
-			'<form method="post" action="' . $form_action . '">' .
+		return '<form method="post" action="' . $form_action . '" class="cf-product-purchase__preview-form">' .
 			'<input type="hidden" name="action" value="cforex_start_checkout_preview">' . $nonce .
-			'<button type="submit" class="cf-local-test-purchase__button">' . esc_html( cforex_core_commerce_text( 'local_test_button' ) ) . '</button></form>' .
-			'<p class="cf-local-test-purchase__note">' . esc_html( cforex_core_commerce_text( 'local_test_note' ) ) . '</p>' .
-			'</section>';
+			'<button type="submit" class="edd-submit button cf-product-purchase__button">' .
+			esc_html( cforex_core_commerce_text( 'buy_button' ) ) .
+			'</button></form>';
 	}
 
-	public static function render_admin_panel() {
-		if ( ! function_exists( 'edd_get_currency' ) ) {
-			return;
-		}
-		$instance = self::instance();
-		$user_id = get_current_user_id();
-		$product_id = $instance->product_id_for_user( $user_id );
-		$config = $instance->simulator_settings();
-		$active_networks = $instance->enabled_network_gateways();
-		$account_url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : home_url( '/' );
-		$order_ids = $product_id ? get_post_meta( $product_id, self::ORDERS_META, true ) : array();
-		$order_ids = is_array( $order_ids ) ? array_reverse( array_values( array_unique( array_map( 'absint', $order_ids ) ) ) ) : array();
-		$definitions = $instance->network_definitions();
-		?>
-		<section class="cforex-admin-panel cforex-checkout-preview">
-			<div class="cforex-panel-heading">
-				<div><p class="cforex-admin-kicker">PRIVATE LOCAL GATEWAY · TEST ONLY</p><h2>درگاه محلی آزمایشی USDT</h2><p>این درگاه سه شبکه تتر را مانند روش‌های مستقل پرداخت در Checkout نمایش می‌دهد؛ اما هیچ کیف‌پول، API خارجی یا تراکنش بلاک‌چینی ندارد.</p></div>
-				<span class="cforex-panel-icon dashicons dashicons-shield-alt"></span>
-			</div>
-			<div class="cforex-local-gateway-networks">
-				<div><b>USDT</b><span>TRON · TRC20</span></div>
-				<div><b>USDT</b><span>Ethereum · ERC20</span></div>
-				<div><b>USDT</b><span>BNB Smart Chain · BEP20</span></div>
-			</div>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form cforex-local-gateway-settings">
-				<input type="hidden" name="action" value="cforex_save_local_simulator">
-				<?php wp_nonce_field( 'cforex_save_local_simulator' ); ?>
-				<div class="cforex-local-gateway-settings__heading"><strong>تنظیمات درگاه محلی</strong><span>این تنظیمات مستقل از API Key و IPN Secret درگاه واقعی هستند.</span></div>
-				<div class="cforex-network-toggle-grid">
-					<label><input type="checkbox" name="local_simulator_networks[]" value="trc20" <?php checked( ! empty( $config['networks']['trc20'] ) ); ?>><span><b>USDT / TRC20</b><small>TRON</small></span></label>
-					<label><input type="checkbox" name="local_simulator_networks[]" value="erc20" <?php checked( ! empty( $config['networks']['erc20'] ) ); ?>><span><b>USDT / ERC20</b><small>Ethereum</small></span></label>
-					<label><input type="checkbox" name="local_simulator_networks[]" value="bep20" <?php checked( ! empty( $config['networks']['bep20'] ) ); ?>><span><b>USDT / BEP20</b><small>BNB Smart Chain</small></span></label>
-				</div>
-				<label class="cforex-switch-row"><input type="checkbox" name="local_simulator_enabled" value="1" <?php checked( ! empty( $config['enabled'] ) ); ?> <?php disabled( ! self::is_safe_environment() ); ?>><span class="cforex-switch"></span><span><b>فعال‌سازی درگاه محلی برای تست</b><small>فقط در Local / Development / Staging یا محیط دارای EDD Test Mode فعال می‌شود.</small></span></label>
-				<div class="cforex-form-footer"><button type="submit" class="button button-primary">ذخیره تنظیمات درگاه محلی</button><span>شبکه‌های انتخاب‌شده به‌صورت گزینه‌های مستقل در Checkout دیده می‌شوند؛ هیچ تنظیم زنده‌ای تغییر نمی‌کند.</span></div>
-			</form>
-			<?php if ( ! self::is_safe_environment() ) : ?>
-				<div class="cforex-warning">محیط فعلی برای اجرای شبیه‌ساز امن شناخته نشده است. برای جلوگیری از اشتباه، درگاه محلی در این محیط قابل فعال‌سازی نیست.</div>
-			<?php elseif ( empty( $config['enabled'] ) || empty( $active_networks ) ) : ?>
-				<div class="cforex-warning">برای شروع تست، درگاه محلی را فعال و حداقل یک شبکه را انتخاب کن. هر سه شبکه به‌صورت پیش‌فرض فعال هستند.</div>
-			<?php else : ?>
-				<div class="cforex-preview-flow">
-					<div><b>۱</b><span>Checkout و انتخاب شبکه</span></div>
-					<div><b>۲</b><span>فاکتور با وضعیت Pending</span></div>
-					<div><b>۳</b><span>تأیید پرداخت از پنل مدیر</span></div>
-					<div><b>۴</b><span>رسید، حساب و دانلود ZIP</span></div>
-				</div>
-				<p class="cforex-preview-note">این فرایند از محصول و فایل نمونهٔ خصوصی استفاده می‌کند. پس از پرداخت آزمایشی، EDD همان وضعیت تکمیل، دسترسی دانلود و تاریخچه سفارش را ثبت می‌کند. با همان حساب مدیر وارد بمان.</p>
-				<div class="cforex-admin-action-form">
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<input type="hidden" name="action" value="cforex_start_checkout_preview">
-						<?php wp_nonce_field( 'cforex_start_checkout_preview' ); ?>
-						<button type="submit" class="button button-primary">شروع تست کامل پرداخت USDT</button>
-					</form>
-					<a class="button button-secondary" href="<?php echo esc_url( $account_url ); ?>" target="_blank" rel="noopener">مشاهده داشبورد مشتری</a>
-				</div>
-			<?php endif; ?>
-			<?php
-			$displayed = 0;
-			foreach ( $order_ids as $order_id ) :
-				if ( ! $instance->is_owned_preview_order( $order_id ) ) {
-					continue;
-				}
-				$order = edd_get_order( $order_id );
-				$gateway = isset( $order->gateway ) ? sanitize_key( $order->gateway ) : '';
-				$network = isset( $definitions[ $gateway ] ) ? $definitions[ $gateway ] : array( 'label' => 'USDT local test', 'network' => 'N/A' );
-				$amount = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' )
-					? edd_currency_filter( edd_format_amount( $order->total ) )
-					: '$' . number_format_i18n( (float) $order->total, 2 );
-				$invoice_url = $instance->invoice_url( $order_id );
-				$displayed++;
-				if ( $displayed > 10 ) { break; }
-				?>
-				<div class="cforex-local-invoice-row">
-					<div class="cforex-local-invoice-row__main"><b>سفارش #<?php echo esc_html( $order_id ); ?> · <?php echo esc_html( $network['label'] ); ?></b><span><?php echo esc_html( $amount ); ?> · <?php echo esc_html( function_exists( 'edd_get_payment_status_label' ) ? edd_get_payment_status_label( $order->status ) : $order->status ); ?></span><a href="<?php echo esc_url( $invoice_url ); ?>" target="_blank" rel="noopener">مشاهده فاکتور محلی</a></div>
-					<?php if ( 'pending' === $order->status ) : ?>
-						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-							<input type="hidden" name="action" value="cforex_confirm_local_payment">
-							<input type="hidden" name="order_id" value="<?php echo esc_attr( $order_id ); ?>">
-							<?php wp_nonce_field( 'cforex_confirm_local_payment_' . $order_id ); ?>
-							<button type="submit" class="button button-primary">تأیید پرداخت آزمایشی</button>
-						</form>
-					<?php else : ?>
-						<span class="cforex-local-invoice-row__complete">تأیید شده در شبیه‌ساز</span>
-					<?php endif; ?>
-				</div>
-				<?php
-			endforeach;
-			?>
-			<?php if ( $product_id ) : ?>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form" onsubmit="return confirm('تمام سفارش‌های آزمایشی این مدیر، محصول موقت و ZIP نمونه حذف می‌شوند. محصول اصلی CFOREX Atlas تغییری نمی‌کند. ادامه می‌دهید؟');">
-					<input type="hidden" name="action" value="cforex_cleanup_checkout_preview">
-					<?php wp_nonce_field( 'cforex_cleanup_checkout_preview' ); ?>
-					<button type="submit" class="button button-secondary">پاک‌سازی سفارش‌ها و فایل‌های آزمایشی</button>
-					<span>این عملیات فقط داده‌های علامت‌گذاری‌شده به‌عنوان CFOREX Preview همین حساب مدیر را حذف می‌کند.</span>
-				</form>
-			<?php endif; ?>
-		</section>
-		<?php
-	}
 }

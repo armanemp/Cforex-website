@@ -204,7 +204,7 @@ jobs:
           grep -q 'Version: 2.7.4' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.8.6' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.8.7' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
@@ -292,7 +292,7 @@ jobs:
           grep -q 'cforex-product-price' wp-content/plugins/cforex-core/includes/class-product-admin.php
           grep -q 'class-checkout-preview.php' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'admin_post_cforex_start_checkout_preview' wp-content/plugins/cforex-core/includes/class-checkout-preview.php
-          grep -q 'PREVIEW-ONLY.zip' wp-content/plugins/cforex-core/includes/class-checkout-preview.php
+          grep -q 'CFOREX-Atlas.zip' wp-content/plugins/cforex-core/includes/class-checkout-preview.php
           grep -q 'wp:edd/confirmation' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'wp:edd/profile-editor' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_core_bundle_price_is_ready' wp-content/plugins/cforex-core/cforex-core.php
