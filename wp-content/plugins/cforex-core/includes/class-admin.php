@@ -170,8 +170,8 @@ class CFOREX_Admin {
 				'post_status' => 'publish',
 				'post_title' => 'CFOREX Atlas',
 				'post_name' => 'cforex-atlas-mt5-suite',
-				'post_excerpt' => 'The complete CFOREX Atlas toolkit for MetaTrader 5.',
-				'post_content' => 'CFOREX Atlas combines four specialist tools for MetaTrader 5: Market Signals, Smart Zones, Candle Timer and Position Manager M1.',
+				'post_excerpt' => 'Three MT5 indicators and one position-management Expert Advisor.',
+				'post_content' => 'Market Signals, Smart Zones and Candle Timer indicators, plus the Position Manager M1 EA for MetaTrader 5.',
 			),
 			true
 		);
