@@ -91,87 +91,109 @@ function cforex_theme_font_resource_hints( $urls, $relation_type ) {
 }
 add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
-/** Improve WordPress administration typography without altering the user's dashboard language. */
+/** Use Estedad throughout the Persian-only WordPress administration interface. */
 function cforex_theme_admin_typography() {
-	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap';
-	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '2.2.0' );
+	$font_url = 'https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap';
+	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '3.0.0' );
+
 	$css = '
-		body.wp-admin, .wp-admin #wpwrap, .wp-admin button, .wp-admin input, .wp-admin select, .wp-admin textarea,
-		.wp-admin .button, .wp-admin .notice, .wp-admin .wrap, .wp-admin .components-editor-notices__snackbar {
-			font-family: Inter, Estedad, Tahoma, "Segoe UI", sans-serif;
+		body.wp-admin {
+			font-family: "Estedad", Arial, Tahoma, "Segoe UI", sans-serif !important;
+			font-size: 14px;
+			line-height: 1.75;
+			letter-spacing: 0;
+			font-kerning: normal;
+			font-synthesis: none;
+			font-feature-settings: "kern" 1, "liga" 1;
+			text-rendering: optimizeLegibility;
+		}
+
+		/* Apply the Persian face to WordPress core, plugin screens, menus and forms. */
+		body.wp-admin :where(*:not(code):not(pre):not(kbd):not(samp):not(.dashicons):not(.ab-icon):not(.mce-ico):not(.material-icons):not(.fa):not(.fas):not(.far):not(.fab)) {
+			font-family: "Estedad", Arial, Tahoma, "Segoe UI", sans-serif !important;
+			letter-spacing: 0;
+			font-kerning: normal;
+			font-synthesis: none;
+		}
+
+		body.wp-admin :where(h1,h2,h3,h4,h5,h6,.wp-heading-inline,.page-title-action) {
+			letter-spacing: 0 !important;
+			line-height: 1.55;
+		}
+		body.wp-admin .wrap > h1,
+		body.wp-admin .wrap > h2 { font-weight: 800; }
+		body.wp-admin .wrap > h1 { font-size: 25px; line-height: 1.5; }
+		body.wp-admin .wrap > h2 { font-size: 20px; line-height: 1.6; }
+		body.wp-admin .wrap > h3 { font-size: 16px; line-height: 1.65; }
+
+		body.wp-admin #adminmenu a,
+		body.wp-admin #adminmenu .wp-submenu a,
+		body.wp-admin #wpadminbar a,
+		body.wp-admin .wp-core-ui .button,
+		body.wp-admin .button,
+		body.wp-admin .button-primary,
+		body.wp-admin .button-secondary,
+		body.wp-admin .nav-tab {
+			font-family: "Estedad", Arial, Tahoma, "Segoe UI", sans-serif !important;
+			letter-spacing: 0;
+			line-height: 1.6;
+		}
+
+		body.wp-admin input:not([type="checkbox"]):not([type="radio"]),
+		body.wp-admin select,
+		body.wp-admin textarea {
+			font-family: "Estedad", Arial, Tahoma, "Segoe UI", sans-serif !important;
 			font-size: 14px;
 			line-height: 1.65;
 		}
-		.wp-admin .wrap > h1, .wp-admin .wrap > h2 { font-weight: 750; letter-spacing: -.025em; }
-		.wp-admin .wrap > h1 { font-size: 26px; line-height: 1.35; }
-		.wp-admin input[type="text"], .wp-admin input[type="email"], .wp-admin input[type="password"],
-		.wp-admin input[type="search"], .wp-admin input[type="url"], .wp-admin input[type="number"],
-		.wp-admin select, .wp-admin textarea { min-height: 36px; font-size: 14px; }
-		.wp-admin .button { min-height: 34px; padding-inline: 12px; font-weight: 600; }
-		.wp-admin .cforex-admin-wrap, .wp-admin .cforex-admin-wrap button,
-		.wp-admin .cforex-admin-wrap input, .wp-admin .cforex-admin-wrap select,
-		.wp-admin .cforex-admin-wrap textarea, .wp-admin .cforex-admin-wrap table {
-			font-family: Inter, "Estedad", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
-			font-size: 14px;
+		body.wp-admin input[type="url"],
+		body.wp-admin input[type="email"],
+		body.wp-admin input[type="password"],
+		body.wp-admin input.code,
+		body.wp-admin .code,
+		body.wp-admin .regular-text.ltr {
+			direction: ltr;
+			text-align: left;
+		}
+		body.wp-admin .form-table th,
+		body.wp-admin .form-table td,
+		body.wp-admin .widefat th,
+		body.wp-admin .widefat td,
+		body.wp-admin .notice,
+		body.wp-admin .update-nag,
+		body.wp-admin .error,
+		body.wp-admin .updated {
 			line-height: 1.8;
 		}
-		.wp-admin .cforex-admin-wrap .cforex-admin-hero h1 { font-size: 27px; line-height: 1.5; }
-		.wp-admin .cforex-admin-wrap .cforex-admin-hero p:not(.cforex-admin-kicker),
-		.wp-admin .cforex-admin-wrap .cforex-panel-heading p,
-		.wp-admin .cforex-admin-wrap .cforex-admin-steps small,
-		.wp-admin .cforex-admin-wrap .cforex-quick-links small,
-		.wp-admin .cforex-admin-wrap .cforex-warning,
-		.wp-admin .cforex-admin-wrap .cforex-notice { font-size: 13px; line-height: 1.85; }
-		.wp-admin .cforex-admin-wrap .cforex-status-card__top,
-		.wp-admin .cforex-admin-wrap .cforex-status-card strong,
-		.wp-admin .cforex-admin-wrap .cforex-field label,
-		.wp-admin .cforex-admin-wrap .cforex-page-table { font-size: 13px; }
-		.wp-admin .cforex-admin-wrap .cforex-status-card small,
-		.wp-admin .cforex-admin-wrap .cforex-field small,
-		.wp-admin .cforex-admin-wrap .cforex-form-footer span { font-size: 12px; line-height: 1.8; }
-		.wp-admin code, .wp-admin pre, .wp-admin kbd, .wp-admin samp { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-		.wp-admin.locale-fa-ir, html[lang^="fa"] .wp-admin,
-		.wp-admin.locale-fa-ir button, .wp-admin.locale-fa-ir input, .wp-admin.locale-fa-ir select,
-		.wp-admin.locale-fa-ir textarea, .wp-admin.locale-fa-ir .cforex-admin-wrap,
-		html[lang^="fa"] .wp-admin .cforex-admin-wrap {
-			font-family: "Estedad", "Inter", "Noto Sans Arabic", Tahoma, sans-serif;
-			letter-spacing: 0;
-		}
-		.wp-admin.locale-ar, html[lang^="ar"] .wp-admin,
-		.wp-admin.locale-ar button, .wp-admin.locale-ar input, .wp-admin.locale-ar select,
-		.wp-admin.locale-ar textarea, .wp-admin.locale-ar .cforex-admin-wrap,
-		html[lang^="ar"] .wp-admin .cforex-admin-wrap {
-			font-family: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
-			letter-spacing: 0;
-		}
-		.wp-admin.locale-ja, html[lang^="ja"] .wp-admin, html[lang^="ja"] .wp-admin .cforex-admin-wrap {
-			font-family: "Noto Sans", "Noto Sans JP", Inter, sans-serif;
-		}
-		.wp-admin.locale-zh, html[lang^="zh"] .wp-admin, html[lang^="zh"] .wp-admin .cforex-admin-wrap {
-			font-family: "Noto Sans", "Noto Sans SC", Inter, sans-serif;
-		}
-		.wp-admin.locale-ko, html[lang^="ko"] .wp-admin, html[lang^="ko"] .wp-admin .cforex-admin-wrap {
-			font-family: "Noto Sans", "Noto Sans KR", Inter, sans-serif;
-		}
-		.wp-admin.locale-hi, html[lang^="hi"] .wp-admin, html[lang^="hi"] .wp-admin .cforex-admin-wrap {
-			font-family: "Noto Sans Devanagari", Inter, sans-serif;
-		}
-		.wp-admin.locale-th, html[lang^="th"] .wp-admin, html[lang^="th"] .wp-admin .cforex-admin-wrap {
-			font-family: "Noto Sans Thai", Inter, sans-serif;
-		}
-		.wp-admin.locale-vi, html[lang^="vi"] .wp-admin, html[lang^="vi"] .wp-admin .cforex-admin-wrap {
-			font-family: "Be Vietnam Pro", Inter, sans-serif;
-		}
-		.wp-admin.locale-ru, html[lang^="ru"] .wp-admin, html[lang^="ru"] .wp-admin .cforex-admin-wrap,
-		.wp-admin.locale-uk, html[lang^="uk"] .wp-admin, html[lang^="uk"] .wp-admin .cforex-admin-wrap {
-			font-family: "Noto Sans", Inter, sans-serif;
-		}
-		.wp-admin.locale-fa-ir .wrap > h1, .wp-admin.locale-fa-ir .wrap > h2,
-		.wp-admin.locale-ar .wrap > h1, .wp-admin.locale-ar .wrap > h2 {
-			letter-spacing: 0;
-			line-height: 1.65;
+
+		/* Keep icon fonts and technical code intact. */
+		body.wp-admin .dashicons,
+		body.wp-admin .dashicons:before,
+		body.wp-admin #adminmenu .wp-menu-image:before,
+		body.wp-admin #wpadminbar .ab-icon:before,
+		body.wp-admin .ab-icon:before { font-family: dashicons !important; }
+		body.wp-admin .mce-ico { font-family: tinymce, Arial, sans-serif !important; }
+		body.wp-admin .material-icons { font-family: "Material Icons" !important; }
+		body.wp-admin .fa,
+		body.wp-admin .fas,
+		body.wp-admin .far,
+		body.wp-admin .fab { font-family: inherit; }
+		body.wp-admin code,
+		body.wp-admin pre,
+		body.wp-admin kbd,
+		body.wp-admin samp,
+		body.wp-admin . CodeMirror,
+		body.wp-admin .CodeMirror,
+		body.wp-admin .CodeMirror *,
+		body.wp-admin .ace_editor,
+		body.wp-admin .ace_editor * {
+			font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+			font-kerning: auto;
+			font-feature-settings: normal;
+			direction: ltr;
 		}
 	';
+
 	wp_add_inline_style( 'cforex-admin-fonts', $css );
 }
 add_action( 'admin_enqueue_scripts', 'cforex_theme_admin_typography', 20 );
