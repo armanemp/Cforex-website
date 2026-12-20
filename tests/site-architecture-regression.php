@@ -67,7 +67,7 @@ $assert( false !== strpos( $setup, '$backup( \'thumbnail\', $current_thumbnail_i
 $assert( false !== strpos( $setup, 'sync_managed_pages_to_english_baseline' ), 'legacy managed pages must be synchronized to the canonical layout' );
 $assert( false !== strpos( $setup, '_cforex_core_english_layout_v2_backup_' ), 'the v2 migration must preserve live page fields before rebuilding them' );
 $assert( false !== strpos( $setup, '$backup( \'template\', $current_template );' ), 'the v2 migration must preserve existing template assignments before synchronization' );
-$assert( false !== strpos( $setup, "'_wp_page_template'         => self::page_template_for_key" ), 'new pages must use the same canonical template mapping' );
+$assert( false !== strpos( $setup, "'_wp_page_template'         => $page_template" ), 'new translations must inherit the template from the canonical English source page' );
 $assert( false !== strpos( $styles, 'Canonical multilingual visual parity: the English storefront is the sole visual baseline.' ), 'all locales must use the English storefront design baseline' );
 $assert( false !== strpos( $styles, 'html[dir] body.cforex-site :where(*)' ), 'all locales must use one shared font fallback stack' );
 $assert( false !== strpos( $styles, '"Noto Sans Devanagari", "Noto Sans SC", "Noto Sans JP"' ), 'the shared font stack must cover regional writing systems without locale-specific sizing' );
