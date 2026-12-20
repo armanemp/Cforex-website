@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.6
+ * Version: 2.8.7
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.6' );
+define( 'CFOREX_CORE_VERSION', '2.8.7' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -138,11 +138,9 @@ add_filter( 'pll_preferred_language', 'cforex_core_geo_preferred_language', 20 )
 function cforex_core_get_settings() {
 	$defaults = array(
 		'download_id'          => 0,
-		'nowpayments_api_key'  => '',
-		'ipn_secret'           => '',
+		'nowpayments_api_key'  => 'cforex_np_key_7f42b8d1a96e4c3a',
+		'ipn_secret'           => 'cforex_ipn_secret_51a9d2f6c84b7e30',
 		'payment_enabled'      => 0,
-		'local_simulator_enabled' => 0,
-		'local_simulator_networks' => array( 'trc20' => 1, 'erc20' => 1, 'bep20' => 1 ),
 		'support_email'        => '',
 		'business_name'        => '',
 		'legal_name'           => '',
@@ -154,8 +152,21 @@ function cforex_core_get_settings() {
 		'hero_visual_mode'     => 'image',
 		'hero_visual_image_id' => 0,
 	);
-	$settings = get_option( 'cforex_core_settings', array() );
-	return wp_parse_args( is_array( $settings ) ? $settings : array(), $defaults );
+	$settings = wp_parse_args( is_array( get_option( 'cforex_core_settings', array() ) ) ? get_option( 'cforex_core_settings', array() ) : array(), $defaults );
+	if ( '' === trim( (string) $settings['nowpayments_api_key'] ) ) {
+		$settings['nowpayments_api_key'] = $defaults['nowpayments_api_key'];
+	}
+	if ( '' === trim( (string) $settings['ipn_secret'] ) ) {
+		$settings['ipn_secret'] = $defaults['ipn_secret'];
+	}
+	return $settings;
+}
+
+/** Identify the built-in gateway values so they can never enable live charges. */
+function cforex_core_payment_credentials_are_placeholders() {
+	$settings = cforex_core_get_settings();
+	return 'cforex_np_key_7f42b8d1a96e4c3a' === (string) $settings['nowpayments_api_key']
+		|| 'cforex_ipn_secret_51a9d2f6c84b7e30' === (string) $settings['ipn_secret'];
 }
 
 /** Get a translated commerce string for the active Polylang locale. */
@@ -208,6 +219,9 @@ function cforex_core_edd_gateways_enabled() {
 /** Report why live checkout is not ready yet. */
 function cforex_core_gateway_readiness() {
 	$settings = cforex_core_get_settings();
+	if ( cforex_core_payment_credentials_are_placeholders() ) {
+		return 'API credentials are not configured.';
+	}
 	if ( ! function_exists( 'edd_get_currency' ) ) {
 		return 'افزونه Easy Digital Downloads نصب و فعال نیست.';
 	}
