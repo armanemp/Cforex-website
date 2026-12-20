@@ -48,4 +48,14 @@ $assert( false !== strpos( $styles, 'body.cforex-managed-home .cf-page-title' ),
 $assert( false !== strpos( $theme_meta, 'Version: 2.7.0' ), 'theme version metadata must be updated' );
 $assert( ! is_file( $root . '/wp-content/themes/cforex/assets/css/redesign.css' ), 'the redundant second stylesheet file must be removed' );
 
+
+$assert( false !== strpos( $setup, 'normalize_copy_to_english_structure' ), 'translated sections must follow the English section count and order' );
+$assert( false !== strpos( $setup, 'sync_managed_pages_to_english_baseline' ), 'legacy managed pages must be synchronized to the canonical layout' );
+$assert( false !== strpos( $setup, '_cforex_core_english_layout_backup_content' ), 'the previous body must be recoverable before the one-time layout rebuild' );
+$assert( false !== strpos( $setup, '_cforex_core_english_layout_backup_template' ), 'the previous template assignment must be recoverable before synchronization' );
+$assert( false !== strpos( $setup, "'_wp_page_template'         => self::page_template_for_key" ), 'new pages must use the same canonical template mapping' );
+$assert( false !== strpos( $styles, 'Canonical multilingual visual parity' ), 'language-specific legacy typography must be normalized by the final shared design layer' );
+$assert( false !== strpos( $styles, 'html[dir="rtl"] body.cforex-site' ), 'RTL must follow the document direction provided by Polylang' );
+$assert( false !== strpos( $styles, 'html[dir="ltr"] body.cforex-site' ), 'LTR must follow the document direction provided by Polylang' );
+
 echo "CFOREX site architecture regression tests passed.\n";
