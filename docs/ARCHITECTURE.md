@@ -36,9 +36,13 @@ A purchase grants permanent access to the specific release that the customer bou
 
 The future update policy, permitted personal/commercial use, number of authorised users/devices and redistribution rules must be defined in the legal terms before sales. Do not promise free future major-version upgrades until that policy is settled. The private MT5 source and binaries are not stored in this repository; before release, audit all four packaged tools and ensure legacy 30/365-day timer logic is removed from the deliverables. The website repository alone cannot verify or certify external binaries.
 
-## Local checkout preview
+## Local USDT payment simulator
 
-CFOREX Core provides an administrator-only checkout preview on Local, Development or Staging environments (or when EDD's saved Test Mode setting is enabled). It creates one disposable EDD Download per administrator and a sample ZIP containing only a README. A temporary gateway is registered only for that administrator's preview session; EDD is forced into Test Mode and other gateways are hidden during that session. The gateway creates and completes a normal EDD order without contacting NOWPayments. EDD's receipt, confirmation, order-history and protected-download flows are therefore exercised with an actual test-mode order. Receipt email delivery is suppressed. A cleanup action reverses and destroys the marked preview orders and removes the sample product and files. This preview fixture is not part of the one-product/one-ZIP sales model and is never the real MT5 bundle.
+CFOREX Core includes a private local gateway configuration that is separate from the live NOWPayments integration. It registers three EDD gateway choices matching the production rails—USDT/TRC20 (TRON), USDT/ERC20 (Ethereum) and USDT/BEP20 (BNB Smart Chain)—only while an administrator's protected preview session is active and only when the local simulator is enabled on a safe environment. During this session EDD is forced into Test Mode and all live gateways are hidden from that administrator's checkout.
+
+The local process creates a disposable EDD product and README-only sample ZIP, then creates a pending EDD order under the selected network. A protected invoice view displays the order reference, amount, chosen chain and state. A nonce-protected administrator action acts as a local provider callback and changes the pending order to complete through EDD's normal status transition. That transition triggers EDD's standard receipt, customer-history and download-entitlement paths; receipt email delivery is suppressed. The invoice can then be refreshed to display the completed test state and links to the receipt and customer dashboard.
+
+The local simulator never creates a wallet address or QR code, never calculates a settlement quote, never contacts NOWPayments, never handles a blockchain transaction and never modifies live payment settings. Its completed state is a test-only state, not evidence of on-chain payment. The fixture and its orders/files can be removed with the administrator-only cleanup action; it is not part of the public one-product/one-ZIP sales model.
 
 ## Payment flow
 
