@@ -2870,8 +2870,9 @@ html[lang^="fa"] .cf-plan-card__duration,html[lang^="fa"] .cf-plan-card__descrip
 .cf-brand-logo img{display:block;width:clamp(148px,15vw,194px);height:auto;max-height:48px;object-fit:contain}
 .cf-footer-brand .cf-brand-logo img{width:160px;max-height:44px}
 .cf-brand{gap:0}
-.cforex-primary-nav .cforex-nav-youtube a{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--cf-border);border-radius:999px;color:var(--cf-text);background:color-mix(in srgb,var(--cf-surface) 86%,transparent)}
-.cforex-primary-nav .cforex-nav-youtube a:hover{border-color:#ff0033;color:var(--cf-text);background:color-mix(in srgb,#ff0033 9%,var(--cf-surface))}
+.cforex-primary-nav .cforex-nav-youtube a{display:inline-flex;align-items:center;justify-content:center;padding:8px;border:0;border-radius:0;color:var(--cf-text);background:transparent}
+.cforex-primary-nav .cforex-nav-youtube a:hover{border:0;color:var(--cf-text);background:transparent;opacity:.78}
+.cforex-primary-nav .cforex-nav-youtube .cf-youtube-icon{width:28px;height:28px}
 .cf-youtube-icon{display:inline-block;flex:0 0 auto;vertical-align:middle}
 .cf-footer-social{display:flex;align-items:center}
 .cf-footer-social a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--cf-border);border-radius:999px;color:var(--cf-text);font-size:.82rem;font-weight:700}
