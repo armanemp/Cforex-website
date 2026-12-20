@@ -34,8 +34,7 @@ class CFOREX_Site_Setup {
 					'intro' => 'CFOREX Atlas مجموعه‌ای از سه اندیکاتور تخصصی و یک اکسپرت مدیریت پوزیشن است. هر ابزار مستقل نصب و اجرا می‌شود و برای محاسبات یا عملکرد به ابزار دیگری وابسته نیست.',
 					'sections' => array(
 						array( 'title' => 'Market Signals — ساختار بازار و سیگنال‌های برگشت', 'text' => 'ساختار سوینگ‌های اصلی، موقعیت‌های احتمالی برگشت قیمت و راهنماهای چندتایم‌فریمی SL/TP را روی نمودار نمایش می‌دهد تا بررسی شرایط بازار منظم‌تر انجام شود.' ),
-						array( 'title' => 'Smart Zones — نواحی مهم قیمت', 'text' => 'محدوده‌های FVG، Order Block و Breaker Block را برای بررسی نواحی مهم عرضه و تقاضا روی نمودار مشخص می‌کند.' ),
-						array( 'title' => 'Candle Timer — زمان باقی‌مانده کندل', 'text' => 'زمان باقی‌مانده تا بسته‌شدن کندل را نمایش می‌دهد و در صورت فعال‌بودن تنظیمات، هشدار صوتی ارائه می‌کند.' ),
+						array( 'title' => 'Smart Zones و Candle Timer — نواحی قیمت و زمان کندل', 'text' => 'Smart Zones محدوده‌های FVG، Order Block و Breaker Block را برای بررسی نواحی مهم عرضه و تقاضا مشخص می‌کند. Candle Timer زمان باقی‌مانده تا بسته‌شدن کندل را نمایش می‌دهد و در صورت فعال‌بودن تنظیمات، هشدار صوتی ارائه می‌کند.' ),
 						array( 'title' => 'Position Manager M1 — مدیریت پوزیشن', 'text' => 'برای مدیریت پوزیشن‌های موجود و کنترل سطوح Stop Loss و Take Profit طراحی شده است؛ این اکسپرت به‌صورت خودکار معامله جدیدی باز نمی‌کند.' ),
 						array( 'title' => 'سازگاری و استقلال ابزارها', 'text' => 'هر چهار ابزار برای MetaTrader 5 ساخته شده‌اند و به‌صورت جداگانه روی نمودار یا محیط مربوط به خود اجرا می‌شوند. برای نصب و استفاده، راهنمای همراه بسته را دنبال کنید.' ),
 						array( 'title' => 'خرید یک‌باره و دسترسی دائمی', 'text' => 'بسته فقط با یک پرداخت خریداری می‌شود. دسترسی به نسخه خریداری‌شده دائمی است و اشتراک، تمدید دوره‌ای یا تایمر انقضا ندارد. به‌روزرسانی‌های آینده و دامنه مجوز تابع شرایطی هستند که هنگام انتشار نهایی محصول به‌روشنی اعلام می‌شوند.' ),
@@ -51,8 +50,7 @@ class CFOREX_Site_Setup {
 					'intro' => 'CFOREX Atlas brings together three specialist indicators and one position-management Expert Advisor. Every tool installs and runs independently; none relies on another CFOREX tool for its calculations or operation.',
 					'sections' => array(
 						array( 'title' => 'Market Signals — Market structure and reversals', 'text' => 'Highlights major swing structure, potential reversal conditions and multi-timeframe trade guides to make chart review more organised.' ),
-						array( 'title' => 'Smart Zones — Important price areas', 'text' => 'Marks Fair Value Gaps, Order Blocks and Breaker Blocks to help review relevant supply-and-demand areas on the chart.' ),
-						array( 'title' => 'Candle Timer — Candle-close countdown', 'text' => 'Displays the remaining time until the current candle closes and can provide an audio alert when enabled.' ),
+						array( 'title' => 'Smart Zones and Candle Timer — Price areas and candle timing', 'text' => 'Smart Zones marks Fair Value Gaps, Order Blocks and Breaker Blocks to help review relevant supply-and-demand areas. Candle Timer displays the remaining time until the current candle closes and can provide an audio alert when enabled.' ),
 						array( 'title' => 'Position Manager M1 — Position management', 'text' => 'Helps manage existing positions and their Stop Loss and Take Profit levels. The Expert Advisor does not autonomously open new trades.' ),
 						array( 'title' => 'Platform compatibility and independence', 'text' => 'All four tools are built for MetaTrader 5 and run separately in their respective chart or terminal context. Follow the included guide for installation and setup.' ),
 						array( 'title' => 'One-time purchase and permanent access', 'text' => 'The complete suite is sold for one payment. Access to the purchased release is permanent, with no subscription, recurring renewal or expiry timer. Future updates and the scope of the licence will be stated clearly in the final product terms.' ),
@@ -68,8 +66,7 @@ class CFOREX_Site_Setup {
 					'intro' => 'CFOREX Atlas vereint drei spezialisierte Indikatoren und einen Expert Advisor für das Positionsmanagement. Jedes Tool wird unabhängig installiert und ausgeführt; keines ist für Berechnungen oder Betrieb von einem anderen CFOREX-Tool abhängig.',
 					'sections' => array(
 						array( 'title' => 'Market Signals — Marktstruktur und Umkehrsignale', 'text' => 'Zeigt wichtige Swing-Strukturen, mögliche Umkehrsituationen und Multi-Timeframe-Handelsguides für eine übersichtlichere Chartanalyse.' ),
-						array( 'title' => 'Smart Zones — Relevante Preisbereiche', 'text' => 'Markiert Fair Value Gaps, Order Blocks und Breaker Blocks, um wichtige Angebots- und Nachfragebereiche im Chart zu prüfen.' ),
-						array( 'title' => 'Candle Timer — Countdown bis zum Kerzenschluss', 'text' => 'Zeigt die verbleibende Zeit bis zum Schluss der aktuellen Kerze an und kann bei entsprechender Einstellung einen Audioalarm ausgeben.' ),
+						array( 'title' => 'Smart Zones und Candle Timer — Preiszonen und Kerzenzeit', 'text' => 'Smart Zones markiert Fair Value Gaps, Order Blocks und Breaker Blocks, um wichtige Angebots- und Nachfragebereiche im Chart zu prüfen. Candle Timer zeigt die verbleibende Zeit bis zum Kerzenschluss an und kann bei entsprechender Einstellung einen Audioalarm ausgeben.' ),
 						array( 'title' => 'Position Manager M1 — Positionsverwaltung', 'text' => 'Unterstützt die Verwaltung bestehender Positionen und ihrer Stop-Loss- und Take-Profit-Level. Der Expert Advisor eröffnet nicht selbstständig neue Trades.' ),
 						array( 'title' => 'Plattformkompatibilität und Unabhängigkeit', 'text' => 'Alle vier Tools wurden für MetaTrader 5 entwickelt und laufen getrennt im jeweiligen Chart- oder Terminalkontext. Die Installations- und Einrichtungsanleitung ist enthalten.' ),
 						array( 'title' => 'Einmaliger Kauf und dauerhafter Zugriff', 'text' => 'Das komplette Toolkit wird mit einer einmaligen Zahlung erworben. Der Zugriff auf die gekaufte Version ist dauerhaft; es gibt weder Abonnement noch regelmäßige Verlängerung oder Ablauf-Timer. Künftige Updates und der Lizenzumfang werden in den endgültigen Produktbedingungen klar angegeben.' ),
@@ -250,6 +247,32 @@ class CFOREX_Site_Setup {
 			}
 
 		}
+		$lifetime_terms_copy = array(
+			'es' => 'CFOREX Atlas se adquiere con un único pago. El acceso a la versión comprada es permanente y no requiere suscripción ni renovación periódica. El alcance de uso, los derechos de propiedad intelectual y la política de actualizaciones deben completarse y revisarse legalmente antes de publicar.',
+			'fr' => 'CFOREX Atlas est acquis en un seul paiement. L’accès à la version achetée est permanent et ne nécessite ni abonnement ni renouvellement périodique. Le périmètre d’utilisation, les droits de propriété intellectuelle et la politique de mises à jour doivent être précisés et vérifiés juridiquement avant publication.',
+			'pt' => 'O CFOREX Atlas é adquirido com um único pagamento. O acesso à versão comprada é permanente e não exige assinatura nem renovação periódica. O âmbito de utilização, os direitos de propriedade intelectual e a política de atualizações devem ser definidos e revistos juridicamente antes da publicação.',
+			'ar' => 'يُشترى CFOREX Atlas بدفعة واحدة. الوصول إلى الإصدار الذي تم شراؤه دائم ولا يتطلب اشتراكًا أو تجديدًا دوريًا. يجب استكمال نطاق الاستخدام وحقوق الملكية الفكرية وسياسة التحديثات ومراجعتها قانونيًا قبل النشر.',
+			'ru' => 'CFOREX Atlas приобретается одним платежом. Доступ к купленной версии является постоянным и не требует подписки или периодического продления. Объём использования, права интеллектуальной собственности и политика обновлений должны быть уточнены и проверены юристом до публикации.',
+			'zh' => 'CFOREX Atlas 采用一次性付款方式购买。已购版本可永久访问，无需订阅或定期续费。使用范围、知识产权和更新政策应在发布前明确并经过法律审查。',
+			'ja' => 'CFOREX Atlas は一度のお支払いで購入できます。購入したバージョンへのアクセスは永続的で、サブスクリプションや定期更新は不要です。利用範囲、知的財産権、更新方針は公開前に明確化し、法的確認を行う必要があります。',
+			'tr' => 'CFOREX Atlas tek seferlik ödeme ile satın alınır. Satın alınan sürüme erişim kalıcıdır; abonelik veya dönemsel yenileme gerekmez. Kullanım kapsamı, fikrî mülkiyet hakları ve güncelleme politikası yayımlanmadan önce tamamlanmalı ve hukuken incelenmelidir.',
+			'it' => 'CFOREX Atlas si acquista con un unico pagamento. L’accesso alla versione acquistata è permanente e non richiede abbonamenti o rinnovi periodici. L’ambito d’uso, i diritti di proprietà intellettuale e la politica degli aggiornamenti devono essere definiti e verificati legalmente prima della pubblicazione.',
+			'hi' => 'CFOREX Atlas का भुगतान केवल एक बार किया जाता है। खरीदे गए संस्करण तक पहुँच स्थायी है और किसी सदस्यता या नियमित नवीनीकरण की आवश्यकता नहीं है। उपयोग का दायरा, बौद्धिक संपदा अधिकार और अपडेट नीति प्रकाशन से पहले स्पष्ट करके कानूनी रूप से जाँची जानी चाहिए।',
+			'id' => 'CFOREX Atlas dibeli dengan satu kali pembayaran. Akses ke versi yang dibeli bersifat permanen dan tidak memerlukan langganan atau perpanjangan berkala. Cakupan penggunaan, hak kekayaan intelektual, dan kebijakan pembaruan harus diperjelas serta ditinjau secara hukum sebelum diterbitkan.',
+			'nl' => 'CFOREX Atlas wordt met één eenmalige betaling aangeschaft. Toegang tot de gekochte versie is permanent en vereist geen abonnement of periodieke verlenging. De gebruiksomvang, intellectuele-eigendomsrechten en het updatebeleid moeten vóór publicatie worden vastgelegd en juridisch worden beoordeeld.',
+			'pl' => 'CFOREX Atlas jest kupowany za jednorazową opłatą. Dostęp do zakupionej wersji jest stały i nie wymaga subskrypcji ani okresowego odnawiania. Zakres użytkowania, prawa własności intelektualnej i zasady aktualizacji należy określić oraz poddać weryfikacji prawnej przed publikacją.',
+			'ko' => 'CFOREX Atlas는 일회성 결제로 구매합니다. 구매한 버전에 대한 이용 권한은 영구적이며 구독이나 정기 갱신이 필요하지 않습니다. 사용 범위, 지식재산권 및 업데이트 정책은 공개 전에 명확히 정하고 법률 검토를 받아야 합니다.',
+			'vi' => 'CFOREX Atlas được mua bằng một khoản thanh toán duy nhất. Quyền truy cập vào phiên bản đã mua là lâu dài, không cần đăng ký hay gia hạn định kỳ. Phạm vi sử dụng, quyền sở hữu trí tuệ và chính sách cập nhật phải được xác định và rà soát pháp lý trước khi công bố.',
+			'th' => 'CFOREX Atlas ซื้อด้วยการชำระเงินครั้งเดียว การเข้าถึงเวอร์ชันที่ซื้อเป็นแบบถาวรและไม่ต้องสมัครสมาชิกหรือต่ออายุเป็นระยะ ต้องกำหนดขอบเขตการใช้งาน สิทธิในทรัพย์สินทางปัญญา และนโยบายการอัปเดต พร้อมตรวจสอบทางกฎหมายก่อนเผยแพร่',
+			'ms' => 'CFOREX Atlas dibeli dengan satu bayaran sahaja. Akses kepada versi yang dibeli adalah kekal dan tidak memerlukan langganan atau pembaharuan berkala. Skop penggunaan, hak harta intelek dan dasar kemas kini perlu diperincikan serta disemak dari segi undang-undang sebelum diterbitkan.',
+			'uk' => 'CFOREX Atlas купується одним платежем. Доступ до придбаної версії є постійним і не потребує підписки чи періодичного поновлення. Обсяг використання, права інтелектуальної власності та політику оновлень потрібно визначити й перевірити юридично до публікації.'
+		);
+		foreach ( $lifetime_terms_copy as $language => $licence_text ) {
+			if ( isset( $definitions['terms'][ $language ]['sections'][1] ) ) {
+				$definitions['terms'][ $language ]['sections'][1]['text'] = $licence_text;
+			}
+		}
+
 		return $definitions;
 	
 	}
