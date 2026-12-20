@@ -77,11 +77,14 @@ Legal, refund, contact and seller-identification pages are generated as drafts u
 The live sales model is deliberately simple:
 
 - One EDD Download represents the complete CFOREX Atlas suite.
-- The Download has one positive standard price. EDD Variable Pricing stays disabled.
+- The Download has one positive standard price in USD. EDD Variable Pricing stays disabled. The CFOREX product editor is prefilled with a suggested standard price of **$139.00**, which remains editable and is stored in the EDD product record.
 - Exactly one final ZIP is attached with **Price Assignment = All**. The ZIP contains the three indicators, the Position Manager M1 EA and the installation guide.
+- Manage the product title, slug, short and full description, fixed price, ZIP, customer-facing file name, SKU, download instructions and draft/published state from **CFOREX → Payments and Product**. The standard EDD editor is no longer required for routine product changes.
 - A customer makes one payment and receives permanent access to the purchased release. There are no subscriptions, recurring renewals, time-limited purchase options or 30/365-day expiry timers.
 - The purchase of a release does not by itself promise free access to every future major version. The update policy must be stated in the final terms before sales begin.
 - The current launch model does not use a licence key, online activation service or device-count lock. Do not advertise DRM or anti-copy protection; none is implemented in this website repository.
+
+The product editor does not activate payments when it saves. Keep the product as a draft until the final ZIP, terms, support information and the release have passed review. EDD's store currency must be USD; the CFOREX gateway blocks checkout when a different currency is configured.
 
 The public repository intentionally contains no private `.mq5`, `.mqh`, compiled `.ex5` files or customer ZIP archive. The MT5 source and build pipeline are maintained separately. Before creating the one final ZIP, audit all four release builds to ensure that no obsolete monthly/yearly timer or plan-specific activation logic remains. Compile and test each of the four tools once for the single release, verify installation on a clean MetaTrader 5 terminal, and confirm the archive contains no development files or unrelated assets. This website repository can validate the EDD price/file configuration; it cannot certify binaries that are not included here.
 
