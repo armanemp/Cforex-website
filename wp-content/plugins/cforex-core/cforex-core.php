@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.5
+ * Version: 2.8.6
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.5' );
+define( 'CFOREX_CORE_VERSION', '2.8.6' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -396,7 +396,14 @@ function cforex_core_get_bundle_purchase_html( $download_id ) {
 	} elseif ( empty( $settings['payment_enabled'] ) || ! cforex_core_edd_gateways_enabled() || '' !== cforex_core_gateway_readiness() ) {
 		$status = cforex_core_commerce_text( 'checkout_pending' );
 	}
-	if ( $purchase_ready ) {
+	$local_preview_action = class_exists( 'CFOREX_Checkout_Preview' )
+		? CFOREX_Checkout_Preview::get_product_page_preview_html( $download_id )
+		: '';
+
+	if ( '' !== $local_preview_action ) {
+		// On a safe local site, the administrator must see the test gateway rather than a live purchase button.
+		$purchase_action = $local_preview_action;
+	} elseif ( $purchase_ready ) {
 		$purchase_url = add_query_arg(
 			array( 'edd_action' => 'add_to_cart', 'download_id' => $download_id ),
 			cforex_core_get_checkout_url()
