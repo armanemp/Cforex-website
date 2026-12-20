@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.1
+ * Version: 2.8.2
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.1' );
+define( 'CFOREX_CORE_VERSION', '2.8.2' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -24,6 +24,7 @@ require_once CFOREX_CORE_PATH . 'includes/class-polylang-bridge.php';
 require_once CFOREX_CORE_PATH . 'includes/class-nowpayments-gateway.php';
 require_once CFOREX_CORE_PATH . 'includes/class-site-setup.php';
 require_once CFOREX_CORE_PATH . 'includes/class-admin.php';
+require_once CFOREX_CORE_PATH . 'includes/class-product-admin.php';
 
 /**
  * Map visitor countries to the CFOREX language set.
@@ -203,6 +204,9 @@ function cforex_core_gateway_readiness() {
 	}
 	if ( ! class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
 		return 'نسخه EDD باید با درگاه‌های کلاس‌محور CFOREX سازگار باشد.';
+	}
+	if ( 'USD' !== strtoupper( (string) edd_get_currency() ) ) {
+		return 'واحد پول فروشگاه EDD باید USD باشد؛ قیمت CFOREX Atlas بر مبنای دلار آمریکا تنظیم شده است.';
 	}
 	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) {
 		return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
