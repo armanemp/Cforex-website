@@ -5170,3 +5170,32 @@ body.cforex-site .cf-feature-item p { line-height: 1.85 !important; }
     line-height: 1.35 !important;
   }
 }
+
+
+/* Shared component metrics also neutralize older fa/ar-only typography overrides. */
+body.cforex-site :where(h1, h2, h3, h4, h5, h6, .wp-block-heading) {
+  letter-spacing: 0 !important;
+  line-height: 1.4 !important;
+}
+body.cforex-site .cf-card h3,
+body.cforex-site .cf-method-card h3 {
+  line-height: 1.55 !important;
+}
+body.cforex-site .cf-feature-item h3 {
+  line-height: 1.45 !important;
+}
+body.cforex-site .cf-value-strip h4 {
+  font-size: .92rem !important;
+  line-height: 1.8 !important;
+}
+body.cforex-site .cf-visual-title {
+  line-height: 1.5 !important;
+}
+body.cforex-site .cf-visual-module h4 {
+  font-size: .88rem !important;
+  line-height: 1.45 !important;
+}
+body.cforex-site .cf-hero-tag {
+  font-size: .74rem !important;
+  line-height: 1.5 !important;
+}
