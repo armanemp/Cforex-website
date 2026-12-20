@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 return array(
 	'fa' => array(
 		'product_summary' => 'سه اندیکاتور و یک اکسپرت مستقل برای MetaTrader 5.',
+		'purchase_eyebrow' => 'دسترسی دائمی به نسخهٔ خریداری‌شده',
 		'buy_button' => 'خرید بسته کامل',
 		'access_note' => 'پرداخت یک‌باره · دسترسی دائمی به نسخه خریداری‌شده · بدون اشتراک و تمدید',
 		'price_label' => 'قیمت بسته',
@@ -21,6 +22,7 @@ return array(
 	),
 	'en' => array(
 		'product_summary' => 'Three indicators and one independent Expert Advisor for MetaTrader 5.',
+		'purchase_eyebrow' => 'PERMANENT ACCESS TO YOUR PURCHASED RELEASE',
 		'buy_button' => 'Buy the complete bundle',
 		'access_note' => 'One-time payment · Permanent access to the purchased release · No subscription or renewal',
 		'price_label' => 'Bundle price',
@@ -34,6 +36,7 @@ return array(
 	),
 	'de' => array(
 		'product_summary' => 'Drei Indikatoren und ein unabhängiger Expert Advisor für MetaTrader 5.',
+		'purchase_eyebrow' => 'DAUERHAFTER ZUGRIFF AUF DIE GEKAUFTE VERSION',
 		'buy_button' => 'Komplettes Paket kaufen',
 		'access_note' => 'Einmalige Zahlung · Dauerhafter Zugriff auf die gekaufte Version · Kein Abonnement oder Verlängerung',
 		'price_label' => 'Paketpreis',
@@ -47,6 +50,7 @@ return array(
 	),
 	'es' => array(
 		'product_summary' => 'Tres indicadores y un Expert Advisor independiente para MetaTrader 5.',
+		'purchase_eyebrow' => 'ACCESO PERMANENTE A LA VERSIÓN ADQUIRIDA',
 		'buy_button' => 'Comprar el paquete completo',
 		'access_note' => 'Pago único · Acceso permanente a la versión adquirida · Sin suscripción ni renovación',
 		'price_label' => 'Precio del paquete',
@@ -60,6 +64,7 @@ return array(
 	),
 	'fr' => array(
 		'product_summary' => 'Trois indicateurs et un Expert Advisor indépendant pour MetaTrader 5.',
+		'purchase_eyebrow' => 'ACCÈS PERMANENT À LA VERSION ACHETÉE',
 		'buy_button' => 'Acheter le pack complet',
 		'access_note' => 'Paiement unique · Accès permanent à la version achetée · Sans abonnement ni renouvellement',
 		'price_label' => 'Prix du pack',
@@ -73,6 +78,7 @@ return array(
 	),
 	'pt' => array(
 		'product_summary' => 'Três indicadores e um Expert Advisor independente para MetaTrader 5.',
+		'purchase_eyebrow' => 'ACESSO PERMANENTE À VERSÃO ADQUIRIDA',
 		'buy_button' => 'Comprar o pacote completo',
 		'access_note' => 'Pagamento único · Acesso permanente à versão adquirida · Sem assinatura ou renovação',
 		'price_label' => 'Preço do pacote',
@@ -86,6 +92,7 @@ return array(
 	),
 	'ar' => array(
 		'product_summary' => 'ثلاثة مؤشرات ومستشار خبير مستقل لمنصة MetaTrader 5.',
+		'purchase_eyebrow' => 'وصول دائم إلى الإصدار المشترى',
 		'buy_button' => 'شراء الحزمة الكاملة',
 		'access_note' => 'دفعة واحدة · وصول دائم إلى الإصدار المشترى · دون اشتراك أو تجديد',
 		'price_label' => 'سعر الحزمة',
@@ -99,6 +106,7 @@ return array(
 	),
 	'ru' => array(
 		'product_summary' => 'Три индикатора и один независимый советник для MetaTrader 5.',
+		'purchase_eyebrow' => 'ПОСТОЯННЫЙ ДОСТУП К КУПЛЕННОЙ ВЕРСИИ',
 		'buy_button' => 'Купить полный комплект',
 		'access_note' => 'Разовая оплата · Постоянный доступ к купленной версии · Без подписки и продления',
 		'price_label' => 'Цена комплекта',
@@ -112,6 +120,7 @@ return array(
 	),
 	'zh' => array(
 		'product_summary' => '三款指标和一款独立的 MetaTrader 5 EA。',
+		'purchase_eyebrow' => '永久访问已购版本',
 		'buy_button' => '购买完整套装',
 		'access_note' => '一次付款 · 永久访问已购版本 · 无需订阅或续费',
 		'price_label' => '套装价格',
@@ -125,6 +134,7 @@ return array(
 	),
 	'ja' => array(
 		'product_summary' => 'MetaTrader 5 向けの3つのインジケーターと1つの独立した EA。',
+		'purchase_eyebrow' => '購入バージョンへの永久アクセス',
 		'buy_button' => '完全パッケージを購入',
 		'access_note' => '一度のお支払い · 購入バージョンに永久アクセス · サブスクリプションや更新は不要',
 		'price_label' => 'パッケージ価格',
@@ -138,6 +148,7 @@ return array(
 	),
 	'tr' => array(
 		'product_summary' => 'MetaTrader 5 için üç gösterge ve bir bağımsız Expert Advisor.',
+		'purchase_eyebrow' => 'SATIN ALINAN SÜRÜME KALICI ERİŞİM',
 		'buy_button' => 'Paketi tamamen satın al',
 		'access_note' => 'Tek seferlik ödeme · Satın alınan sürüme kalıcı erişim · Abonelik veya yenileme yok',
 		'price_label' => 'Paket fiyatı',
@@ -151,6 +162,7 @@ return array(
 	),
 	'it' => array(
 		'product_summary' => 'Tre indicatori e un Expert Advisor indipendente per MetaTrader 5.',
+		'purchase_eyebrow' => 'ACCESSO PERMANENTE ALLA VERSIONE ACQUISTATA',
 		'buy_button' => 'Acquista il pacchetto completo',
 		'access_note' => 'Pagamento unico · Accesso permanente alla versione acquistata · Nessun abbonamento o rinnovo',
 		'price_label' => 'Prezzo del pacchetto',
@@ -164,6 +176,7 @@ return array(
 	),
 	'hi' => array(
 		'product_summary' => 'MetaTrader 5 के लिए तीन इंडिकेटर और एक स्वतंत्र Expert Advisor।',
+		'purchase_eyebrow' => 'खरीदे गए संस्करण तक स्थायी पहुँच',
 		'buy_button' => 'पूरा पैकेज खरीदें',
 		'access_note' => 'एक बार भुगतान · खरीदे गए संस्करण तक स्थायी पहुँच · कोई सदस्यता या नवीनीकरण नहीं',
 		'price_label' => 'पैकेज की कीमत',
@@ -177,6 +190,7 @@ return array(
 	),
 	'id' => array(
 		'product_summary' => 'Tiga indikator dan satu Expert Advisor mandiri untuk MetaTrader 5.',
+		'purchase_eyebrow' => 'AKSES PERMANEN KE VERSI YANG DIBELI',
 		'buy_button' => 'Beli paket lengkap',
 		'access_note' => 'Satu kali pembayaran · Akses permanen ke versi yang dibeli · Tanpa langganan atau perpanjangan',
 		'price_label' => 'Harga paket',
@@ -190,6 +204,7 @@ return array(
 	),
 	'nl' => array(
 		'product_summary' => 'Drie indicatoren en één zelfstandige Expert Advisor voor MetaTrader 5.',
+		'purchase_eyebrow' => 'PERMANENTE TOEGANG TOT DE GEKOCHTE VERSIE',
 		'buy_button' => 'Koop het volledige pakket',
 		'access_note' => 'Eenmalige betaling · Permanente toegang tot de gekochte versie · Geen abonnement of verlenging',
 		'price_label' => 'Pakketprijs',
@@ -203,6 +218,7 @@ return array(
 	),
 	'pl' => array(
 		'product_summary' => 'Trzy wskaźniki i jeden niezależny Expert Advisor dla MetaTrader 5.',
+		'purchase_eyebrow' => 'STAŁY DOSTĘP DO ZAKUPIONEJ WERSJI',
 		'buy_button' => 'Kup cały pakiet',
 		'access_note' => 'Jednorazowa płatność · Stały dostęp do zakupionej wersji · Bez subskrypcji i odnowień',
 		'price_label' => 'Cena pakietu',
@@ -216,6 +232,7 @@ return array(
 	),
 	'ko' => array(
 		'product_summary' => 'MetaTrader 5용 지표 3개와 독립형 Expert Advisor 1개입니다.',
+		'purchase_eyebrow' => '구매한 버전에 대한 영구 이용',
 		'buy_button' => '전체 패키지 구매',
 		'access_note' => '일회성 결제 · 구매한 버전에 영구 접근 · 구독이나 갱신 없음',
 		'price_label' => '패키지 가격',
@@ -229,6 +246,7 @@ return array(
 	),
 	'vi' => array(
 		'product_summary' => 'Ba chỉ báo và một Expert Advisor độc lập dành cho MetaTrader 5.',
+		'purchase_eyebrow' => 'TRUY CẬP LÂU DÀI VÀO PHIÊN BẢN ĐÃ MUA',
 		'buy_button' => 'Mua trọn bộ công cụ',
 		'access_note' => 'Thanh toán một lần · Truy cập lâu dài phiên bản đã mua · Không đăng ký hoặc gia hạn',
 		'price_label' => 'Giá bộ công cụ',
@@ -242,6 +260,7 @@ return array(
 	),
 	'th' => array(
 		'product_summary' => 'อินดิเคเตอร์สามรายการและ Expert Advisor อิสระหนึ่งรายการสำหรับ MetaTrader 5',
+		'purchase_eyebrow' => 'เข้าถึงเวอร์ชันที่ซื้อได้ถาวร',
 		'buy_button' => 'ซื้อชุดเครื่องมือทั้งหมด',
 		'access_note' => 'ชำระเงินครั้งเดียว · เข้าถึงเวอร์ชันที่ซื้อได้ถาวร · ไม่มีการสมัครสมาชิกหรือต่ออายุ',
 		'price_label' => 'ราคาชุดเครื่องมือ',
@@ -255,6 +274,7 @@ return array(
 	),
 	'ms' => array(
 		'product_summary' => 'Tiga penunjuk dan satu Expert Advisor kendiri untuk MetaTrader 5.',
+		'purchase_eyebrow' => 'AKSES KEKAL KEPADA VERSI YANG DIBELI',
 		'buy_button' => 'Beli pakej lengkap',
 		'access_note' => 'Bayaran sekali sahaja · Akses kekal kepada versi yang dibeli · Tiada langganan atau pembaharuan',
 		'price_label' => 'Harga pakej',
@@ -268,6 +288,7 @@ return array(
 	),
 	'uk' => array(
 		'product_summary' => 'Три індикатори та один незалежний радник для MetaTrader 5.',
+		'purchase_eyebrow' => 'ПОСТІЙНИЙ ДОСТУП ДО ПРИДБАНОЇ ВЕРСІЇ',
 		'buy_button' => 'Придбати повний комплект',
 		'access_note' => 'Одноразова оплата · Постійний доступ до придбаної версії · Без підписки та поновлення',
 		'price_label' => 'Ціна комплекту',
