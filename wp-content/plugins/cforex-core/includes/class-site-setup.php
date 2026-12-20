@@ -540,8 +540,46 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		if ( ! $needs_retry ) update_option( 'cforex_core_smart_trading_content_version', $version, false );
 	}
 
-	/** Build page bodies exclusively from editable core blocks. */
-	private static function build_content( $key, $copy, $language, $map ) {
+	/**
+	 * Match every translation to the English page's section count and order.
+	 * Localized text is retained; English text is used only when a translation
+	 * field is genuinely missing, so every language receives the same block tree.
+	 */
+	private static function normalize_copy_to_english_structure( $key, $copy, $definitions ) {
+		if ( empty( $definitions[ $key ]['en']['sections'] ) || ! is_array( $definitions[ $key ]['en']['sections'] ) ) {
+			return $copy;
+		}
+
+		$localized_sections = isset( $copy['sections'] ) && is_array( $copy['sections'] ) ? $copy['sections'] : array();
+		$normalized_sections = array();
+		foreach ( $definitions[ $key ]['en']['sections'] as $index => $english_section ) {
+			$localized_section = isset( $localized_sections[ $index ] ) && is_array( $localized_sections[ $index ] )
+				? $localized_sections[ $index ]
+				: array();
+			$title = isset( $localized_section['title'] ) ? trim( (string) $localized_section['title'] ) : '';
+			$text = isset( $localized_section['text'] ) ? trim( (string) $localized_section['text'] ) : '';
+			$normalized_sections[] = array(
+				'title' => '' !== $title ? $title : (string) $english_section['title'],
+				'text'  => '' !== $text ? $text : (string) $english_section['text'],
+			);
+		}
+
+		$copy['sections'] = $normalized_sections;
+		return $copy;
+	}
+
+	/** Resolve the single canonical page template assigned to each page type. */
+	private static function page_template_for_key( $key, $definition ) {
+		if ( ! empty( $definition['legal'] ) ) {
+			return 'page-legal';
+		}
+		return 'home' === $key ? 'page-wide' : 'page';
+	}
+
+	/** Build every language from the English block structure and translated strings. */
+	private static function build_content( $key, $copy, $language, $map, $definitions = null ) {
+		$definitions = is_array( $definitions ) ? $definitions : self::definitions();
+		$copy = self::normalize_copy_to_english_structure( $key, $copy, $definitions );
 		if ( 'home' === $key ) {
 			return self::home_content( $copy, $language );
 		}
@@ -1266,7 +1304,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 							array(
 								'ID'           => $found_id,
 								'post_title'   => $definition[ $language ]['title'],
-								'post_content' => self::build_content( $key, $definition[ $language ], $language, $map ),
+								'post_content' => self::build_content( $key, $definition[ $language ], $language, $map, $definitions ),
 								'post_status'  => $target_status,
 							)
 						);
@@ -1278,7 +1316,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				}
 
 				$status = isset( $definition['status'] ) ? $definition['status'] : 'publish';
-				$content = self::build_content( $key, $copy, $language, $map );
+				$content = self::build_content( $key, $copy, $language, $map, $definitions );
 				$post_id = wp_insert_post( array(
 					'post_type'    => 'page',
 					'post_status'  => $status,
@@ -1291,7 +1329,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 						'_cforex_core_page_key'     => $key,
 						'_cforex_core_seed_version' => '2.0.0',
 						'_cforex_core_home_language_copy' => 'home' === $key && isset( $definition[ $language ] ) ? '1' : '',
-						'_wp_page_template'         => ! empty( $definition['legal'] ) ? 'page-legal' : ( 'home' === $key ? 'page-wide' : 'page' ),
+						'_wp_page_template'         => self::page_template_for_key( $key, $definition ),
 					),
 				), true );
 
@@ -1317,6 +1355,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 
 		update_option( self::OPTION_PAGES, $map, false );
+		$layout_synced = self::sync_managed_pages_to_english_baseline();
 		update_option( self::OPTION_SETUP_VERSION, '2.0.0', false );
 
 		$front_page_id = ! empty( $map[ $default_language ]['home'] ) ? absint( $map[ $default_language ]['home'] ) : 0;
@@ -1336,6 +1375,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			'translations'  => count( $translations ),
 			'polylang'      => $polylang_active,
 			'pages'         => $map,
+			'layout_synced' => isset( $layout_synced ) ? $layout_synced : 0,
 		);
 	}
 
@@ -1682,6 +1722,82 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 	}
 
+	/**
+	 * Rebuild legacy managed pages from the English block/layout baseline once.
+	 * Original page bodies and template assignments are retained in post meta
+	 * before any change, so a previous manual edit remains recoverable.
+	 */
+	public static function sync_managed_pages_to_english_baseline() {
+		if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+			return 0;
+		}
+		$version = '1.0.0';
+		if ( get_option( 'cforex_core_english_layout_baseline_version' ) === $version ) {
+			return 0;
+		}
+		$definitions = self::definitions();
+		$managed_pages = get_posts(
+			array(
+				'post_type' => 'page',
+				'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+				'posts_per_page' => -1,
+				'fields' => 'all',
+				'no_found_rows' => true,
+				'update_post_meta_cache' => true,
+				'meta_query' => array(
+					array( 'key' => '_cforex_core_managed', 'value' => '1' ),
+				),
+			)
+		);
+		if ( empty( $managed_pages ) ) {
+			return 0;
+		}
+		$map = self::get_page_map();
+		$synced = 0;
+		$needs_retry = false;
+		foreach ( $managed_pages as $page ) {
+			$page_id = absint( $page->ID );
+			$key = sanitize_key( get_post_meta( $page_id, '_cforex_core_page_key', true ) );
+			if ( ! $key || empty( $definitions[ $key ] ) || ! is_array( $definitions[ $key ] ) ) {
+				continue;
+			}
+			$language = function_exists( 'pll_get_post_language' ) ? pll_get_post_language( $page_id, 'slug' ) : 'fa';
+			$language = $language ? sanitize_key( $language ) : '';
+			if ( ! $language || empty( $definitions[ $key ][ $language ] ) || ! is_array( $definitions[ $key ][ $language ] ) ) {
+				continue;
+			}
+			if ( $key !== get_post_meta( $page_id, '_cforex_core_page_key', true ) ) {
+				continue;
+			}
+			$copy = self::normalize_copy_to_english_structure( $key, $definitions[ $key ][ $language ], $definitions );
+			$content = self::build_content( $key, $copy, $language, $map, $definitions );
+			$template = self::page_template_for_key( $key, $definitions[ $key ] );
+			if ( $content !== $page->post_content ) {
+				if ( ! metadata_exists( 'post', $page_id, '_cforex_core_english_layout_backup_content' ) ) {
+					add_post_meta( $page_id, '_cforex_core_english_layout_backup_content', $page->post_content, true );
+				}
+				$result = wp_update_post( array( 'ID' => $page_id, 'post_content' => $content ), true );
+				if ( is_wp_error( $result ) ) {
+					$needs_retry = true;
+					continue;
+				}
+			}
+			$current_template = get_post_meta( $page_id, '_wp_page_template', true );
+			if ( $current_template !== $template ) {
+				if ( ! metadata_exists( 'post', $page_id, '_cforex_core_english_layout_backup_template' ) ) {
+					add_post_meta( $page_id, '_cforex_core_english_layout_backup_template', $current_template, true );
+				}
+				update_post_meta( $page_id, '_wp_page_template', $template );
+			}
+			update_post_meta( $page_id, '_cforex_core_english_layout_version', $version );
+			$synced++;
+		}
+		if ( ! $needs_retry ) {
+			update_option( 'cforex_core_english_layout_baseline_version', $version, false );
+		}
+		return $synced;
+	}
+
 	/** Expose page map for dashboard links. */
 	public static function get_page_map() {
 		$map = get_option( self::OPTION_PAGES, array() );
@@ -1706,5 +1822,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			);
 		}
 		return $status;
-	}
-}
+	}}
+
+add_action( 'admin_init', array( 'CFOREX_Site_Setup', 'sync_managed_pages_to_english_baseline' ), 20 );
