@@ -73,6 +73,7 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'edd_get_checkout_uri', array( $this, 'localize_checkout_uri' ), 20 );
 		add_filter( 'edd_get_success_page_uri', array( $this, 'localize_success_uri' ), 20 );
 		add_filter( 'edd_get_failed_transaction_uri', array( $this, 'localize_failure_uri' ), 20 );
+		add_filter( 'page_link', array( $this, 'localize_edd_page_link' ), 20, 2 );
 		add_action( 'template_redirect', array( $this, 'redirect_download_routes' ), 20 );
 		add_shortcode( 'cforex_edd_payment_failed', array( $this, 'render_payment_failed_page' ) );
 	}
@@ -231,11 +232,44 @@ class CFOREX_EDD_Checkout {
 	}
 
 	public function localize_success_uri( $url ) {
-		return $this->localized_page_url( 'success_page', $url );
+		$option_key = wp_parse_url( (string) $url, PHP_URL_QUERY ) ? 'success_page' : 'confirmation_page';
+		return $this->localized_page_url( $option_key, $url );
 	}
 
 	public function localize_failure_uri( $url ) {
 		return $this->localized_page_url( 'failure_page', $url );
+	}
+
+	/** Translate all EDD system-page links, including receipt links inside order history. */
+	public function localize_edd_page_link( $link, $page_id ) {
+		if (
+			is_admin() ||
+			! function_exists( 'pll_current_language' ) ||
+			! function_exists( 'pll_get_post' ) ||
+			! function_exists( 'edd_get_option' )
+		) {
+			return $link;
+		}
+
+		$language = pll_current_language( 'slug' );
+		if ( ! $language ) {
+			return $link;
+		}
+
+		foreach ( array( 'purchase_page', 'success_page', 'confirmation_page', 'purchase_history_page', 'failure_page' ) as $option_key ) {
+			$base_id = absint( edd_get_option( $option_key, 0 ) );
+			if ( ! $base_id || absint( $page_id ) !== $base_id ) {
+				continue;
+			}
+			$translated_id = absint( pll_get_post( $base_id, $language ) );
+			if ( $translated_id && $translated_id !== $base_id ) {
+				$translated_link = get_permalink( $translated_id );
+				return $translated_link ? $translated_link : $link;
+			}
+			break;
+		}
+
+		return $link;
 	}
 
 	/** Redirect EDD's product archive and single-download routes to the CFOREX product page. */
