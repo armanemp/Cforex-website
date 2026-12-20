@@ -73,6 +73,8 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'edd_get_checkout_uri', array( $this, 'localize_checkout_uri' ), 20 );
 		add_filter( 'edd_get_success_page_uri', array( $this, 'localize_success_uri' ), 20 );
 		add_filter( 'edd_get_failed_transaction_uri', array( $this, 'localize_failure_uri' ), 20 );
+		add_filter( 'edd_is_success_page', array( $this, 'is_localized_success_page' ), 20 );
+		add_filter( 'edd_is_failure_page', array( $this, 'is_localized_failure_page' ), 20 );
 		add_filter( 'page_link', array( $this, 'localize_edd_page_link' ), 20, 2 );
 		add_action( 'template_redirect', array( $this, 'redirect_download_routes' ), 20 );
 		add_shortcode( 'cforex_edd_payment_failed', array( $this, 'render_payment_failed_page' ) );
@@ -239,6 +241,34 @@ class CFOREX_EDD_Checkout {
 
 	public function localize_failure_uri( $url ) {
 		return $this->localized_page_url( 'failure_page', $url );
+	}
+
+	private function is_current_edd_page( $option_key ) {
+		if ( ! function_exists( 'edd_get_option' ) ) {
+			return false;
+		}
+		$page_id = absint( edd_get_option( $option_key, 0 ) );
+		if ( ! $page_id ) {
+			return false;
+		}
+		if ( function_exists( 'pll_current_language' ) && function_exists( 'pll_get_post' ) ) {
+			$language = pll_current_language( 'slug' );
+			$translated_id = $language ? absint( pll_get_post( $page_id, $language ) ) : 0;
+			if ( $translated_id ) {
+				$page_id = $translated_id;
+			}
+		}
+		return is_page( $page_id );
+	}
+
+	public function is_localized_success_page( $is_success_page ) {
+		return $is_success_page
+			|| $this->is_current_edd_page( 'success_page' )
+			|| $this->is_current_edd_page( 'confirmation_page' );
+	}
+
+	public function is_localized_failure_page( $is_failure_page ) {
+		return $is_failure_page || $this->is_current_edd_page( 'failure_page' );
 	}
 
 	/** Translate all EDD system-page links, including receipt links inside order history. */
