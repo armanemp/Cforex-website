@@ -21,6 +21,7 @@ $assert = static function ( $condition, $message ) {
 $core       = $read( 'wp-content/plugins/cforex-core/cforex-core.php' );
 $setup      = $read( 'wp-content/plugins/cforex-core/includes/class-site-setup.php' );
 $admin      = $read( 'wp-content/plugins/cforex-core/includes/class-admin.php' );
+$product_admin = $read( 'wp-content/plugins/cforex-core/includes/class-product-admin.php' );
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
@@ -67,7 +68,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.1' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.2' );" ), 'plugin version metadata must be synchronized' );
 $assert( 1 === substr_count( $core, "'migrate_atlas_suite_copy' ), 104" ), 'the Atlas suite migration must be registered exactly once' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_url' ), 'unused bundle URL helper must be removed' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_price_html' ), 'unused static-price helper must be removed' );
@@ -202,6 +203,12 @@ $assert( false === strpos( $core, 'cforex_core_public_text' ) && false === strpo
 $assert( false !== strpos( $core, 'edd_get_download' ) && false !== strpos( $core, 'has_variable_prices' ) && false !== strpos( $core, 'get_files' ), 'fixed price and single-file validation must use the EDD download API' );
 $assert( false !== strpos( $core, '->get_price()' ) && false !== strpos( $core, 'edd_get_download_price' ), 'fixed-price checks must use the public EDD price getter' );
 $assert( false !== strpos( $admin, "'post_status'  => 'draft'" ) && false !== strpos( $admin, "'edd_download_files', array()" ), 'the EDD helper must create a non-public product draft without an archive' );
+$assert( false !== strpos( $admin, 'CFOREX_Product_Admin::DEFAULT_PRICE' ) && false !== strpos( $product_admin, "const DEFAULT_PRICE = '139.00'" ), 'new and existing drafts must expose an editable suggested 139 USD standard price' );
+$assert( false !== strpos( $product_admin, 'admin_post_cforex_save_product' ) && false !== strpos( $product_admin, "check_admin_referer( 'cforex_save_product' )" ), 'CFOREX product editing must use a nonce-protected admin action' );
+$assert( false !== strpos( $product_admin, 'product_title' ) && false !== strpos( $product_admin, 'product_excerpt' ) && false !== strpos( $product_admin, 'product_content' ) && false !== strpos( $product_admin, 'product_price' ) && false !== strpos( $product_admin, 'product_file_url' ) && false !== strpos( $product_admin, 'product_notes' ), 'the CFOREX product editor must expose core product fields, price, ZIP and delivery notes' );
+$assert( false !== strpos( $product_admin, "delete_post_meta( \\$download_id, '_edd_product_type' )" ) && false !== strpos( $product_admin, "update_post_meta( \\$download_id, '_variable_pricing', '0' )" ) && false !== strpos( $product_admin, "delete_post_meta( \\$download_id, 'edd_variable_prices' )" ), 'the editor must keep a standard single product with variable pricing disabled' );
+$assert( false !== strpos( $core, "'USD' !== strtoupper( (string) edd_get_currency() )" ), 'the CFOREX checkout must reject non-USD store currency' );
+$assert( false !== strpos( $admin, 'CFOREX_Product_Admin::render( $settings )' ) && false !== strpos( $admin, "in_array( sanitize_key( wp_unslash( $_GET['tab'] ) ), array( 'hero', 'payments' ), true )" ), 'the CFOREX product editor and ZIP media picker must be embedded in the control centre' );
 $assert( false === strpos( $admin, 'US$29' ) && false === strpos( $admin, 'US$149' ) && false === strpos( $admin, 'three named, zero-priced placeholders' ), 'the admin must not invent prices or retain three-plan setup' );
 $assert( false === strpos( $styles, 'cf-plan-' ) && false !== strpos( $styles, '.cf-product-purchase__card' ), 'storefront CSS must contain one purchase component and no legacy tier-card styles' );
 $assert( false !== strpos( $setup, 'public static function migrate_atlas_lifetime_copy()' ) && false !== strpos( $setup, 'pll_languages_list( array( \'fields\' => \'slug\' ) )' ), 'product migration must preflight every active language before completion' );
