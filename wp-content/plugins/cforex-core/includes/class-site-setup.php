@@ -195,7 +195,7 @@ class CFOREX_Site_Setup {
 					'cta' => $draft['contact'][8], 'risk' => $draft['contact'][9],
 				);
 				$definitions['privacy-policy'][ $language ] = array(
-					'title' => $draft['privacy'][0], 'eyebrow' => 'LEGAL INFORMATION', 'headline' => $draft['privacy'][2], 'intro' => $draft['privacy'][3],
+					'title' => $draft['privacy'][0], 'eyebrow' => $draft['privacy'][1], 'headline' => $draft['privacy'][2], 'intro' => $draft['privacy'][3],
 					'sections' => array(
 						array( 'title' => $draft['privacy'][4], 'text' => $draft['privacy'][5] ),
 						array( 'title' => $draft['privacy'][6], 'text' => $draft['privacy'][7] ),
@@ -205,7 +205,7 @@ class CFOREX_Site_Setup {
 					'cta' => $draft['privacy'][12], 'risk' => $draft['privacy'][13],
 				);
 				$definitions['terms'][ $language ] = array(
-					'title' => $draft['terms'][0], 'eyebrow' => 'LEGAL INFORMATION', 'headline' => $draft['terms'][2], 'intro' => $draft['terms'][3],
+					'title' => $draft['terms'][0], 'eyebrow' => $draft['terms'][1], 'headline' => $draft['terms'][2], 'intro' => $draft['terms'][3],
 					'sections' => array(
 						array( 'title' => $draft['terms'][4], 'text' => $draft['terms'][5] ),
 						array( 'title' => $draft['terms'][6], 'text' => $draft['terms'][7] ),
@@ -215,7 +215,7 @@ class CFOREX_Site_Setup {
 					'cta' => $draft['terms'][12], 'risk' => $draft['terms'][13],
 				);
 				$definitions['refund-policy'][ $language ] = array(
-					'title' => $draft['refund'][0], 'eyebrow' => 'LEGAL INFORMATION', 'headline' => $draft['refund'][2], 'intro' => $draft['refund'][3],
+					'title' => $draft['refund'][0], 'eyebrow' => $draft['refund'][1], 'headline' => $draft['refund'][2], 'intro' => $draft['refund'][3],
 					'sections' => array(
 						array( 'title' => $draft['refund'][4], 'text' => $draft['refund'][5] ),
 						array( 'title' => $draft['refund'][6], 'text' => $draft['refund'][7] ),
@@ -224,7 +224,7 @@ class CFOREX_Site_Setup {
 					'cta' => $draft['refund'][10], 'risk' => $draft['refund'][11],
 				);
 				$definitions['imprint'][ $language ] = array(
-					'title' => $draft['imprint'][0], 'eyebrow' => 'LEGAL INFORMATION', 'headline' => $draft['imprint'][2], 'intro' => $draft['imprint'][3],
+					'title' => $draft['imprint'][0], 'eyebrow' => $draft['imprint'][1], 'headline' => $draft['imprint'][2], 'intro' => $draft['imprint'][3],
 					'sections' => array(
 						array( 'title' => $draft['imprint'][4], 'text' => $draft['imprint'][5] ),
 						array( 'title' => $draft['imprint'][6], 'text' => $draft['imprint'][7] ),
