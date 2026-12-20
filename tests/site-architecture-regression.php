@@ -24,6 +24,7 @@ $setup      = $read( 'wp-content/plugins/cforex-core/includes/class-site-setup.p
 $admin      = $read( 'wp-content/plugins/cforex-core/includes/class-admin.php' );
 $product_admin = $read( 'wp-content/plugins/cforex-core/includes/class-product-admin.php' );
 $checkout_preview = $read( 'wp-content/plugins/cforex-core/includes/class-checkout-preview.php' );
+$edd_checkout = $read( 'wp-content/plugins/cforex-core/includes/class-edd-checkout.php' );
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
@@ -70,7 +71,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.7' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.8' );" ), 'plugin version metadata must be synchronized' );
 $assert( 1 === substr_count( $core, "'migrate_atlas_suite_copy' ), 104" ), 'the Atlas suite migration must be registered exactly once' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_url' ), 'unused bundle URL helper must be removed' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_price_html' ), 'unused static-price helper must be removed' );
@@ -178,7 +179,7 @@ foreach ( $non_base_languages as $locale ) {
 	}
 	$assert( 10 === count( $draft_pages['contact'] ) && 14 === count( $draft_pages['privacy'] ) && 14 === count( $draft_pages['terms'] ) && 12 === count( $draft_pages['refund'] ) && 12 === count( $draft_pages['imprint'] ), 'all five translated legal/support pages must retain their canonical field counts for ' . $locale );
 }
-$commerce_keys = array( 'product_summary', 'purchase_eyebrow', 'buy_button', 'access_note', 'price_label', 'price_pending', 'price_missing', 'file_missing', 'checkout_pending', 'footnote', 'support_missing', 'payment_error' );
+$commerce_keys = array( 'product_summary', 'purchase_eyebrow', 'buy_button', 'access_note', 'price_label', 'price_pending', 'price_missing', 'file_missing', 'checkout_pending', 'footnote', 'support_missing', 'payment_error', 'checkout_email_label', 'checkout_username_label', 'payment_failed_title', 'payment_failed_text', 'payment_failed_button' );
 $assert( is_array( $commerce_copy ) && $supported_languages === array_keys( $commerce_copy ), 'commerce UI translations must cover all 21 supported locales in the same order' );
 foreach ( $supported_languages as $locale ) {
 	$assert( isset( $commerce_copy[ $locale ] ) && $commerce_keys === array_keys( $commerce_copy[ $locale ] ), 'commerce UI translation keys must be complete for ' . $locale );
@@ -264,8 +265,19 @@ $assert( false !== strpos( $core, 'CFOREX_Checkout_Preview::get_product_page_pre
 $assert( false !== strpos( $checkout_preview, 'public static function get_product_page_preview_html( $download_id )' ) && false !== strpos( $checkout_preview, "current_user_can( 'manage_options' )" ) && false !== strpos( $checkout_preview, 'cforex_start_checkout_preview' ), 'the product-page local test entry must be restricted to administrators and use the protected preview action' );
 $assert( false !== strpos( $checkout_preview, 'get_product_page_preview_html' ) && false !== strpos( $checkout_preview, 'cf-product-purchase__button' ) && false === strpos( $checkout_preview, 'cf-local-test-purchase' ), 'the product page must use its normal purchase button without extra preview messaging' );
 $assert( false === strpos( $styles, '.cf-local-test-purchase' ), 'the product page must not include a separate local-test purchase panel' );
-$assert( false !== strpos( $setup, "'confirmation_page' => array(" ) && false !== strpos( $setup, "'success_page' => array(" ) && false !== strpos( $setup, 'wp:edd/checkout' ) && false !== strpos( $setup, 'wp:edd/confirmation' ) && false !== strpos( $setup, 'wp:edd/receipt' ) && false !== strpos( $setup, 'wp:edd/order-history' ) && false !== strpos( $setup, 'wp:edd/profile-editor' ), 'EDD checkout, confirmation, receipt and customer-account pages must be separate' );
+$assert( false !== strpos( $setup, "'confirmation_page' => array(" ) && false !== strpos( $setup, "'success_page' => array(" ) && false !== strpos( $setup, "'failure_page' => array(" ) && false !== strpos( $setup, '<!-- wp:shortcode -->[download_checkout]<!-- /wp:shortcode -->' ) && false !== strpos( $setup, 'wp:edd/confirmation' ) && false !== strpos( $setup, 'wp:edd/receipt' ) && false !== strpos( $setup, "'content' => '<!-- wp:edd/order-history /-->'" ) && false !== strpos( $setup, '[cforex_edd_payment_failed]' ), 'EDD checkout, confirmation, receipt, account history and failed-payment pages must use the CFOREX page structure' );
+$assert( false !== strpos( $setup, 'sync_edd_store_page_translations' ) && false !== strpos( $setup, 'pll_save_post_translations' ) && false !== strpos( $setup, 'cforex_core_edd_page_translation_signature' ), 'every EDD system page must receive structurally identical Polylang translations' );
 $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url' ), 'the customer dashboard URL must resolve through Polylang when a translation exists' );
+
+$assert( false !== strpos( $core, "Version: 2.8.8" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array( 'country' => 1 )" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => 'auto'" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD must retain only country billing and automatically create customer accounts without a register form' );
+$assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'unneeded quantities, cart saving, discount entry and duplicate total must be removed' );
+$assert( false !== strpos( $edd_checkout, 'remove_action( \\'edd_purchase_form_after_user_info\\', \\'edd_user_info_fields\\' )' ) && false !== strpos( $edd_checkout, 'remove_action( \\'edd_register_fields_before\\', \\'edd_user_info_fields\\' )' ) && false !== strpos( $edd_checkout, 'name=\"edd_email\"' ) && false !== strpos( $edd_checkout, 'name=\"cforex_username\"' ), 'checkout must replace EDD first/last-name fields with email and optional username only' );
+$assert( false !== strpos( $edd_checkout, 'function filter_required_fields' ) && false !== strpos( $edd_checkout, \"unset(\\n\\t\\t\\t$required_fields['edd_first']\" ) && false !== strpos( $edd_checkout, \"$required_fields['billing_country']\" ), 'only email and country remain required checkout fields' );
+$assert( false !== strpos( $edd_checkout, 'edd_auto_register_insert_user_args' ) && false !== strpos( $edd_checkout, 'username_exists( $requested )' ) && false !== strpos( $edd_checkout, \"'first_name'] = ''\" ) && false !== strpos( $edd_checkout, \"'last_name']  = ''\" ), 'the optional username must be validated and customer first/last names must not be stored' );
+$assert( false !== strpos( $edd_checkout, 'localize_edd_page_link' ) && false !== strpos( $edd_checkout, 'redirect_download_routes' ) && false !== strpos( $edd_checkout, 'cforex_edd_payment_failed' ), 'EDD system links, public download archives and the branded failure page must be handled' );
+$assert( false !== strpos( $styles, '#edd_checkout_wrap' ) && false !== strpos( $styles, '.cf-edd-checkout__contact' ) && false !== strpos( $styles, '#edd_payment_mode_select' ) && false !== strpos( $styles, '.cf-edd-result' ), 'legacy EDD checkout and the failure page must be styled by the CFOREX theme' );
+
 
 
 echo "CFOREX site architecture regression tests passed.\n";
