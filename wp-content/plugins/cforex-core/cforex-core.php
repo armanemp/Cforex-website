@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.4
+ * Version: 2.8.5
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.4' );
+define( 'CFOREX_CORE_VERSION', '2.8.5' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -141,6 +141,8 @@ function cforex_core_get_settings() {
 		'nowpayments_api_key'  => '',
 		'ipn_secret'           => '',
 		'payment_enabled'      => 0,
+		'local_simulator_enabled' => 0,
+		'local_simulator_networks' => array( 'trc20' => 1, 'erc20' => 1, 'bep20' => 1 ),
 		'support_email'        => '',
 		'business_name'        => '',
 		'legal_name'           => '',
