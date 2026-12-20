@@ -109,7 +109,7 @@ function cforex_theme_admin_typography() {
 		}
 
 		/* Apply the Persian face to WordPress core, plugin screens, menus and forms. */
-		body.wp-admin :where(*:not(code):not(pre):not(kbd):not(samp):not(.dashicons):not(.ab-icon):not(.mce-ico):not(.material-icons):not(.fa):not(.fas):not(.far):not(.fab)) {
+		body.wp-admin :where(*:not(code):not(pre):not(kbd):not(samp):not(.dashicons):not(.ab-icon):not(.mce-ico):not(.material-icons):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands)) {
 			font-family: "Estedad", Arial, Tahoma, "Segoe UI", sans-serif !important;
 			letter-spacing: 0;
 			font-kerning: normal;
@@ -174,15 +174,10 @@ function cforex_theme_admin_typography() {
 		body.wp-admin .ab-icon:before { font-family: dashicons !important; }
 		body.wp-admin .mce-ico { font-family: tinymce, Arial, sans-serif !important; }
 		body.wp-admin .material-icons { font-family: "Material Icons" !important; }
-		body.wp-admin .fa,
-		body.wp-admin .fas,
-		body.wp-admin .far,
-		body.wp-admin .fab { font-family: inherit; }
 		body.wp-admin code,
 		body.wp-admin pre,
 		body.wp-admin kbd,
 		body.wp-admin samp,
-		body.wp-admin .CodeMirror,
 		body.wp-admin .CodeMirror,
 		body.wp-admin .CodeMirror *,
 		body.wp-admin .ace_editor,

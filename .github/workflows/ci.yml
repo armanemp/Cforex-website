@@ -280,7 +280,7 @@ jobs:
           grep -q "migrate_atlas_branding" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "migrate_smart_trading_content" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "cf-method-section" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q "Vazirmatn" wp-content/plugins/cforex-core/assets/css/admin.css
+          grep -q "Estedad" wp-content/plugins/cforex-core/assets/css/admin.css
           grep -q "font-family:var(--cf-font-rtl)" wp-content/themes/cforex/assets/css/site.css
           grep -q "CFOREX Atlas" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "filter_marketing_block_tree" wp-content/plugins/cforex-core/includes/class-site-setup.php
