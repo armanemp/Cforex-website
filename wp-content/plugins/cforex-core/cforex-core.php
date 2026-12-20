@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.2
+ * Version: 2.8.3
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,10 +15,17 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.2' );
+define( 'CFOREX_CORE_VERSION', '2.8.3' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
+
+/** Enforce whole-dollar precision for all Easy Digital Downloads amounts. */
+function cforex_core_edd_zero_price_decimals( $decimals, $amount = null, $currency = null ) {
+	return 0;
+}
+add_filter( 'edd_sanitize_amount_decimals', 'cforex_core_edd_zero_price_decimals', 99, 2 );
+add_filter( 'edd_format_amount_decimals', 'cforex_core_edd_zero_price_decimals', 99, 3 );
 
 require_once CFOREX_CORE_PATH . 'includes/class-polylang-bridge.php';
 require_once CFOREX_CORE_PATH . 'includes/class-nowpayments-gateway.php';
@@ -354,7 +361,7 @@ function cforex_core_get_bundle_purchase_html( $download_id ) {
 	if ( $price_ready ) {
 		$formatted_price = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' )
 			? edd_currency_filter( edd_format_amount( $price ) )
-			: number_format_i18n( $price, 2 );
+			: number_format_i18n( $price, 0 );
 	}
 	$purchase_ready = ! empty( $settings['payment_enabled'] )
 		&& cforex_core_edd_gateways_enabled()

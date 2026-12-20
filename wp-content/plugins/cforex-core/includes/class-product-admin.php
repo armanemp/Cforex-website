@@ -7,7 +7,7 @@
 defined( 'ABSPATH' ) || exit;
 
 class CFOREX_Product_Admin {
-	const DEFAULT_PRICE = '139.00';
+	const DEFAULT_PRICE = '139';
 
 	public static function init() {
 		add_action( 'admin_post_cforex_save_product', array( __CLASS__, 'save' ) );
@@ -68,7 +68,7 @@ class CFOREX_Product_Admin {
 		$excerpt = isset( $_POST['product_excerpt'] ) ? sanitize_textarea_field( wp_unslash( $_POST['product_excerpt'] ) ) : '';
 		$content = isset( $_POST['product_content'] ) ? wp_kses_post( wp_unslash( $_POST['product_content'] ) ) : '';
 		$price_input = isset( $_POST['product_price'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['product_price'] ) ) ) : '';
-		if ( '' === $title || ! preg_match( '/^\d+(?:\.\d{1,2})?$/', $price_input ) || (float) $price_input <= 0 ) {
+		if ( '' === $title || ! preg_match( '/^\d+$/', $price_input ) || (float) $price_input <= 0 ) {
 			self::redirect( 'product-invalid' );
 		}
 
@@ -117,7 +117,7 @@ class CFOREX_Product_Admin {
 
 		$price = function_exists( 'edd_sanitize_amount' )
 			? edd_sanitize_amount( $price_input )
-			: number_format( (float) $price_input, 2, '.', '' );
+			: number_format( (float) $price_input, 0, '.', '' );
 		update_post_meta( $download_id, 'edd_price', $price );
 
 		// Always restore EDD's standard single-product type and keep Variable Pricing disabled.
@@ -175,7 +175,7 @@ class CFOREX_Product_Admin {
 		$file = is_array( $files ) && ! empty( $files ) ? reset( $files ) : array();
 		$file = is_array( $file ) ? $file : array();
 		$price = function_exists( 'cforex_core_get_bundle_price' ) ? cforex_core_get_bundle_price( $download_id ) : 0;
-		$price = $price > 0 ? number_format( $price, 2, '.', '' ) : self::DEFAULT_PRICE;
+		$price = $price > 0 ? number_format( $price, 0, '.', '' ) : self::DEFAULT_PRICE;
 		$file_url = isset( $file['file'] ) ? (string) $file['file'] : '';
 		$file_name = isset( $file['name'] ) ? (string) $file['name'] : '';
 		$attachment_id = isset( $file['attachment_id'] ) ? absint( $file['attachment_id'] ) : 0;
@@ -210,8 +210,8 @@ class CFOREX_Product_Admin {
 					</div>
 					<div class="cforex-field">
 						<label for="cforex-product-price">قیمت ثابت محصول (USD)</label>
-						<div class="cforex-product-price-input"><span>$</span><input id="cforex-product-price" name="product_price" type="number" min="0.01" step="0.01" required value="<?php echo esc_attr( $price ); ?>"></div>
-						<small>قیمت پیشنهادی اولیه ۱۳۹ دلار است؛ می‌توانی هر زمان آن را تغییر بدهی. این مبلغ در خود رکورد EDD ذخیره می‌شود.</small>
+						<div class="cforex-product-price-input"><span>$</span><input id="cforex-product-price" name="product_price" type="number" min="1" step="1" required value="<?php echo esc_attr( $price ); ?>"></div>
+						<small>قیمت باید به‌صورت عدد صحیح دلار و بدون رقم اعشار وارد شود. قیمت پیشنهادی اولیه ۱۳۹ دلار است و در رکورد EDD ذخیره می‌شود.</small>
 					</div>
 					<div class="cforex-field">
 						<label for="cforex-product-sku">شناسه داخلی محصول (SKU)</label>
