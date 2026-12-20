@@ -1818,7 +1818,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 /** Rebuild managed product and terms copy for the permanent, one-payment product model. */
 	public static function migrate_atlas_lifetime_copy() {
-		$version = '2.8.0';
+		$version = '2.8.1';
 		if ( get_option( 'cforex_core_atlas_lifetime_copy_version' ) === $version ) {
 			return;
 		}
@@ -1827,21 +1827,29 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			return;
 		}
 		$definitions = self::definitions();
+		$languages = function_exists( 'pll_languages_list' )
+			? pll_languages_list( array( 'fields' => 'slug' ) )
+			: array( 'fa' );
+		if ( ! is_array( $languages ) || empty( $languages ) ) {
+			return;
+		}
+		// Do not mark the migration complete while any active locale lacks either page.
+		foreach ( $languages as $language ) {
+			if ( empty( $map[ $language ]['product'] ) || empty( $map[ $language ]['terms'] )
+				|| empty( $definitions['product'][ $language ] ) || empty( $definitions['terms'][ $language ] ) ) {
+				return;
+			}
+		}
 		$needs_retry = false;
 		$updated = 0;
-		foreach ( $map as $language => $language_pages ) {
-			if ( ! is_array( $language_pages ) ) {
-				continue;
-			}
+		foreach ( $languages as $language ) {
 			foreach ( array( 'product', 'terms' ) as $key ) {
-				if ( empty( $language_pages[ $key ] ) || empty( $definitions[ $key ][ $language ] ) ) {
-					continue;
-				}
-				$page_id = absint( $language_pages[ $key ] );
+				$page_id = absint( $map[ $language ][ $key ] );
 				$post = get_post( $page_id );
 				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type
 					|| ! get_post_meta( $page_id, '_cforex_core_managed', true )
 					|| $key !== get_post_meta( $page_id, '_cforex_core_page_key', true ) ) {
+					$needs_retry = true;
 					continue;
 				}
 				$backup_key = '_cforex_core_atlas_lifetime_' . $key . '_backup';
@@ -1849,6 +1857,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					add_post_meta( $page_id, $backup_key, array(
 						'title' => $post->post_title,
 						'content' => $post->post_content,
+						'status' => $post->post_status,
 						'saved_at' => current_time( 'mysql' ),
 					), true );
 				}
@@ -1858,6 +1867,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					'ID' => $page_id,
 					'post_title' => $copy['title'],
 					'post_content' => $content,
+					'post_status' => isset( $definitions[ $key ]['status'] ) ? $definitions[ $key ]['status'] : $post->post_status,
 				), true );
 				if ( is_wp_error( $result ) ) {
 					$needs_retry = true;
@@ -1867,7 +1877,10 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 		}
 		if ( ! $needs_retry ) {
-			update_option( 'cforex_core_atlas_lifetime_copy_stats', array( 'updated_pages' => $updated ), false );
+			update_option( 'cforex_core_atlas_lifetime_copy_stats', array(
+				'updated_pages' => $updated,
+				'languages' => count( $languages ),
+			), false );
 			update_option( 'cforex_core_atlas_lifetime_copy_version', $version, false );
 		}
 	}
