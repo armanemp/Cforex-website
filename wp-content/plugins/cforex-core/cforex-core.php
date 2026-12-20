@@ -284,9 +284,9 @@ function cforex_core_get_bundle_price( $download_id ) {
 		return 0.0;
 	}
 	$download = function_exists( 'edd_get_download' ) ? edd_get_download( $download_id ) : false;
-	$amount = is_object( $download ) && isset( $download->price )
-		? $download->price
-		: get_post_meta( $download_id, 'edd_price', true );
+	$amount = is_object( $download ) && method_exists( $download, 'get_price' )
+		? $download->get_price()
+		: ( function_exists( 'edd_get_download_price' ) ? edd_get_download_price( $download_id ) : get_post_meta( $download_id, 'edd_price', true ) );
 	if ( function_exists( 'edd_sanitize_amount' ) ) {
 		$amount = edd_sanitize_amount( $amount );
 	}

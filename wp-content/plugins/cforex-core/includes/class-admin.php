@@ -190,26 +190,64 @@ class CFOREX_Admin {
 		$this->redirect( 'hero', 'hero-saved' );
 	}
 
-	/** Create an unpublished EDD product draft with no price or download file. */
+	/**
+	 * Create an unpublished EDD product draft without a customer price or file.
+	 *
+	 * Product data is intentionally left incomplete until the release archive is final.
+	 * The draft cannot enter checkout; payment activation is separately gated.
+	 */
 	public function create_bundle_product() {
-		if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) ); }
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
+		}
+
 		check_admin_referer( 'cforex_create_bundle_product' );
-		if ( ! function_exists( 'edd_get_currency' ) || ! post_type_exists( 'download' ) ) { $this->redirect( 'payments', 'edd-missing' ); }
+
+		if ( ! function_exists( 'edd_get_currency' ) || ! post_type_exists( 'download' ) ) {
+			$this->redirect( 'payments', 'edd-missing' );
+		}
+
 		$settings = cforex_core_get_settings();
 		$existing_id = absint( $settings['download_id'] );
-		if ( $existing_id && 'download' === get_post_type( $existing_id ) ) { $this->redirect( 'payments', 'bundle-exists' ); }
-		$download_id = wp_insert_post( array( 'post_type' => 'download', 'post_status' => 'draft', 'post_title' => 'CFOREX Atlas', 'post_name' => 'cforex-atlas-mt5-suite', 'post_excerpt' => 'Four independent MetaTrader 5 tools in one permanent-access bundle.', 'post_content' => 'Market Signals, Smart Zones and Candle Timer indicators, plus the Position Manager M1 EA for MetaTrader 5. One-time purchase with permanent access to the purchased release.' ), true );
-		if ( is_wp_error( $download_id ) || ! $download_id ) { $this->redirect( 'payments', 'bundle-create-failed' ); }
+
+		if ( $existing_id && 'download' === get_post_type( $existing_id ) ) {
+			$this->redirect( 'payments', 'bundle-exists' );
+		}
+
+		$download_id = wp_insert_post(
+			array(
+				'post_type'    => 'download',
+				'post_status'  => 'draft',
+				'post_title'   => 'CFOREX Atlas',
+				'post_name'    => 'cforex-atlas-mt5-suite',
+				'post_excerpt' => 'Four independent MetaTrader 5 tools in one permanent-access bundle.',
+				'post_content' => 'Market Signals, Smart Zones and Candle Timer indicators, plus the Position Manager M1 EA for MetaTrader 5. One-time purchase with permanent access to the purchased release.',
+			),
+			true
+		);
+
+		if ( is_wp_error( $download_id ) || ! $download_id ) {
+			$this->redirect( 'payments', 'bundle-create-failed' );
+		}
+
 		update_post_meta( $download_id, 'edd_price', '0.00' );
 		update_post_meta( $download_id, '_variable_pricing', '0' );
 		delete_post_meta( $download_id, 'edd_variable_prices' );
 		delete_post_meta( $download_id, '_edd_price_options_mode' );
 		update_post_meta( $download_id, 'edd_download_files', array() );
 		update_post_meta( $download_id, '_edd_hide_purchase_link', '1' );
-		if ( function_exists( 'pll_set_post_language' ) && function_exists( 'pll_default_language' ) ) { $language = pll_default_language( 'slug' ); if ( $language ) { pll_set_post_language( absint( $download_id ), $language ); } }
+
+		if ( function_exists( 'pll_set_post_language' ) && function_exists( 'pll_default_language' ) ) {
+			$language = pll_default_language( 'slug' );
+			if ( $language ) {
+				pll_set_post_language( absint( $download_id ), $language );
+			}
+		}
+
 		$settings['download_id'] = absint( $download_id );
 		$settings['payment_enabled'] = 0;
 		update_option( 'cforex_core_settings', $settings, false );
+
 		$this->redirect( 'payments', 'bundle-created' );
 	}
 
