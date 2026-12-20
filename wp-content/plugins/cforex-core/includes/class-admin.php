@@ -109,7 +109,7 @@ class CFOREX_Admin {
 			$added++;
 		}
 
-		// New locale pages are created as drafts unless their translated copy is actually supplied.
+		// The 21-language homepages have localized copy; pages without approved localized content remain drafts.
 		CFOREX_Site_Setup::create_pages();
 		set_transient( 'cforex_languages_setup_stats', array( 'added' => $added, 'failed' => $failed ), 5 * MINUTE_IN_SECONDS );
 		$this->redirect( 'languages', $failed ? 'languages-failed' : 'languages-created' );
@@ -412,7 +412,7 @@ class CFOREX_Admin {
 		<?php
 	}
 
-	/** Languages selected for the first international release of the CFOREX store. */
+	/** The complete, ordered 21-language storefront set supported by CFOREX. */
 	private static function recommended_languages() {
 		return array(
 			array( 'name' => 'فارسی', 'slug' => 'fa', 'locale' => 'fa_IR', 'is_rtl' => true, 'flag_code' => 'ir', 'term_group' => 0, 'no_default_cat' => true ),
@@ -449,12 +449,12 @@ class CFOREX_Admin {
 				<?php $this->section_heading( 'چندزبانه‌سازی بین‌المللی', 'زبان‌های وب‌سایت', 'زبان پیشخوان مدیر مستقل است؛ زبان عمومی سایت با انتخاب کاربر و موقعیت تقریبی کشور تنظیم می‌شود.' ); ?>
 				<?php if ( $active ) : ?>
 					<div class="cforex-language-pills"><?php foreach ( (array) $languages as $language ) : ?><span><?php echo esc_html( strtoupper( $language ) ); ?></span><?php endforeach; ?></div>
-					<div class="cforex-notice cforex-notice--success">Polylang فعال است. می‌توانی زبان‌های پیشنهادی را یک‌جا اضافه کنی. زبان‌های جدید فقط پس از انتشار صفحه اصلی ترجمه‌شده در انتخاب‌گر عمومی نمایش داده می‌شوند.</div>
+					<div class="cforex-notice cforex-notice--success">Polylang فعال است. مجموعه کامل ۲۱ زبان را یک‌جا راه‌اندازی و همگام‌سازی کن. برای هر زبان صفحه اصلی مستقل و ترجمه‌شده با چیدمان یکسان ساخته می‌شود و پس از انتشار در انتخاب‌گر عمومی قرار می‌گیرد.</div>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
 						<input type="hidden" name="action" value="cforex_setup_recommended_languages">
 						<?php wp_nonce_field( 'cforex_setup_recommended_languages' ); ?>
-						<button type="submit" class="button button-primary">افزودن زبان‌های پیشنهادی و ساخت پیش‌نویس ترجمه‌ها</button>
-						<span>زبان‌های موجود حفظ می‌شوند؛ هیچ صفحه منتشرشده‌ای بازنویسی نمی‌شود.</span>
+						<button type="submit" class="button button-primary">راه‌اندازی و همگام‌سازی ۲۱ زبان</button>
+						<span>صفحه‌های موجود بازنویسی نمی‌شوند؛ اسناد حقوقی تا تکمیل اطلاعات واقعی کسب‌وکار پیش‌نویس می‌مانند.</span>
 					</form>
 				<?php else : ?>
 					<div class="cforex-warning">Polylang هنوز نصب یا فعال نیست. ابتدا آن را نصب کن؛ سپس دکمه راه‌اندازی زبان‌ها را از همین بخش اجرا کن.</div>
