@@ -254,7 +254,8 @@ function cforex_theme_navigation() {
 		'ms' => 'Beli pakej', 'uk' => 'Купити пакет',
 	);
 
-	$home    = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
+	$current_home_id = cforex_theme_language_home_id( $language );
+	$home = $current_home_id ? get_permalink( $current_home_id ) : ( function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' ) );
 	$product = cforex_theme_page_url( 'product', $home . '#bundle' );
 	$faq     = cforex_theme_page_url( 'faq', $home . '#faq' );
 	$about   = cforex_theme_page_url( 'about', $home . '#about' );
@@ -266,7 +267,7 @@ function cforex_theme_navigation() {
 		array( $about, $labels[4] ),
 	);
 
-	$nav_aria = array( 'fa' => 'ناوبری اصلی', 'en' => 'Primary navigation', 'de' => 'Hauptnavigation' );
+	$nav_aria = array( 'fa' => 'ناوبری اصلی', 'en' => 'Primary navigation', 'de' => 'Hauptnavigation', 'es' => 'Navegación principal', 'fr' => 'Navigation principale', 'pt' => 'Navegação principal', 'ar' => 'التنقل الرئيسي', 'ru' => 'Основная навигация', 'zh' => '主导航', 'ja' => 'メインナビゲーション', 'tr' => 'Ana gezinme', 'it' => 'Navigazione principale', 'hi' => 'मुख्य नेविगेशन', 'id' => 'Navigasi utama', 'nl' => 'Hoofdnavigatie', 'pl' => 'Nawigacja główna', 'ko' => '기본 탐색', 'vi' => 'Điều hướng chính', 'th' => 'เมนูหลัก', 'ms' => 'Navigasi utama', 'uk' => 'Основна навігація' );
 	$nav_aria_label = isset( $nav_aria[ $language ] ) ? $nav_aria[ $language ] : $nav_aria['en'];
 	$html = '<nav class="cforex-primary-nav" aria-label="' . esc_attr( $nav_aria_label ) . '"><ul>';
 	foreach ( $links as $link ) {
