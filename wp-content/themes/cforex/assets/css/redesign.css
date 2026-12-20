@@ -2075,3 +2075,155 @@ body.cforex-lang-fa .cf-chart-quote {
     margin-block-start: 36px !important;
   }
 }
+
+
+/* Language selector — one consistent control across all storefront locales. */
+.cforex-primary-nav .cforex-language-menu-item,
+.cforex-primary-nav .cforex-language-switcher {
+  position: relative;
+}
+.cforex-primary-nav .cforex-language-switcher {
+  display: inline-block;
+  z-index: 140;
+}
+.cforex-primary-nav .cforex-language-switcher > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 104px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.cforex-primary-nav .cforex-language-switcher > summary::-webkit-details-marker {
+  display: none;
+}
+.cforex-primary-nav .cforex-language-switcher > summary::marker {
+  content: "";
+}
+.cforex-primary-nav .cf-language-options {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: min(344px, calc(100vw - 32px));
+  min-width: 300px;
+  max-height: min(72vh, 430px);
+  margin: 0;
+  padding: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  border: 1px solid rgba(166, 190, 215, .18);
+  border-radius: 14px;
+  background: rgba(12, 21, 31, .985);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .42);
+  backdrop-filter: blur(18px);
+}
+.cforex-primary-nav .cf-language-options li {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.cforex-primary-nav .cf-language-options a.cf-language-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #b7c5d3;
+  font-size: .78rem;
+  font-weight: 600;
+  text-align: start;
+  white-space: normal;
+}
+.cforex-primary-nav .cf-language-options a.cf-language-option:hover,
+.cforex-primary-nav .cf-language-options a.cf-language-option.is-current {
+  border-color: rgba(196, 238, 131, .17);
+  background: rgba(196, 238, 131, .075);
+  color: #f1f6fa;
+}
+.cforex-primary-nav .cf-language-code {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  min-width: 34px;
+  min-height: 25px;
+  border: 1px solid rgba(166, 190, 215, .15);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .035);
+  color: #d5e0e9;
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .035em;
+}
+.cforex-primary-nav .cf-language-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.cforex-primary-nav .cf-language-check {
+  flex: 0 0 auto;
+  color: var(--cf-lime);
+  font-size: .82rem;
+  font-weight: 900;
+}
+.cforex-primary-nav .cf-language-chevron {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  transition: transform .18s ease;
+}
+.cforex-primary-nav .cforex-language-switcher[open] .cf-language-chevron {
+  transform: rotate(180deg);
+}
+
+/* CFOREX home pages use the same canvas as the front-page template.
+   Their translated page title (for example, "Home") is intentionally not repeated above the hero. */
+body.cforex-managed-home .cf-page-shell {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-block: 0;
+}
+body.cforex-managed-home .cf-page-title {
+  display: none !important;
+}
+body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
+  color: inherit;
+  line-height: inherit;
+}
+
+@media (max-width: 900px) {
+  .cforex-primary-nav .cforex-language-menu-item,
+  .cforex-primary-nav .cforex-language-switcher {
+    width: 100%;
+  }
+  .cforex-primary-nav .cforex-language-switcher > summary {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .cforex-primary-nav .cf-language-options {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    max-height: min(42vh, 280px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block-start: 7px;
+  }
+}
+@media (max-width: 440px) {
+  .cforex-primary-nav .cf-language-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
