@@ -93,7 +93,7 @@ add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
 /** Improve WordPress administration typography without altering the user's dashboard language. */
 function cforex_theme_admin_typography() {
-	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap';
+	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap';
 	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '2.2.0' );
 	$css = '
 		body.wp-admin, .wp-admin #wpwrap, .wp-admin button, .wp-admin input, .wp-admin select, .wp-admin textarea,

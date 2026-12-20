@@ -79,6 +79,7 @@ $assert( false !== strpos( $styles, 'Estedad' ), 'Persian storefront typography 
 $assert( false !== strpos( $theme, "'fa' => 'Estedad:wght@400;500;600;700;800;900'" ), 'the Persian front end must load Estedad for the active locale' );
 $assert( false !== strpos( $theme, "'ru' => 'Noto+Sans:wght@400;500;600;700;800;900'" ), 'Cyrillic fonts must load only for Russian and Ukrainian' );
 $assert( false !== strpos( $theme, "'vi' => 'Be+Vietnam+Pro:wght@400;500;600;700;800;900'" ), 'Vietnamese must load its dedicated font family' );
+$assert( false !== strpos( $theme, 'family=Noto+Sans+JP:wght@400;500;600;700;800' ) && false !== strpos( $theme, 'family=Noto+Sans+SC:wght@400;500;600;700;800' ), 'the administration typography must also load Japanese and Simplified Chinese fonts' );
 $assert( false !== strpos( $styles, '--cf-font-vietnamese:"Be Vietnam Pro",Inter,sans-serif' ) && false !== strpos( $styles, 'body.cforex-lang-vi' ), 'Vietnamese pages must select the Be Vietnam Pro font' );
 $assert( false !== strpos( $styles, '"Noto Sans","Noto Sans SC"' ) && false !== strpos( $styles, '"Noto Sans","Noto Sans JP"' ) && false !== strpos( $styles, '"Noto Sans","Noto Sans KR"' ), 'CJK pages must use script-specific fonts with the Noto Sans fallback' );
 $assert( false !== strpos( $editor_styles, 'Be+Vietnam+Pro' ) && false !== strpos( $editor_styles, 'lang(vi)' ), 'the block editor must use Be Vietnam Pro for Vietnamese' );
