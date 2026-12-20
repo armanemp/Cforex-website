@@ -287,7 +287,7 @@ class CFOREX_Checkout_Preview {
 
 		$readme_path = trailingslashit( $directory ) . 'CFOREX-Atlas.txt';
 		$zip_path = trailingslashit( $directory ) . 'CFOREX-Atlas.zip';
-		$readme = " CFOREX Atlas\n";
+		$readme = "CFOREX Atlas\n";
 
 		if ( false === file_put_contents( $readme_path, $readme ) ) {
 			$this->remove_preview_directory( $directory, $uploads['basedir'] );
@@ -372,7 +372,7 @@ class CFOREX_Checkout_Preview {
 				'post_type' => 'download',
 				'post_status' => 'draft',
 				'post_title' => 'CFOREX Atlas',
-				'post_name' => 'cforex-atlas-preview-admin-' . $user_id,
+				'post_name' => 'cforex-atlas-order-' . $user_id,
 				'post_excerpt' => 'CFOREX Atlas',
 				'post_content' => 'CFOREX Atlas',
 			),
@@ -691,28 +691,6 @@ class CFOREX_Checkout_Preview {
 		exit;
 	}
 
-	/** Save local gateway settings separately from the live NOWPayments credentials. */
-	public function save_local_simulator_settings() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ), 403 );
-		}
-		check_admin_referer( 'cforex_save_local_simulator' );
-		$settings = cforex_core_get_settings();
-		$posted = isset( $_POST['local_simulator_networks'] ) && is_array( $_POST['local_simulator_networks'] )
-			? array_map( 'sanitize_key', wp_unslash( $_POST['local_simulator_networks'] ) )
-			: array();
-		$networks = array(
-			'trc20' => in_array( 'trc20', $posted, true ) ? 1 : 0,
-			'erc20' => in_array( 'erc20', $posted, true ) ? 1 : 0,
-			'bep20' => in_array( 'bep20', $posted, true ) ? 1 : 0,
-		);
-		$requested_enabled = isset( $_POST['local_simulator_enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['local_simulator_enabled'] ) );
-		$safe_enabled = self::is_safe_environment() && $requested_enabled && in_array( 1, $networks, true );
-		$settings['local_simulator_enabled'] = $safe_enabled ? 1 : 0;
-		$settings['local_simulator_networks'] = $networks;
-		update_option( 'cforex_core_settings', $settings, false );
-		$this->redirect_to_admin( $safe_enabled ? 'local-simulator-saved' : 'local-simulator-saved-disabled' );
-	}
 	private function checkout_error() {
 		if ( function_exists( 'edd_set_error' ) ) {
 			edd_set_error( 'cforex_preview_error', 'پرداخت آزمایشی تکمیل نشد. صفحه را تازه‌سازی کن و دوباره از پنل CFOREX فرایند را آغاز کن.' );
