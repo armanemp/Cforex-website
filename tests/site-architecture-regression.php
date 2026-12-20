@@ -63,6 +63,9 @@ $admin_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin.css' );
 $editor_styles = $read( 'wp-content/themes/cforex/assets/css/editor.css' );
 $site_script   = $read( 'wp-content/themes/cforex/assets/js/site.js' );
 $theme_json    = json_decode( $read( 'wp-content/themes/cforex/theme.json' ), true );
+$setup_docs = $read( 'docs/SETUP.md' );
+$architecture_docs = $read( 'docs/ARCHITECTURE.md' );
+$roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
 $assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.1' );" ), 'plugin version metadata must be synchronized' );
 $assert( 1 === substr_count( $core, "'migrate_atlas_suite_copy' ), 104" ), 'the Atlas suite migration must be registered exactly once' );
@@ -86,7 +89,7 @@ $assert( false === strpos( $theme, 'cforex-redesign' ), 'the obsolete second sty
 $assert( false !== strpos( $styles, 'CFOREX ATLAS — unified storefront design system' ), 'the former redesign layer must be preserved in the main stylesheet' );
 $assert( false === strpos( $styles, '.cf-store-product' ), 'catalogue-only styles must not remain after removing the duplicate catalogue' );
 $assert( false !== strpos( $styles, 'body.cforex-managed-home .cf-page-title' ), 'homepage-specific title treatment must survive stylesheet consolidation' );
-$assert( false !== strpos( $theme_meta, 'Version: 2.7.3' ), 'theme version metadata must be updated' );
+$assert( false !== strpos( $theme_meta, 'Version: 2.7.4' ), 'theme version metadata must be updated' );
 $assert( ! is_file( $root . '/wp-content/themes/cforex/assets/css/redesign.css' ), 'the redundant second stylesheet file must be removed' );
 
 
@@ -223,5 +226,13 @@ $assert( false !== strpos( $admin, "admin_post_cforex_rebuild_translations" ), '
 $assert( false !== strpos( $admin, 'cforex_rebuild_translations' ), 'the rebuild action must be nonce-protected' );
 $assert( false !== strpos( $setup, "'delete-failed'" ), 'the rebuild must stop when a permanent page deletion fails' );
 $assert( false !== strpos( $setup, 'wp_generate_password( 5, false, false )' ), 'each database backup must receive a collision-resistant option name' );
+
+$assert( false !== strpos( $setup_docs, 'one ordinary fixed price and one final customer ZIP' ) && false !== strpos( $setup_docs, 'Price Assignment = All' ), 'the operator guide must describe one fixed EDD price and one unrestricted archive' );
+$assert( false !== strpos( $architecture_docs, 'one fixed-price EDD purchase panel' ) && false !== strpos( $architecture_docs, 'permanent access to the specific release' ), 'architecture documentation must describe the one-time information-and-purchase page' );
+$assert( false !== strpos( $roadmap_docs, 'هیچ اشتراک، تمدید دوره‌ای، پلن زمان‌دار یا تایمر انقضا' ), 'the roadmap must retain the final permanent-access sales decision' );
+$assert( false === strpos( $setup_docs, 'ایجاد محصول و سه پلن در EDD' ) && false === strpos( $setup_docs, 'one-month, one-year or lifetime' ) && false === strpos( $setup_docs, '30 and 365 days from first activation' ), 'the operator guide must not instruct the retired tiered model' );
+$assert( false === strpos( $architecture_docs, 'three ordered options' ) && false === strpos( $architecture_docs, 'independent 30/365-day timer' ) && false === strpos( $architecture_docs, 'plan selector' ), 'the architecture guide must not describe tiered pricing or local expiry timers' );
+$assert( false !== strpos( $admin, "'post_status'  => 'draft'" ) && false !== strpos( $admin, "'edd_download_files', array()" ), 'new EDD products must be unpublished drafts without prefilled archives' );
+$assert( false !== strpos( $core, 'cforex_core_product_purchase_shortcode' ) && false !== strpos( $setup, '[cforex_product_purchase]' ), 'the product information page must render exactly one localized purchase component' );
 
 echo "CFOREX site architecture regression tests passed.\n";

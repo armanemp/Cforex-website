@@ -35,21 +35,19 @@ Activate **CFOREX** under Appearance → Themes and **CFOREX Core** under Plugin
 
 ## Initial WordPress configuration
 
-CFOREX Core manages the 11 marketing, product, support and legal page types. The repository includes localized starter copy for the 21 recommended languages (`fa`, `en`, `de` plus 18 additional locales). After configuring Polylang, use **CFOREX → محتوا → بررسی و ایجاد صفحات ترجمه‌شده** for safe initial creation. To replace the existing managed translations with a clean set, use **حذف و بازسازی تمام صفحات ترجمه‌شده**. That operation preserves all 11 English source pages, validates copy and slug conflicts first, backs up the old managed translations in the database, deletes only CFOREX-managed non-English pages, creates fresh localized pages and links each translation group through the Polylang API. It does not remove languages from Polylang or touch manually created pages. EDD creates its own checkout, confirmation, receipt and order-history pages when activated; configure them in EDD rather than creating duplicate pages.
+CFOREX Core manages the 11 marketing, product, support and legal page types. The repository includes localized starter copy for all 21 recommended languages (`fa`, `en`, `de` plus 18 additional locales). English is the canonical structure; no configured language is removed when pages are rebuilt. After configuring Polylang, use **CFOREX → محتوا → بررسی و ایجاد صفحات ترجمه‌شده** for safe initial creation. To rebuild the managed translations from the English baseline, use **حذف و بازسازی تمام صفحات ترجمه‌شده**. The operation validates the complete active language set and all page copy before changing anything, stores a database backup, and only then rebuilds CFOREX-managed non-English pages. It never removes a language from Polylang or touches manually created pages.
 
-1. Set WordPress site title and timezone; enable pretty permalinks (Settings → Permalinks → Post name).
+1. Set the WordPress site title and timezone; enable pretty permalinks (Settings → Permalinks → Post name).
 2. Install and activate Easy Digital Downloads.
-3. Install and activate Polylang. From **CFOREX → زبان‌ها**, add the recommended 21 languages if they are not already configured. Keep the English language slug as `en`; the site's default language may be any of the supported locales. Polylang remains the source of truth for language configuration, URLs, direction and translation relationships.
-4. After confirming that the English source pages are correct, open **CFOREX → محتوا** and run **حذف و بازسازی تمام صفحات ترجمه‌شده**. This creates a fresh translation set for every configured supported language. The previous managed translations are backed up in the WordPress database before removal. EDD creates its own checkout, confirmation, receipt and order-history pages when activated; configure the EDD checkout page under Downloads → Settings → General (or the EDD setup wizard).
-In **CFOREX → فروش و پرداخت**, use **ایجاد محصول و سه پلن در EDD** to create the single CFOREX Atlas Download and its three named price placeholders, or connect an existing published Download. If you create it manually, enable **Variable Pricing** and use exactly this order: `1 month`, `1 year`, `Lifetime` (Persian: `۱ ماهه`, `۱ ساله`, `نامحدود`; German: `1 Monat`, `1 Jahr`, `Unbegrenzt`). Enter your chosen real amounts in EDD; the suggested prices shown in the CFOREX panel are guidance only and are not written into the store automatically.
-In the Download Files panel, assign the matching one-month, one-year or lifetime customer ZIP to its own Price Assignment. Do not assign the plan ZIPs to `All`; a shared manual may use `All`. Keep EDD in single-price-option mode. The storefront keeps the purchase buttons inactive until it can verify a separate ZIP assignment for each price option.
-Confirm the Download ID in CFOREX → فروش و پرداخت. The single CFOREX product page contains all three plan choices, and each plan button takes the selected EDD price option directly to the configured checkout page. There is no separate duplicate shop page.
-8. The EDD store currency is used as the invoice pricing currency; configure it in Downloads → Settings. Do not enable payments on the local XAMPP site.
-9. Configure NOWPayments to accept only USDT TRC20, USDT ERC20 and USDT BSC. Add the corresponding receiving wallets to your NOWPayments account. Copy the API key and IPN secret to the CFOREX settings page.
-10. Deploy to a public HTTPS staging domain. Set the IPN callback in NOWPayments to the URL displayed in the CFOREX panel: `https://YOUR-DOMAIN/wp-json/cforex/v1/nowpayments/ipn`. Ensure EDD test mode is off, then enable the CFOREX payment switch. The three custom methods are intentionally hidden on localhost and while EDD test mode is active.
-11. Once the prerequisites are ready and CFOREX has registered its gateways, open Downloads → Settings → Payments and enable only the three CFOREX USDT methods (TRC20, ERC20 and BSC). Leave every other payment method disabled.
-12. Configure a real system cron to invoke `wp-cron.php` regularly (for example every minute), rather than relying only on visitor traffic. The signed IPN is acknowledged quickly and the canonical provider check runs as a queued WordPress event.
-13. Run a low-value end-to-end payment on each network, confirm the verified IPN updates the EDD order, and confirm downloads are available only after `finished` status. Keep the gateway disabled until all three tests pass.
+3. Install and activate Polylang. From **CFOREX → زبان‌ها**, add the recommended 21 languages if they are not already configured. Keep the English language slug as `en`; the site's default language may be any supported locale. Polylang remains the source of truth for language configuration, URLs, direction and translation relationships.
+4. Confirm the English source pages first. Open **CFOREX → محتوا** and run **حذف و بازسازی تمام صفحات ترجمه‌شده** only after reviewing the preflight summary. EDD creates its own checkout, confirmation, receipt and order-history pages; configure these in EDD rather than creating duplicate WordPress pages.
+5. The sales model is one CFOREX Atlas product with one ordinary fixed price and one final customer ZIP. The product is not created automatically during plugin activation. When you are ready to prepare it locally, use **CFOREX → فروش و پرداخت → ایجاد پیش‌نویس محصول در EDD**. This creates only an unpublished draft with a zero placeholder price and no customer file; it does not enable checkout or publish the product.
+6. Only after the four MT5 tools and the final archive are ready, edit the EDD draft. Set one positive amount in the standard product price field, keep **Variable Pricing disabled**, and attach exactly one final ZIP file in **Download Files** with **Price Assignment = All**. Do not create monthly, annual or lifetime price options, separate product builds or additional plan files. The CFOREX checkout guard accepts only a positive fixed price and exactly one unrestricted file.
+7. The translated CFOREX product pages all use the same English page structure and show the full product explanation followed by one purchase panel. The amount is read from the single EDD product; the button remains unavailable until the product, file and payment prerequisites are all valid. There is no separate shop page or plan selector.
+8. Configure the EDD store currency in Downloads → Settings. Do not enable live payments on a local XAMPP or localhost site.
+9. Prepare the NOWPayments account for USDT TRC20, USDT ERC20 and USDT BSC. Add the corresponding receiving wallets. Keep production API credentials and IPN secrets out of Git and do not enable live payments during local development.
+10. Do not deploy the site to public hosting yet. First finish the local product build, translations, legal copy, security review and end-to-end checkout checks. Only after those gates pass should a private HTTPS staging environment be prepared. Register its IPN callback using the URL displayed in the CFOREX dashboard: `https://YOUR-DOMAIN/wp-json/cforex/v1/nowpayments/ipn`.
+11. On staging, ensure EDD test mode is configured intentionally, then enable only the three CFOREX USDT methods (TRC20, ERC20 and BSC). Configure a reliable system cron for WordPress scheduled events and run one low-value end-to-end test per network. Keep the gateway disabled until IPN verification, order completion and protected file delivery all pass. Production launch is a separate, explicit decision after staging sign-off.
 
 ## Daily Git workflow
 
@@ -57,7 +55,7 @@ The only development repository is `C:\xampp\dev\Cforex-website`:
 
 ```powershell
 cd C:\xampp\dev\Cforex-website
-git pull --ff-only
+git pull --ff-only origin main
 ```
 
 Theme and plugin junctions point to this repository, so a single pull updates both. Do not run Git commands inside the WordPress junction directories.
@@ -74,18 +72,18 @@ Install and activate only the external plugins needed for the planned store: **E
 Legal, refund, contact and seller-identification pages are generated as drafts until actual business details and jurisdiction-specific legal text have been completed. Do not publish placeholder legal information. Have the privacy policy, consumer withdrawal/digital-content consent and terms reviewed for the seller's actual jurisdiction before opening sales.
 
 
-## CFOREX Atlas product and access plans
+## CFOREX Atlas product and permanent access
 
-The storefront can show only price options that actually exist on the configured EDD Download. Before opening sales, verify the three EDD price labels and amounts, and attach one plan-specific customer ZIP to each price option. The monthly and annual offline builds use 30 and 365 days from first activation; lifetime has no local expiry. The offline activation model is a convenience/soft check and cannot securely detect a same-tier renewal without an online verification step or a seller-issued unique activation. Do not describe it as tamper-proof licensing.
+The live sales model is deliberately simple:
 
-The public repository intentionally contains no private `.mq5`, `.mqh` or compiled `.ex5` product files. Keep seller source and customer output archives in controlled private storage.
+- One EDD Download represents the complete CFOREX Atlas suite.
+- The Download has one positive standard price. EDD Variable Pricing stays disabled.
+- Exactly one final ZIP is attached with **Price Assignment = All**. The ZIP contains the three indicators, the Position Manager M1 EA and the installation guide.
+- A customer makes one payment and receives permanent access to the purchased release. There are no subscriptions, recurring renewals, time-limited purchase options or 30/365-day expiry timers.
+- The purchase of a release does not by itself promise free access to every future major version. The update policy must be stated in the final terms before sales begin.
+- The current launch model does not use a licence key, online activation service or device-count lock. Do not advertise DRM or anti-copy protection; none is implemented in this website repository.
 
-### Independent MT5 applications and expiry scope
-
-All four MT5 programs are standalone files. They do not use each other’s custom headers, indicator buffers, handles or object names to calculate or execute. Market Signals, Smart Zones and Position Manager each store a separate local activation record with isolated filenames and keys. Their 30-day or 365-day timers start independently on the first launch of the corresponding program. Candle Timer is perpetual in every plan. The lifetime build has no expiry timer in either protected program. Expiry stops future software processing for that program; it must not close open positions or remove broker-side SL/TP orders already registered at the trading server.
-
-The seller build script compiles four EX5 files for each of the three plans using MetaEditor. The three customer ZIPs are generated separately; source `.mq5` files and the Candle Timer WAV resource are not included in customer archives. Run all 12 compiler outputs and demo-account checks before release.
-
+The public repository intentionally contains no private `.mq5`, `.mqh`, compiled `.ex5` files or customer ZIP archive. The MT5 source and build pipeline are maintained separately. Before creating the one final ZIP, audit all four release builds to ensure that no obsolete monthly/yearly timer or plan-specific activation logic remains. Compile and test each of the four tools once for the single release, verify installation on a clean MetaTrader 5 terminal, and confirm the archive contains no development files or unrelated assets. This website repository can validate the EDD price/file configuration; it cannot certify binaries that are not included here.
 
 ### YouTube and brand assets
 The CFOREX wordmark and compact icon are supplied as editable SVG assets in the active theme. The header, footer and fallback favicon use the same brand system. Set the actual channel URL under **CFOREX → اطلاعات کسب‌وکار → YouTube**; until then the YouTube icon opens a CFOREX Atlas search on YouTube.
