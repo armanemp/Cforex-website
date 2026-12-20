@@ -1,9 +1,30 @@
 <!-- wp:group {"tagName":"footer","className":"cf-site-footer","layout":{"type":"constrained"}} -->
-<footer class="wp-block-group cf-site-footer"><!-- wp:group {"className":"cf-footer-inner alignwide","layout":{"type":"flex","justifyContent":"space-between","verticalAlignment":"center","flexWrap":"wrap"}} -->
-<div class="wp-block-group cf-footer-inner alignwide"><!-- wp:group {"className":"cf-footer-brand","layout":{"type":"flex","verticalAlignment":"center","flexWrap":"wrap"}} -->
-<div class="wp-block-group cf-footer-brand"><!-- wp:shortcode -->[cforex_brand_logo]<!-- /wp:shortcode --><!-- wp:shortcode -->[cforex_footer_tagline]<!-- /wp:shortcode --></div>
-<!-- /wp:group -->
-<!-- wp:shortcode -->[cforex_footer_links]<!-- /wp:shortcode --><!-- wp:shortcode -->[cforex_footer_social]<!-- /wp:shortcode -->
-<!-- wp:shortcode -->[cforex_footer_copy]<!-- /wp:shortcode --></div>
-<!-- /wp:group --></footer>
+<footer class="wp-block-group cf-site-footer">
+	<!-- wp:group {"className":"cf-footer-inner alignwide","layout":{"type":"constrained"}} -->
+	<div class="wp-block-group cf-footer-inner alignwide">
+		<!-- wp:group {"className":"cf-footer-main","layout":{"type":"flex","justifyContent":"space-between","verticalAlignment":"center","flexWrap":"wrap"}} -->
+		<div class="wp-block-group cf-footer-main">
+			<!-- wp:group {"className":"cf-footer-brand","layout":{"type":"flex","verticalAlignment":"center","flexWrap":"wrap"}} -->
+			<div class="wp-block-group cf-footer-brand">
+				<!-- wp:shortcode -->[cforex_brand_logo]<!-- /wp:shortcode -->
+				<!-- wp:shortcode -->[cforex_footer_tagline]<!-- /wp:shortcode -->
+			</div>
+			<!-- /wp:group -->
+			<!-- wp:group {"className":"cf-footer-actions","layout":{"type":"flex","verticalAlignment":"center","flexWrap":"wrap"}} -->
+			<div class="wp-block-group cf-footer-actions">
+				<!-- wp:shortcode -->[cforex_footer_links]<!-- /wp:shortcode -->
+				<!-- wp:shortcode -->[cforex_footer_social]<!-- /wp:shortcode -->
+			</div>
+			<!-- /wp:group -->
+		</div>
+		<!-- /wp:group -->
+		<!-- wp:group {"className":"cf-footer-bottom","layout":{"type":"flex","justifyContent":"space-between","verticalAlignment":"center","flexWrap":"wrap"}} -->
+		<div class="wp-block-group cf-footer-bottom">
+			<!-- wp:shortcode -->[cforex_footer_copy]<!-- /wp:shortcode -->
+			<!-- wp:paragraph {"className":"cf-footer-meta"} --><p class="cf-footer-meta">CFOREX ATLAS <span aria-hidden="true">·</span> METATRADER 5</p><!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
+	</div>
+	<!-- /wp:group -->
+</footer>
 <!-- /wp:group -->
