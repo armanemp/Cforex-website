@@ -91,7 +91,7 @@ jobs:
           grep -q 'migrate_atlas_customer_facing_copy' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'cf-plan-card__subtitle' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'Choose the plan that suits you' wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Every plan includes all four CFOREX Atlas tools' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Every plan includes three indicators and one Expert Advisor for MetaTrader 5' wp-content/plugins/cforex-core/cforex-core.php
           ! grep -q 'Price not configured yet' wp-content/plugins/cforex-core/cforex-core.php
           ! grep -q 'Checkout activates only after EDD' wp-content/plugins/cforex-core/cforex-core.php
           ! grep -q 'independent expiry timer' wp-content/plugins/cforex-core/cforex-core.php
