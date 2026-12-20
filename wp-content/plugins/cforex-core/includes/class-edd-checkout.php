@@ -107,6 +107,7 @@ class CFOREX_EDD_Checkout {
 		remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 );
 		remove_action( 'edd_payment_mode_top', 'edd_show_payment_icons' );
 		remove_action( 'edd_checkout_form_top', 'edd_show_payment_icons' );
+		remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 );
 		remove_action( 'edd_cc_form', 'edd_get_cc_form' );
 	}
 
