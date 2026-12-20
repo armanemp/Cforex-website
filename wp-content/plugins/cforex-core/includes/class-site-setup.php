@@ -1377,16 +1377,19 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 						pll_set_post_language( $found_id, $language );
 					}
 					$existing_managed = get_post_meta( $found_id, '_cforex_core_managed', true ) && $key === get_post_meta( $found_id, '_cforex_core_page_key', true );
-					if ( $existing_managed && 'home' === $key && isset( $definition[ $language ] ) && 'draft' === get_post_status( $found_id ) ) {
+					if ( $existing_managed && isset( $definition[ $language ] ) && 'draft' === get_post_status( $found_id ) ) {
+						$target_status = isset( $definition['status'] ) ? $definition['status'] : 'publish';
 						wp_update_post(
 							array(
 								'ID'           => $found_id,
 								'post_title'   => $definition[ $language ]['title'],
 								'post_content' => self::build_content( $key, $definition[ $language ], $language, $map ),
-								'post_status'  => 'publish',
+								'post_status'  => $target_status,
 							)
 						);
-						update_post_meta( $found_id, '_cforex_core_home_language_copy', '1' );
+						if ( 'home' === $key ) {
+							update_post_meta( $found_id, '_cforex_core_home_language_copy', '1' );
+						}
 					}
 					continue;
 				}
