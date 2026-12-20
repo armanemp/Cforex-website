@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.4
+ * Version: 2.8.5
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
