@@ -16,7 +16,7 @@ docs/                    Setup, payment and deployment documentation
 ## Product and technology decisions
 
 - **Store:** Easy Digital Downloads (EDD 3.3.9+), designed around one bundle download.
-- **Languages:** Polylang is the only language authority and can be provisioned with the recommended 21-language set. CFOREX currently contains authored page copy in Persian (`fa`), English (`en`) and German (`de`); automatic page seeding creates pages only for configured locales with real copy, never fallback-language draft duplicates.
+- **Languages:** Polylang is the only language authority for configured locales, URLs, direction and translation relationships. The English pages define the canonical section count, block order and page-template model; every translated page uses that same structure and supplies only localized text. CFOREX does not maintain per-language page designs.
 - **Payments:** NOWPayments invoices for USDT on Tron (`usdttrc20`), Ethereum (`usdterc20`) and BNB Smart Chain (`usdtbsc`) only.
 - **Theme:** custom WordPress block theme with a dark-only storefront, responsive layouts and logical CSS for RTL/LTR.
 - **Admin:** a dedicated Persian RTL dark CFOREX control panel. Other WordPress admin screens remain governed by WordPress and the active admin locale.
@@ -57,3 +57,8 @@ CFOREX Core can create the single CFOREX Atlas EDD Download and its three named 
 ## Homepage hero visual
 
 Choose the homepage hero visual under **CFOREX → نمای هرو** in the WordPress dashboard. The owner can switch between the animated illustrative chart and the product screenshot, and replace the screenshot through the WordPress Media Library. The screenshot is the initial recommended mode; the chart remains available as an alternative and uses synthetic illustrative data rather than a live MT5 feed.
+
+
+## Multilingual layout contract
+
+English is the canonical layout reference for all managed pages. Translated pages retain their own localized titles and copy, but their sections are normalized to the English page's count and order and use the same WordPress block templates. Polylang supplies each page's language, translation relationship and document direction; the theme changes direction for RTL/LTR and selects the required script font without changing the shared type scale. On the first administrator request after the layout release, existing CFOREX-managed pages are synchronized once. The previous body and template assignment are saved in `_cforex_core_english_layout_backup_content` and `_cforex_core_english_layout_backup_template` post meta before replacement.
