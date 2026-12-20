@@ -183,18 +183,9 @@ function cforex_theme_language_attributes( $output ) {
 		return $output;
 	}
 
-	$language = cforex_theme_language();
-	$locale   = function_exists( 'pll_current_language' ) ? pll_current_language( 'locale' ) : '';
-	$locales  = array(
-		'fa' => 'fa_IR', 'en' => 'en_US', 'de' => 'de_DE', 'es' => 'es_ES',
-		'fr' => 'fr_FR', 'pt' => 'pt_BR', 'ar' => 'ar', 'ru' => 'ru_RU',
-		'zh' => 'zh_CN', 'ja' => 'ja', 'tr' => 'tr_TR', 'it' => 'it_IT',
-		'hi' => 'hi_IN', 'id' => 'id_ID', 'nl' => 'nl_NL', 'pl' => 'pl_PL',
-		'ko' => 'ko_KR', 'vi' => 'vi', 'th' => 'th', 'ms' => 'ms_MY', 'uk' => 'uk',
-	);
-	$locale = $locale ? $locale : ( isset( $locales[ $language ] ) ? $locales[ $language ] : $language );
-	$locale = str_replace( '_', '-', sanitize_text_field( $locale ) );
-	$direction = in_array( $language, array( 'fa', 'ar' ), true ) ? 'rtl' : 'ltr';
+	$locale = function_exists( 'pll_current_language' ) ? pll_current_language( 'locale' ) : get_locale();
+	$locale = str_replace( '_', '-', sanitize_text_field( $locale ? $locale : get_locale() ) );
+	$direction = function_exists( 'is_rtl' ) && is_rtl() ? 'rtl' : 'ltr';
 
 	return 'lang="' . esc_attr( $locale ) . '" dir="' . esc_attr( $direction ) . '"';
 }
@@ -203,16 +194,30 @@ add_filter( 'language_attributes', 'cforex_theme_language_attributes', 20 );
 /** Resolve a CFOREX-managed page for the active public language. */
 function cforex_theme_page_url( $page_key, $fallback = '' ) {
 	$language = cforex_theme_language();
+
 	if ( class_exists( 'CFOREX_Site_Setup' ) ) {
 		$map = CFOREX_Site_Setup::get_page_map();
-		$page_id = ! empty( $map[ $language ][ $page_key ] ) ? absint( $map[ $language ][ $page_key ] ) : 0;
-		if ( ! $page_id && ! empty( $map['fa'][ $page_key ] ) && function_exists( 'pll_get_post' ) ) {
-			$page_id = absint( pll_get_post( absint( $map['fa'][ $page_key ] ), $language ) );
+		$default_language = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : 'fa';
+		$source_id = ! empty( $map[ $default_language ][ $page_key ] ) ? absint( $map[ $default_language ][ $page_key ] ) : 0;
+
+		if ( ! $source_id && ! empty( $map['fa'][ $page_key ] ) ) {
+			$source_id = absint( $map['fa'][ $page_key ] );
 		}
-		if ( $page_id && 'publish' === get_post_status( $page_id ) ) {
+
+		$page_id = 0;
+		if ( $source_id && function_exists( 'pll_get_post' ) ) {
+			// Polylang's translation relationship is authoritative; the CFOREX map
+			// only identifies the original managed page for this page key.
+			$page_id = absint( pll_get_post( $source_id, $language ) );
+		} elseif ( ! function_exists( 'pll_get_post' ) && ! empty( $map[ $language ][ $page_key ] ) ) {
+			$page_id = absint( $map[ $language ][ $page_key ] );
+		}
+
+		if ( $page_id && 'page' === get_post_type( $page_id ) && 'publish' === get_post_status( $page_id ) ) {
 			return get_permalink( $page_id );
 		}
 	}
+
 	return $fallback ? $fallback : '';
 }
 
@@ -254,8 +259,7 @@ function cforex_theme_navigation() {
 		'ms' => 'Beli pakej', 'uk' => 'Купити пакет',
 	);
 
-	$current_home_id = cforex_theme_language_home_id( $language );
-	$home = $current_home_id ? get_permalink( $current_home_id ) : ( function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' ) );
+	$home = function_exists( 'pll_home_url' ) ? pll_home_url( $language ) : home_url( '/' );
 	$product = cforex_theme_page_url( 'product', $home . '#bundle' );
 	$faq     = cforex_theme_page_url( 'faq', $home . '#faq' );
 	$about   = cforex_theme_page_url( 'about', $home . '#about' );
@@ -504,133 +508,72 @@ function cforex_theme_mobile_menu_toggle() {
 add_shortcode( 'cforex_mobile_menu_toggle', 'cforex_theme_mobile_menu_toggle' );
 
 
-/** Hide languages whose managed homepage is still an untranslated draft. */
-/** Return a published CFOREX home page for an enabled storefront language. */
-function cforex_theme_language_home_id( $slug ) {
-	$map = class_exists( 'CFOREX_Site_Setup' ) ? CFOREX_Site_Setup::get_page_map() : array();
-	$page_id = ! empty( $map[ $slug ]['home'] ) ? absint( $map[ $slug ]['home'] ) : 0;
-	if ( ! $page_id && function_exists( 'pll_get_post' ) ) {
-		$front_page_id = absint( get_option( 'page_on_front' ) );
-		if ( $front_page_id ) {
-			$page_id = absint( pll_get_post( $front_page_id, $slug ) );
-		}
-	}
-	return $page_id && 'publish' === get_post_status( $page_id ) ? $page_id : 0;
-}
-
-/** Keep only languages with a real, published CFOREX homepage. */
-function cforex_theme_language_is_public( $slug ) {
-	$slug = sanitize_key( $slug );
-	if ( ! function_exists( 'pll_languages_list' ) ) {
-		return false;
-	}
-	$active = pll_languages_list( array( 'fields' => 'slug' ) );
-	if ( ! is_array( $active ) || ! in_array( $slug, $active, true ) ) {
-		return false;
-	}
-	return (bool) cforex_theme_language_home_id( $slug );
-}
-
-/** Render the complete 21-language, page-aware CFOREX language switcher. */
+/** Render Polylang's configured languages using its own translation URLs and metadata. */
 function cforex_theme_language_switcher() {
-	if ( ! function_exists( 'pll_languages_list' ) || ! function_exists( 'pll_home_url' ) ) {
+	if ( ! function_exists( 'pll_the_languages' ) ) {
 		return '';
 	}
 
-	// Retain the Polylang raw API call for compatibility with its configured language metadata.
-	$raw_languages = function_exists( 'pll_the_languages' ) ? pll_the_languages(
+	$languages = pll_the_languages(
 		array(
 			'raw'                    => true,
 			'hide_if_empty'          => false,
 			'hide_if_no_translation' => false,
 		)
-	) : array();
-	unset( $raw_languages );
+	);
 
-	$active_languages = pll_languages_list( array( 'fields' => 'slug' ) );
-	if ( ! is_array( $active_languages ) || empty( $active_languages ) ) {
+	if ( ! is_array( $languages ) || empty( $languages ) ) {
 		return '';
 	}
-	$active_languages = array_map( 'sanitize_key', $active_languages );
-
-	$language_names = array(
-		'fa' => 'فارسی', 'en' => 'English', 'de' => 'Deutsch', 'es' => 'Español',
-		'fr' => 'Français', 'pt' => 'Português (Brasil)', 'ar' => 'العربية', 'ru' => 'Русский',
-		'zh' => '简体中文', 'ja' => '日本語', 'tr' => 'Türkçe', 'it' => 'Italiano',
-		'hi' => 'हिन्दी', 'id' => 'Bahasa Indonesia', 'nl' => 'Nederlands', 'pl' => 'Polski',
-		'ko' => '한국어', 'vi' => 'Tiếng Việt', 'th' => 'ไทย', 'ms' => 'Bahasa Melayu',
-		'uk' => 'Українська',
-	);
-	$locales = array(
-		'fa' => 'fa-IR', 'en' => 'en-US', 'de' => 'de-DE', 'es' => 'es-ES',
-		'fr' => 'fr-FR', 'pt' => 'pt-BR', 'ar' => 'ar', 'ru' => 'ru-RU',
-		'zh' => 'zh-CN', 'ja' => 'ja', 'tr' => 'tr-TR', 'it' => 'it-IT',
-		'hi' => 'hi-IN', 'id' => 'id-ID', 'nl' => 'nl-NL', 'pl' => 'pl-PL',
-		'ko' => 'ko-KR', 'vi' => 'vi', 'th' => 'th', 'ms' => 'ms-MY',
-		'uk' => 'uk',
-	);
-	$ordered_languages = array( 'fa', 'en', 'de', 'es', 'fr', 'pt', 'ar', 'ru', 'zh', 'ja', 'tr', 'it', 'hi', 'id', 'nl', 'pl', 'ko', 'vi', 'th', 'ms', 'uk' );
 
 	$current_slug = cforex_theme_language();
-	$current_name = isset( $language_names[ $current_slug ] ) ? $language_names[ $current_slug ] : strtoupper( $current_slug );
-	$current_locale = isset( $locales[ $current_slug ] ) ? $locales[ $current_slug ] : $current_slug;
-	$current_post_id = absint( get_queried_object_id() );
-	$is_front_context = is_front_page() || is_home();
+	$current_name = function_exists( 'pll_current_language' ) ? pll_current_language( 'name' ) : $current_slug;
+	$current_name = $current_name ? $current_name : strtoupper( $current_slug );
 	$items_html = '';
 
-	foreach ( $ordered_languages as $slug ) {
-		if ( ! in_array( $slug, $active_languages, true ) || ! cforex_theme_language_is_public( $slug ) ) {
+	foreach ( $languages as $language_key => $language_data ) {
+		if ( ! is_array( $language_data ) ) {
 			continue;
 		}
 
-		$name = $language_names[ $slug ];
-		$is_current = $slug === $current_slug;
-		$locale = $locales[ $slug ];
-		$url = '';
+		$slug = ! empty( $language_data['slug'] ) ? sanitize_key( $language_data['slug'] ) : sanitize_key( $language_key );
+		$name = isset( $language_data['name'] ) ? sanitize_text_field( $language_data['name'] ) : strtoupper( $slug );
+		$locale = ! empty( $language_data['locale'] ) ? str_replace( '_', '-', sanitize_text_field( $language_data['locale'] ) ) : $slug;
+		$url = ! empty( $language_data['url'] ) ? $language_data['url'] : '';
 
-		if ( $is_front_context ) {
-			$home_id = cforex_theme_language_home_id( $slug );
-			if ( $home_id ) {
-				$url = get_permalink( $home_id );
-			}
-		} elseif ( $current_post_id && function_exists( 'pll_get_post' ) ) {
-			$translated_id = absint( pll_get_post( $current_post_id, $slug ) );
-			if ( $translated_id && 'publish' === get_post_status( $translated_id ) ) {
-				$url = get_permalink( $translated_id );
-			}
-		}
-
-		// Every configured language has its own published CFOREX homepage as a safe fallback.
-		if ( ! $url ) {
-			$home_id = cforex_theme_language_home_id( $slug );
-			$url = $home_id ? get_permalink( $home_id ) : pll_home_url( $slug );
+		// Polylang normally supplies the context-aware target URL. Its own
+		// language homepage is the only acceptable fallback when that field is empty.
+		if ( ! $url && function_exists( 'pll_home_url' ) ) {
+			$url = pll_home_url( $slug );
 		}
 		if ( ! $url ) {
 			continue;
 		}
 
+		$is_current = ! empty( $language_data['is_current'] ) || $slug === $current_slug;
+		$is_rtl = ! empty( $language_data['is_rtl'] ) || ( isset( $language_data['direction'] ) && 'rtl' === $language_data['direction'] );
+		$item_class = 'cf-language-option' . ( $is_current ? ' is-current' : '' ) . ( $is_rtl ? ' is-rtl' : '' );
 		$aria_current = $is_current ? ' aria-current="page"' : '';
-		$current_class = $is_current ? ' is-current' : '';
-		$items_html .= '<li><a class="cf-language-option' . esc_attr( $current_class ) . '" href="' . esc_url( $url ) . '" lang="' . esc_attr( $locale ) . '" hreflang="' . esc_attr( $locale ) . '"' . $aria_current . '><span class="cf-language-code">' . esc_html( strtoupper( $slug ) ) . '</span><span class="cf-language-name">' . esc_html( $name ) . '</span>' . ( $is_current ? '<span class="cf-language-check" aria-hidden="true">✓</span>' : '' ) . '</a></li>';
+		$items_html .= '<li><a class="' . esc_attr( $item_class ) . '" href="' . esc_url( $url ) . '" lang="' . esc_attr( $locale ) . '" hreflang="' . esc_attr( $locale ) . '"' . $aria_current . '><span class="cf-language-code">' . esc_html( strtoupper( $slug ) ) . '</span><span class="cf-language-name">' . esc_html( $name ) . '</span>' . ( $is_current ? '<span class="cf-language-check" aria-hidden="true">✓</span>' : '' ) . '</a></li>';
+
+		if ( $is_current ) {
+			$current_name = $name;
+		}
 	}
 
 	if ( ! $items_html ) {
 		return '';
 	}
 
-	$selector_labels = array(
-		'fa' => 'انتخاب زبان', 'en' => 'Choose language', 'de' => 'Sprache wählen',
-		'es' => 'Elegir idioma', 'fr' => 'Choisir la langue', 'pt' => 'Escolher idioma',
-		'ar' => 'اختر اللغة', 'ru' => 'Выбрать язык', 'zh' => '选择语言', 'ja' => '言語を選択',
-		'tr' => 'Dil seçin', 'it' => 'Scegli la lingua', 'hi' => 'भाषा चुनें',
-		'id' => 'Pilih bahasa', 'nl' => 'Kies een taal', 'pl' => 'Wybierz język',
-		'ko' => '언어 선택', 'vi' => 'Chọn ngôn ngữ', 'th' => 'เลือกภาษา',
-		'ms' => 'Pilih bahasa', 'uk' => 'Вибрати мову',
+	$label = sprintf(
+		/* translators: %s: current language name supplied by Polylang. */
+		__( 'Change language. Current language: %s', 'cforex' ),
+		$current_name
 	);
-	$label = isset( $selector_labels[ $current_slug ] ) ? $selector_labels[ $current_slug ] : $selector_labels['en'];
+
 	$html = '<details class="cforex-language-switcher">';
 	$html .= '<summary aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '"><span class="cf-language-current-code">' . esc_html( strtoupper( $current_slug ) ) . '</span><span class="cf-language-current-name">' . esc_html( $current_name ) . '</span><svg class="cf-language-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>';
-	$html .= '<ul class="cf-language-options" aria-label="' . esc_attr( $label ) . '">' . $items_html . '</ul>';
+	$html .= '<ul class="cf-language-options">' . $items_html . '</ul>';
 	$html .= '</details>';
 
 	return $html;
@@ -718,7 +661,8 @@ add_shortcode( 'cforex_footer_tagline', 'cforex_theme_footer_tagline' );
 
 /** Shared CFOREX wordmark used by the editable header and footer template parts. */
 function cforex_theme_brand_logo() {
-	$home = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
+	$language = cforex_theme_language();
+	$home = function_exists( 'pll_home_url' ) ? pll_home_url( $language ) : home_url( '/' );
 	$logo = get_theme_file_uri( 'assets/images/cforex-logo.svg' );
 	$language = cforex_theme_language();
 	$home_labels = array( 'fa' => 'صفحه اصلی CFOREX', 'en' => 'CFOREX home', 'de' => 'CFOREX Startseite', 'es' => 'Inicio de CFOREX', 'fr' => 'Accueil CFOREX', 'pt' => 'Página inicial da CFOREX', 'ar' => 'الصفحة الرئيسية لـ CFOREX', 'ru' => 'Главная страница CFOREX', 'zh' => 'CFOREX 首页', 'ja' => 'CFOREX ホーム', 'tr' => 'CFOREX ana sayfa', 'it' => 'Home CFOREX', 'hi' => 'CFOREX मुखपृष्ठ', 'id' => 'Beranda CFOREX', 'nl' => 'CFOREX-startpagina', 'pl' => 'Strona główna CFOREX', 'ko' => 'CFOREX 홈', 'vi' => 'Trang chủ CFOREX', 'th' => 'หน้าแรก CFOREX', 'ms' => 'Laman utama CFOREX', 'uk' => 'Головна сторінка CFOREX' );
