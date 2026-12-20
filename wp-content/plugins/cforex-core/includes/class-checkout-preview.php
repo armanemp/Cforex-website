@@ -14,7 +14,7 @@ if ( ! class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
 	return;
 }
 
-class CFOREX_Preview_Gateway extends \\EDD\\Gateways\\Gateway {
+class CFOREX_Preview_Gateway extends \EDD\Gateways\Gateway {
 	protected $id = 'cforex_preview';
 
 	public function get_admin_label(): string {
@@ -194,7 +194,7 @@ class CFOREX_Checkout_Preview {
 	/** Create a harmless ZIP archive that cannot be mistaken for the real MT5 release. */
 	private function create_sample_archive( $user_id ) {
 		$uploads = wp_upload_dir();
-		if ( ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) || ! wp_is_writable( $uploads['basedir'] ) ) {
+		if ( ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) || ! is_writable( $uploads['basedir'] ) ) {
 			return new WP_Error( 'cforex_preview_uploads_unavailable', 'پوشه بارگذاری وردپرس قابل نوشتن نیست.' );
 		}
 
