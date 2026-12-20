@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.7
+ * Version: 2.8.8
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.7' );
+define( 'CFOREX_CORE_VERSION', '2.8.8' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -480,6 +480,11 @@ function cforex_core_init() {
 		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_repair_numbered_copy' ), 106 );
 		add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_lifetime_copy' ), 108 );
+
+	if ( function_exists( 'edd_get_option' ) ) {
+		require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php';
+		CFOREX_EDD_Checkout::instance();
+	}
 
 	if ( class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
 		require_once CFOREX_CORE_PATH . 'includes/class-edd-gateway-classes.php';
