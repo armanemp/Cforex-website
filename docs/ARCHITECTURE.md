@@ -16,7 +16,7 @@ CFOREX is a focused digital storefront for a single future MT5 bundle. The initi
 
 ## Languages
 
-Polylang is the sole source of truth for configured languages, native names, ordering, URLs, direction and translation relationships. CFOREX can provision the recommended 21-language set through Polylang, but authored page copy currently exists only in Persian (fa), English (en) and German (de). The page seeder intersects configured Polylang languages with the actual copy available in CFOREX; it never creates English-fallback draft pages for languages without translations. The theme reads the active locale and direction from Polylang. Add a language's reviewed page copy before expecting CFOREX to generate its public pages.
+Polylang is the sole source of truth for configured languages, native names, ordering, URLs, direction and translation relationships. It links separate WordPress page records; it does not create or style their page layouts. English is the canonical layout reference: every language uses the same block structure, English-defined section count and order, page-template mapping, responsive rules and type scale. Translated records provide localized titles and text only. The theme reads the active language and document direction from Polylang; it changes direction for RTL/LTR and chooses the appropriate script font without creating language-specific layouts. Existing CFOREX-managed pages are synchronized once to this English baseline, with their former body and template assignment backed up in post meta before replacement.
 
 ## Page model
 
