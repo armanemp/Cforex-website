@@ -24,8 +24,11 @@ $admin      = $read( 'wp-content/plugins/cforex-core/includes/class-admin.php' )
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
+$localized_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-page-copy.php' );
+$localized_product_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-product-copy.php' );
+$localized_method_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-method-copy.php' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.7.7' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.7.8' );" ), 'plugin version metadata must be synchronized' );
 $assert( 1 === substr_count( $core, "'migrate_atlas_suite_copy' ), 104" ), 'the Atlas suite migration must be registered exactly once' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_url' ), 'unused bundle URL helper must be removed' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_price_html' ), 'unused static-price helper must be removed' );
@@ -52,13 +55,14 @@ $assert( ! is_file( $root . '/wp-content/themes/cforex/assets/css/redesign.css' 
 
 
 $assert( false !== strpos( $setup, 'normalize_copy_to_english_structure' ), 'translated sections must follow the English section count and order' );
-$assert( false !== strpos( $setup, '$product_copy = $definitions[\'product\'][\'en\'];' ), 'product translations must never reuse homepage copy' );
-$assert( false !== strpos( $setup, '$about_copy = $definitions[\'about\'][\'en\'];' ), 'about translations must use the matching English page baseline' );
-$assert( false !== strpos( $setup, '$faq_copy = $definitions[\'faq\'][\'en\'];' ), 'FAQ translations must use the matching English page baseline' );
-$assert( false !== strpos( $setup, '$risk_copy = $definitions[\'risk-disclosure\'][\'en\'];' ), 'risk translations must use the matching English page baseline' );
+$assert( false !== strpos( $setup, 'localized_page_copy( $labels[0], $localized_product_copies[ $language ] )' ), 'product pages must use their own localized copy rather than borrowing homepage sections' );
+$assert( false !== strpos( $setup, 'localized_page_copy( $labels[1], $localized_page_copies[ $language ][\'about\'] )' ), 'about pages must use page-specific localized copy' );
+$assert( false !== strpos( $setup, 'localized_page_copy( $labels[2], $localized_page_copies[ $language ][\'faq\'] )' ), 'FAQ pages must use page-specific localized questions and answers' );
+$assert( false !== strpos( $setup, 'localized_page_copy( $labels[3], $localized_page_copies[ $language ][\'risk\'] )' ), 'risk pages must use page-specific localized copy' );
 $assert( false === strpos( $setup, '$definitions[\'shop\'][ $language ]' ), 'the retired shop page must not be reintroduced through locale expansion' );
 $assert( false === strpos( $setup, '$home_copy[\'sections\'][0], $home_copy[\'sections\'][1]' ), 'unrelated homepage sections must not be copied into other page types' );
-$assert( false === strpos( $setup, 'if ( ! isset( $copy[ $language ] ) && ! empty( $home_copy[\'sections\'] ) )' ), 'untranslated methodology copy must use its English counterpart rather than homepage text' );
+$assert( false !== strpos( $setup, "require __DIR__ . '/data/multilingual-method-copy.php'" ), 'the homepage learning section must use its own locale copy instead of borrowing homepage sections' );
+$assert( false !== strpos( $setup, '$localized_method_copies[ $language ]' ), 'method cards must be populated from the authored translation data' );
 $assert( false !== strpos( $setup, '$backup( \'thumbnail\', $current_thumbnail_id );' ), 'translated page thumbnails must be backed up before matching English media' );
 $assert( false !== strpos( $setup, 'sync_managed_pages_to_english_baseline' ), 'legacy managed pages must be synchronized to the canonical layout' );
 $assert( false !== strpos( $setup, '_cforex_core_english_layout_v2_backup_' ), 'the v2 migration must preserve live page fields before rebuilding them' );
@@ -69,5 +73,24 @@ $assert( false !== strpos( $styles, 'html[dir] body.cforex-site :where(*)' ), 'a
 $assert( false !== strpos( $styles, '"Noto Sans Devanagari", "Noto Sans SC", "Noto Sans JP"' ), 'the shared font stack must cover regional writing systems without locale-specific sizing' );
 $assert( false !== strpos( $styles, 'html[dir="rtl"] body.cforex-site' ), 'RTL must follow the document direction provided by Polylang' );
 $assert( false !== strpos( $styles, 'html[dir="ltr"] body.cforex-site' ), 'LTR must follow the document direction provided by Polylang' );
+
+
+$assert( false !== strpos( $localized_copy, '"es":' ) && false !== strpos( $localized_copy, '"uk":' ), 'page-specific copy must cover the full 18-locale starter set' );
+$assert( false !== strpos( $localized_copy, '"about":' ) && false !== strpos( $localized_copy, '"faq":' ) && false !== strpos( $localized_copy, '"risk":' ), 'page-specific about, FAQ and risk translations must be supplied separately' );
+$assert( false !== strpos( $localized_product_copy, '"es":' ) && false !== strpos( $localized_product_copy, '"uk":' ), 'product copy must be translated for the full starter locale set' );
+$assert( false !== strpos( $localized_method_copy, '"es":' ) && false !== strpos( $localized_method_copy, '"uk":' ), 'method-section copy must be translated for the full starter locale set' );
+$assert( false !== strpos( $setup, 'foreach ( (array) $translation[3] as $card )' ), 'method translations must build four translated cards from the authored tuple data' );
+$assert( false !== strpos( $setup, 'public static function rebuild_translations_from_english()' ), 'a dedicated destructive rebuild path must exist' );
+$assert( false !== strpos( $setup, "'english-language-not-configured'" ), 'the rebuild must refuse to run without the English Polylang language' );
+$assert( false !== strpos( $setup, "'missing-localized-copy'" ), 'the rebuild must preflight translations for every configured language and page' );
+$assert( false !== strpos( $setup, "'_cforex_core_managed', 'value' => '1'" ), 'the rebuild may only select CFOREX-managed pages for removal' );
+$backup_position = strpos( $setup, 'update_option( $backup_option, $backup, false );' );
+$delete_position = strpos( $setup, 'wp_delete_post( $page_id, true )' );
+$assert( false !== $backup_position && false !== $delete_position && $backup_position < $delete_position, 'every removed translation must be backed up before permanent deletion' );
+$assert( false !== strpos( $setup, "pll_save_post_translations( array( 'en' => $english_id ) );" ), 'old Polylang groups must be detached while retaining the English source' );
+$assert( false !== strpos( $admin, "admin_post_cforex_rebuild_translations" ), 'the dashboard must expose the translation rebuild action' );
+$assert( false !== strpos( $admin, 'cforex_rebuild_translations' ), 'the rebuild action must be nonce-protected' );
+$assert( false !== strpos( $setup, "'delete-failed'" ), 'the rebuild must stop when a permanent page deletion fails' );
+$assert( false !== strpos( $setup, 'wp_generate_password( 5, false, false )' ), 'each database backup must receive a collision-resistant option name' );
 
 echo "CFOREX site architecture regression tests passed.\n";

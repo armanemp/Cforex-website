@@ -25,6 +25,7 @@ class CFOREX_Admin {
 		add_action( 'admin_post_cforex_save_payments', array( $this, 'save_payments' ) );
 		add_action( 'admin_post_cforex_create_bundle_product', array( $this, 'create_bundle_product' ) );
 		add_action( 'admin_post_cforex_create_pages', array( $this, 'create_pages' ) );
+		add_action( 'admin_post_cforex_rebuild_translations', array( $this, 'rebuild_translations' ) );
 		add_action( 'admin_post_cforex_setup_recommended_languages', array( $this, 'setup_recommended_languages' ) );
 		add_action( 'admin_init', array( $this, 'process_pending_language_pages' ), 1 );
 	}
@@ -72,6 +73,17 @@ class CFOREX_Admin {
 		check_admin_referer( 'cforex_create_pages' );
 		$result = CFOREX_Site_Setup::create_pages();
 		$this->redirect( 'content', ! empty( $result['reason'] ) ? 'pages-no-localized-default' : 'pages-created' );
+	}
+
+	/** Rebuild managed non-English pages from the English baseline. */
+	public function rebuild_translations() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
+		}
+		check_admin_referer( 'cforex_rebuild_translations' );
+		$result = CFOREX_Site_Setup::rebuild_translations_from_english();
+		set_transient( 'cforex_translation_rebuild_stats', is_array( $result ) ? $result : array( 'reason' => 'unknown-error' ), 10 * MINUTE_IN_SECONDS );
+		$this->redirect( 'content', ! empty( $result['reason'] ) ? 'translations-rebuild-failed' : 'translations-rebuilt' );
 	}
 
 	/** Add the optional starter language set to Polylang; Polylang remains the source of truth. */
@@ -259,6 +271,8 @@ class CFOREX_Admin {
 		$notice = sanitize_key( wp_unslash( $_GET['cforex_notice'] ) );
 		$messages = array(
 			'pages-created'             => 'ساختار ۱۱ صفحهٔ اصلی بررسی شد. صفحه‌های موجود و محتوای ویرایش‌شده حفظ شدند و فقط موارد لازم ایجاد شدند.',
+			'translations-rebuilt'      => 'بازسازی کامل صفحات غیرانگلیسی انجام شد. صفحات انگلیسی حفظ شدند و نسخه‌های قبلی پیش از حذف در پشتیبان داخلی ذخیره شدند.',
+			'translations-rebuild-failed'=> 'بازسازی انجام نشد یا پیش از حذف متوقف شد. جزئیات و علت را در پیام وضعیت بررسی کنید؛ در صورت خطا پس از حذف، پشتیبان داخلی حفظ شده است.',
 			'bundle-created'            => 'محصول CFOREX Atlas و سه گزینه قیمت اولیه در EDD ساخته شد. مبلغ‌ها و فایل‌های ZIP را در محصول تکمیل کن.',
 			'bundle-exists'             => 'محصول CFOREX Atlas از قبل ثبت شده است؛ از لینک ویرایش محصول استفاده کن.',
 			'bundle-create-failed'      => 'ساخت محصول در EDD ناموفق بود. دسترسی‌ها و گزارش خطای وردپرس را بررسی کن.',
@@ -277,7 +291,38 @@ class CFOREX_Admin {
 			return;
 		}
 
-		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default' ), true ) ? 'warning' : 'success';
+		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
+		if ( 'translations-rebuilt' === $notice || 'translations-rebuild-failed' === $notice ) {
+			$stats = get_transient( 'cforex_translation_rebuild_stats' );
+			if ( is_array( $stats ) ) {
+				if ( ! empty( $stats['deleted'] ) ) {
+					$messages[ $notice ] .= ' تعداد صفحات حذف‌شده: ' . absint( $stats['deleted'] ) . '.';
+				}
+				if ( ! empty( $stats['created'] ) ) {
+					$messages[ $notice ] .= ' تعداد صفحات تازه‌ساخته‌شده: ' . absint( $stats['created'] ) . '.';
+				}
+				if ( ! empty( $stats['backup'] ) ) {
+					$messages[ $notice ] .= ' نام پشتیبان: ' . sanitize_text_field( $stats['backup'] ) . '.';
+				}
+				if ( ! empty( $stats['reason'] ) ) {
+					$reason_labels = array(
+						'polylang-api-unavailable' => 'توابع لازم Polylang در دسترس نیستند.',
+						'english-language-not-configured' => 'زبان en در Polylang ثبت نشده است.',
+						'missing-localized-copy' => 'برای همه زبان‌های فعال، ترجمه محتوای هر ۱۱ صفحه آماده نیست.',
+						'english-source-page-missing' => 'یکی از صفحات مرجع انگلیسی پیدا نشد یا مدیریت‌شده نیست.',
+						'english-source-language-mismatch' => 'زبان یکی از صفحات مرجع انگلیسی در Polylang اشتباه است.',
+						'unclassified-managed-pages' => 'بعضی صفحات مدیریت‌شده زبان مشخصی در Polylang ندارند.',
+						'duplicate-english-managed-page' => 'صفحه انگلیسی مدیریت‌شده اضافی وجود دارد و باید بررسی شود.',
+						'unmanaged-polylang-translation' => 'در گروه ترجمه یک صفحه دستی خارج از CFOREX وجود دارد؛ برای محافظت از آن عملیات متوقف شد.',
+						'unmanaged-page-slug-conflict' => 'یک صفحه دستی با نشانی ترجمه موردنیاز تداخل دارد.',
+						'backup-save-failed' => 'ذخیره پشتیبان پیش از حذف ناموفق بود؛ هیچ صفحه‌ای حذف نشد.',
+						'delete-failed' => 'حذف کامل ترجمه‌های قبلی انجام نشد؛ پشتیبان داخلی محفوظ است. شناسه‌های ناموفق را بررسی کن.',
+						'rebuild-create-failed' => 'صفحات قدیمی حذف شدند اما ساخت صفحات جدید کامل نشد؛ پشتیبان داخلی محفوظ است.',
+				);
+					$messages[ $notice ] .= ' علت: ' . ( isset( $reason_labels[ $stats['reason'] ] ) ? $reason_labels[ $stats['reason'] ] : sanitize_text_field( $stats['reason'] ) );
+				}
+			}
+		}
 		if ( 'languages-created' === $notice ) {
 			$stats = get_transient( 'cforex_languages_setup_stats' );
 			if ( is_array( $stats ) ) {
@@ -416,7 +461,15 @@ class CFOREX_Admin {
 					<?php wp_nonce_field( 'cforex_create_pages' ); ?>
 					<button type="submit" class="button button-primary">بررسی و ایجاد صفحات ترجمه‌شده</button>
 				</form>
-				<span>صفحه‌ها فقط برای زبان‌های ثبت‌شده در Polylang که متن ترجمه‌شدهٔ واقعی در CFOREX دارند ساخته می‌شوند؛ زبان‌های دیگر در Polylang باقی می‌مانند، بدون پیش‌نویس تکراری.</span>
+				<span>برای ساخت اولیه یا تکمیل صفحه‌های مدیریت‌شده؛ این گزینه صفحه‌های موجود را حذف نمی‌کند.</span>
+			</div>
+			<div class="cforex-admin-action-form">
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('تمام صفحات ترجمه‌شده‌ای که توسط CFOREX مدیریت می‌شوند حذف و از نو ساخته خواهند شد. صفحات انگلیسی حفظ می‌شوند. نسخه پشتیبان قبل از حذف ذخیره می‌شود. ادامه می‌دهید؟');">
+					<input type="hidden" name="action" value="cforex_rebuild_translations">
+					<?php wp_nonce_field( 'cforex_rebuild_translations' ); ?>
+					<button type="submit" class="button button-secondary">حذف و بازسازی تمام صفحات ترجمه‌شده</button>
+				</form>
+				<span>فقط صفحات غیرانگلیسیِ مدیریت‌شده توسط CFOREX حذف می‌شوند. صفحات انگلیسی دست‌نخورده می‌مانند؛ پشتیبان کامل صفحات قبلی در دیتابیس نگهداری می‌شود و ترجمه‌های تازه با API رسمی Polylang به نسخه انگلیسی متصل می‌شوند.</span>
 			</div>
 			<div class="cforex-page-table-wrap">
 				<table class="cforex-page-table">
