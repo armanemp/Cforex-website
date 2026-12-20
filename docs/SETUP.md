@@ -40,7 +40,7 @@ CFOREX Core manages the 11 marketing, product, support and legal page types. The
 1. Set the WordPress site title and timezone; enable pretty permalinks (Settings → Permalinks → Post name).
 2. Install and activate Easy Digital Downloads.
 3. Install and activate Polylang. From **CFOREX → زبان‌ها**, add the recommended 21 languages if they are not already configured. Keep the English language slug as `en`; the site's default language may be any supported locale. Polylang remains the source of truth for language configuration, URLs, direction and translation relationships.
-4. Confirm the English source pages first. Open **CFOREX → محتوا** and run **حذف و بازسازی تمام صفحات ترجمه‌شده** only after reviewing the preflight summary. EDD creates its own checkout, confirmation, receipt and order-history pages; configure these in EDD rather than creating duplicate WordPress pages.
+4. Confirm the English source pages first. Open **CFOREX → محتوا** and run **حذف و بازسازی تمام صفحات ترجمه‌شده** only after reviewing the preflight summary. CFOREX ensures separate EDD Checkout, Confirmation, Receipt and Customer Account pages. The account page contains both Profile Editor and Order History blocks; existing manually edited pages are preserved.
 5. The sales model is one CFOREX Atlas product with one ordinary fixed price and one final customer ZIP. The product is not created automatically during plugin activation. When you are ready to prepare it locally, use **CFOREX → فروش و پرداخت → ایجاد پیش‌نویس محصول در EDD**. This creates only an unpublished draft with a zero placeholder price and no customer file; it does not enable checkout or publish the product.
 6. Only after the four MT5 tools and the final archive are ready, edit the EDD draft. Set one positive amount in the standard product price field, keep **Variable Pricing disabled**, and attach exactly one final ZIP file in **Download Files** with **Price Assignment = All**. Do not create monthly, annual or lifetime price options, separate product builds or additional plan files. The CFOREX checkout guard accepts only a positive fixed price and exactly one unrestricted file.
 7. The translated CFOREX product pages all use the same English page structure and show the full product explanation followed by one purchase panel. The amount is read from the single EDD product; the button remains unavailable until the product, file and payment prerequisites are all valid. There is no separate shop page or plan selector.
@@ -48,6 +48,14 @@ CFOREX Core manages the 11 marketing, product, support and legal page types. The
 9. Prepare the NOWPayments account for USDT TRC20, USDT ERC20 and USDT BSC. Add the corresponding receiving wallets. Keep production API credentials and IPN secrets out of Git and do not enable live payments during local development.
 10. Do not deploy the site to public hosting yet. First finish the local product build, translations, legal copy, security review and end-to-end checkout checks. Only after those gates pass should a private HTTPS staging environment be prepared. Register its IPN callback using the URL displayed in the CFOREX dashboard: `https://YOUR-DOMAIN/wp-json/cforex/v1/nowpayments/ipn`.
 11. On staging, ensure EDD test mode is configured intentionally, then enable only the three CFOREX USDT methods (TRC20, ERC20 and BSC). Configure a reliable system cron for WordPress scheduled events and run one low-value end-to-end test per network. Keep the gateway disabled until IPN verification, order completion and protected file delivery all pass. Production launch is a separate, explicit decision after staging sign-off.
+
+## Local checkout and customer-account preview
+
+Open **CFOREX → فروش و پرداخت** and use **شروع شبیه‌سازی کامل خرید**. The preview creates a private EDD Download for the current administrator, adds a disposable sample ZIP, and opens the standard Checkout page. The preview payment gateway is visible only to that logged-in administrator, only on Local/Development/Staging or when EDD Test Mode is enabled. During the preview session, EDD is forced into Test Mode and all other gateways are hidden for that administrator.
+
+The order is created and completed by EDD itself, so the Confirmation page, Receipt page, customer Order History and protected download permission use the same EDD flow as a real order. The sample ZIP contains a README only; it is not the final MT5 package. No NOWPayments API request is sent, no real payment is made, and test receipt emails are suppressed. Stay logged in as the same administrator to inspect the customer dashboard and downloaded sample.
+
+Use **پاک‌سازی سفارش‌ها و فایل‌های آزمایشی** to remove only that administrator's preview orders, temporary EDD product and generated sample ZIP. The real CFOREX Atlas product, its publication state, final ZIP, gateway settings and customer records are not modified. Do not use the test gateway as a production payment method.
 
 ## Daily Git workflow
 
@@ -77,7 +85,7 @@ Legal, refund, contact and seller-identification pages are generated as drafts u
 The live sales model is deliberately simple:
 
 - One EDD Download represents the complete CFOREX Atlas suite.
-- The Download has one positive standard price in USD. EDD Variable Pricing stays disabled. The CFOREX product editor is prefilled with a suggested standard price of **$139.00**, which remains editable and is stored in the EDD product record.
+- The Download has one positive standard price in USD. EDD Variable Pricing stays disabled. The CFOREX product editor is prefilled with a suggested standard price of **$139**, which remains editable and is stored in the EDD product record.
 - Exactly one final ZIP is attached with **Price Assignment = All**. The ZIP contains the three indicators, the Position Manager M1 EA and the installation guide.
 - Manage the product title, slug, short and full description, fixed price, ZIP, customer-facing file name, SKU, download instructions and draft/published state from **CFOREX → Payments and Product**. The standard EDD editor is no longer required for routine product changes.
 - A customer makes one payment and receives permanent access to the purchased release. There are no subscriptions, recurring renewals, time-limited purchase options or 30/365-day expiry timers.
