@@ -22,6 +22,7 @@ $core       = $read( 'wp-content/plugins/cforex-core/cforex-core.php' );
 $setup      = $read( 'wp-content/plugins/cforex-core/includes/class-site-setup.php' );
 $admin      = $read( 'wp-content/plugins/cforex-core/includes/class-admin.php' );
 $product_admin = $read( 'wp-content/plugins/cforex-core/includes/class-product-admin.php' );
+$checkout_preview = $read( 'wp-content/plugins/cforex-core/includes/class-checkout-preview.php' );
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
@@ -68,7 +69,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.3' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.4' );" ), 'plugin version metadata must be synchronized' );
 $assert( 1 === substr_count( $core, "'migrate_atlas_suite_copy' ), 104" ), 'the Atlas suite migration must be registered exactly once' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_url' ), 'unused bundle URL helper must be removed' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_price_html' ), 'unused static-price helper must be removed' );
@@ -243,5 +244,15 @@ $assert( false === strpos( $setup_docs, 'ایجاد محصول و سه پلن د
 $assert( false === strpos( $architecture_docs, 'three ordered options' ) && false === strpos( $architecture_docs, 'independent 30/365-day timer' ) && false === strpos( $architecture_docs, 'plan selector' ), 'the architecture guide must not describe tiered pricing or local expiry timers' );
 $assert( false !== strpos( $admin, "'post_status'  => 'draft'" ) && false !== strpos( $admin, "'edd_download_files', array()" ), 'new EDD products must be unpublished drafts without prefilled archives' );
 $assert( false !== strpos( $core, 'cforex_core_product_purchase_shortcode' ) && false !== strpos( $setup, '[cforex_product_purchase]' ), 'the product information page must render exactly one localized purchase component' );
+$assert( false !== strpos( $core, 'class-checkout-preview.php' ) && false !== strpos( $core, 'CFOREX_Checkout_Preview::instance()' ) && false !== strpos( $admin, 'CFOREX_Checkout_Preview::render_admin_panel()' ), 'the EDD preview must be loaded and exposed in the CFOREX payments control centre' );
+$assert( false !== strpos( $checkout_preview, 'class CFOREX_Preview_Gateway extends' ) && false !== strpos( $checkout_preview, 'edd_gateway_cforex_preview' ), 'the preview must register a dedicated EDD gateway and checkout action' );
+$assert( false !== strpos( $checkout_preview, 'wp_get_environment_type' ) && false !== strpos( $checkout_preview, "current_user_can( 'manage_options' )" ) && false !== strpos( $checkout_preview, "add_filter( 'edd_is_test_mode'" ), 'the preview must be limited to administrators in safe environments and force EDD test mode only in that session' );
+$assert( false !== strpos( $checkout_preview, 'edd_insert_payment' ) && false !== strpos( $checkout_preview, "edd_update_payment_status( $order_id, 'complete' )" ) && false !== strpos( $checkout_preview, "'mode'] = 'test'" ), 'the simulated checkout must create and complete a test-mode EDD order' );
+$assert( false !== strpos( $checkout_preview, "add_filter( 'pre_wp_mail'" ) && false !== strpos( $checkout_preview, 'run_test_actions_synchronously' ) && false !== strpos( $checkout_preview, 'edd_destroy_order' ), 'preview receipt emails must be suppressed and test orders must be cleanable' );
+$assert( false !== strpos( $checkout_preview, 'ZipArchive' ) && false !== strpos( $checkout_preview, 'PREVIEW-ONLY.zip' ) && false !== strpos( $checkout_preview, '_cforex_internal_preview' ) && false !== strpos( $checkout_preview, 'edd_download_files' ), 'the preview must deliver a disposable ZIP rather than the real CFOREX bundle' );
+$assert( false === strpos( $checkout_preview, 'NOWPayments' ) && false === strpos( $checkout_preview, 'api_request(' ) && false === strpos( $checkout_preview, 'payment_enabled' ), 'the test gateway must not contact NOWPayments or modify live-payment enablement' );
+$assert( false !== strpos( $setup, "'confirmation_page' => array(" ) && false !== strpos( $setup, "'success_page' => array(" ) && false !== strpos( $setup, 'wp:edd/checkout' ) && false !== strpos( $setup, 'wp:edd/confirmation' ) && false !== strpos( $setup, 'wp:edd/receipt' ) && false !== strpos( $setup, 'wp:edd/order-history' ) && false !== strpos( $setup, 'wp:edd/profile-editor' ), 'EDD checkout, confirmation, receipt and customer-account pages must be separate' );
+$assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url' ), 'the customer dashboard URL must resolve through Polylang when a translation exists' );
+
 
 echo "CFOREX site architecture regression tests passed.\n";
