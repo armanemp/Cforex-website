@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.7.0
+ * Version: 2.7.1
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.7.0' );
+define( 'CFOREX_CORE_VERSION', '2.7.1' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -149,6 +149,21 @@ function cforex_core_get_settings() {
 }
 
 /** Return a localized public-facing string while keeping wp-admin Persian. */
+/** Concise, consistent product summary for all three storefront languages. */
+function cforex_core_product_summary_text() {
+	return cforex_core_public_text(
+		'سه اندیکاتور Market Signals، Smart Zones و Candle Timer، به‌همراه اکسپرت Position Manager M1 برای MetaTrader 5.',
+		'Three indicators—Market Signals, Smart Zones and Candle Timer—plus the Position Manager M1 EA for MetaTrader 5.',
+		'Drei Indikatoren – Market Signals, Smart Zones und Candle Timer – sowie der Position Manager M1 für MetaTrader 5.'
+	);
+}
+
+/** Render the same short summary on every localized EDD product page. */
+function cforex_core_product_summary_shortcode() {
+	return '<div class="cf-product-content__summary"><p>' . esc_html( cforex_core_product_summary_text() ) . '</p></div>';
+}
+add_shortcode( 'cforex_product_summary', 'cforex_core_product_summary_shortcode' );
+
 function cforex_core_public_text( $fa, $en, $de ) {
 	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
 	if ( 'fa' === $language || ! $language ) {
@@ -413,33 +428,21 @@ function cforex_core_get_bundle_plan_cards_html( $download_id ) {
 		}
 		$cards .= '<li class="' . esc_attr( $card_class ) . '"><div class="cf-plan-card__top"><span class="cf-plan-card__name">' . esc_html( $plan['name'] ) . '</span>' . $price_html . '</div><p class="cf-plan-card__subtitle">' . esc_html( $plan['subtitle'] ) . '</p><p class="cf-plan-card__duration">' . esc_html( $plan['duration'] ) . '</p>' . $button_html . '</li>';
 	}
-	$shared_note = cforex_core_public_text( 'هر پلن شامل چهار ابزار CFOREX Atlas برای MetaTrader 5 است.', 'Every plan includes all four CFOREX Atlas tools for MetaTrader 5.', 'Jeder Tarif enthält alle vier CFOREX-Atlas-Tools für MetaTrader 5.' );
+	$shared_note = cforex_core_public_text( 'هر پلن شامل سه اندیکاتور و یک اکسپرت برای MetaTrader 5 است.', 'Every plan includes three indicators and one Expert Advisor for MetaTrader 5.', 'Jeder Tarif umfasst drei Indikatoren und einen Expert Advisor für MetaTrader 5.' );
 	$guide_note = cforex_core_public_text( 'راهنمای نصب همراه بسته ارائه می‌شود.', 'An installation guide is included.', 'Eine Installationsanleitung ist enthalten.' );
 	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'پلن‌های CFOREX Atlas', 'CFOREX Atlas plans', 'CFOREX Atlas-Tarife' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p><p class="cf-plan-guide-link">' . esc_html( $guide_note ) . '</p></section>';
 }
 
 /** Render the configured product catalogue card. */
+/** Render the configured product catalogue card with concise localized copy. */
 function cforex_core_product_catalog_shortcode() {
 	$download_id = cforex_core_get_localized_download_id();
 	$configured = function_exists( 'edd_get_download_price' ) && cforex_core_bundle_is_ready() && $download_id > 0;
-
-	if ( $configured ) {
-		$title = get_the_title( $download_id );
-		$description = get_post_field( 'post_excerpt', $download_id );
-		if ( ! $description ) {
-			$description = get_post_field( 'post_content', $download_id );
-		}
-	} else {
-		$title = 'CFOREX Atlas';
-		$description = cforex_core_public_text(
-			'سه اندیکاتور مستقل Market Signals، Smart Zones و Candle Timer به‌همراه اکسپرت مستقل Position Manager M1 برای MetaTrader 5. سه بسته یک‌ماهه، یک‌ساله و نامحدود.',
-			'Three standalone MT5 indicators—Market Signals, Smart Zones and Candle Timer—plus the standalone Position Manager M1 EA. Choose monthly, annual or lifetime access.',
-			'Drei eigenständige MT5-Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der eigenständige Position Manager M1 EA. Monats-, Jahres- oder Lifetime-Zugang.'
-		);
-	}
-
+	$title = $configured ? get_the_title( $download_id ) : 'CFOREX Atlas';
+	$description = cforex_core_product_summary_text();
 	$purchase_options = cforex_core_get_bundle_plan_cards_html( $download_id );
-	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX ATLAS · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description">' . wp_kses_post( wpautop( wp_trim_words( wp_strip_all_tags( $description ), 28 ) ) ) . '</div>' . $purchase_options . '</article>';
+
+	return '<article class="cf-card cf-store-product"><p class="cf-eyebrow">' . esc_html__( 'CFOREX ATLAS · METATRADER 5', 'cforex-core' ) . '</p><h2>' . esc_html( $title ) . '</h2><div class="cf-store-product__description"><p>' . esc_html( $description ) . '</p></div>' . $purchase_options . '</article>';
 }
 
 /** Render the purchase panel for the one configured bundle. */
