@@ -2108,7 +2108,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				'fallback_slug' => 'payment-failed-edd',
 				'title' => 'Payment failed',
 				'content' => '<!-- wp:shortcode -->[cforex_edd_payment_failed]<!-- /wp:shortcode -->',
-				'legacy_content' => array( '[cforex_edd_payment_failed]' ),
+				'legacy_content' => array( '[cforex_edd_payment_failed]', 'Your transaction failed, please try again or contact site support.' ),
 			),
 		);
 
