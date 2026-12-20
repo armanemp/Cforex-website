@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.3
+ * Version: 2.8.4
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.3' );
+define( 'CFOREX_CORE_VERSION', '2.8.4' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -273,6 +273,21 @@ function cforex_core_get_checkout_url() {
 	return $page_id ? get_permalink( $page_id ) : edd_get_checkout_uri();
 }
 
+/** Resolve the translated customer account / order history page. */
+function cforex_core_get_purchase_history_url() {
+	if ( ! function_exists( 'edd_get_option' ) ) {
+		return home_url( '/' );
+	}
+	$page_id = absint( edd_get_option( 'purchase_history_page', 0 ) );
+	if ( $page_id && function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) ) {
+		$translated_id = absint( pll_get_post( $page_id, pll_current_language( 'slug' ) ) );
+		if ( $translated_id ) {
+			$page_id = $translated_id;
+		}
+	}
+	return $page_id ? get_permalink( $page_id ) : home_url( '/' );
+}
+
 /** Resolve the translated EDD confirmation page for the active language. */
 function cforex_core_get_success_url() {
 	if ( ! function_exists( 'edd_get_success_page_uri' ) || ! function_exists( 'edd_get_option' ) ) {
@@ -445,6 +460,8 @@ function cforex_core_init() {
 
 	if ( class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
 		require_once CFOREX_CORE_PATH . 'includes/class-edd-gateway-classes.php';
+		require_once CFOREX_CORE_PATH . 'includes/class-checkout-preview.php';
+		CFOREX_Checkout_Preview::instance();
 	}
 	CFOREX_NowPayments_Gateway::instance();
 	if ( is_admin() ) {
