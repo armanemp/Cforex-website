@@ -517,7 +517,8 @@ function cforex_theme_language_switcher() {
 	$languages = pll_the_languages(
 		array(
 			'raw'                    => true,
-			'hide_if_empty'          => false,
+			'show_labels'            => 'names',
+			'hide_if_empty'          => true,
 			'hide_if_no_translation' => false,
 		)
 	);
