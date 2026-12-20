@@ -50,6 +50,13 @@ class CFOREX_EDD_Checkout {
 		),
 	);
 
+	public static function get_store_page_title( $option_key, $language ) {
+		if ( isset( self::$page_titles[ $option_key ][ $language ] ) ) {
+			return self::$page_titles[ $option_key ][ $language ];
+		}
+		return isset( self::$page_titles[ $option_key ]['en'] ) ? self::$page_titles[ $option_key ]['en'] : 'CFOREX';
+	}
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
