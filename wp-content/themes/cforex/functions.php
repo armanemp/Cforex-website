@@ -688,7 +688,7 @@ function cforex_theme_youtube_icon_svg() {
 /** Footer social link; channel URL remains editable in CFOREX business settings. */
 function cforex_theme_footer_social() {
 	$url = cforex_theme_youtube_url();
-	return '<nav class="cf-footer-social" aria-label="Social channels"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer" aria-label="CFOREX on YouTube">' . cforex_theme_youtube_icon_svg() . '<span>YouTube</span></a></nav>';
+	return '<nav class="cf-footer-social" aria-label="Social channels"><a class="cf-footer-social__youtube" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer" aria-label="CFOREX on YouTube" title="CFOREX on YouTube">' . cforex_theme_youtube_icon_svg() . '</a></nav>';
 }
 add_shortcode( 'cforex_footer_social', 'cforex_theme_footer_social' );
 
