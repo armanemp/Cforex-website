@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.0
+ * Version: 2.8.1
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.0' );
+define( 'CFOREX_CORE_VERSION', '2.8.1' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -148,47 +148,31 @@ function cforex_core_get_settings() {
 	return wp_parse_args( is_array( $settings ) ? $settings : array(), $defaults );
 }
 
-/** Return a localized public-facing string while keeping wp-admin Persian. */
-/** Concise, consistent product summary for all three storefront languages. */
+/** Get a translated commerce string for the active Polylang locale. */
+function cforex_core_commerce_text( $key ) {
+	static $translations = null;
+	if ( null === $translations ) {
+		$file = CFOREX_CORE_PATH . 'includes/data/multilingual-commerce-copy.php';
+		$translations = is_readable( $file ) ? require $file : array();
+		if ( ! is_array( $translations ) ) {
+			$translations = array();
+		}
+	}
+	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'en';
+	if ( ! $language ) {
+		$language = 'en';
+	}
+	if ( isset( $translations[ $language ][ $key ] ) && is_string( $translations[ $language ][ $key ] ) ) {
+		return $translations[ $language ][ $key ];
+	}
+	return isset( $translations['en'][ $key ] ) && is_string( $translations['en'][ $key ] )
+		? $translations['en'][ $key ]
+		: '';
+}
+
+/** Localized short product summary used by every EDD download translation. */
 function cforex_core_product_summary_text() {
-	return cforex_core_public_text(
-		'سه اندیکاتور Market Signals، Smart Zones و Candle Timer، به‌همراه اکسپرت Position Manager M1 برای MetaTrader 5.',
-		'Three indicators—Market Signals, Smart Zones and Candle Timer—plus the Position Manager M1 EA for MetaTrader 5.',
-		'Drei Indikatoren – Market Signals, Smart Zones und Candle Timer – sowie der Position Manager M1 für MetaTrader 5.'
-	);
-}
-
-/** Render the same short summary on every localized EDD product page. */
-function cforex_core_product_summary_shortcode() {
-	return '<div class="cf-product-content__summary"><p>' . esc_html( cforex_core_product_summary_text() ) . '</p></div>';
-}
-add_shortcode( 'cforex_product_summary', 'cforex_core_product_summary_shortcode' );
-
-/** Keep the configured EDD download summary localized even when Site Editor templates are overridden. */
-function cforex_core_localize_bundle_download_content( $content ) {
-	if ( is_admin() || ! is_singular( 'download' ) || ! function_exists( 'cforex_core_get_localized_download_id' ) ) {
-		return $content;
-	}
-	$current_download_id = absint( get_queried_object_id() );
-	$configured_download_id = absint( cforex_core_get_localized_download_id() );
-	if ( ! $current_download_id || $current_download_id !== $configured_download_id ) {
-		return $content;
-	}
-	return cforex_core_product_summary_shortcode();
-}
-add_filter( 'the_content', 'cforex_core_localize_bundle_download_content', 7 );
-
-
-function cforex_core_public_text( $fa, $en, $de ) {
-	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
-	if ( 'fa' === $language || ! $language ) {
-		return $fa;
-	}
-	if ( 'de' === $language ) {
-		return $de;
-	}
-	// Until a dedicated translation is supplied, use the international fallback rather than Persian copy.
-	return $en;
+	return cforex_core_commerce_text( 'product_summary' );
 }
 
 /** Check if the configured product is a published EDD Download. */
@@ -293,56 +277,60 @@ function cforex_core_get_success_url() {
 	return $page_id ? get_permalink( $page_id ) : edd_get_success_page_uri();
 }
 
-/** Read the standard fixed EDD price. Variable pricing is not used by CFOREX. */
+/** Read the standard fixed EDD price from its public download model. */
 function cforex_core_get_bundle_price( $download_id ) {
 	$download_id = absint( $download_id );
 	if ( ! $download_id || 'download' !== get_post_type( $download_id ) ) {
 		return 0.0;
 	}
-	$amount = get_post_meta( $download_id, 'edd_price', true );
+	$download = function_exists( 'edd_get_download' ) ? edd_get_download( $download_id ) : false;
+	$amount = is_object( $download ) && isset( $download->price )
+		? $download->price
+		: get_post_meta( $download_id, 'edd_price', true );
 	if ( function_exists( 'edd_sanitize_amount' ) ) {
 		$amount = edd_sanitize_amount( $amount );
 	}
 	return is_numeric( $amount ) ? max( 0, (float) $amount ) : 0.0;
 }
 
-/** Require one positive regular price and disabled EDD variable pricing. */
+/** Require a positive fixed price and ensure EDD Variable Pricing is disabled. */
 function cforex_core_bundle_price_is_ready( $download_id ) {
 	$download_id = absint( $download_id );
 	if ( ! $download_id || 'download' !== get_post_type( $download_id ) ) {
 		return false;
 	}
-	if ( '1' === (string) get_post_meta( $download_id, '_variable_pricing', true ) ) {
+	$download = function_exists( 'edd_get_download' ) ? edd_get_download( $download_id ) : false;
+	if ( is_object( $download ) && method_exists( $download, 'has_variable_prices' ) && $download->has_variable_prices() ) {
 		return false;
 	}
 	if ( function_exists( 'edd_has_variable_prices' ) && edd_has_variable_prices( $download_id ) ) {
 		return false;
 	}
+	if ( '1' === (string) get_post_meta( $download_id, '_variable_pricing', true ) ) {
+		return false;
+	}
 	return cforex_core_get_bundle_price( $download_id ) > 0;
 }
 
-/** Require exactly one usable, unrestricted product file. */
+/** Require exactly one usable file, assigned to All rather than a price option. */
 function cforex_core_bundle_file_is_ready( $download_id ) {
 	$download_id = absint( $download_id );
 	if ( ! $download_id || 'download' !== get_post_type( $download_id ) ) {
 		return false;
 	}
-	$files = get_post_meta( $download_id, 'edd_download_files', true );
-	if ( ! is_array( $files ) || empty( $files ) ) {
+	$download = function_exists( 'edd_get_download' ) ? edd_get_download( $download_id ) : false;
+	$files = is_object( $download ) && method_exists( $download, 'get_files' )
+		? $download->get_files()
+		: get_post_meta( $download_id, 'edd_download_files', true );
+	if ( ! is_array( $files ) || 1 !== count( $files ) ) {
 		return false;
 	}
-	$usable_files = array();
-	foreach ( $files as $file ) {
-		if ( ! is_array( $file ) || ( empty( $file['file'] ) && empty( $file['attachment_id'] ) ) ) {
-			continue;
-		}
-		$condition = isset( $file['condition'] ) ? strtolower( trim( (string) $file['condition'] ) ) : 'all';
-		if ( ! in_array( $condition, array( '', 'all' ), true ) ) {
-			continue;
-		}
-		$usable_files[] = $file;
+	$file = reset( $files );
+	if ( ! is_array( $file ) || ( empty( $file['file'] ) && empty( $file['attachment_id'] ) ) ) {
+		return false;
 	}
-	return 1 === count( $usable_files );
+	$condition = isset( $file['condition'] ) ? strtolower( trim( (string) $file['condition'] ) ) : 'all';
+	return in_array( $condition, array( '', 'all' ), true );
 }
 
 /** All conditions required before the one-time product purchase is offered. */
@@ -368,17 +356,17 @@ function cforex_core_get_bundle_purchase_html( $download_id ) {
 		&& cforex_core_edd_gateways_enabled()
 		&& cforex_core_bundle_purchase_is_ready( $download_id )
 		&& '' === cforex_core_gateway_readiness();
-	$button_label = cforex_core_public_text( 'خرید بسته کامل', 'Buy the complete bundle', 'Das komplette Paket kaufen' );
-	$access_note = cforex_core_public_text( 'پرداخت یک‌باره · دسترسی دائمی · بدون اشتراک و تمدید', 'One-time payment · Permanent access · No subscription or renewal', 'Einmalige Zahlung · Dauerhafter Zugriff · Kein Abonnement oder Verlängerung' );
-	$price_label = cforex_core_public_text( 'قیمت بسته', 'Bundle price', 'Paketpreis' );
-	$pending_price = cforex_core_public_text( 'قیمت هنوز تنظیم نشده', 'Price not configured', 'Preis noch nicht festgelegt' );
+	$button_label = cforex_core_commerce_text( 'buy_button' );
+	$access_note = cforex_core_commerce_text( 'access_note' );
+	$price_label = cforex_core_commerce_text( 'price_label' );
+	$pending_price = cforex_core_commerce_text( 'price_pending' );
 	$status = '';
 	if ( ! $price_ready ) {
-		$status = cforex_core_public_text( 'قیمت ثابت محصول هنوز در EDD ثبت نشده است.', 'The fixed product price has not been configured in EDD.', 'Der Festpreis wurde in EDD noch nicht eingerichtet.' );
+		$status = cforex_core_commerce_text( 'price_missing' );
 	} elseif ( ! $file_ready ) {
-		$status = cforex_core_public_text( 'فایل ZIP نهایی هنوز به محصول متصل نشده است.', 'The final ZIP file has not been attached to the product.', 'Die endgültige ZIP-Datei wurde dem Produkt noch nicht zugeordnet.' );
+		$status = cforex_core_commerce_text( 'file_missing' );
 	} elseif ( empty( $settings['payment_enabled'] ) || ! cforex_core_edd_gateways_enabled() || '' !== cforex_core_gateway_readiness() ) {
-		$status = cforex_core_public_text( 'خرید آنلاین پس از تکمیل تنظیمات پرداخت فعال می‌شود.', 'Online checkout will be enabled after payment setup is complete.', 'Der Online-Kauf wird nach Abschluss der Zahlungseinrichtung aktiviert.' );
+		$status = cforex_core_commerce_text( 'checkout_pending' );
 	}
 	if ( $purchase_ready ) {
 		$purchase_url = add_query_arg(
@@ -392,7 +380,7 @@ function cforex_core_get_bundle_purchase_html( $download_id ) {
 	$price_html = $price_ready
 		? '<strong class="cf-product-purchase__price">' . wp_kses_post( $formatted_price ) . '</strong>'
 		: '<strong class="cf-product-purchase__price is-unconfigured">' . esc_html( $pending_price ) . '</strong>';
-	$footnote = cforex_core_public_text( 'هر چهار ابزار در یک بسته ارائه می‌شوند. فایل کامل و راهنمای نصب پس از تأیید پرداخت از حساب مشتری قابل دریافت هستند.', 'All four tools are included in one bundle. The complete file and installation guide are available in the customer account after payment verification.', 'Alle vier Tools sind in einem Paket enthalten. Die vollständige Datei und die Installationsanleitung sind nach bestätigter Zahlung im Kundenkonto verfügbar.' );
+	$footnote = cforex_core_commerce_text( 'footnote' );
 	return '<section class="cf-product-purchase-section"><div class="cf-product-purchase__card"><div class="cf-product-purchase__details"><span class="cf-product-purchase__eyebrow">CFOREX ATLAS · PERMANENT ACCESS</span><strong class="cf-product-purchase__name">CFOREX Atlas</strong><p class="cf-product-purchase__subtitle">' . esc_html( $access_note ) . '</p></div><div class="cf-product-purchase__action"><span class="cf-product-purchase__price-label">' . esc_html( $price_label ) . '</span>' . $price_html . $purchase_action . '</div></div><p class="cf-product-purchase__footnote">' . esc_html( $footnote ) . '</p></section>';
 }
 
@@ -407,7 +395,7 @@ function cforex_core_support_email_shortcode() {
 	$settings = cforex_core_get_settings();
 	$email = sanitize_email( $settings['support_email'] );
 	if ( ! $email || ! is_email( $email ) ) {
-		return '<span class="cf-contact-address">' . esc_html( cforex_core_public_text( 'نشانی رسمی پشتیبانی در تنظیمات CFOREX ثبت نشده است.', 'The official support email has not been configured.', 'Die offizielle Support-E-Mail wurde noch nicht eingerichtet.' ) ) . '</span>';
+		return '<span class="cf-contact-address">' . esc_html( cforex_core_commerce_text( 'support_missing' ) ) . '</span>';
 	}
 	return '<a class="cf-contact-address" href="mailto:' . esc_attr( antispambot( $email ) ) . '">' . esc_html( antispambot( $email ) ) . '</a>';
 }
