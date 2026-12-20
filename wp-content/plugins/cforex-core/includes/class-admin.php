@@ -612,47 +612,44 @@ class CFOREX_Admin {
 		$gateway_ready = '' === $ready_reason;
 		$ipn_url = rest_url( CFOREX_NowPayments_Gateway::REST_NAMESPACE . '/nowpayments/ipn' );
 		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
-		$bundle_prices = function_exists( 'cforex_core_get_bundle_variable_prices' ) ? cforex_core_get_bundle_variable_prices( $bundle_id ) : array();
-		$bundle_price_count = count( $bundle_prices );
-		$bundle_prices_ready = function_exists( 'cforex_core_bundle_plans_are_ready' ) && cforex_core_bundle_plans_are_ready( $bundle_id );
-		$bundle_files_ready = function_exists( 'cforex_core_bundle_plan_files_are_ready' ) && cforex_core_bundle_plan_files_are_ready( $bundle_id );
-		$single_mode_ready = function_exists( 'cforex_core_bundle_single_option_mode_is_ready' ) && cforex_core_bundle_single_option_mode_is_ready( $bundle_id );
+		$price_ready = $bundle_id && function_exists( 'cforex_core_bundle_price_is_ready' ) && cforex_core_bundle_price_is_ready( $bundle_id );
+		$file_ready = $bundle_id && function_exists( 'cforex_core_bundle_file_is_ready' ) && cforex_core_bundle_file_is_ready( $bundle_id );
+		$product_published = $bundle_id && 'publish' === get_post_status( $bundle_id ) && 'download' === get_post_type( $bundle_id );
 		?>
 		<?php if ( ! $edd ) : ?>
-			<section class="cforex-admin-panel"><div class="cforex-warning">برای ساخت محصول، قیمت‌ها، Checkout و تحویل فایل ابتدا Easy Digital Downloads را نصب و فعال کن.</div><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب Easy Digital Downloads</a></section>
+			<section class="cforex-admin-panel">
+				<div class="cforex-warning">برای مدیریت محصول، قیمت ثابت، Checkout و تحویل فایل ابتدا Easy Digital Downloads را نصب و فعال کن.</div>
+				<a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب Easy Digital Downloads</a>
+			</section>
 		<?php elseif ( ! $bundle_id || 'download' !== get_post_type( $bundle_id ) ) : ?>
 			<section class="cforex-admin-panel">
-				<?php $this->section_heading( 'ساخت محصول فروشگاه', 'ایجاد محصول CFOREX Atlas', 'محصول واحد فروشگاه و سه گزینه دسترسی را خودکار ایجاد کن؛ مبالغ و ZIPها را خودت در EDD ثبت می‌کنی.' ); ?>
+				<?php $this->section_heading( 'آماده‌سازی محصول', 'ایجاد پیش‌نویس CFOREX Atlas', 'برای جلوگیری از انتشار ناخواسته، محصول ابتدا به‌صورت پیش‌نویس و بدون قیمت و فایل ساخته می‌شود.' ); ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
 					<input type="hidden" name="action" value="cforex_create_bundle_product">
 					<?php wp_nonce_field( 'cforex_create_bundle_product' ); ?>
-					<button type="submit" class="button button-primary">ایجاد محصول و سه پلن در EDD</button>
-					<span>محصول با قیمت صفرِ موقت و بدون فایل ساخته می‌شود؛ تا زمان ثبت قیمت و ZIP اختصاصی هیچ خریدی فعال نخواهد شد.</span>
+					<button type="submit" class="button button-primary">ایجاد پیش‌نویس محصول در EDD</button>
+					<span>این کار محصول را عمومی نمی‌کند و خریدی فعال نمی‌شود. قیمت و فایل فقط بعد از نهایی‌شدن بسته اضافه خواهند شد.</span>
 				</form>
 			</section>
 		<?php endif; ?>
 		<section class="cforex-admin-panel">
-			<?php $this->section_heading( 'پیشنهاد قیمت‌گذاری', 'قیمت‌های پیشنهادی CFOREX Atlas', 'این مبالغ فقط پیشنهاد هستند و به‌صورت خودکار ذخیره نمی‌شوند. مبلغ نهایی را در گزینه‌های قیمت EDD وارد کن.' ); ?>
-			<div class="cforex-price-suggestions">
-				<div><b>ماهانه</b><strong>US$29</strong><small>۳۰ روز دسترسی</small></div>
-				<div><b>سالانه</b><strong>US$149</strong><small>۳۶۵ روز دسترسی</small></div>
-				<div><b>دائمی</b><strong>US$249</strong><small>پرداخت یک‌باره</small></div>
+			<?php $this->section_heading( 'مدل نهایی فروش', 'یک پرداخت؛ دسترسی دائمی', 'CFOREX Atlas یک محصول واحد با قیمت ثابت و یک فایل نهایی است؛ اشتراک، تمدید، گزینه قیمت یا محدودیت زمانی ندارد.' ); ?>
+			<div class="cforex-notice <?php echo $price_ready && $file_ready && $product_published ? 'cforex-notice--success' : 'cforex-notice--warning'; ?>">
+				<b>وضعیت محصول:</b>
+				<?php echo esc_html( sprintf( 'انتشار محصول: %1$s · قیمت ثابت مثبت: %2$s · یک فایل ZIP نهایی: %3$s', $product_published ? 'منتشرشده' : 'پیش‌نویس یا تنظیم‌نشده', $price_ready ? 'آماده' : 'ثبت نشده', $file_ready ? 'آماده' : 'متصل نشده' ) ); ?>
+				<small>در ویرایش محصول EDD، Variable Pricing را خاموش نگه دار، مبلغ را فقط در فیلد قیمت عادی وارد کن و دقیقاً یک ZIP نهایی را در Download Files متصل کن. تا زمانی که سایت آماده انتشار نیست، محصول را در وضعیت پیش‌نویس نگه دار.</small>
 			</div>
-			<p class="cforex-side-copy">پیشنهاد برای عرضه اولیه: همین سه قیمت را با واحد پول فروشگاه، مالیات و بازار هدف بررسی کن؛ سپس در EDD اعمال کن. تخفیف یا برچسب «محبوب‌ترین» فقط پس از داشتن داده واقعی فروش اضافه شود.</p>
+			<?php if ( $bundle_id && 'download' === get_post_type( $bundle_id ) ) : ?>
+				<p class="cforex-side-copy"><a href="<?php echo esc_url( get_edit_post_link( $bundle_id, 'raw' ) ); ?>">ویرایش پیش‌نویس محصول، قیمت و فایل در EDD ↗</a></p>
+			<?php endif; ?>
 		</section>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
-				<?php $this->section_heading( 'پیکربندی فروش', 'محصول و پرداخت USDT', 'درگاه فقط سه شبکه تتر را می‌پذیرد و تا زمان تکمیل همه پیش‌نیازها غیرفعال می‌ماند.' ); ?>
+				<?php $this->section_heading( 'پیکربندی پرداخت', 'پرداخت USDT', 'درگاه فقط سه شبکه تتر را می‌پذیرد و تا زمان تکمیل همه پیش‌نیازها غیرفعال می‌ماند.' ); ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form">
 					<input type="hidden" name="action" value="cforex_save_payments">
 					<?php wp_nonce_field( 'cforex_save_payments' ); ?>
-					<div class="cforex-field"><label for="cf-download-id">شناسه محصول بسته در EDD</label><input id="cf-download-id" name="download_id" type="number" min="1" step="1" value="<?php echo esc_attr( $settings['download_id'] ); ?>" placeholder="شناسه Download منتشرشده"><small>یک محصول واحد که کل بسته اندیکاتورها و اکسپرت را نمایندگی کند.</small></div>
-					<div class="cforex-notice <?php echo $bundle_prices_ready && $bundle_files_ready && $single_mode_ready ? 'cforex-notice--success' : 'cforex-notice--warning'; ?>">
-						<b>وضعیت آماده‌سازی پلن‌ها:</b>
-						<?php echo esc_html( sprintf( 'سه گزینه قیمت: %1$s · فایل ZIP اختصاصی هر پلن: %2$s · حالت انتخاب تک‌پلن: %3$s', $bundle_prices_ready ? 'آماده' : 'نیازمند تنظیم', $bundle_files_ready ? 'آماده' : 'نیازمند تخصیص در Files', $single_mode_ready ? 'فعال' : 'غیرفعال' ) ); ?>
-						<small>در EDD برای هر گزینه، مبلغ و فایل ZIP همان پلن را ثبت کن. مقدار Price Assignment فایل باید به همان گزینه اشاره کند؛ فایل سه پلن را روی All قرار نده. گزینه Multi-option purchase mode را خاموش نگه دار.</small>
-					</div>
-					<?php if ( $bundle_id && 'download' === get_post_type( $bundle_id ) ) : ?><p class="cforex-side-copy"><a href="<?php echo esc_url( get_edit_post_link( $bundle_id, 'raw' ) ); ?>">ویرایش محصول و قیمت‌ها در EDD ↗</a></p><?php endif; ?>
+					<div class="cforex-field"><label for="cf-download-id">شناسه محصول واحد در EDD</label><input id="cf-download-id" name="download_id" type="number" min="1" step="1" value="<?php echo esc_attr( $settings['download_id'] ); ?>" placeholder="شناسه Download پس از آماده‌سازی"><small>همان محصولی که هر چهار ابزار CFOREX Atlas را در یک ZIP تحویل می‌دهد.</small></div>
 					<div class="cforex-field"><label for="cf-api-key">NOWPayments API Key</label><input id="cf-api-key" name="nowpayments_api_key" type="password" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( empty( $settings['nowpayments_api_key'] ) ? 'کلید API را وارد کنید' : 'کلید فعلی ذخیره شده است؛ برای جایگزینی مقدار جدید وارد کنید' ); ?>"><small>مقدار ذخیره‌شده هیچ‌گاه در فرم نمایش داده نمی‌شود. این کلید را در Git یا پیام عمومی قرار ندهید.</small></div>
 					<div class="cforex-field"><label for="cf-ipn-secret">NOWPayments IPN Secret</label><input id="cf-ipn-secret" name="ipn_secret" type="password" autocomplete="new-password" value="" placeholder="<?php echo esc_attr( empty( $settings['ipn_secret'] ) ? 'کلید محرمانه IPN را وارد کنید' : 'کلید فعلی ذخیره شده است؛ برای جایگزینی مقدار جدید وارد کنید' ); ?>"><small>برای بررسی امضای HMAC اعلان‌های پرداخت استفاده می‌شود.</small></div>
 					<div class="cforex-form-footer">
