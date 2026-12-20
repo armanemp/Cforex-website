@@ -27,10 +27,59 @@ class CFOREX_Site_Setup {
 			'product' => array(
 				'status' => 'publish',
 				'slugs' => array( 'fa' => 'product', 'en' => 'product-en', 'de' => 'produkt' ),
-				'fa' => array( 'title' => 'CFOREX Atlas برای MetaTrader 5', 'eyebrow' => 'محصول CFOREX ATLAS', 'headline' => 'تحلیل بازار، با ابزارهایی دقیق‌تر و منظم‌تر.', 'intro' => 'CFOREX Atlas مجموعه‌ای از ابزارهای تخصصی برای خواندن بهتر نمودار و مدیریت سنجیده‌تر پوزیشن‌ها در MetaTrader 5 است.', 'sections' => array( array( 'title' => 'محتویات بسته', 'text' => 'سه اندیکاتور Market Signals، Smart Zones و Candle Timer، به‌همراه اکسپرت Position Manager M1 برای MetaTrader 5.' ), array( 'title' => 'آماده برای MetaTrader 5', 'text' => 'ابزارها جداگانه روی نمودارهای MetaTrader 5 اجرا می‌شوند. راهنمای نصب، استفاده و تنظیمات همراه فایل‌های محصول ارائه می‌شود.' ), array( 'title' => 'دریافت آسان', 'text' => 'پس از تأیید پرداخت، فایل‌های بسته از حساب کاربری شما قابل دریافت هستند.' ) ), 'cta' => 'پلن مناسب خود را انتخاب کنید', 'risk' => 'هیچ ابزار معاملاتی سود قطعی، نرخ برد مشخص یا عملکرد آینده را تضمین نمی‌کند.' ),
-				'en' => array( 'title' => 'CFOREX Atlas — MT5 Suite', 'eyebrow' => 'THE CFOREX ATLAS PRODUCT', 'headline' => 'Clearer market analysis. More considered position management.', 'intro' => 'CFOREX Atlas brings together specialist chart-analysis tools and practical position management for MetaTrader 5.', 'sections' => array( array( 'title' => 'What’s included', 'text' => 'Three indicators—Market Signals, Smart Zones and Candle Timer—plus the Position Manager M1 EA for MetaTrader 5.' ), array( 'title' => 'Built for MetaTrader 5', 'text' => 'Run the tools individually on your MetaTrader 5 charts. Installation, usage and settings guidance is included with the product files.' ), array( 'title' => 'Simple digital delivery', 'text' => 'Once your payment is verified, your product files are available from your customer account.' ) ), 'cta' => 'Choose the plan that suits you', 'risk' => 'No trading tool guarantees profits, a particular win rate or future performance.' ),
-				'de' => array( 'title' => 'CFOREX Atlas — MT5-Toolkit', 'eyebrow' => 'DAS CFOREX ATLAS PRODUKT', 'headline' => 'Klarere Marktanalyse. Bewussteres Positionsmanagement.', 'intro' => 'CFOREX Atlas vereint spezialisierte Chartanalyse und praktische Positionsverwaltung für MetaTrader 5.', 'sections' => array( array( 'title' => 'Im Paket enthalten', 'text' => 'Drei Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der Position Manager M1 für MetaTrader 5.' ), array( 'title' => 'Für MetaTrader 5 entwickelt', 'text' => 'Die Tools lassen sich einzeln auf Ihren MetaTrader-5-Charts ausführen. Eine Anleitung zu Installation, Nutzung und Einstellungen ist in den Produktdateien enthalten.' ), array( 'title' => 'Einfache digitale Bereitstellung', 'text' => 'Nach erfolgreicher Zahlungsprüfung stehen Ihre Produktdateien in Ihrem Kundenkonto zum Download bereit.' ) ), 'cta' => 'Passenden Tarif auswählen', 'risk' => 'Kein Trading-Tool garantiert Gewinne, eine bestimmte Trefferquote oder zukünftige Ergebnisse.' ),
+				'fa' => array(
+					'title' => 'CFOREX Atlas برای MetaTrader 5',
+					'eyebrow' => 'معرفی کامل محصول',
+					'headline' => 'چهار ابزار مستقل؛ یک مجموعه کامل برای MetaTrader 5.',
+					'intro' => 'CFOREX Atlas مجموعه‌ای از سه اندیکاتور تخصصی و یک اکسپرت مدیریت پوزیشن است. هر ابزار مستقل نصب و اجرا می‌شود و برای محاسبات یا عملکرد به ابزار دیگری وابسته نیست.',
+					'sections' => array(
+						array( 'title' => 'Market Signals — ساختار بازار و سیگنال‌های برگشت', 'text' => 'ساختار سوینگ‌های اصلی، موقعیت‌های احتمالی برگشت قیمت و راهنماهای چندتایم‌فریمی SL/TP را روی نمودار نمایش می‌دهد تا بررسی شرایط بازار منظم‌تر انجام شود.' ),
+						array( 'title' => 'Smart Zones — نواحی مهم قیمت', 'text' => 'محدوده‌های FVG، Order Block و Breaker Block را برای بررسی نواحی مهم عرضه و تقاضا روی نمودار مشخص می‌کند.' ),
+						array( 'title' => 'Candle Timer — زمان باقی‌مانده کندل', 'text' => 'زمان باقی‌مانده تا بسته‌شدن کندل را نمایش می‌دهد و در صورت فعال‌بودن تنظیمات، هشدار صوتی ارائه می‌کند.' ),
+						array( 'title' => 'Position Manager M1 — مدیریت پوزیشن', 'text' => 'برای مدیریت پوزیشن‌های موجود و کنترل سطوح Stop Loss و Take Profit طراحی شده است؛ این اکسپرت به‌صورت خودکار معامله جدیدی باز نمی‌کند.' ),
+						array( 'title' => 'سازگاری و استقلال ابزارها', 'text' => 'هر چهار ابزار برای MetaTrader 5 ساخته شده‌اند و به‌صورت جداگانه روی نمودار یا محیط مربوط به خود اجرا می‌شوند. برای نصب و استفاده، راهنمای همراه بسته را دنبال کنید.' ),
+						array( 'title' => 'خرید یک‌باره و دسترسی دائمی', 'text' => 'بسته فقط با یک پرداخت خریداری می‌شود. دسترسی به نسخه خریداری‌شده دائمی است و اشتراک، تمدید دوره‌ای یا تایمر انقضا ندارد. به‌روزرسانی‌های آینده و دامنه مجوز تابع شرایطی هستند که هنگام انتشار نهایی محصول به‌روشنی اعلام می‌شوند.' ),
+						array( 'title' => 'تحویل فایل و شروع کار', 'text' => 'پس از تأیید پرداخت، یک فایل ZIP شامل هر چهار ابزار و راهنمای نصب در حساب مشتری قرار می‌گیرد. فایل را دریافت و استخراج کنید و مراحل نصب را طبق راهنما انجام دهید.' )
+					),
+					'cta' => 'قیمت و خرید بسته کامل',
+					'risk' => 'ابزارهای CFOREX صرفاً نرم‌افزار تحلیلی و مدیریتی هستند؛ سود، نرخ برد یا نتیجه معاملاتی مشخصی را تضمین نمی‌کنند. پیش از استفاده در حساب واقعی، همه قابلیت‌ها را در حساب آزمایشی بررسی کنید.'
+				),
+				'en' => array(
+					'title' => 'CFOREX Atlas — MT5 Suite',
+					'eyebrow' => 'COMPLETE PRODUCT OVERVIEW',
+					'headline' => 'Four independent tools. One complete MetaTrader 5 suite.',
+					'intro' => 'CFOREX Atlas brings together three specialist indicators and one position-management Expert Advisor. Every tool installs and runs independently; none relies on another CFOREX tool for its calculations or operation.',
+					'sections' => array(
+						array( 'title' => 'Market Signals — Market structure and reversals', 'text' => 'Highlights major swing structure, potential reversal conditions and multi-timeframe trade guides to make chart review more organised.' ),
+						array( 'title' => 'Smart Zones — Important price areas', 'text' => 'Marks Fair Value Gaps, Order Blocks and Breaker Blocks to help review relevant supply-and-demand areas on the chart.' ),
+						array( 'title' => 'Candle Timer — Candle-close countdown', 'text' => 'Displays the remaining time until the current candle closes and can provide an audio alert when enabled.' ),
+						array( 'title' => 'Position Manager M1 — Position management', 'text' => 'Helps manage existing positions and their Stop Loss and Take Profit levels. The Expert Advisor does not autonomously open new trades.' ),
+						array( 'title' => 'Platform compatibility and independence', 'text' => 'All four tools are built for MetaTrader 5 and run separately in their respective chart or terminal context. Follow the included guide for installation and setup.' ),
+						array( 'title' => 'One-time purchase and permanent access', 'text' => 'The complete suite is sold for one payment. Access to the purchased release is permanent, with no subscription, recurring renewal or expiry timer. Future updates and the scope of the licence will be stated clearly in the final product terms.' ),
+						array( 'title' => 'Digital delivery and getting started', 'text' => 'After payment is verified, one ZIP file containing all four tools and the installation guide is made available in your customer account. Download and extract it, then follow the guide to install the tools.' )
+					),
+					'cta' => 'View price and buy the complete bundle',
+					'risk' => 'CFOREX tools are analytical and management software only. They do not guarantee profits, a win rate or any trading outcome. Test all features in a demo account before live use.'
+				),
+				'de' => array(
+					'title' => 'CFOREX Atlas — MT5-Toolkit',
+					'eyebrow' => 'VOLLSTÄNDIGE PRODUKTÜBERSICHT',
+					'headline' => 'Vier unabhängige Tools. Ein komplettes MetaTrader-5-Toolkit.',
+					'intro' => 'CFOREX Atlas vereint drei spezialisierte Indikatoren und einen Expert Advisor für das Positionsmanagement. Jedes Tool wird unabhängig installiert und ausgeführt; keines ist für Berechnungen oder Betrieb von einem anderen CFOREX-Tool abhängig.',
+					'sections' => array(
+						array( 'title' => 'Market Signals — Marktstruktur und Umkehrsignale', 'text' => 'Zeigt wichtige Swing-Strukturen, mögliche Umkehrsituationen und Multi-Timeframe-Handelsguides für eine übersichtlichere Chartanalyse.' ),
+						array( 'title' => 'Smart Zones — Relevante Preisbereiche', 'text' => 'Markiert Fair Value Gaps, Order Blocks und Breaker Blocks, um wichtige Angebots- und Nachfragebereiche im Chart zu prüfen.' ),
+						array( 'title' => 'Candle Timer — Countdown bis zum Kerzenschluss', 'text' => 'Zeigt die verbleibende Zeit bis zum Schluss der aktuellen Kerze an und kann bei entsprechender Einstellung einen Audioalarm ausgeben.' ),
+						array( 'title' => 'Position Manager M1 — Positionsverwaltung', 'text' => 'Unterstützt die Verwaltung bestehender Positionen und ihrer Stop-Loss- und Take-Profit-Level. Der Expert Advisor eröffnet nicht selbstständig neue Trades.' ),
+						array( 'title' => 'Plattformkompatibilität und Unabhängigkeit', 'text' => 'Alle vier Tools wurden für MetaTrader 5 entwickelt und laufen getrennt im jeweiligen Chart- oder Terminalkontext. Die Installations- und Einrichtungsanleitung ist enthalten.' ),
+						array( 'title' => 'Einmaliger Kauf und dauerhafter Zugriff', 'text' => 'Das komplette Toolkit wird mit einer einmaligen Zahlung erworben. Der Zugriff auf die gekaufte Version ist dauerhaft; es gibt weder Abonnement noch regelmäßige Verlängerung oder Ablauf-Timer. Künftige Updates und der Lizenzumfang werden in den endgültigen Produktbedingungen klar angegeben.' ),
+						array( 'title' => 'Digitale Bereitstellung und Einstieg', 'text' => 'Nach bestätigter Zahlung steht eine ZIP-Datei mit allen vier Tools und der Installationsanleitung im Kundenkonto bereit. Laden Sie sie herunter, entpacken Sie sie und folgen Sie der Anleitung.' )
+					),
+					'cta' => 'Preis ansehen und komplettes Paket kaufen',
+					'risk' => 'CFOREX-Tools sind ausschließlich Analyse- und Verwaltungssoftware. Sie garantieren weder Gewinne noch eine Trefferquote oder ein bestimmtes Handelsergebnis. Testen Sie alle Funktionen vor dem Live-Einsatz auf einem Demokonto.'
+				),
 			),
+
 			'about' => array(
 				'status' => 'publish',
 				'slugs' => array( 'fa' => 'about', 'en' => 'about-en', 'de' => 'ueber-cforex' ),
@@ -71,10 +120,11 @@ class CFOREX_Site_Setup {
 				'status' => 'draft',
 				'slugs' => array( 'fa' => 'terms', 'en' => 'terms-en', 'de' => 'agb' ),
 				'legal' => true,
-				'fa' => array( 'title' => 'شرایط و ضوابط استفاده', 'eyebrow' => 'اطلاعات حقوقی', 'headline' => 'شرایط خرید و استفاده از محصولات CFOREX', 'intro' => 'این شرایط، قواعد استفاده از وب‌سایت و خرید محصولات نرم‌افزاری دیجیتال CFOREX را مشخص می‌کند.', 'sections' => array( array( 'title' => 'اطلاعات فروشنده', 'text' => 'نام حقوقی، نشانی ثبت‌شده، اطلاعات تماس و شماره‌های ثبتی یا مالیاتی فروشنده باید پیش از انتشار تکمیل شوند.' ), array( 'title' => 'محصول و مجوز استفاده', 'text' => 'CFOREX Atlas شامل سه اندیکاتور مستقل و یک اکسپرت مستقل برای MetaTrader 5 است. بسته یک‌ماهه ۳۰ روز و بسته یک‌ساله ۳۶۵ روز از اولین اجرای جداگانه هر یک از سه ابزار Market Signals، Smart Zones و Position Manager اعتبار دارد. بسته نامحدود برای هر چهار ابزار تاریخ انقضا ندارد؛ Candle Timer در همه پلن‌ها دائمی است و Smart Zones تایمر مستقل دارد. فعال‌سازی این دو ابزار زمان‌دار به Login و Server حساب MT5 متصل و محلی است و به ارتباط دائمی با سرور CFOREX نیاز ندارد. این سازوکار آفلاین DRM غیرقابل‌دستکاری را تضمین نمی‌کند. دامنه مجوز، محدودیت انتقال و شرایط به‌روزرسانی نهایی باید پیش از انتشار حقوقی بازبینی شود.' ), array( 'title' => 'سفارش و پرداخت', 'text' => 'ثبت سفارش پس از انتخاب محصول و تکمیل اطلاعات لازم انجام می‌شود. پرداخت تنها زمانی تکمیل‌شده محسوب می‌شود که ارائه‌دهنده پرداخت آن را تأیید کند.' ), array( 'title' => 'محدودیت مسئولیت', 'text' => 'هیچ ابزار نرم‌افزاری نتیجه معامله یا سود مشخصی را تضمین نمی‌کند. محدودیت‌های مسئولیت باید مطابق قوانین آمره حوزه قضایی فروشنده تنظیم شوند.' ) ), 'cta' => 'تماس با پشتیبانی', 'risk' => 'این پیش‌نویس باید با مدل مجوز نهایی محصول و قوانین محل ثبت و فروش کسب‌وکار تطبیق داده شود.' ),
-				'en' => array( 'title' => 'Terms and Conditions', 'eyebrow' => 'LEGAL INFORMATION', 'headline' => 'Terms for purchasing and using CFOREX products', 'intro' => 'These terms set out the rules for using the CFOREX website and purchasing CFOREX digital software products.', 'sections' => array( array( 'title' => 'Seller information', 'text' => 'The seller’s legal name, registered address, contact details and applicable registration or tax numbers must be completed before publication.' ), array( 'title' => 'Product and licence', 'text' => 'CFOREX Atlas contains three standalone indicators and one standalone Expert Advisor for MetaTrader 5. The monthly plan lasts 30 days and the annual plan 365 days from the separate first launch of each of the three timed tools, Market Signals, Smart Zones and Position Manager. The lifetime plan has no expiry for any of the four tools; Candle Timer is unmetered in every plan; Smart Zones has its own independent timer. Activation for the two timed tools is local and bound to the MT5 account login and broker server; it does not require a continuous CFOREX server connection. This offline mechanism is not tamper-proof DRM. The final licence scope, transfer rules and update terms must be reviewed before publication.' ), array( 'title' => 'Orders and payment', 'text' => 'An order is placed after product selection and completion of the required details. A payment is considered complete only after confirmation by the payment provider.' ), array( 'title' => 'Liability', 'text' => 'No software tool guarantees a trading outcome or a specific profit. Liability provisions must be drafted subject to mandatory law in the seller’s jurisdiction.' ) ), 'cta' => 'Contact support', 'risk' => 'This draft must be aligned with the final software licence model and the laws of the business location and sales jurisdictions.' ),
-				'de' => array( 'title' => 'Allgemeine Geschäftsbedingungen', 'eyebrow' => 'RECHTLICHE INFORMATIONEN', 'headline' => 'Bedingungen für Kauf und Nutzung von CFOREX-Produkten', 'intro' => 'Diese Bedingungen regeln die Nutzung der CFOREX-Website und den Erwerb digitaler CFOREX-Softwareprodukte.', 'sections' => array( array( 'title' => 'Angaben zum Verkäufer', 'text' => 'Der rechtliche Unternehmensname, die Geschäftsanschrift, Kontaktdaten sowie erforderliche Register- oder Steuerangaben müssen vor Veröffentlichung ergänzt werden.' ), array( 'title' => 'Produkt und Lizenz', 'text' => 'CFOREX Atlas umfasst drei eigenständige Indikatoren und einen eigenständigen Expert Advisor für MetaTrader 5. Das Monats-Paket gilt 30 Tage und das Jahres-Paket 365 Tage ab dem separaten ersten Start jedes der beiden zeitbegrenzten Tools Market Signals und Position Manager. Das Lifetime-Paket hat für alle vier Tools kein Ablaufdatum; Candle Timer läuft in keinem Tarif ab; Smart Zones besitzt einen eigenen Ablauf-Timer. Die Aktivierung der beiden zeitbegrenzten Tools ist lokal und an MT5-Konto-Login sowie Broker-Server gebunden; eine dauerhafte Verbindung zu einem CFOREX-Server ist nicht erforderlich. Dieser Offline-Mechanismus ist kein manipulationssicheres DRM. Lizenzumfang, Übertragungsregeln und Aktualisierungsbedingungen müssen vor Veröffentlichung rechtlich geprüft werden.' ), array( 'title' => 'Bestellung und Zahlung', 'text' => 'Eine Bestellung erfolgt nach Produktauswahl und Eingabe der erforderlichen Angaben. Eine Zahlung gilt erst nach Bestätigung durch den Zahlungsanbieter als abgeschlossen.' ), array( 'title' => 'Haftung', 'text' => 'Kein Softwarewerkzeug garantiert ein Handelsergebnis oder einen bestimmten Gewinn. Haftungsregelungen müssen zwingendes Recht der Verkäuferjurisdiktion berücksichtigen.' ) ), 'cta' => 'Support kontaktieren', 'risk' => 'Dieser Entwurf muss an das endgültige Softwarelizenzmodell sowie die Gesetze am Unternehmenssitz und in den Absatzmärkten angepasst werden.' ),
+				'fa' => array( 'title' => 'شرایط و ضوابط استفاده', 'eyebrow' => 'اطلاعات حقوقی', 'headline' => 'شرایط خرید و استفاده از محصولات CFOREX', 'intro' => 'این شرایط، قواعد استفاده از وب‌سایت و خرید محصولات نرم‌افزاری دیجیتال CFOREX را مشخص می‌کند.', 'sections' => array( array( 'title' => 'اطلاعات فروشنده', 'text' => 'نام حقوقی، نشانی ثبت‌شده، اطلاعات تماس و شماره‌های ثبتی یا مالیاتی فروشنده باید پیش از انتشار تکمیل شوند.' ), array( 'title' => 'محصول و حق استفاده', 'text' => 'CFOREX Atlas با یک پرداخت خریداری می‌شود. دسترسی به نسخه خریداری‌شده دائمی است و تاریخ انقضا، اشتراک یا تمدید دوره‌ای ندارد. دامنه استفاده، حقوق مالکیت فکری، شرایط به‌روزرسانی و محدودیت‌های احتمالی باید پیش از انتشار مطابق قوانین لازم‌الاجرا بازبینی و تکمیل شوند.' ), array( 'title' => 'سفارش و پرداخت', 'text' => 'ثبت سفارش پس از انتخاب محصول و تکمیل اطلاعات لازم انجام می‌شود. پرداخت تنها زمانی تکمیل‌شده محسوب می‌شود که ارائه‌دهنده پرداخت آن را تأیید کند.' ), array( 'title' => 'محدودیت مسئولیت', 'text' => 'هیچ ابزار نرم‌افزاری نتیجه معامله یا سود مشخصی را تضمین نمی‌کند. محدودیت‌های مسئولیت باید مطابق قوانین آمره حوزه قضایی فروشنده تنظیم شوند.' ) ), 'cta' => 'تماس با پشتیبانی', 'risk' => 'این پیش‌نویس باید پیش از انتشار با مدل فروش نهایی محصول و قوانین محل ثبت و فروش کسب‌وکار بازبینی حقوقی شود.' ),
+				'en' => array( 'title' => 'Terms and Conditions', 'eyebrow' => 'LEGAL INFORMATION', 'headline' => 'Terms for purchasing and using CFOREX products', 'intro' => 'These terms set out the rules for using the CFOREX website and purchasing its digital software products.', 'sections' => array( array( 'title' => 'Seller information', 'text' => 'The seller’s legal name, registered address, contact details and applicable registration or tax numbers must be completed before publication.' ), array( 'title' => 'Product and right of use', 'text' => 'CFOREX Atlas is sold as a one-time purchase. Access to the purchased release is permanent and has no expiry date, subscription or recurring renewal. The scope of use, intellectual-property rights, update policy and any applicable restrictions must be completed and legally reviewed before publication.' ), array( 'title' => 'Orders and payment', 'text' => 'An order is placed after product selection and completion of the required details. A payment is considered complete only after confirmation by the payment provider.' ), array( 'title' => 'Liability', 'text' => 'No software tool guarantees a trading outcome or a specific profit. Liability provisions must be drafted subject to mandatory law in the seller’s jurisdiction.' ) ), 'cta' => 'Contact support', 'risk' => 'This draft must be aligned with the final one-time sales model and reviewed under the laws of the business location and sales jurisdictions.' ),
+				'de' => array( 'title' => 'Allgemeine Geschäftsbedingungen', 'eyebrow' => 'RECHTLICHE INFORMATIONEN', 'headline' => 'Bedingungen für Kauf und Nutzung von CFOREX-Produkten', 'intro' => 'Diese Bedingungen regeln die Nutzung der CFOREX-Website und den Erwerb digitaler CFOREX-Softwareprodukte.', 'sections' => array( array( 'title' => 'Angaben zum Verkäufer', 'text' => 'Der rechtliche Unternehmensname, die Geschäftsanschrift, Kontaktdaten sowie erforderliche Register- oder Steuerangaben müssen vor Veröffentlichung ergänzt werden.' ), array( 'title' => 'Produkt und Nutzungsrecht', 'text' => 'CFOREX Atlas wird als einmaliger Kauf angeboten. Der Zugriff auf die gekaufte Version ist dauerhaft und hat weder Ablaufdatum noch Abonnement oder regelmäßige Verlängerung. Nutzungsumfang, Rechte an geistigem Eigentum, Aktualisierungsregeln und mögliche Einschränkungen müssen vor Veröffentlichung ergänzt und rechtlich geprüft werden.' ), array( 'title' => 'Bestellung und Zahlung', 'text' => 'Eine Bestellung erfolgt nach Produktauswahl und Eingabe der erforderlichen Angaben. Eine Zahlung gilt erst nach Bestätigung durch den Zahlungsanbieter als abgeschlossen.' ), array( 'title' => 'Haftung', 'text' => 'Kein Softwarewerkzeug garantiert ein Handelsergebnis oder einen bestimmten Gewinn. Haftungsregelungen müssen zwingendes Recht der Verkäuferjurisdiktion berücksichtigen.' ) ), 'cta' => 'Support kontaktieren', 'risk' => 'Dieser Entwurf muss an das Modell des einmaligen Kaufs angepasst und nach dem Recht des Unternehmenssitzes sowie der Absatzmärkte geprüft werden.' ),
 			),
+
 			'refund-policy' => array(
 				'status' => 'draft',
 				'slugs' => array( 'fa' => 'refund-policy', 'en' => 'refunds-en', 'de' => 'widerruf' ),
@@ -613,7 +663,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 		$blocks[] = '</div><!-- /wp:group -->';
 		if ( 'product' === $key ) {
-			$blocks[] = '<!-- wp:group {"className":"cf-product-buy-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-product-buy-panel">' . self::heading( $copy['cta'], 3 ) . '<!-- wp:shortcode -->[cforex_purchase_panel]<!-- /wp:shortcode --></div><!-- /wp:group -->';
+			$blocks[] = '<!-- wp:group {"className":"cf-product-buy-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-product-buy-panel">' . self::heading( $copy['cta'], 3 ) . '<!-- wp:shortcode -->[cforex_product_purchase]<!-- /wp:shortcode --></div><!-- /wp:group -->';
 		} elseif ( 'contact' !== $key && ! in_array( $key, array( 'privacy-policy', 'terms', 'refund-policy', 'risk-disclosure', 'imprint' ), true ) ) {
 			$target_key = 'product';
 			$target_id = ! empty( $map[ $language ][ $target_key ] ) ? absint( $map[ $language ][ $target_key ] ) : 0;
@@ -1743,181 +1793,63 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	}
 
 
-	/** Migrate managed sales pages to the independent three-plan access model. */
-	public static function migrate_atlas_independent_plans_copy() {
-		$version = '2.4.7';
-		if ( get_option( 'cforex_core_atlas_independent_plans_copy_version' ) === $version ) {
+/** Rebuild managed product and terms copy for the permanent, one-payment product model. */
+	public static function migrate_atlas_lifetime_copy() {
+		$version = '2.8.0';
+		if ( get_option( 'cforex_core_atlas_lifetime_copy_version' ) === $version ) {
 			return;
 		}
 		$map = self::get_page_map();
 		if ( ! is_array( $map ) || empty( $map ) ) {
 			return;
 		}
-		$replacements = array(
-			'بسته شامل سه اندیکاتور Market Signals، Smart Zones و Candle Timer به‌همراه اکسپرت Position Manager M1 و راهنمای نصب است. اکسپرت برای مدیریت پوزیشن‌های موجود است و معامله جدید باز نمی‌کند.' => 'بسته شامل سه اندیکاتور مستقل Market Signals، Smart Zones و Candle Timer و یک اکسپرت مستقل Position Manager M1 است؛ هیچ‌کدام برای محاسبات یا اجرا به ابزار دیگر وابسته نیستند. Market Signals، Smart Zones و Position Manager هرکدام تایمر انقضای مستقل دارند: در پلن یک‌ماهه ۳۰ روز و در پلن یک‌ساله ۳۶۵ روز از اولین اجرای همان ابزار؛ در پلن نامحدود هیچ‌کدام منقضی نمی‌شوند. Candle Timer در هر سه پلن دائمی است. اکسپرت فقط پوزیشن‌های موجود را مدیریت می‌کند و معامله جدید باز نمی‌کند.',
-			'محصولات CFOREX نرم‌افزارهای دیجیتال برای MetaTrader 5 هستند. دامنه مجوز، تعداد حساب‌ها یا دستگاه‌های مجاز، محدودیت‌های انتقال و شرایط به‌روزرسانی باید در مجوز محصول نهایی مشخص شوند.' => 'CFOREX Atlas شامل سه اندیکاتور مستقل و یک اکسپرت مستقل برای MetaTrader 5 است. بسته یک‌ماهه ۳۰ روز و بسته یک‌ساله ۳۶۵ روز از اولین اجرای جداگانه هر یک از سه ابزار Market Signals، Smart Zones و Position Manager اعتبار دارد. بسته نامحدود برای هر چهار ابزار تاریخ انقضا ندارد؛ Candle Timer در همه پلن‌ها دائمی است و Smart Zones تایمر مستقل دارد. فعال‌سازی این دو ابزار زمان‌دار به Login و Server حساب MT5 متصل و محلی است و به ارتباط دائمی با سرور CFOREX نیاز ندارد. این سازوکار آفلاین DRM غیرقابل‌دستکاری را تضمین نمی‌کند. شرایط نهایی مجوز باید پیش از انتشار حقوقی بازبینی شود.',
-			'CFOREX products are digital software tools for MetaTrader 5. The final licence must specify its scope, permitted accounts or devices, transfer restrictions and update terms.' => 'CFOREX Atlas contains three standalone indicators and one standalone Expert Advisor for MetaTrader 5. The monthly plan lasts 30 days and the annual plan 365 days from the separate first launch of each of the three timed tools, Market Signals, Smart Zones and Position Manager. The lifetime plan has no expiry for any of the four tools; Candle Timer is unmetered in every plan; Smart Zones has its own independent timer. Activation for the two timed tools is local and bound to the MT5 account login and broker server; it does not require a continuous CFOREX server connection. This offline mechanism is not tamper-proof DRM. The final licence terms must be legally reviewed before publication.',
-			'CFOREX-Produkte sind digitale Softwarewerkzeuge für MetaTrader 5. Die endgültige Lizenz muss Umfang, zulässige Konten oder Geräte, Übertragungsbeschränkungen und Aktualisierungsbedingungen festlegen.' => 'CFOREX Atlas umfasst drei eigenständige Indikatoren und einen eigenständigen Expert Advisor für MetaTrader 5. Das Monats-Paket gilt 30 Tage und das Jahres-Paket 365 Tage ab dem separaten ersten Start jedes der beiden zeitbegrenzten Tools Market Signals und Position Manager. Das Lifetime-Paket hat für alle vier Tools kein Ablaufdatum; Candle Timer läuft in keinem Tarif ab; Smart Zones besitzt einen eigenen Ablauf-Timer. Die Aktivierung der beiden zeitbegrenzten Tools ist lokal und an MT5-Konto-Login sowie Broker-Server gebunden; eine dauerhafte Verbindung zu einem CFOREX-Server ist nicht erforderlich. Dieser Offline-Mechanismus ist kein manipulationssicheres DRM. Die endgültigen Lizenzbedingungen müssen vor Veröffentlichung rechtlich geprüft werden.',
-			'Das Paket enthält drei Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie den Position Manager M1 und die Installationsdokumentation. Der EA verwaltet bestehende Positionen und eröffnet nicht autonom neue Trades.' => 'Enthält Market Signals, Smart Zones und Candle Timer, den Position Manager M1 sowie eine Installationsanleitung. Der EA verwaltet ausschließlich offene Positionen.',
-			'سه اندیکاتور Market Signals، Smart Zones و Candle Timer به‌همراه یک اکسپرت اختصاصی مدیریت پوزیشن M1 در قالب یک محصول واحد ارائه می‌شوند.' => 'سه اندیکاتور مستقل Market Signals، Smart Zones و Candle Timer به‌همراه اکسپرت مستقل Position Manager M1 در بسته‌های یک‌ماهه، یک‌ساله و نامحدود ارائه می‌شوند. Market Signals، Smart Zones و Position Manager هرکدام تایمر انقضای مستقل دارند؛ Candle Timer بدون انقضا است.',
-			'Three CFOREX indicators—Market Signals, Smart Zones and Candle Timer—are supplied with one dedicated M1 position management Expert Advisor as a single digital product.' => 'Three standalone indicators—Market Signals, Smart Zones and Candle Timer—plus one standalone Position Manager M1 EA are offered in monthly, annual and lifetime packages. Market Signals, Smart Zones and Position Manager each have an independent expiry timer; Candle Timer is perpetual.',
-			'Drei CFOREX-Indikatoren—Market Signals, Smart Zones und Candle Timer—werden zusammen mit einem dedizierten M1-Expert-Advisor für das Positionsmanagement als ein digitales Produkt angeboten.' => 'Drei eigenständige Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie ein eigenständiger Position Manager M1 werden in Monats-, Jahres- und Lifetime-Paketen angeboten. Market Signals, Smart Zones und Position Manager besitzen jeweils einen unabhängigen Ablauf-Timer; Candle Timer ist dauerhaft verfügbar.'
-		);
+		$definitions = self::definitions();
+		$needs_retry = false;
 		$updated = 0;
-		foreach ( $map as $language_pages ) {
-			if ( ! is_array( $language_pages ) ) continue;
-			foreach ( array( 'home', 'product', 'shop', 'terms' ) as $key ) {
-				if ( empty( $language_pages[ $key ] ) ) continue;
+		foreach ( $map as $language => $language_pages ) {
+			if ( ! is_array( $language_pages ) ) {
+				continue;
+			}
+			foreach ( array( 'product', 'terms' ) as $key ) {
+				if ( empty( $language_pages[ $key ] ) || empty( $definitions[ $key ][ $language ] ) ) {
+					continue;
+				}
 				$page_id = absint( $language_pages[ $key ] );
 				$post = get_post( $page_id );
-				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) continue;
-				$content = strtr( $post->post_content, $replacements );
-				if ( $content !== $post->post_content ) {
-					$result = wp_update_post( array( 'ID' => $page_id, 'post_content' => $content ), true );
-					if ( ! is_wp_error( $result ) ) $updated++;
+				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type
+					|| ! get_post_meta( $page_id, '_cforex_core_managed', true )
+					|| $key !== get_post_meta( $page_id, '_cforex_core_page_key', true ) ) {
+					continue;
+				}
+				$backup_key = '_cforex_core_atlas_lifetime_' . $key . '_backup';
+				if ( ! metadata_exists( 'post', $page_id, $backup_key ) ) {
+					add_post_meta( $page_id, $backup_key, array(
+						'title' => $post->post_title,
+						'content' => $post->post_content,
+						'saved_at' => current_time( 'mysql' ),
+					), true );
+				}
+				$copy = $definitions[ $key ][ $language ];
+				$content = self::build_content( $key, $copy, $language, $map, $definitions );
+				$result = wp_update_post( array(
+					'ID' => $page_id,
+					'post_title' => $copy['title'],
+					'post_content' => $content,
+				), true );
+				if ( is_wp_error( $result ) ) {
+					$needs_retry = true;
+				} else {
+					$updated++;
 				}
 			}
 		}
-		update_option( 'cforex_core_atlas_independent_plans_copy_migration', array( 'updated_pages' => $updated ), false );
-		update_option( 'cforex_core_atlas_independent_plans_copy_version', $version, false );
+		if ( ! $needs_retry ) {
+			update_option( 'cforex_core_atlas_lifetime_copy_stats', array( 'updated_pages' => $updated ), false );
+			update_option( 'cforex_core_atlas_lifetime_copy_version', $version, false );
+		}
 	}
 
-
-    /** Refresh only the known CFOREX product/store sales copy; preserve all other page edits. */
-    public static function migrate_atlas_customer_facing_copy() {
-        $version = '2.6.3';
-        if ( get_option( 'cforex_core_customer_copy_version' ) === $version ) {
-            return;
-        }
-        $map = self::get_page_map();
-        if ( ! is_array( $map ) || empty( $map ) ) {
-            return;
-        }
-
-        $replacements = array(
-            'تحلیل هوشمندانه‌تر. مدیریت سنجیده‌تر پوزیشن.' => 'تحلیل بازار، با ابزارهایی دقیق‌تر و منظم‌تر.',
-            'ابزارهای درست می‌توانند تحلیل را ساده‌تر و شفاف‌تر کنند؛ CFOREX Atlas اندیکاتورهای تخصصی و اکسپرت مدیریت پوزیشن را برای MetaTrader 5 کنار هم قرار می‌دهد.' => 'CFOREX Atlas مجموعه‌ای از ابزارهای تخصصی برای خواندن بهتر نمودار و مدیریت سنجیده‌تر پوزیشن‌ها در MetaTrader 5 است.',
-            'محتویات و مجوز بسته' => 'محتویات بسته',
-            'بسته شامل سه اندیکاتور مستقل Market Signals، Smart Zones و Candle Timer و یک اکسپرت مستقل Position Manager M1 است؛ هیچ‌کدام برای محاسبات یا اجرا به ابزار دیگر وابسته نیستند. Market Signals، Smart Zones و Position Manager هرکدام تایمر انقضای مستقل دارند: در پلن یک‌ماهه ۳۰ روز و در پلن یک‌ساله ۳۶۵ روز از اولین اجرای همان ابزار؛ در پلن نامحدود هیچ‌کدام منقضی نمی‌شوند. Candle Timer در هر سه پلن دائمی است. اکسپرت فقط پوزیشن‌های موجود را مدیریت می‌کند و معامله جدید باز نمی‌کند.' => 'بسته شامل سه اندیکاتور Market Signals، Smart Zones و Candle Timer، اکسپرت Position Manager M1 و راهنمای نصب است. اکسپرت فقط پوزیشن‌های باز را مدیریت می‌کند.',
-            'سازگاری و نصب' => 'آماده برای MetaTrader 5',
-            'این بسته برای MetaTrader 5 است. اکسپرت Position Manager M1 در حالت پیش‌فرض به چارت M1 نیاز دارد؛ Smart Zones تایم‌فریم‌های انتخابی را بررسی می‌کند و Candle Timer زمان باقی‌مانده کندل همان چارت را نمایش می‌دهد.' => 'ابزارها جداگانه روی نمودارهای MetaTrader 5 اجرا می‌شوند. راهنمای نصب، استفاده و تنظیمات همراه فایل‌های محصول ارائه می‌شود.',
-            'تحویل محصول' => 'دریافت آسان',
-            'پس از تکمیل سفارش و تأیید پرداخت، لینک دانلود اختصاصی در حساب کاربری و رسید سفارش شما قرار می‌گیرد.' => 'پس از تأیید پرداخت، فایل‌های بسته از حساب کاربری شما قابل دریافت هستند.',
-            'مشاهده روش‌های خرید' => 'پلن مناسب خود را انتخاب کنید',
-            'Smarter market analysis. Considered position management.' => 'Clearer market analysis. More considered position management.',
-            'The right tools can make analysis clearer and more efficient. CFOREX Atlas brings specialist indicators and a dedicated position-management EA together for MetaTrader 5.' => 'CFOREX Atlas brings together specialist chart-analysis tools and practical position management for MetaTrader 5.',
-            'Included tools and access' => 'What’s included',
-            'The package includes three standalone indicators—Market Signals, Smart Zones and Candle Timer—and one standalone Position Manager M1 EA. None depends on another tool for calculations or operation. Market Signals, Smart Zones and Position Manager each have their own independent expiry timer: 30 days in the monthly package and 365 days in the annual package, starting separately on the first launch of each tool. None expires in the lifetime package. Candle Timer is perpetual in every tier. The EA manages existing positions and does not autonomously open trades.' => 'Includes Market Signals, Smart Zones and Candle Timer, the Position Manager M1 EA, and an installation guide. The EA manages open positions only.',
-            'Compatibility and setup' => 'Built for MetaTrader 5',
-            'The bundle is designed for MetaTrader 5. The Position Manager M1 EA requires an M1 chart by default; Smart Zones can analyse its selected timeframes, while Candle Timer follows the current chart timeframe.' => 'Run the tools individually on your MetaTrader 5 charts. Installation, usage and settings guidance is included with the product files.',
-            'Product delivery' => 'Simple digital delivery',
-            'After the order is completed and payment is verified, your personal download link is available in your customer account and order receipt.' => 'Once your payment is verified, your product files are available from your customer account.',
-            'View purchase options' => 'Choose the plan that suits you',
-            'Intelligentere Marktanalyse. Bewusstes Positionsmanagement.' => 'Klarere Marktanalyse. Bewussteres Positionsmanagement.',
-            'Die richtigen Werkzeuge können Analysen klarer und effizienter machen. CFOREX Atlas vereint spezialisierte Indikatoren und einen EA für das Positionsmanagement in MetaTrader 5.' => 'CFOREX Atlas vereint spezialisierte Chartanalyse und praktische Positionsverwaltung für MetaTrader 5.',
-            'Lieferumfang und Zugriffsmodell' => 'Im Paket enthalten',
-            'Das Paket enthält drei eigenständige Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie einen eigenständigen Position Manager M1 EA. Keines der Tools benötigt ein anderes für Berechnungen oder Betrieb. Market Signals, Smart Zones und Position Manager besitzen jeweils einen eigenen, unabhängigen Ablauf-Timer: 30 Tage im Monats-Paket und 365 Tage im Jahres-Paket ab dem ersten Start des jeweiligen Tools. Im Lifetime-Paket laufen alle drei nicht ab. Candle Timer ist in jedem Tarif dauerhaft verfügbar. Der EA verwaltet bestehende Positionen und eröffnet nicht autonom neue Trades.' => 'Enthält Market Signals, Smart Zones und Candle Timer, den Position Manager M1 sowie eine Installationsanleitung. Der EA verwaltet ausschließlich offene Positionen.',
-            'Kompatibilität und Einrichtung' => 'Für MetaTrader 5 entwickelt',
-            'Das Bundle ist für MetaTrader 5 konzipiert. Der Position Manager M1 benötigt standardmäßig einen M1-Chart; Smart Zones analysiert die ausgewählten Zeitrahmen und Candle Timer folgt dem aktuellen Chart-Zeitrahmen.' => 'Die Tools lassen sich einzeln auf Ihren MetaTrader-5-Charts ausführen. Eine Anleitung zu Installation, Nutzung und Einstellungen ist in den Produktdateien enthalten.',
-            'Digitale Bereitstellung' => 'Einfache digitale Bereitstellung',
-            'Nach Abschluss der Bestellung und erfolgreicher Zahlungsprüfung steht Ihr persönlicher Download-Link in Ihrem Kundenkonto und in der Bestellbestätigung bereit.' => 'Nach erfolgreicher Zahlungsprüfung stehen Ihre Produktdateien in Ihrem Kundenkonto zum Download bereit.',
-            'Kaufoptionen ansehen' => 'Passenden Tarif auswählen',
-            'CFOREX Atlas برای MetaTrader 5' => 'سه انتخاب ساده برای CFOREX Atlas',
-            'سه اندیکاتور و یک اکسپرت مستقل در سه بسته یک‌ماهه، یک‌ساله و نامحدود؛ Market Signals، Smart Zones و Position Manager هرکدام تایمر انقضای مستقل دارند و Candle Timer در همه پلن‌ها دائمی است.' => 'مدت دسترسی دلخواهتان را انتخاب کنید و از مجموعهٔ کامل ابزارهای CFOREX Atlas در MetaTrader 5 استفاده کنید.',
-            'سه بسته دسترسی مستقل' => 'سه پلن، یک مجموعهٔ کامل',
-            'سه اندیکاتور مستقل Market Signals، Smart Zones و Candle Timer به‌همراه اکسپرت مستقل Position Manager M1 در بسته‌های یک‌ماهه، یک‌ساله و نامحدود ارائه می‌شوند. Market Signals، Smart Zones و Position Manager هرکدام تایمر مستقل دارند؛ Candle Timer بدون انقضا است.' => 'هر سه پلن شامل مجموعهٔ کامل ابزارهای CFOREX Atlas هستند؛ تفاوت آن‌ها در مدت دسترسی است.',
-            'مشاهده مشخصات محصول' => 'انتخاب پلن',
-            'برای اطلاع از محتویات، شرایط استفاده و جزئیات فنی، صفحه محصول را پیش از خرید مطالعه کنید.' => '',
-            'The CFOREX Atlas MT5 suite' => 'Choose your CFOREX Atlas plan',
-            'Explore three independent MT5 indicators and one independent Position Manager M1 EA in monthly, annual and lifetime packages. Market Signals, Smart Zones and Position Manager each have a separate expiry timer; Candle Timer is perpetual in every plan.' => 'Select the access term that suits you and get the complete CFOREX Atlas toolkit for MetaTrader 5.',
-            'Three independent access plans' => 'Three plans. One complete toolkit.',
-            'Three standalone indicators—Market Signals, Smart Zones and Candle Timer—plus the standalone Position Manager M1 EA are offered in monthly, annual and lifetime packages. Market Signals, Smart Zones and Position Manager each have an independent expiry timer; Candle Timer is perpetual.' => 'Every plan includes the full CFOREX Atlas suite. The only difference is the access term.',
-            'View product details' => 'Choose a plan',
-            'Review the product contents, usage terms and technical details before placing an order.' => '',
-            'Das CFOREX Atlas MT5-Toolkit' => 'Wählen Sie Ihren CFOREX Atlas Tarif',
-            'Drei unabhängige MT5-Indikatoren und ein unabhängiger Position Manager M1 in Monats-, Jahres- und Lifetime-Paketen. Market Signals, Smart Zones und Position Manager haben jeweils einen eigenen Ablauf-Timer; Candle Timer bleibt dauerhaft verfügbar.' => 'Wählen Sie die passende Laufzeit und nutzen Sie das komplette CFOREX-Atlas-Toolkit für MetaTrader 5.',
-            'Drei unabhängige Zugriffspakete' => 'Drei Tarife. Ein komplettes Toolkit.',
-            'Drei eigenständige Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der eigenständige Position Manager M1 werden in Monats-, Jahres- und Lifetime-Paketen angeboten. Market Signals, Smart Zones und Position Manager besitzen jeweils einen unabhängigen Ablauf-Timer; Candle Timer ist dauerhaft verfügbar.' => 'Jeder Tarif enthält das vollständige CFOREX-Atlas-Toolkit. Der Unterschied liegt ausschließlich in der Zugriffsdauer.',
-            'Produktdetails ansehen' => 'Tarif auswählen',
-            'Lesen Sie vor einer Bestellung den Lieferumfang, die Nutzungsbedingungen und die technischen Details.' => '',
-            'Market Signals برای خواندن ساختار سوینگ و موقعیت‌های برگشتی؛ Smart Zones برای نمایش نواحی مهم بازار؛ Candle Timer برای دنبال‌کردن زمان کندل؛ و Position Manager M1 برای مدیریت پوزیشن‌های باز طراحی شده‌اند.' => 'سه اندیکاتور Market Signals، Smart Zones و Candle Timer، به‌همراه اکسپرت Position Manager M1 برای MetaTrader 5.',
-
-            'چهار ابزار تخصصی در یک مجموعه' => 'محتویات بسته',
-            'Four specialist tools. One complete suite.' => 'What’s included',
-            'Vier spezialisierte Tools. Ein komplettes Toolkit.' => 'Im Paket enthalten',
-            'مجموعه اندیکاتورهای CFOREX و یک اکسپرت مدیریت پوزیشن برای متاتریدر ۵ در قالب یک محصول دیجیتال کامل ارائه می‌شوند.' => 'سه اندیکاتور Market Signals، Smart Zones و Candle Timer، به‌همراه اکسپرت Position Manager M1 برای MetaTrader 5 ارائه می‌شوند.',
-            'The CFOREX indicator suite and a dedicated position management Expert Advisor for MetaTrader 5 are supplied together as one complete digital product.' => 'The bundle includes Market Signals, Smart Zones and Candle Timer, plus the Position Manager M1 EA for MetaTrader 5.',
-            'Das CFOREX-Indikatorenpaket und ein Expert Advisor für das Positionsmanagement werden gemeinsam als ein vollständiges digitales Produkt bereitgestellt.' => 'Das Paket enthält Market Signals, Smart Zones und Candle Timer sowie den Position Manager M1 für MetaTrader 5.',
-            'بسته شامل مجموعه اندیکاتورهای CFOREX و یک اکسپرت مدیریت پوزیشن برای MetaTrader 5 است. جزئیات کامل هر ابزار در مستندات محصول درج می‌شود.' => 'سه اندیکاتور Market Signals، Smart Zones و Candle Timer، به‌همراه اکسپرت Position Manager M1 برای MetaTrader 5.',
-            'The bundle includes the CFOREX indicator suite and one Expert Advisor for MetaTrader 5. Product documentation provides the details for each included tool.' => 'The bundle includes the Market Signals, Smart Zones and Candle Timer indicators, plus the Position Manager M1 EA for MetaTrader 5.',
-            'Das Bundle umfasst das CFOREX-Indikatorenpaket und einen Expert Advisor für MetaTrader 5. Die Produktdokumentation beschreibt die enthaltenen Tools im Detail.' => 'Das Paket enthält die Indikatoren Market Signals, Smart Zones und Candle Timer sowie den Position Manager M1 EA für MetaTrader 5.',
-            'چهار ابزار CFOREX Atlas شامل Market Signals، Smart Zones، Candle Timer و Position Manager M1 برای MetaTrader 5.' => 'سه اندیکاتور Market Signals، Smart Zones و Candle Timer، به‌همراه اکسپرت Position Manager M1 برای MetaTrader 5.',
-            'Market Signals helps you read major swing structure and reversal opportunities; Smart Zones highlights important market areas; Candle Timer tracks the candle countdown; and Position Manager M1 helps manage open positions.' => 'Three indicators—Market Signals, Smart Zones and Candle Timer—plus the Position Manager M1 EA for MetaTrader 5.',
-            'Market Signals, Smart Zones, Candle Timer and Position Manager M1 — four specialist tools for MetaTrader 5.' => 'Three indicators—Market Signals, Smart Zones and Candle Timer—plus the Position Manager M1 EA for MetaTrader 5.',
-            'Market Signals unterstützt die Analyse wichtiger Swing-Strukturen und möglicher Umkehrpunkte; Smart Zones hebt relevante Marktbereiche hervor; Candle Timer zeigt den Kerzen-Countdown; und Position Manager M1 unterstützt die Verwaltung offener Positionen.' => 'Drei Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der Position Manager M1 für MetaTrader 5.',
-            'Market Signals, Smart Zones, Candle Timer und Position Manager M1 – vier spezialisierte Tools für MetaTrader 5.' => 'Drei Indikatoren—Market Signals, Smart Zones und Candle Timer—sowie der Position Manager M1 für MetaTrader 5.',
-        );
-
-        $needs_retry = false;
-        $updated = 0;
-        foreach ( $map as $language_pages ) {
-            if ( ! is_array( $language_pages ) ) {
-                continue;
-            }
-            foreach ( array( 'home', 'product', 'shop', 'faq' ) as $key ) {
-                if ( empty( $language_pages[ $key ] ) ) {
-                    continue;
-                }
-                $page_id = absint( $language_pages[ $key ] );
-                $post = get_post( $page_id );
-                if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $page_id, '_cforex_core_managed', true ) ) {
-                    continue;
-                }
-                $content = $post->post_content;
-                if ( 'shop' === $key ) {
-                    $obsolete_shop_notes = array(
-                        'برای اطلاع از محتویات، شرایط استفاده و جزئیات فنی، صفحه محصول را پیش از خرید مطالعه کنید.',
-                        'Review the product contents, usage terms and technical details before placing an order.',
-                        'Lesen Sie vor einer Bestellung den Lieferumfang, die Nutzungsbedingungen und die technischen Details.',
-                    );
-                    $has_obsolete_note = false;
-                    foreach ( $obsolete_shop_notes as $obsolete_note ) {
-                        if ( false !== strpos( $content, $obsolete_note ) ) {
-                            $has_obsolete_note = true;
-                            break;
-                        }
-                    }
-                    if ( $has_obsolete_note ) {
-                        $without_obsolete_callout = preg_replace(
-                            '~<!-- wp:group \\{"className":"cf-legal-callout","layout":\\{"type":"constrained"\\}\\} -->.*?<!-- /wp:group -->~s',
-                            '',
-                            $content,
-                            1
-                        );
-                        if ( is_string( $without_obsolete_callout ) ) {
-                            $content = $without_obsolete_callout;
-                        }
-                    }
-                }
-                $content = strtr( $content, $replacements );
-                if ( $content !== $post->post_content ) {
-                    $result = wp_update_post( array( 'ID' => $page_id, 'post_content' => $content ), true );
-                    if ( is_wp_error( $result ) ) {
-                        $needs_retry = true;
-                    } else {
-                        $updated++;
-                    }
-                }
-            }
-        }
-
-        if ( ! $needs_retry ) {
-            update_option( 'cforex_core_customer_copy_migration', array( 'updated_pages' => $updated ), false );
-            update_option( 'cforex_core_customer_copy_version', $version, false );
-        }
-    }
-
-    /** Repair the exact English sentence accidentally substituted for numbered card zeros. */
+	/** Repair the exact English sentence accidentally substituted for numbered card zeros. */
     public static function repair_atlas_numbered_copy_content( $content ) {
         if ( ! is_string( $content ) || '' === $content ) {
             return $content;
