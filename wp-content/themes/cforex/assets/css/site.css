@@ -5254,7 +5254,7 @@ body.cforex-site #edd_checkout_form_wrap :where(input:not([type=checkbox]):not([
 	outline:0;
 	background:rgba(5,15,24,.75);
 	color:#f2f6fa;
-	font:500 13px/1.5 inherit;
+	font-family:inherit;font-size:13px;font-weight:500;line-height:1.5;
 	box-shadow:none;
 	text-align:start;
 }
