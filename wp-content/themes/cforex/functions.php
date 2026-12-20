@@ -257,7 +257,7 @@ function cforex_theme_navigation() {
 		$html .= '<li><a href="' . esc_url( $link[0] ) . '">' . esc_html( $link[1] ) . '</a></li>';
 	}
 	$youtube_url = cforex_theme_youtube_url();
-	$html .= '<li class="cforex-nav-youtube"><a href="' . esc_url( $youtube_url ) . '" target="_blank" rel="noopener noreferrer" aria-label="CFOREX on YouTube" title="CFOREX on YouTube">' . cforex_theme_youtube_icon_svg() . '<span>YouTube</span></a></li>';
+	$html .= '<li class="cforex-nav-youtube"><a href="' . esc_url( $youtube_url ) . '" target="_blank" rel="noopener noreferrer" aria-label="CFOREX on YouTube" title="CFOREX on YouTube">' . cforex_theme_youtube_icon_svg() . '</a></li>';
 	$html .= '<li class="cforex-nav-cta"><a href="' . esc_url( $product ) . '">' . esc_html( isset( $buy_labels[ $language ] ) ? $buy_labels[ $language ] : $buy_labels['en'] ) . '<span aria-hidden="true">↗</span></a></li>';
 	$language_menu = cforex_theme_language_switcher();
 	if ( $language_menu ) {
