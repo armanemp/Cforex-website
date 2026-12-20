@@ -130,12 +130,8 @@ class CFOREX_NowPayments_Gateway {
 
 	private function checkout_error( $gateway ) {
 		if ( function_exists( 'edd_set_error' ) ) {
-			$message = function_exists( 'cforex_core_public_text' )
-				? cforex_core_public_text(
-					'پرداخت تتر در حال حاضر آماده نیست. لطفاً دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.',
-					'USDT checkout is currently unavailable. Please try again later or contact support.',
-					'USDT-Checkout ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support.'
-				)
+			$message = function_exists( 'cforex_core_commerce_text' )
+				? cforex_core_commerce_text( 'payment_error' )
 				: 'Payment is currently unavailable.';
 			edd_set_error( 'cforex_payment_error', $message );
 		}
