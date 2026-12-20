@@ -148,3 +148,27 @@ body.wp-admin .cforex-admin-wrap :where(code,pre,kbd,samp) {
 .cforex-checkout-preview .cforex-notice b{color:#d8e7c4}
 @media(max-width:900px){.cforex-preview-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.cforex-preview-flow{grid-template-columns:1fr}}
+
+/* Private local USDT test gateway controls */
+.cforex-local-gateway-networks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.cforex-local-gateway-networks>div{display:grid;gap:5px;padding:13px;border:1px solid #2a4057;border-radius:12px;background:linear-gradient(145deg,#132233,#0b1521)}
+.cforex-local-gateway-networks b{color:#c7f36b;font-size:12px;letter-spacing:.08em}
+.cforex-local-gateway-networks span{color:#a7bacd;font-size:10px}
+.cforex-local-gateway-settings{padding:16px;border:1px solid #2b4054;border-radius:14px;background:#0b1521}
+.cforex-local-gateway-settings__heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.cforex-local-gateway-settings__heading strong{color:#eaf1f8;font-size:13px}
+.cforex-local-gateway-settings__heading span{color:#8498ad;font-size:10px}
+.cforex-network-toggle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.cforex-network-toggle-grid label{display:flex;align-items:center;gap:8px;min-height:54px;padding:10px;border:1px solid #2b4054;border-radius:10px;background:#101d2b;cursor:pointer}
+.cforex-network-toggle-grid input{accent-color:#c7f36b}
+.cforex-network-toggle-grid label span{display:grid;gap:3px}
+.cforex-network-toggle-grid b{color:#d8e4ef;font-size:11px}
+.cforex-network-toggle-grid small{color:#8296ab;font-size:10px}
+.cforex-local-invoice-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0;padding:14px;border:1px solid #2b4054;border-radius:12px;background:#0d1926}
+.cforex-local-invoice-row__main{display:grid;gap:5px;min-width:0}
+.cforex-local-invoice-row__main b{color:#dce7f1;font-size:11px;line-height:1.6}
+.cforex-local-invoice-row__main span,.cforex-local-invoice-row__main a{color:#91a5ba;font-size:10px}
+.cforex-local-invoice-row__main a{text-decoration:none}
+.cforex-local-invoice-row__complete{color:#c7f36b;font-size:10px;font-weight:700}
+@media(max-width:900px){.cforex-local-gateway-networks,.cforex-network-toggle-grid{grid-template-columns:1fr}.cforex-local-gateway-settings__heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.cforex-local-invoice-row{align-items:flex-start;flex-direction:column}.cforex-checkout-preview .cforex-local-invoice-row form{width:100%}}
