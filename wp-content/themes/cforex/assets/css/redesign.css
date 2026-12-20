@@ -968,7 +968,6 @@ body.cforex-lang-fa .cf-eyebrow {
 /* Method section — the four steps form a connected workflow. */
 .cf-method-section {
   position: relative;
-  margin-block-start: clamp(34px, 4vw, 52px);
 }
 .cf-method-section > .cf-section-heading {
   max-width: 820px;
@@ -1938,7 +1937,6 @@ textarea:focus {
   }
   .cf-value-strip .wp-block-column:last-child { border-bottom: 0; }
   .cf-section { padding-block: 52px; }
-  .cf-method-section { margin-block-start: 30px; }
   .cf-section-heading { margin-bottom: 22px; }
   .cf-section-heading h2,
   .cf-page-title {
@@ -2064,4 +2062,16 @@ body.cforex-lang-fa .cf-chart-topbar {
 html[lang^="fa"] .cf-chart-quote,
 body.cforex-lang-fa .cf-chart-quote {
   direction: ltr;
+}
+
+/* Keep the method-section closing note clearly separated from the four cards above it. */
+.cf-method-section.wp-block-group > p.cf-method-footnote {
+  margin-top: 48px !important;
+  margin-block-start: 48px !important;
+}
+@media (max-width: 900px) {
+  .cf-method-section.wp-block-group > p.cf-method-footnote {
+    margin-top: 36px !important;
+    margin-block-start: 36px !important;
+  }
 }
