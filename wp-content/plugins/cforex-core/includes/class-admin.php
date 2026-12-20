@@ -26,6 +26,7 @@ class CFOREX_Admin {
 		add_action( 'admin_post_cforex_create_bundle_product', array( $this, 'create_bundle_product' ) );
 		add_action( 'admin_post_cforex_create_pages', array( $this, 'create_pages' ) );
 		add_action( 'admin_post_cforex_setup_recommended_languages', array( $this, 'setup_recommended_languages' ) );
+		add_action( 'admin_init', array( $this, 'process_pending_language_pages' ), 1 );
 	}
 
 	public function register_menu() {
@@ -73,7 +74,7 @@ class CFOREX_Admin {
 		$this->redirect( 'content', 'pages-created' );
 	}
 
-	/** Add the recommended global language set through Polylang's documented REST API. */
+	/** Add the optional starter language set to Polylang; Polylang remains the source of truth. */
 	public function setup_recommended_languages() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
@@ -109,10 +110,35 @@ class CFOREX_Admin {
 			$added++;
 		}
 
-		// The 21-language homepages have localized copy; pages without approved localized content remain drafts.
-		CFOREX_Site_Setup::create_pages();
+		// Let the next admin request reload Polylang's language model before
+		// creating pages and saving translation groups.
+		update_option( 'cforex_core_pending_polylang_page_sync', 1, false );
 		set_transient( 'cforex_languages_setup_stats', array( 'added' => $added, 'failed' => $failed ), 5 * MINUTE_IN_SECONDS );
 		$this->redirect( 'languages', $failed ? 'languages-failed' : 'languages-created' );
+	}
+
+	/** Create CFOREX pages only after Polylang has reloaded its saved language list. */
+	public function process_pending_language_pages() {
+		if ( ! current_user_can( 'manage_options' ) || ! get_option( 'cforex_core_pending_polylang_page_sync' ) ) {
+			return;
+		}
+		if ( ! function_exists( 'pll_languages_list' ) || ! class_exists( 'CFOREX_Site_Setup' ) ) {
+			return;
+		}
+
+		$result = CFOREX_Site_Setup::create_pages();
+		if ( ! is_array( $result ) || empty( $result['polylang'] ) ) {
+			return;
+		}
+
+		delete_option( 'cforex_core_pending_polylang_page_sync' );
+		$stats = get_transient( 'cforex_languages_setup_stats' );
+		$stats = is_array( $stats ) ? $stats : array();
+		$stats['pages_created'] = isset( $result['created'] ) ? absint( $result['created'] ) : 0;
+		$stats['pages_existing'] = isset( $result['existing'] ) ? absint( $result['existing'] ) : 0;
+		$stats['drafts'] = isset( $result['drafts'] ) ? absint( $result['drafts'] ) : 0;
+		$stats['languages'] = isset( $result['languages'] ) && is_array( $result['languages'] ) ? $result['languages'] : array();
+		set_transient( 'cforex_languages_setup_stats', $stats, 5 * MINUTE_IN_SECONDS );
 	}
 
 	public function save_business() {
@@ -442,19 +468,22 @@ class CFOREX_Admin {
 	private function render_languages() {
 		$active = function_exists( 'pll_languages_list' );
 		$languages = $active ? pll_languages_list( array( 'fields' => 'slug' ) ) : array();
-		$recommended_names = array( 'fa' => 'فارسی', 'en' => 'English', 'de' => 'Deutsch', 'es' => 'Español', 'fr' => 'Français', 'pt' => 'Português', 'ar' => 'العربية', 'ru' => 'Русский', 'zh' => '简体中文', 'ja' => '日本語', 'tr' => 'Türkçe', 'it' => 'Italiano', 'hi' => 'हिन्दी', 'id' => 'Bahasa Indonesia', 'nl' => 'Nederlands', 'pl' => 'Polski', 'ko' => '한국어', 'vi' => 'Tiếng Việt', 'th' => 'ไทย', 'ms' => 'Bahasa Melayu', 'uk' => 'Українська' );
+		$recommended_names = array();
+		foreach ( self::recommended_languages() as $recommended_language ) {
+			$recommended_names[ $recommended_language['slug'] ] = $recommended_language['name'];
+		}
 		?>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
 				<?php $this->section_heading( 'چندزبانه‌سازی بین‌المللی', 'زبان‌های وب‌سایت', 'زبان پیشخوان مدیر مستقل است؛ زبان عمومی سایت با انتخاب کاربر و موقعیت تقریبی کشور تنظیم می‌شود.' ); ?>
 				<?php if ( $active ) : ?>
 					<div class="cforex-language-pills"><?php foreach ( (array) $languages as $language ) : ?><span><?php echo esc_html( strtoupper( $language ) ); ?></span><?php endforeach; ?></div>
-					<div class="cforex-notice cforex-notice--success">Polylang فعال است. مجموعه کامل ۲۱ زبان را یک‌جا راه‌اندازی و همگام‌سازی کن. برای هر ۲۱ زبان، صفحه‌های خانه، محصول، فروشگاه، درباره، نصب، پرسش‌های متداول و هشدار ریسک با متن ترجمه‌شده و چیدمان یکسان ساخته می‌شوند.</div>
+					<div class="cforex-notice cforex-notice--success">Polylang مرجع اصلی زبان‌های سایت است. فهرست بالا مستقیماً از Polylang خوانده می‌شود؛ ترتیب، نام، locale، جهت نوشتار و URL ترجمه‌ها نیز از همان افزونه گرفته می‌شود. دکمه زیر فقط مجموعه زبان‌های پیشنهادی CFOREX را در Polylang ثبت می‌کند و سپس صفحات ترجمه‌شده را با API رسمی Polylang به یکدیگر متصل می‌کند.</div>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
 						<input type="hidden" name="action" value="cforex_setup_recommended_languages">
 						<?php wp_nonce_field( 'cforex_setup_recommended_languages' ); ?>
-						<button type="submit" class="button button-primary">راه‌اندازی و همگام‌سازی ۲۱ زبان</button>
-						<span>محتوای منتشرشده بازنویسی نمی‌شود؛ صفحات تماس و اسناد حقوقی تا ثبت اطلاعات واقعی و بازبینی حقوقی پیش‌نویس می‌مانند.</span>
+						<button type="submit" class="button button-primary">افزودن زبان‌های پیشنهادی به Polylang و ساخت صفحات ترجمه‌شده</button>
+						<span>زبان‌ها پس از ثبت در Polylang از تنظیمات همان افزونه مدیریت می‌شوند. صفحه‌های موجود بازنویسی نمی‌شوند؛ صفحات تماس و اسناد حقوقی تا تکمیل اطلاعات واقعی پیش‌نویس می‌مانند.</span>
 					</form>
 				<?php else : ?>
 					<div class="cforex-warning">Polylang هنوز نصب یا فعال نیست. ابتدا آن را نصب کن؛ سپس دکمه راه‌اندازی زبان‌ها را از همین بخش اجرا کن.</div>
