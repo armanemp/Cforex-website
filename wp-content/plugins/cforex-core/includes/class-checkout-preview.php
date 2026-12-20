@@ -439,6 +439,12 @@ class CFOREX_Checkout_Preview {
 		if ( empty( $purchase_data['purchase_key'] ) ) {
 			$purchase_data['purchase_key'] = edd_generate_order_payment_key( $email );
 		}
+		if ( function_exists( 'edd_get_purchase_session' ) && function_exists( 'edd_set_purchase_session' ) ) {
+			$purchase_session = edd_get_purchase_session();
+			$purchase_session = is_array( $purchase_session ) ? $purchase_session : array();
+			$purchase_session['purchase_key'] = $purchase_data['purchase_key'];
+			edd_set_purchase_session( $purchase_session );
+		}
 
 		$order_id = edd_insert_payment( $purchase_data );
 		if ( ! $order_id ) {
@@ -456,8 +462,11 @@ class CFOREX_Checkout_Preview {
 		update_post_meta( $product_id, self::ORDERS_META, array_values( array_unique( $order_ids ) ) );
 
 		self::$suppress_test_mail = true;
-		$updated = edd_update_payment_status( $order_id, 'complete' );
-		self::$suppress_test_mail = false;
+		try {
+			$updated = edd_update_payment_status( $order_id, 'complete' );
+		} finally {
+			self::$suppress_test_mail = false;
+		}
 
 		$order = function_exists( 'edd_get_order' ) ? edd_get_order( $order_id ) : false;
 		if ( ! $updated || ! $order || 'complete' !== $order->status ) {
