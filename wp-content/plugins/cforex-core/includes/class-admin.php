@@ -449,12 +449,12 @@ class CFOREX_Admin {
 				<?php $this->section_heading( 'چندزبانه‌سازی بین‌المللی', 'زبان‌های وب‌سایت', 'زبان پیشخوان مدیر مستقل است؛ زبان عمومی سایت با انتخاب کاربر و موقعیت تقریبی کشور تنظیم می‌شود.' ); ?>
 				<?php if ( $active ) : ?>
 					<div class="cforex-language-pills"><?php foreach ( (array) $languages as $language ) : ?><span><?php echo esc_html( strtoupper( $language ) ); ?></span><?php endforeach; ?></div>
-					<div class="cforex-notice cforex-notice--success">Polylang فعال است. مجموعه کامل ۲۱ زبان را یک‌جا راه‌اندازی و همگام‌سازی کن. برای هر زبان صفحه اصلی مستقل و ترجمه‌شده با چیدمان یکسان ساخته می‌شود و پس از انتشار در انتخاب‌گر عمومی قرار می‌گیرد.</div>
+					<div class="cforex-notice cforex-notice--success">Polylang فعال است. مجموعه کامل ۲۱ زبان را یک‌جا راه‌اندازی و همگام‌سازی کن. برای هر ۲۱ زبان، صفحه‌های خانه، محصول، فروشگاه، درباره، نصب، پرسش‌های متداول و هشدار ریسک با متن ترجمه‌شده و چیدمان یکسان ساخته می‌شوند.</div>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
 						<input type="hidden" name="action" value="cforex_setup_recommended_languages">
 						<?php wp_nonce_field( 'cforex_setup_recommended_languages' ); ?>
 						<button type="submit" class="button button-primary">راه‌اندازی و همگام‌سازی ۲۱ زبان</button>
-						<span>صفحه‌های موجود بازنویسی نمی‌شوند؛ اسناد حقوقی تا تکمیل اطلاعات واقعی کسب‌وکار پیش‌نویس می‌مانند.</span>
+						<span>محتوای منتشرشده بازنویسی نمی‌شود؛ صفحات تماس و اسناد حقوقی تا ثبت اطلاعات واقعی و بازبینی حقوقی پیش‌نویس می‌مانند.</span>
 					</form>
 				<?php else : ?>
 					<div class="cforex-warning">Polylang هنوز نصب یا فعال نیست. ابتدا آن را نصب کن؛ سپس دکمه راه‌اندازی زبان‌ها را از همین بخش اجرا کن.</div>
