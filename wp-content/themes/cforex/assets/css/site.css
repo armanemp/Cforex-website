@@ -1525,9 +1525,10 @@ body.cforex-lang-fa .cf-card h3{
 	--cf-font-rtl:Estedad,"Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif;
 	--cf-font-arabic:"Noto Sans Arabic",Estedad,Tahoma,sans-serif;
 	--cf-font-hindi:"Noto Sans Devanagari",Inter,sans-serif;
-	--cf-font-chinese:"Noto Sans SC",Inter,sans-serif;
-	--cf-font-japanese:"Noto Sans JP",Inter,sans-serif;
-	--cf-font-korean:"Noto Sans KR",Inter,sans-serif;
+	--cf-font-chinese:"Noto Sans","Noto Sans SC",Inter,sans-serif;
+	--cf-font-japanese:"Noto Sans","Noto Sans JP",Inter,sans-serif;
+	--cf-font-korean:"Noto Sans","Noto Sans KR",Inter,sans-serif;
+	--cf-font-vietnamese:"Be Vietnam Pro",Inter,sans-serif;
 	--cf-font-thai:"Noto Sans Thai",Inter,sans-serif;
 }
 body{
@@ -5151,6 +5152,8 @@ html[lang^="ko"] body.cforex-site,
 body.cforex-lang-ko { --cf-font-current: var(--cf-font-korean); }
 html[lang^="th"] body.cforex-site,
 body.cforex-lang-th { --cf-font-current: var(--cf-font-thai); }
+html[lang^="vi"] body.cforex-site,
+body.cforex-lang-vi { --cf-font-current: var(--cf-font-vietnamese); }
 
 html[dir] body.cforex-site,
 html[dir] body.cforex-site :where(*) {

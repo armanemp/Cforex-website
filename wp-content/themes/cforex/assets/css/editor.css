@@ -1,5 +1,6 @@
 @import url("https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap");
 body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, sans-serif; }
 .editor-styles-wrapper { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, sans-serif; line-height: 1.7; }
@@ -34,17 +35,17 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
 }
 .editor-styles-wrapper:lang(zh),
 .editor-styles-wrapper[lang^="zh"] {
-	font-family: "Noto Sans SC", "Inter", sans-serif;
+	font-family: "Noto Sans", "Noto Sans SC", "Inter", sans-serif;
 	line-height: 1.85;
 }
 .editor-styles-wrapper:lang(ja),
 .editor-styles-wrapper[lang^="ja"] {
-	font-family: "Noto Sans JP", "Inter", sans-serif;
+	font-family: "Noto Sans", "Noto Sans JP", "Inter", sans-serif;
 	line-height: 1.85;
 }
 .editor-styles-wrapper:lang(ko),
 .editor-styles-wrapper[lang^="ko"] {
-	font-family: "Noto Sans KR", "Inter", sans-serif;
+	font-family: "Noto Sans", "Noto Sans KR", "Inter", sans-serif;
 	line-height: 1.85;
 }
 .editor-styles-wrapper:lang(th),
@@ -108,5 +109,11 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
 .editor-styles-wrapper:lang(uk),
 .editor-styles-wrapper[lang^="uk"] {
   font-family: "Noto Sans", "Inter", sans-serif;
+  line-height: 1.85;
+}
+
+.editor-styles-wrapper:lang(vi),
+.editor-styles-wrapper[lang^="vi"] {
+  font-family: "Be Vietnam Pro", "Inter", sans-serif;
   line-height: 1.85;
 }

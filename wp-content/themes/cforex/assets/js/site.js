@@ -8,7 +8,8 @@
     const digitSets = {
       arabext: '۰۱۲۳۴۵۶۷۸۹',
       arab: '٠١٢٣٤٥٦٧٨٩',
-      deva: '०१२३४५६७८९'
+      deva: '०१२३४५६७८९',
+      thai: '๐๑๒๓๔๕๖๗๘๙'
     };
     const localDigits = digitSets[numberSystem];
     if (!localDigits || !document.body) return;

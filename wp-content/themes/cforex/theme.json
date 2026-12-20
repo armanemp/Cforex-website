@@ -81,7 +81,7 @@
         },
         {
           "slug": "arabic",
-          "fontFamily": "\"Noto Sans Arabic\", \"Vazirmatn\", \"Inter\", Tahoma, sans-serif",
+          "fontFamily": "\"Noto Sans Arabic\", \"Estedad\", \"Inter\", Tahoma, sans-serif",
           "name": "Noto Sans Arabic"
         },
         {
@@ -96,23 +96,28 @@
         },
         {
           "slug": "chinese",
-          "fontFamily": "\"Noto Sans SC\", Inter, sans-serif",
+          "fontFamily": "\"Noto Sans\", \"Noto Sans SC\", \"Inter\", sans-serif",
           "name": "Noto Sans Simplified Chinese"
         },
         {
           "slug": "japanese",
-          "fontFamily": "\"Noto Sans JP\", Inter, sans-serif",
+          "fontFamily": "\"Noto Sans\", \"Noto Sans JP\", \"Inter\", sans-serif",
           "name": "Noto Sans Japanese"
         },
         {
           "slug": "korean",
-          "fontFamily": "\"Noto Sans KR\", Inter, sans-serif",
+          "fontFamily": "\"Noto Sans\", \"Noto Sans KR\", \"Inter\", sans-serif",
           "name": "Noto Sans Korean"
         },
         {
           "slug": "thai",
           "fontFamily": "\"Noto Sans Thai\", Inter, sans-serif",
           "name": "Noto Sans Thai"
+        },
+        {
+          "slug": "vietnamese",
+          "fontFamily": "\"Be Vietnam Pro\", \"Inter\", sans-serif",
+          "name": "Be Vietnam Pro"
         }
       ],
       "fontSizes": [

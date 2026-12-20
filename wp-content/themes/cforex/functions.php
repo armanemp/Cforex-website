@@ -44,10 +44,11 @@ function cforex_theme_assets() {
 		'ru' => 'Noto+Sans:wght@400;500;600;700;800;900',
 		'uk' => 'Noto+Sans:wght@400;500;600;700;800;900',
 		'hi' => 'Noto+Sans+Devanagari:wght@400;500;600;700;800;900',
-		'zh' => 'Noto+Sans+SC:wght@400;500;600;700;800;900',
-		'ja' => 'Noto+Sans+JP:wght@400;500;600;700;800;900',
-		'ko' => 'Noto+Sans+KR:wght@400;500;600;700;800;900',
+		'zh' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900',
+		'ja' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900',
+		'ko' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900',
 		'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
+		'vi' => 'Be+Vietnam+Pro:wght@400;500;600;700;800;900',
 	);
 	$theme_dependencies = array( 'cforex-font-inter' );
 
@@ -92,7 +93,7 @@ add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
 /** Improve WordPress administration typography without altering the user's dashboard language. */
 function cforex_theme_admin_typography() {
-	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Estedad:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap';
+	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap';
 	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '2.2.0' );
 	$css = '
 		body.wp-admin, .wp-admin #wpwrap, .wp-admin button, .wp-admin input, .wp-admin select, .wp-admin textarea,
@@ -142,6 +143,28 @@ function cforex_theme_admin_typography() {
 		html[lang^="ar"] .wp-admin .cforex-admin-wrap {
 			font-family: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
 			letter-spacing: 0;
+		}
+		.wp-admin.locale-ja, html[lang^="ja"] .wp-admin, html[lang^="ja"] .wp-admin .cforex-admin-wrap {
+			font-family: "Noto Sans", "Noto Sans JP", Inter, sans-serif;
+		}
+		.wp-admin.locale-zh, html[lang^="zh"] .wp-admin, html[lang^="zh"] .wp-admin .cforex-admin-wrap {
+			font-family: "Noto Sans", "Noto Sans SC", Inter, sans-serif;
+		}
+		.wp-admin.locale-ko, html[lang^="ko"] .wp-admin, html[lang^="ko"] .wp-admin .cforex-admin-wrap {
+			font-family: "Noto Sans", "Noto Sans KR", Inter, sans-serif;
+		}
+		.wp-admin.locale-hi, html[lang^="hi"] .wp-admin, html[lang^="hi"] .wp-admin .cforex-admin-wrap {
+			font-family: "Noto Sans Devanagari", Inter, sans-serif;
+		}
+		.wp-admin.locale-th, html[lang^="th"] .wp-admin, html[lang^="th"] .wp-admin .cforex-admin-wrap {
+			font-family: "Noto Sans Thai", Inter, sans-serif;
+		}
+		.wp-admin.locale-vi, html[lang^="vi"] .wp-admin, html[lang^="vi"] .wp-admin .cforex-admin-wrap {
+			font-family: "Be Vietnam Pro", Inter, sans-serif;
+		}
+		.wp-admin.locale-ru, html[lang^="ru"] .wp-admin, html[lang^="ru"] .wp-admin .cforex-admin-wrap,
+		.wp-admin.locale-uk, html[lang^="uk"] .wp-admin, html[lang^="uk"] .wp-admin .cforex-admin-wrap {
+			font-family: "Noto Sans", Inter, sans-serif;
 		}
 		.wp-admin.locale-fa-ir .wrap > h1, .wp-admin.locale-fa-ir .wrap > h2,
 		.wp-admin.locale-ar .wrap > h1, .wp-admin.locale-ar .wrap > h2 {
@@ -214,6 +237,7 @@ function cforex_theme_language_attributes( $output ) {
 		'fa' => 'arabext',
 		'ar' => 'arab',
 		'hi' => 'deva',
+		'th' => 'thai',
 	);
 	$number_system = isset( $number_systems[ $language ] ) ? $number_systems[ $language ] : 'latn';
 
