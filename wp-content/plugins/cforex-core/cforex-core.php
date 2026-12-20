@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.7.8
+ * Version: 2.8.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.7.8' );
+define( 'CFOREX_CORE_VERSION', '2.8.0' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -223,8 +223,11 @@ function cforex_core_gateway_readiness() {
 	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) {
 		return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
 	}
-	if ( ! cforex_core_bundle_purchase_is_ready( absint( $settings['download_id'] ) ) ) {
-		return 'سه قیمت معتبر، فایل ZIP اختصاصی هر پلن و حالت انتخاب یک پلن در EDD باید تکمیل شوند.';
+	if ( ! cforex_core_bundle_price_is_ready( absint( $settings['download_id'] ) ) ) {
+		return 'برای محصول CFOREX Atlas یک قیمت ثابتِ مثبت ثبت و Variable Pricing در EDD غیرفعال شود.';
+	}
+	if ( ! cforex_core_bundle_file_is_ready( absint( $settings['download_id'] ) ) ) {
+		return 'دقیقاً یک فایل ZIP نهایی و بدون محدودیت گزینه قیمت به محصول متصل شود.';
 	}
 	$checkout_page = absint( edd_get_option( 'purchase_page', 0 ) );
 	if ( ! $checkout_page || 'publish' !== get_post_status( $checkout_page ) ) return 'صفحه Checkout فروشگاه ایجاد یا منتشر نشده است.';
@@ -290,137 +293,114 @@ function cforex_core_get_success_url() {
 	return $page_id ? get_permalink( $page_id ) : edd_get_success_page_uri();
 }
 
-/** Return EDD variable-price options. EDD remains the single source of truth for plans and amounts. */
-function cforex_core_get_bundle_variable_prices( $download_id ) {
-	if ( ! $download_id || ! function_exists( 'edd_has_variable_prices' ) || ! function_exists( 'edd_get_variable_prices' ) || ! edd_has_variable_prices( $download_id ) ) {
-		return array();
+/** Read the standard fixed EDD price. Variable pricing is not used by CFOREX. */
+function cforex_core_get_bundle_price( $download_id ) {
+	$download_id = absint( $download_id );
+	if ( ! $download_id || 'download' !== get_post_type( $download_id ) ) {
+		return 0.0;
 	}
-	$prices = edd_get_variable_prices( $download_id );
-	return is_array( $prices ) ? $prices : array();
+	$amount = get_post_meta( $download_id, 'edd_price', true );
+	if ( function_exists( 'edd_sanitize_amount' ) ) {
+		$amount = edd_sanitize_amount( $amount );
+	}
+	return is_numeric( $amount ) ? max( 0, (float) $amount ) : 0.0;
 }
 
-/** Validate that EDD option order, names and positive amounts match the three public plans. */
-function cforex_core_bundle_plans_are_ready( $download_id ) {
-	if ( ! $download_id || ! cforex_core_bundle_is_ready() ) {
+/** Require one positive regular price and disabled EDD variable pricing. */
+function cforex_core_bundle_price_is_ready( $download_id ) {
+	$download_id = absint( $download_id );
+	if ( ! $download_id || 'download' !== get_post_type( $download_id ) ) {
 		return false;
 	}
-	$prices = cforex_core_get_bundle_variable_prices( $download_id );
-	if ( 3 !== count( $prices ) ) {
+	if ( '1' === (string) get_post_meta( $download_id, '_variable_pricing', true ) ) {
 		return false;
 	}
-
-	$accepted_names = array(
-		array( '۱ ماهه', 'یک ماهه', '1 month', '30 days', 'monthly', '1 monat', '30 tage', 'monatlich' ),
-		array( '۱ ساله', 'یک ساله', '1 year', '365 days', 'annual', 'yearly', '1 jahr', '365 tage', 'jährlich' ),
-		array( 'نامحدود', 'دائمی', 'lifetime', 'unlimited', 'perpetual', 'unbegrenzt', 'dauerhaft' ),
-	);
-
-	foreach ( array_values( $prices ) as $index => $price ) {
-		if ( ! is_array( $price ) || ! isset( $price['amount'], $price['name'] ) || (float) $price['amount'] <= 0 ) {
-			return false;
-		}
-		$name = trim( (string) $price['name'] );
-		$name = str_replace( "\u{200C}", '', $name );
-		$name = function_exists( 'mb_strtolower' ) ? mb_strtolower( $name, 'UTF-8' ) : strtolower( $name );
-		$name = preg_replace( '/\\s+/u', ' ', $name );
-		$aliases = array_map(
-			static function ( $alias ) {
-				$alias = str_replace( "\u{200C}", '', $alias );
-				$alias = function_exists( 'mb_strtolower' ) ? mb_strtolower( $alias, 'UTF-8' ) : strtolower( $alias );
-				return preg_replace( '/\\s+/u', ' ', trim( $alias ) );
-			},
-			$accepted_names[ $index ]
-		);
-		if ( ! in_array( $name, $aliases, true ) ) {
-			return false;
-		}
+	if ( function_exists( 'edd_has_variable_prices' ) && edd_has_variable_prices( $download_id ) ) {
+		return false;
 	}
-	return true;
+	return cforex_core_get_bundle_price( $download_id ) > 0;
 }
 
-/** Require one correctly assigned customer ZIP for every public price option. */
-function cforex_core_bundle_plan_files_are_ready( $download_id ) {
-	if ( ! $download_id || ! cforex_core_bundle_plans_are_ready( $download_id ) ) return false;
-	$prices = cforex_core_get_bundle_variable_prices( $download_id );
+/** Require exactly one usable, unrestricted product file. */
+function cforex_core_bundle_file_is_ready( $download_id ) {
+	$download_id = absint( $download_id );
+	if ( ! $download_id || 'download' !== get_post_type( $download_id ) ) {
+		return false;
+	}
 	$files = get_post_meta( $download_id, 'edd_download_files', true );
-	if ( ! is_array( $files ) || empty( $files ) ) return false;
-	$assigned_files = array();
-	foreach ( array_keys( $prices ) as $price_id ) {
-		$assigned = false;
-		foreach ( $files as $file ) {
-			if ( ! is_array( $file ) || ! isset( $file['condition'] ) || (string) $price_id !== (string) $file['condition'] ) continue;
-			if ( empty( $file['file'] ) && empty( $file['attachment_id'] ) ) continue;
-			$file_reference = ! empty( $file['file'] ) ? trim( (string) $file['file'] ) : 'attachment:' . absint( $file['attachment_id'] );
-			if ( isset( $assigned_files[ $file_reference ] ) ) return false;
-			$assigned_files[ $file_reference ] = true;
-			$assigned = true;
-			break;
-		}
-		if ( ! $assigned ) return false;
+	if ( ! is_array( $files ) || empty( $files ) ) {
+		return false;
 	}
-	return true;
+	$usable_files = array();
+	foreach ( $files as $file ) {
+		if ( ! is_array( $file ) || ( empty( $file['file'] ) && empty( $file['attachment_id'] ) ) ) {
+			continue;
+		}
+		$condition = isset( $file['condition'] ) ? strtolower( trim( (string) $file['condition'] ) ) : 'all';
+		if ( ! in_array( $condition, array( '', 'all' ), true ) ) {
+			continue;
+		}
+		$usable_files[] = $file;
+	}
+	return 1 === count( $usable_files );
 }
 
-/** Require EDD single-price-option mode for the one-bundle store. */
-function cforex_core_bundle_single_option_mode_is_ready( $download_id ) {
-	if ( ! $download_id ) return false;
-	if ( function_exists( 'edd_single_price_option_mode' ) ) return (bool) edd_single_price_option_mode( $download_id );
-	return (bool) get_post_meta( $download_id, '_edd_price_options_mode', true );
-}
-
-/** All conditions required before the public plan buttons become active. */
+/** All conditions required before the one-time product purchase is offered. */
 function cforex_core_bundle_purchase_is_ready( $download_id ) {
-	return cforex_core_bundle_plans_are_ready( $download_id )
-		&& cforex_core_bundle_plan_files_are_ready( $download_id )
-		&& cforex_core_bundle_single_option_mode_is_ready( $download_id );
+	return cforex_core_bundle_price_is_ready( $download_id )
+		&& cforex_core_bundle_file_is_ready( $download_id );
 }
 
-
-/** Render EDD plan choices with per-tier, direct-to-checkout links. */
-function cforex_core_get_bundle_plan_cards_html( $download_id ) {
-	$prices = cforex_core_get_bundle_variable_prices( $download_id );
-	$price_ids = array_keys( $prices );
-	$prices_ready = cforex_core_bundle_plans_are_ready( $download_id );
-	$files_ready = cforex_core_bundle_plan_files_are_ready( $download_id );
-	$single_mode_ready = cforex_core_bundle_single_option_mode_is_ready( $download_id );
-	$store_settings = cforex_core_get_settings();
-	$purchase_ready = ! empty( $store_settings['payment_enabled'] ) && cforex_core_edd_gateways_enabled() && $prices_ready && $files_ready && $single_mode_ready && '' === cforex_core_gateway_readiness();
-	$plans = array(
-		array( 'name' => cforex_core_public_text( 'ماهانه', 'Monthly', 'Monatlich' ), 'subtitle' => cforex_core_public_text( 'دسترسی ۳۰ روزه', '30-day access', '30 Tage Zugriff' ), 'duration' => cforex_core_public_text( '۳۰ روز', '30 days', '30 Tage' ) ),
-		array( 'name' => cforex_core_public_text( 'سالانه', 'Annual', 'Jährlich' ), 'subtitle' => cforex_core_public_text( 'دسترسی ۳۶۵ روزه', '365-day access', '365 Tage Zugriff' ), 'duration' => cforex_core_public_text( '۳۶۵ روز', '365 days', '365 Tage' ) ),
-		array( 'name' => cforex_core_public_text( 'دائمی', 'Lifetime', 'Dauerhaft' ), 'subtitle' => cforex_core_public_text( 'پرداخت یک‌باره', 'One-time purchase', 'Einmaliger Kauf' ), 'duration' => cforex_core_public_text( 'بدون محدودیت زمانی', 'No time limit', 'Ohne zeitliche Begrenzung' ) ),
-	);
-	$button_label = cforex_core_public_text( 'خرید پلن', 'Buy plan', 'Tarif kaufen' );
-	$pending_label = cforex_core_public_text( 'قیمت ثبت نشده', 'Price not set', 'Preis nicht festgelegt' );
-	$pending_button = cforex_core_public_text( 'در حال آماده‌سازی خرید', 'Preparing checkout', 'Checkout wird vorbereitet' );
-	$cards = '';
-	foreach ( $plans as $index => $plan ) {
-		$price_html = '<span class="cf-plan-card__pending">' . esc_html( $pending_label ) . '</span>';
-		$button_html = '<span class="cf-plan-card__status">' . esc_html( $pending_button ) . '</span>';
-		$card_class = 'cf-plan-card is-coming-soon';
-		if ( $prices_ready && isset( $price_ids[ $index ] ) ) {
-			$price_id = $price_ids[ $index ];
-			$amount = (float) $prices[ $price_id ]['amount'];
-			$formatted = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' ) ? edd_currency_filter( edd_format_amount( $amount ) ) : esc_html( number_format_i18n( $amount, 2 ) );
-			$price_html = '<strong class="cf-plan-card__price">' . wp_kses_post( $formatted ) . '</strong>';
-			$card_class = 'cf-plan-card';
-			if ( $purchase_ready ) {
-				$purchase_url = add_query_arg( array( 'edd_action' => 'add_to_cart', 'download_id' => absint( $download_id ), 'edd_options[price_id]' => absint( $price_id ) ), cforex_core_get_checkout_url() );
-				$button_html = '<a class="edd-submit button cf-plan-card__button" href="' . esc_url( $purchase_url ) . '">' . esc_html( $button_label ) . '</a>';
-			}
-		}
-		$cards .= '<li class="' . esc_attr( $card_class ) . '"><div class="cf-plan-card__top"><span class="cf-plan-card__name">' . esc_html( $plan['name'] ) . '</span>' . $price_html . '</div><p class="cf-plan-card__subtitle">' . esc_html( $plan['subtitle'] ) . '</p><p class="cf-plan-card__duration">' . esc_html( $plan['duration'] ) . '</p>' . $button_html . '</li>';
+/** Render a single fixed-price purchase panel from the EDD product record. */
+function cforex_core_get_bundle_purchase_html( $download_id ) {
+	$download_id = absint( $download_id );
+	$settings = cforex_core_get_settings();
+	$price_ready = cforex_core_bundle_price_is_ready( $download_id );
+	$file_ready = cforex_core_bundle_file_is_ready( $download_id );
+	$price = cforex_core_get_bundle_price( $download_id );
+	$formatted_price = '';
+	if ( $price_ready ) {
+		$formatted_price = function_exists( 'edd_currency_filter' ) && function_exists( 'edd_format_amount' )
+			? edd_currency_filter( edd_format_amount( $price ) )
+			: number_format_i18n( $price, 2 );
 	}
-	$shared_note = cforex_core_public_text( 'هر پلن شامل سه اندیکاتور و یک اکسپرت برای MetaTrader 5 است.', 'Every plan includes three indicators and one Expert Advisor for MetaTrader 5.', 'Jeder Tarif umfasst drei Indikatoren und einen Expert Advisor für MetaTrader 5.' );
-	$guide_note = cforex_core_public_text( 'راهنمای نصب همراه بسته ارائه می‌شود.', 'An installation guide is included.', 'Eine Installationsanleitung ist enthalten.' );
-	return '<section class="cf-plan-section"><ul class="cf-plan-grid" aria-label="' . esc_attr( cforex_core_public_text( 'پلن‌های CFOREX Atlas', 'CFOREX Atlas plans', 'CFOREX Atlas-Tarife' ) ) . '">' . $cards . '</ul><p class="cf-plan-grid__shared-note">' . esc_html( $shared_note ) . '</p><p class="cf-plan-guide-link">' . esc_html( $guide_note ) . '</p></section>';
+	$purchase_ready = ! empty( $settings['payment_enabled'] )
+		&& cforex_core_edd_gateways_enabled()
+		&& cforex_core_bundle_purchase_is_ready( $download_id )
+		&& '' === cforex_core_gateway_readiness();
+	$button_label = cforex_core_public_text( 'خرید بسته کامل', 'Buy the complete bundle', 'Das komplette Paket kaufen' );
+	$access_note = cforex_core_public_text( 'پرداخت یک‌باره · دسترسی دائمی · بدون اشتراک و تمدید', 'One-time payment · Permanent access · No subscription or renewal', 'Einmalige Zahlung · Dauerhafter Zugriff · Kein Abonnement oder Verlängerung' );
+	$price_label = cforex_core_public_text( 'قیمت بسته', 'Bundle price', 'Paketpreis' );
+	$pending_price = cforex_core_public_text( 'قیمت هنوز تنظیم نشده', 'Price not configured', 'Preis noch nicht festgelegt' );
+	$status = '';
+	if ( ! $price_ready ) {
+		$status = cforex_core_public_text( 'قیمت ثابت محصول هنوز در EDD ثبت نشده است.', 'The fixed product price has not been configured in EDD.', 'Der Festpreis wurde in EDD noch nicht eingerichtet.' );
+	} elseif ( ! $file_ready ) {
+		$status = cforex_core_public_text( 'فایل ZIP نهایی هنوز به محصول متصل نشده است.', 'The final ZIP file has not been attached to the product.', 'Die endgültige ZIP-Datei wurde dem Produkt noch nicht zugeordnet.' );
+	} elseif ( empty( $settings['payment_enabled'] ) || ! cforex_core_edd_gateways_enabled() || '' !== cforex_core_gateway_readiness() ) {
+		$status = cforex_core_public_text( 'خرید آنلاین پس از تکمیل تنظیمات پرداخت فعال می‌شود.', 'Online checkout will be enabled after payment setup is complete.', 'Der Online-Kauf wird nach Abschluss der Zahlungseinrichtung aktiviert.' );
+	}
+	if ( $purchase_ready ) {
+		$purchase_url = add_query_arg(
+			array( 'edd_action' => 'add_to_cart', 'download_id' => $download_id ),
+			cforex_core_get_checkout_url()
+		);
+		$purchase_action = '<a class="edd-submit button cf-product-purchase__button" href="' . esc_url( $purchase_url ) . '">' . esc_html( $button_label ) . '</a>';
+	} else {
+		$purchase_action = '<p class="cf-product-purchase__status">' . esc_html( $status ? $status : $pending_price ) . '</p>';
+	}
+	$price_html = $price_ready
+		? '<strong class="cf-product-purchase__price">' . wp_kses_post( $formatted_price ) . '</strong>'
+		: '<strong class="cf-product-purchase__price is-unconfigured">' . esc_html( $pending_price ) . '</strong>';
+	$footnote = cforex_core_public_text( 'هر چهار ابزار در یک بسته ارائه می‌شوند. فایل کامل و راهنمای نصب پس از تأیید پرداخت از حساب مشتری قابل دریافت هستند.', 'All four tools are included in one bundle. The complete file and installation guide are available in the customer account after payment verification.', 'Alle vier Tools sind in einem Paket enthalten. Die vollständige Datei und die Installationsanleitung sind nach bestätigter Zahlung im Kundenkonto verfügbar.' );
+	return '<section class="cf-product-purchase-section"><div class="cf-product-purchase__card"><div class="cf-product-purchase__details"><span class="cf-product-purchase__eyebrow">CFOREX ATLAS · PERMANENT ACCESS</span><strong class="cf-product-purchase__name">CFOREX Atlas</strong><p class="cf-product-purchase__subtitle">' . esc_html( $access_note ) . '</p></div><div class="cf-product-purchase__action"><span class="cf-product-purchase__price-label">' . esc_html( $price_label ) . '</span>' . $price_html . $purchase_action . '</div></div><p class="cf-product-purchase__footnote">' . esc_html( $footnote ) . '</p></section>';
 }
 
-/** Render the purchase panel for the one configured bundle. */
-function cforex_core_purchase_panel_shortcode() {
-	$download_id = cforex_core_get_localized_download_id();
-	return cforex_core_get_bundle_plan_cards_html( $download_id );
+/** Render the purchase panel for the localized CFOREX Atlas product. */
+function cforex_core_product_purchase_shortcode() {
+	return cforex_core_get_bundle_purchase_html( cforex_core_get_localized_download_id() );
 }
+
 
 /** Render only an address configured by the store owner; do not invent contact data. */
 function cforex_core_support_email_shortcode() {
@@ -434,7 +414,7 @@ function cforex_core_support_email_shortcode() {
 
 /** Register frontend shortcodes used inside editable WordPress Shortcode blocks. */
 function cforex_core_register_shortcodes() {
-	add_shortcode( 'cforex_purchase_panel', 'cforex_core_purchase_panel_shortcode' );
+	add_shortcode( 'cforex_product_purchase', 'cforex_core_product_purchase_shortcode' );
 	add_shortcode( 'cforex_support_email', 'cforex_core_support_email_shortcode' );
 }
 add_action( 'init', 'cforex_core_register_shortcodes', 20 );
@@ -460,10 +440,9 @@ function cforex_core_init() {
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_marketing_layout' ), 100 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_smart_trading_content' ), 103 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_suite_copy' ), 104 );
-	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_independent_plans_copy' ), 105 );
-	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_repair_numbered_copy' ), 106 );
-	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_customer_facing_copy' ), 107 );
-	add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 );
+		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_repair_numbered_copy' ), 106 );
+		add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_lifetime_copy' ), 108 );
 
 	if ( class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
 		require_once CFOREX_CORE_PATH . 'includes/class-edd-gateway-classes.php';
