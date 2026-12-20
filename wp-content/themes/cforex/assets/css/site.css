@@ -1522,8 +1522,8 @@ body.cforex-lang-fa .cf-card h3{
 /* CFOREX 2.2 — multilingual typography, accessible type scale and in-menu language picker. */
 :root{
 	--cf-font-latin:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-	--cf-font-rtl:Vazirmatn,"Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif;
-	--cf-font-arabic:"Noto Sans Arabic",Vazirmatn,Tahoma,sans-serif;
+	--cf-font-rtl:Estedad,"Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+	--cf-font-arabic:"Noto Sans Arabic",Estedad,Tahoma,sans-serif;
 	--cf-font-hindi:"Noto Sans Devanagari",Inter,sans-serif;
 	--cf-font-chinese:"Noto Sans SC",Inter,sans-serif;
 	--cf-font-japanese:"Noto Sans JP",Inter,sans-serif;
@@ -2651,7 +2651,7 @@ body.cforex-lang-fa .cf-page-shell .cf-content-section h2{line-height:1.55;lette
 .cf-chart-widget{position:relative;width:100%;min-width:0;padding:clamp(15px,1.8vw,22px);overflow:hidden;border:1px solid rgba(135,158,183,.22);border-radius:20px;background:radial-gradient(ellipse at 86% 0,rgba(76,145,193,.10),transparent 38%),linear-gradient(145deg,#101d2b 0%,#09121d 74%);box-shadow:0 25px 72px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.035);color:#e8f0f7;text-align:start}
 .cf-chart-stage{position:relative;height:clamp(320px,33vw,390px);min-width:0;margin-top:0;overflow:hidden;border:1px solid rgba(135,158,183,.11);border-radius:13px;background:#09121d;direction:ltr;touch-action:pan-y}
 .cf-chart-stage canvas{display:block;width:100%;height:100%;cursor:crosshair}
-html[lang^="fa"] .cf-chart-widget,body.cforex-lang-fa .cf-chart-widget{font-family:Vazirmatn,Tahoma,sans-serif}
+html[lang^="fa"] .cf-chart-widget,body.cforex-lang-fa .cf-chart-widget{font-family:Estedad,Tahoma,sans-serif}
 @media(max-width:760px){.cf-chart-widget{padding:12px;border-radius:17px}.cf-chart-stage{height:315px;margin-top:0}}
 @media(max-width:420px){.cf-chart-widget{padding:10px}.cf-chart-stage{height:295px}}
 
@@ -2725,8 +2725,8 @@ html[lang^="fa"] .cf-chart-widget,body.cforex-lang-fa .cf-chart-widget{font-fami
 /* One consistent type system for storefront, RTL copy, forms and numerals. */
 :root {
   --cf-font-latin: "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --cf-font-rtl: "Vazirmatn", "Inter", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
-  --cf-font-arabic: "Noto Sans Arabic", "Vazirmatn", "Inter", Tahoma, sans-serif;
+  --cf-font-rtl: "Estedad", "Inter", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+  --cf-font-arabic: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
   --cf-font-hindi: "Noto Sans Devanagari", "Inter", sans-serif;
   --cf-font-chinese: "Noto Sans SC", "Inter", sans-serif;
   --cf-font-japanese: "Noto Sans JP", "Inter", sans-serif;
@@ -5128,11 +5128,33 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
 
 
 /* Canonical multilingual visual parity: the English storefront is the sole visual baseline. */
+/* Set the correct script font once; the shared component scale stays identical. */
+:root {
+  --cf-font-cyrillic: "Noto Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+html[dir] body.cforex-site { --cf-font-current: var(--cf-font-latin); }
+html[lang^="fa"] body.cforex-site,
+body.cforex-lang-fa { --cf-font-current: var(--cf-font-rtl); }
+html[lang^="ar"] body.cforex-site,
+body.cforex-lang-ar { --cf-font-current: var(--cf-font-arabic); }
+html[lang^="ru"] body.cforex-site,
+body.cforex-lang-ru,
+html[lang^="uk"] body.cforex-site,
+body.cforex-lang-uk { --cf-font-current: var(--cf-font-cyrillic); }
+html[lang^="hi"] body.cforex-site,
+body.cforex-lang-hi { --cf-font-current: var(--cf-font-hindi); }
+html[lang^="zh"] body.cforex-site,
+body.cforex-lang-zh { --cf-font-current: var(--cf-font-chinese); }
+html[lang^="ja"] body.cforex-site,
+body.cforex-lang-ja { --cf-font-current: var(--cf-font-japanese); }
+html[lang^="ko"] body.cforex-site,
+body.cforex-lang-ko { --cf-font-current: var(--cf-font-korean); }
+html[lang^="th"] body.cforex-site,
+body.cforex-lang-th { --cf-font-current: var(--cf-font-thai); }
+
 html[dir] body.cforex-site,
 html[dir] body.cforex-site :where(*) {
-  font-family: var(--cf-font-latin), "Inter", "Vazirmatn", "Noto Sans Arabic",
-    "Noto Sans Devanagari", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR",
-    "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif !important;
+  font-family: var(--cf-font-current, var(--cf-font-latin)) !important;
 }
 html[dir] body.cforex-site {
   font-size: 15px !important;

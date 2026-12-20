@@ -27,6 +27,9 @@ $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
 $localized_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-page-copy.php' );
 $localized_product_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-product-copy.php' );
 $localized_method_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-method-copy.php' );
+$editor_styles = $read( 'wp-content/themes/cforex/assets/css/editor.css' );
+$site_script   = $read( 'wp-content/themes/cforex/assets/js/site.js' );
+$theme_json    = json_decode( $read( 'wp-content/themes/cforex/theme.json' ), true );
 
 $assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.7.8' );" ), 'plugin version metadata must be synchronized' );
 $assert( 1 === substr_count( $core, "'migrate_atlas_suite_copy' ), 104" ), 'the Atlas suite migration must be registered exactly once' );
@@ -68,9 +71,20 @@ $assert( false !== strpos( $setup, 'sync_managed_pages_to_english_baseline' ), '
 $assert( false !== strpos( $setup, '_cforex_core_english_layout_v2_backup_' ), 'the v2 migration must preserve live page fields before rebuilding them' );
 $assert( false !== strpos( $setup, '$backup( \'template\', $current_template );' ), 'the v2 migration must preserve existing template assignments before synchronization' );
 $assert( false !== strpos( $setup, '\'_wp_page_template\'         => $page_template' ), 'new translations must inherit the template from the canonical English source page' );
-$assert( false !== strpos( $styles, 'Canonical multilingual visual parity: the English storefront is the sole visual baseline.' ), 'all locales must use the English storefront design baseline' );
-$assert( false !== strpos( $styles, 'html[dir] body.cforex-site :where(*)' ), 'all locales must use one shared font fallback stack' );
-$assert( false !== strpos( $styles, '"Noto Sans Devanagari", "Noto Sans SC", "Noto Sans JP"' ), 'the shared font stack must cover regional writing systems without locale-specific sizing' );
+$assert( false !== strpos( $styles, 'Canonical multilingual visual parity: the English storefront is the sole visual baseline.' ), 'all locales must retain the English visual baseline' );
+$assert( false !== strpos( $styles, 'html[dir] body.cforex-site :where(*)' ), 'all locales must share the same component typography scale' );
+$assert( false !== strpos( $styles, '--cf-font-current' ) && false !== strpos( $styles, 'var(--cf-font-current, var(--cf-font-latin)) !important' ), 'the shared CSS baseline must not override the active script font' );
+$assert( false !== strpos( $styles, '--cf-font-cyrillic: "Noto Sans"' ), 'Russian and Ukrainian must use a Cyrillic-aware Noto Sans family' );
+$assert( false !== strpos( $styles, 'Estedad' ), 'Persian storefront typography must use Estedad' );
+$assert( false !== strpos( $theme, "'fa' => 'Estedad:wght@400;500;600;700;800;900'" ), 'the Persian front end must load Estedad for the active locale' );
+$assert( false !== strpos( $theme, "'ru' => 'Noto+Sans:wght@400;500;600;700;800;900'" ), 'Cyrillic fonts must load only for Russian and Ukrainian' );
+$assert( false !== strpos( $theme, '$theme_dependencies[] = \'cforex-regional-fonts\'' ), 'the selected regional font must load before the theme stylesheet' );
+$assert( false !== strpos( $theme, "'fa' => 'arabext'" ) && false !== strpos( $theme, "'ar' => 'arab'" ) && false !== strpos( $theme, "'hi' => 'deva'" ), 'Persian, Arabic and Hindi must expose their native numeral systems' );
+$assert( false !== strpos( $theme, 'data-cforex-number-system=' ), 'the document must expose the active locale numeral system' );
+$assert( false !== strpos( $site_script, '۰۱۲۳۴۵۶۷۸۹' ) && false !== strpos( $site_script, '٠١٢٣٤٥٦٧٨٩' ) && false !== strpos( $site_script, '०१२३४५६७८९' ), 'native numeral glyphs must be available for supported numbering systems' );
+$assert( false !== strpos( $site_script, '[data-cforex-chart-widget]' ) && false !== strpos( $site_script, 'code,pre,kbd,samp' ), 'numeric localization must not mutate chart feeds or code samples' );
+$assert( false !== strpos( $editor_styles, 'Estedad' ) && false !== strpos( $editor_styles, 'Noto+Sans+Devanagari' ), 'the block editor must share the native script fonts' );
+$assert( isset( $theme_json['settings']['typography']['fontFamilies'] ) && in_array( 'Estedad Persian', array_column( $theme_json['settings']['typography']['fontFamilies'], 'name' ), true ) && in_array( 'Noto Sans Cyrillic', array_column( $theme_json['settings']['typography']['fontFamilies'], 'name' ), true ), 'the Site Editor must expose the Persian and Cyrillic font presets' );
 $assert( false !== strpos( $styles, 'html[dir="rtl"] body.cforex-site' ), 'RTL must follow the document direction provided by Polylang' );
 $assert( false !== strpos( $styles, 'html[dir="ltr"] body.cforex-site' ), 'LTR must follow the document direction provided by Polylang' );
 

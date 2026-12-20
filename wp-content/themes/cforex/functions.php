@@ -22,7 +22,7 @@ function cforex_theme_setup() {
 }
 add_action( 'after_setup_theme', 'cforex_theme_setup' );
 
-/** Enqueue the theme design system. */
+/** Enqueue the shared design system and only the active language's script font. */
 function cforex_theme_assets() {
 	$version  = wp_get_theme()->get( 'Version' );
 	$css_path = get_theme_file_path( 'assets/css/site.css' );
@@ -30,29 +30,41 @@ function cforex_theme_assets() {
 	$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : $version;
 	$js_ver   = file_exists( $js_path ) ? (string) filemtime( $js_path ) : $version;
 
-	// A Latin UI family and a native Persian typeface keep all storefront languages consistent.
 	wp_enqueue_style(
 		'cforex-font-inter',
 		'https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap',
 		array(),
 		null
 	);
-	wp_enqueue_style(
-		'cforex-font-vazirmatn',
-		'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css',
-		array(),
-		'33.003'
+
+	$language = cforex_theme_language();
+	$regional_font_families = array(
+		'fa' => 'Estedad:wght@400;500;600;700;800;900',
+		'ar' => 'Noto+Sans+Arabic:wght@400;500;600;700;800;900',
+		'ru' => 'Noto+Sans:wght@400;500;600;700;800;900',
+		'uk' => 'Noto+Sans:wght@400;500;600;700;800;900',
+		'hi' => 'Noto+Sans+Devanagari:wght@400;500;600;700;800;900',
+		'zh' => 'Noto+Sans+SC:wght@400;500;600;700;800;900',
+		'ja' => 'Noto+Sans+JP:wght@400;500;600;700;800;900',
+		'ko' => 'Noto+Sans+KR:wght@400;500;600;700;800;900',
+		'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
 	);
-	wp_enqueue_style(
-		'cforex-regional-fonts',
-		'https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap',
-		array(),
-		null
-	);
+	$theme_dependencies = array( 'cforex-font-inter' );
+
+	if ( isset( $regional_font_families[ $language ] ) ) {
+		wp_enqueue_style(
+			'cforex-regional-fonts',
+			'https://fonts.googleapis.com/css2?family=' . $regional_font_families[ $language ] . '&display=swap',
+			array( 'cforex-font-inter' ),
+			null
+		);
+		$theme_dependencies[] = 'cforex-regional-fonts';
+	}
+
 	wp_enqueue_style(
 		'cforex-theme',
 		get_theme_file_uri( 'assets/css/site.css' ),
-		array( 'cforex-font-inter', 'cforex-font-vazirmatn', 'cforex-regional-fonts' ),
+		$theme_dependencies,
 		$css_ver
 	);
 	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $js_ver, true );
@@ -64,10 +76,6 @@ function cforex_theme_font_resource_hints( $urls, $relation_type ) {
 	if ( 'preconnect' === $relation_type ) {
 		$urls[] = array(
 			'href'        => 'https://fonts.bunny.net',
-			'crossorigin' => 'anonymous',
-		);
-		$urls[] = array(
-			'href'        => 'https://cdn.jsdelivr.net',
 			'crossorigin' => 'anonymous',
 		);
 		$urls[] = array(
@@ -84,12 +92,12 @@ add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
 /** Improve WordPress administration typography without altering the user's dashboard language. */
 function cforex_theme_admin_typography() {
-	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap';
+	$font_url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Estedad:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap';
 	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '2.2.0' );
 	$css = '
 		body.wp-admin, .wp-admin #wpwrap, .wp-admin button, .wp-admin input, .wp-admin select, .wp-admin textarea,
 		.wp-admin .button, .wp-admin .notice, .wp-admin .wrap, .wp-admin .components-editor-notices__snackbar {
-			font-family: Inter, Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+			font-family: Inter, Estedad, Tahoma, "Segoe UI", sans-serif;
 			font-size: 14px;
 			line-height: 1.65;
 		}
@@ -102,7 +110,7 @@ function cforex_theme_admin_typography() {
 		.wp-admin .cforex-admin-wrap, .wp-admin .cforex-admin-wrap button,
 		.wp-admin .cforex-admin-wrap input, .wp-admin .cforex-admin-wrap select,
 		.wp-admin .cforex-admin-wrap textarea, .wp-admin .cforex-admin-wrap table {
-			font-family: Inter, "Vazirmatn", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+			font-family: Inter, "Estedad", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
 			font-size: 14px;
 			line-height: 1.8;
 		}
@@ -125,14 +133,14 @@ function cforex_theme_admin_typography() {
 		.wp-admin.locale-fa-ir button, .wp-admin.locale-fa-ir input, .wp-admin.locale-fa-ir select,
 		.wp-admin.locale-fa-ir textarea, .wp-admin.locale-fa-ir .cforex-admin-wrap,
 		html[lang^="fa"] .wp-admin .cforex-admin-wrap {
-			font-family: "Vazirmatn", "Inter", "Noto Sans Arabic", Tahoma, sans-serif;
+			font-family: "Estedad", "Inter", "Noto Sans Arabic", Tahoma, sans-serif;
 			letter-spacing: 0;
 		}
 		.wp-admin.locale-ar, html[lang^="ar"] .wp-admin,
 		.wp-admin.locale-ar button, .wp-admin.locale-ar input, .wp-admin.locale-ar select,
 		.wp-admin.locale-ar textarea, .wp-admin.locale-ar .cforex-admin-wrap,
 		html[lang^="ar"] .wp-admin .cforex-admin-wrap {
-			font-family: "Noto Sans Arabic", "Vazirmatn", "Inter", Tahoma, sans-serif;
+			font-family: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
 			letter-spacing: 0;
 		}
 		.wp-admin.locale-fa-ir .wrap > h1, .wp-admin.locale-fa-ir .wrap > h2,
@@ -201,7 +209,15 @@ function cforex_theme_language_attributes( $output ) {
 	$locale = str_replace( '_', '-', sanitize_text_field( $locale ? $locale : get_locale() ) );
 	$direction = cforex_theme_language_direction();
 
-	return 'lang="' . esc_attr( $locale ) . '" dir="' . esc_attr( $direction ) . '"';
+	$language = cforex_theme_language();
+	$number_systems = array(
+		'fa' => 'arabext',
+		'ar' => 'arab',
+		'hi' => 'deva',
+	);
+	$number_system = isset( $number_systems[ $language ] ) ? $number_systems[ $language ] : 'latn';
+
+	return 'lang="' . esc_attr( $locale ) . '" dir="' . esc_attr( $direction ) . '" data-cforex-number-system="' . esc_attr( $number_system ) . '"';
 }
 add_filter( 'language_attributes', 'cforex_theme_language_attributes', 20 );
 

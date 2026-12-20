@@ -1,5 +1,57 @@
 (() => {
   'use strict';
+
+  // Apply locale-native digits to visible copy. Financial chart quotes, code,
+  // form values and technical identifiers intentionally remain Latin.
+  const initializeNativeNumerals = () => {
+    const numberSystem = document.documentElement.getAttribute('data-cforex-number-system') || 'latn';
+    const digitSets = {
+      arabext: '۰۱۲۳۴۵۶۷۸۹',
+      arab: '٠١٢٣٤٥٦٧٨٩',
+      deva: '०१२३४५६७८९'
+    };
+    const localDigits = digitSets[numberSystem];
+    if (!localDigits || !document.body) return;
+
+    const excluded = 'script,style,noscript,code,pre,kbd,samp,svg,canvas,input,textarea,select,option,[contenteditable="true"],[data-cforex-chart-widget],.cf-chart-widget,[data-cforex-numerals="latn"]';
+    const localizeTextNode = (node) => {
+      if (!node || node.nodeType !== 3) return;
+      const parent = node.parentElement;
+      if (!parent || parent.closest(excluded)) return;
+      const source = node.nodeValue;
+      const localized = source.replace(/[0-9]+/g, (number, offset, whole) => {
+        const before = whole.charAt(offset - 1);
+        const after = whole.charAt(offset + number.length);
+        if (/[A-Za-z]/.test(before) || /[A-Za-z]/.test(after)) return number;
+        return number.replace(/[0-9]/g, (digit) => localDigits[digit.charCodeAt(0) - 48]);
+      });
+      if (localized !== source) node.nodeValue = localized;
+    };
+    const visit = (node) => {
+      if (!node) return;
+      if (node.nodeType === 3) {
+        localizeTextNode(node);
+        return;
+      }
+      if (node.nodeType !== 1 || node.matches(excluded)) return;
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      let textNode;
+      while ((textNode = walker.nextNode())) localizeTextNode(textNode);
+    };
+
+    visit(document.body);
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver((records) => {
+        records.forEach((record) => {
+          if (record.type === 'characterData') localizeTextNode(record.target);
+          record.addedNodes.forEach(visit);
+        });
+      });
+      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    }
+  };
+  initializeNativeNumerals();
+
   delete document.documentElement.dataset.cforexTheme;
   const header = document.querySelector('.cf-site-header');
   const menuToggle = document.querySelector('[data-cforex-menu-toggle]');

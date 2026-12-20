@@ -1,9 +1,9 @@
 @import url("https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap");
-@import url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap");
 body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, sans-serif; }
 .editor-styles-wrapper { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, sans-serif; line-height: 1.7; }
-.editor-styles-wrapper:lang(fa), .editor-styles-wrapper[lang^="fa"] { font-family: "Vazirmatn", Tahoma, sans-serif; line-height: 1.9; }
+.editor-styles-wrapper:lang(fa), .editor-styles-wrapper[lang^="fa"] { font-family: "Estedad", Tahoma, sans-serif; line-height: 1.9; }
 .editor-styles-wrapper a { color: #c7f36b; }
 .editor-styles-wrapper .wp-block { max-width: 760px; }
 .editor-styles-wrapper .wp-block[data-align="wide"] { max-width: 1200px; }
@@ -17,13 +17,13 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
 }
 .editor-styles-wrapper:lang(fa),
 .editor-styles-wrapper[lang^="fa"] {
-	font-family: "Vazirmatn", Tahoma, sans-serif;
+	font-family: "Estedad", Tahoma, sans-serif;
 	font-size: 16px;
 	line-height: 1.95;
 }
 .editor-styles-wrapper:lang(ar),
 .editor-styles-wrapper[lang^="ar"] {
-	font-family: "Noto Sans Arabic", "Vazirmatn", Tahoma, sans-serif;
+	font-family: "Noto Sans Arabic", "Estedad", Tahoma, sans-serif;
 	font-size: 16px;
 	line-height: 1.9;
 }
@@ -67,7 +67,7 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
 
 /* Shared font metrics and locale-aware shaping for the block editor. */
 .editor-styles-wrapper {
-  font-family: "Inter", "Vazirmatn", "Noto Sans Arabic", system-ui, sans-serif;
+  font-family: "Inter", "Estedad", "Noto Sans Arabic", system-ui, sans-serif;
   font-synthesis: none;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
@@ -77,13 +77,13 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
 }
 .editor-styles-wrapper:lang(fa),
 .editor-styles-wrapper[lang^="fa"] {
-  font-family: "Vazirmatn", "Inter", "Noto Sans Arabic", Tahoma, sans-serif;
+  font-family: "Estedad", "Inter", "Noto Sans Arabic", Tahoma, sans-serif;
   letter-spacing: 0;
   line-height: 1.95;
 }
 .editor-styles-wrapper:lang(ar),
 .editor-styles-wrapper[lang^="ar"] {
-  font-family: "Noto Sans Arabic", "Vazirmatn", "Inter", Tahoma, sans-serif;
+  font-family: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
   letter-spacing: 0;
   line-height: 1.9;
 }
@@ -99,6 +99,14 @@ body { background: #090e16; color: #f4f7fb; font-family: "Inter", system-ui, san
 /* Keep editor controls, tables and typography aligned with the storefront type system. */
 .editor-styles-wrapper :where(button,input,select,textarea) { font-family:inherit; font-synthesis:none; font-kerning:normal; }
 .editor-styles-wrapper:lang(fa) :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6),
-.editor-styles-wrapper[lang^="fa"] :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6) { font-family:"Vazirmatn","Inter","Noto Sans Arabic",Tahoma,sans-serif; letter-spacing:0; }
+.editor-styles-wrapper[lang^="fa"] :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6) { font-family:"Estedad","Inter","Noto Sans Arabic",Tahoma,sans-serif; letter-spacing:0; }
 .editor-styles-wrapper:lang(ar) :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6),
-.editor-styles-wrapper[lang^="ar"] :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6) { font-family:"Noto Sans Arabic","Vazirmatn","Inter",Tahoma,sans-serif; letter-spacing:0; }
+.editor-styles-wrapper[lang^="ar"] :where(p,li,a,button,input,select,textarea,label,summary,figcaption,th,td,h1,h2,h3,h4,h5,h6) { font-family:"Noto Sans Arabic","Estedad","Inter",Tahoma,sans-serif; letter-spacing:0; }
+
+.editor-styles-wrapper:lang(ru),
+.editor-styles-wrapper[lang^="ru"],
+.editor-styles-wrapper:lang(uk),
+.editor-styles-wrapper[lang^="uk"] {
+  font-family: "Noto Sans", "Inter", sans-serif;
+  line-height: 1.85;
+}

@@ -76,13 +76,18 @@
         },
         {
           "slug": "persian",
-          "fontFamily": "\"Vazirmatn\", \"Inter\", \"Noto Sans Arabic\", Tahoma, \"Segoe UI\", sans-serif",
-          "name": "Vazirmatn Persian"
+          "fontFamily": "\"Estedad\", \"Inter\", \"Noto Sans Arabic\", Tahoma, \"Segoe UI\", sans-serif",
+          "name": "Estedad Persian"
         },
         {
           "slug": "arabic",
           "fontFamily": "\"Noto Sans Arabic\", \"Vazirmatn\", \"Inter\", Tahoma, sans-serif",
           "name": "Noto Sans Arabic"
+        },
+        {
+          "slug": "cyrillic",
+          "fontFamily": "\"Noto Sans\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "name": "Noto Sans Cyrillic"
         },
         {
           "slug": "devanagari",
