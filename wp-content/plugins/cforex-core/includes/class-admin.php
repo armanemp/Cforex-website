@@ -18,6 +18,7 @@ class CFOREX_Admin {
 	}
 
 	private function __construct() {
+		CFOREX_Product_Admin::init();
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
@@ -50,7 +51,7 @@ class CFOREX_Admin {
 		$admin_css_version = file_exists( $admin_css_path ) ? (string) filemtime( $admin_css_path ) : CFOREX_CORE_VERSION;
 		wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array(), $admin_css_version );
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
-		if ( isset( $_GET['tab'] ) && 'hero' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) {
+		if ( isset( $_GET['tab'] ) && in_array( sanitize_key( wp_unslash( $_GET['tab'] ) ), array( 'hero', 'payments' ), true ) ) {
 			wp_enqueue_media();
 		}
 	}
@@ -230,7 +231,7 @@ class CFOREX_Admin {
 			$this->redirect( 'payments', 'bundle-create-failed' );
 		}
 
-		update_post_meta( $download_id, 'edd_price', '0.00' );
+		update_post_meta( $download_id, 'edd_price', CFOREX_Product_Admin::DEFAULT_PRICE );
 		update_post_meta( $download_id, '_variable_pricing', '0' );
 		delete_post_meta( $download_id, 'edd_variable_prices' );
 		delete_post_meta( $download_id, '_edd_price_options_mode' );
@@ -288,7 +289,13 @@ class CFOREX_Admin {
 			'pages-created'             => 'ساختار ۱۱ صفحهٔ اصلی بررسی شد. صفحه‌های موجود و محتوای ویرایش‌شده حفظ شدند و فقط موارد لازم ایجاد شدند.',
 			'translations-rebuilt'      => 'بازسازی کامل صفحات غیرانگلیسی انجام شد. صفحات انگلیسی حفظ شدند و نسخه‌های قبلی پیش از حذف در پشتیبان داخلی ذخیره شدند.',
 			'translations-rebuild-failed'=> 'بازسازی انجام نشد یا پیش از حذف متوقف شد. جزئیات و علت را در پیام وضعیت بررسی کنید؛ در صورت خطا پس از حذف، پشتیبان داخلی حفظ شده است.',
-			'bundle-created'            => 'پیش‌نویس محصول CFOREX Atlas ساخته شد؛ هنوز منتشر نشده است. هنگام آماده‌شدن فروش، یک قیمت ثابت و یک ZIP نهایی را در EDD ثبت کن.',
+			'bundle-created'            => 'پیش‌نویس محصول CFOREX Atlas ساخته شد؛ قیمت پیشنهادی ۱۳۹ دلار در آن ثبت شده و می‌توانی همه جزئیات را از همین بخش مدیریت کنی. محصول هنوز منتشر نشده و فایلی ندارد.',
+			'product-saved'              => 'تنظیمات محصول CFOREX Atlas ذخیره شد. وضعیت پرداخت تغییر نکرده و محصول فقط در صورت انتخاب صریح تو منتشر می‌شود.',
+			'product-invalid'            => 'نام محصول و قیمت مثبت معتبر لازم است. قیمت را با نقطه اعشار و حداکثر دو رقم اعشار وارد کن.',
+			'product-invalid-file'       => 'فایل انتخابی معتبر نیست. فقط یک ZIP با نشانی HTTP یا HTTPS مجاز است.',
+			'product-currency-required'  => 'واحد پول EDD باید USD باشد تا مبلغ ثبت‌شده واقعاً دلار محسوب شود.',
+			'product-publish-needs-file' => 'برای انتشار محصول، ابتدا دقیقاً یک ZIP نهایی انتخاب کن. محصول در وضعیت فعلی منتشر نشد.',
+			'product-save-failed'        => 'ذخیره اطلاعات محصول در وردپرس ناموفق بود. گزارش خطای وردپرس را بررسی کن.',
 			'bundle-exists'             => 'محصول CFOREX Atlas از قبل ثبت شده است؛ از لینک ویرایش محصول استفاده کن.',
 			'bundle-create-failed'      => 'ساخت محصول در EDD ناموفق بود. دسترسی‌ها و گزارش خطای وردپرس را بررسی کن.',
 			'edd-missing'               => 'ابتدا Easy Digital Downloads را نصب و فعال کن.',
@@ -306,7 +313,7 @@ class CFOREX_Admin {
 			return;
 		}
 
-		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
+		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
 		if ( 'translations-rebuilt' === $notice || 'translations-rebuild-failed' === $notice ) {
 			$stats = get_transient( 'cforex_translation_rebuild_stats' );
 			if ( is_array( $stats ) ) {
@@ -675,12 +682,10 @@ class CFOREX_Admin {
 			<div class="cforex-notice <?php echo $price_ready && $file_ready && $product_published ? 'cforex-notice--success' : 'cforex-notice--warning'; ?>">
 				<b>وضعیت محصول:</b>
 				<?php echo esc_html( sprintf( 'انتشار محصول: %1$s · قیمت ثابت مثبت: %2$s · یک فایل ZIP نهایی: %3$s', $product_published ? 'منتشرشده' : 'پیش‌نویس یا تنظیم‌نشده', $price_ready ? 'آماده' : 'ثبت نشده', $file_ready ? 'آماده' : 'متصل نشده' ) ); ?>
-				<small>در ویرایش محصول EDD، Variable Pricing را خاموش نگه دار، مبلغ را فقط در فیلد قیمت عادی وارد کن و دقیقاً یک ZIP نهایی را در Download Files متصل کن. تا زمانی که سایت آماده انتشار نیست، محصول را در وضعیت پیش‌نویس نگه دار.</small>
+				<small>قیمت ثابت، عنوان، توضیحات، ZIP و وضعیت انتشار را از فرم یکپارچه CFOREX در همین صفحه ویرایش کن. مدل قیمت‌گذاری متغیر برای این محصول غیرفعال است.</small>
 			</div>
-			<?php if ( $bundle_id && 'download' === get_post_type( $bundle_id ) ) : ?>
-				<p class="cforex-side-copy"><a href="<?php echo esc_url( get_edit_post_link( $bundle_id, 'raw' ) ); ?>">ویرایش پیش‌نویس محصول، قیمت و فایل در EDD ↗</a></p>
-			<?php endif; ?>
 		</section>
+		<?php CFOREX_Product_Admin::render( $settings ); ?>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
 				<?php $this->section_heading( 'پیکربندی پرداخت', 'پرداخت USDT', 'درگاه فقط سه شبکه تتر را می‌پذیرد و تا زمان تکمیل همه پیش‌نیازها غیرفعال می‌ماند.' ); ?>
