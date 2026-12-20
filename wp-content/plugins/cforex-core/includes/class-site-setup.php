@@ -1959,34 +1959,144 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 	/** Ensure EDD's canonical checkout, receipt and customer history pages exist. Existing pages are never overwritten. */
 	public static function ensure_edd_store_pages() {
-		if ( ! function_exists( 'edd_get_option' ) || ! function_exists( 'edd_update_option' ) ) return;
+		if ( ! function_exists( 'edd_get_option' ) || ! function_exists( 'edd_update_option' ) ) {
+			return;
+		}
+
 		$definitions = array(
-			'purchase_page' => array( 'slug' => 'checkout', 'title' => 'Checkout', 'content' => '[download_checkout]' ),
-			'success_page' => array( 'slug' => 'order-confirmation', 'title' => 'Order confirmation', 'content' => '[edd_receipt]' ),
-			'purchase_history_page' => array( 'slug' => 'purchase-history', 'title' => 'Purchase history', 'content' => '[purchase_history]' ),
+			'purchase_page' => array(
+				'slug' => 'checkout',
+				'legacy_slugs' => array(),
+				'fallback_slug' => 'cforex-checkout',
+				'title' => 'Checkout',
+				'content' => '<!-- wp:edd/checkout /-->',
+				'legacy_content' => array( '[download_checkout]' ),
+			),
+			'success_page' => array(
+				'slug' => 'order-receipt',
+				'legacy_slugs' => array( 'order-confirmation' ),
+				'fallback_slug' => 'order-receipt-edd',
+				'title' => 'Order receipt',
+				'content' => '<!-- wp:edd/receipt --><div class="wp-block-edd-receipt"></div><!-- /wp:edd/receipt -->',
+				'legacy_content' => array( '[edd_receipt]' ),
+			),
+			'confirmation_page' => array(
+				'slug' => 'order-confirmation',
+				'legacy_slugs' => array( 'order-confirmation-status' ),
+				'fallback_slug' => 'order-confirmation-status',
+				'title' => 'Order confirmation',
+				'content' => '<!-- wp:edd/confirmation --><div class="wp-block-edd-confirmation"></div><!-- /wp:edd/confirmation -->',
+				'legacy_content' => array( '[edd_receipt]' ),
+			),
+			'purchase_history_page' => array(
+				'slug' => 'purchase-history',
+				'legacy_slugs' => array( 'customer-account' ),
+				'fallback_slug' => 'customer-account',
+				'title' => 'Customer account',
+				'content' => '<!-- wp:edd/profile-editor /-->' . "\n\n" . '<!-- wp:edd/order-history /-->',
+				'legacy_content' => array( '[purchase_history]', '<!-- wp:edd/order-history /-->' ),
+			),
 		);
+
 		$default_language = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
+		$assigned_ids = array();
+
 		foreach ( $definitions as $option_key => $definition ) {
 			$existing_id = absint( edd_get_option( $option_key, 0 ) );
-			if ( $existing_id && 'page' === get_post_type( $existing_id ) && 'publish' === get_post_status( $existing_id ) ) continue;
-			$page = get_page_by_path( $definition['slug'], OBJECT, 'page' );
-			$page_id = $page instanceof WP_Post ? absint( $page->ID ) : 0;
-			if ( ! $page_id ) {
-				$page_id = wp_insert_post( array(
-					'post_type' => 'page',
-					'post_status' => 'publish',
-					'post_title' => $definition['title'],
-					'post_name' => $definition['slug'],
-					'post_content' => $definition['content'],
-					'meta_input' => array( '_cforex_edd_page' => $option_key ),
-				), true );
+			$page_id = 0;
+			$page = false;
+
+			// Preserve an assigned page unless it collides with another EDD page role.
+			if (
+				$existing_id &&
+				'page' === get_post_type( $existing_id ) &&
+				'publish' === get_post_status( $existing_id ) &&
+				! in_array( $existing_id, $assigned_ids, true )
+			) {
+				$page_id = $existing_id;
+				$page = get_post( $page_id );
 			}
-			if ( is_wp_error( $page_id ) || ! $page_id ) continue;
-			if ( function_exists( 'pll_set_post_language' ) && $default_language ) pll_set_post_language( absint( $page_id ), $default_language );
-			edd_update_option( $option_key, absint( $page_id ) );
+
+			// Reuse a legacy EDD page only when it has no custom content.
+			if ( ! $page_id ) {
+				$candidates = array_merge( array( $definition['slug'] ), (array) $definition['legacy_slugs'] );
+				foreach ( array_unique( $candidates ) as $candidate_slug ) {
+					$candidate = get_page_by_path( $candidate_slug, OBJECT, 'page' );
+					if ( ! $candidate instanceof WP_Post || 'publish' !== $candidate->post_status ) {
+						continue;
+					}
+					$candidate_content = trim( (string) $candidate->post_content );
+					$owned_key = (string) get_post_meta( $candidate->ID, '_cforex_edd_page', true );
+					$canonical = '' === $candidate_content
+						|| $candidate_content === $definition['content']
+						|| in_array( $candidate_content, $definition['legacy_content'], true )
+						|| $option_key === $owned_key;
+					if ( $canonical && ! in_array( absint( $candidate->ID ), $assigned_ids, true ) ) {
+						$page_id = absint( $candidate->ID );
+						$page = $candidate;
+						break;
+					}
+				}
+			}
+
+			if ( ! $page_id ) {
+				$slug = $definition['slug'];
+				if ( get_page_by_path( $slug, OBJECT, 'page' ) ) {
+					$slug = $definition['fallback_slug'];
+				}
+				$slug = wp_unique_post_slug( $slug, 0, 'publish', 'page', 0 );
+				$page_id = wp_insert_post(
+					array(
+						'post_type' => 'page',
+						'post_status' => 'publish',
+						'post_title' => $definition['title'],
+						'post_name' => $slug,
+						'post_content' => $definition['content'],
+						'meta_input' => array( '_cforex_edd_page' => $option_key ),
+					),
+					true
+				);
+				if ( is_wp_error( $page_id ) || ! $page_id ) {
+					continue;
+				}
+				$page_id = absint( $page_id );
+				$page = get_post( $page_id );
+			} elseif ( $page instanceof WP_Post ) {
+				$current_content = trim( (string) $page->post_content );
+				if (
+					'' === $current_content ||
+					$current_content === $definition['content'] ||
+					in_array( $current_content, $definition['legacy_content'], true ) ||
+					$option_key === (string) get_post_meta( $page_id, '_cforex_edd_page', true )
+				) {
+					if ( $current_content !== $definition['content'] ) {
+						wp_update_post(
+							array(
+								'ID' => $page_id,
+								'post_title' => $definition['title'],
+								'post_content' => $definition['content'],
+							)
+						);
+					}
+				}
+			}
+
+			if ( ! $page_id ) {
+				continue;
+			}
+
+			update_post_meta( $page_id, '_cforex_edd_page', $option_key );
+			if (
+				function_exists( 'pll_set_post_language' ) &&
+				$default_language &&
+				( ! function_exists( 'pll_get_post_language' ) || ! pll_get_post_language( $page_id, 'slug' ) )
+			) {
+				pll_set_post_language( $page_id, $default_language );
+			}
+			edd_update_option( $option_key, $page_id );
+			$assigned_ids[] = $page_id;
 		}
 	}
-
 	/**
 	 * Rebuild legacy managed pages from the English block/layout baseline once.
 	 * Original page bodies and template assignments are retained in post meta
