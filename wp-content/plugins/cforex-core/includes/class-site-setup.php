@@ -2,8 +2,9 @@
 /**
  * Creates an editable, multilingual starter site using native WordPress blocks.
  *
- * Existing content is never overwritten. Legal pages remain drafts until the
- * store owner completes the real business identity and jurisdiction details.
+ * User-created pages are never overwritten. CFOREX-managed pages receive a
+ * one-time English-layout sync, with their previous body/template backed up.
+ * Legal pages remain drafts until business and jurisdiction details are verified.
  *
  * @package CFOREX_Core
  */
