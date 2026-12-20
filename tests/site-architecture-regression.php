@@ -178,7 +178,7 @@ foreach ( $non_base_languages as $locale ) {
 	}
 	$assert( 10 === count( $draft_pages['contact'] ) && 14 === count( $draft_pages['privacy'] ) && 14 === count( $draft_pages['terms'] ) && 12 === count( $draft_pages['refund'] ) && 12 === count( $draft_pages['imprint'] ), 'all five translated legal/support pages must retain their canonical field counts for ' . $locale );
 }
-$commerce_keys = array( 'product_summary', 'purchase_eyebrow', 'buy_button', 'access_note', 'price_label', 'price_pending', 'price_missing', 'file_missing', 'checkout_pending', 'footnote', 'support_missing', 'payment_error' );
+$commerce_keys = array( 'product_summary', 'purchase_eyebrow', 'buy_button', 'access_note', 'price_label', 'price_pending', 'price_missing', 'file_missing', 'checkout_pending', 'footnote', 'support_missing', 'payment_error', 'local_test_badge', 'local_test_title', 'local_test_description', 'local_test_button', 'local_test_note' );
 $assert( is_array( $commerce_copy ) && $supported_languages === array_keys( $commerce_copy ), 'commerce UI translations must cover all 21 supported locales in the same order' );
 foreach ( $supported_languages as $locale ) {
 	$assert( isset( $commerce_copy[ $locale ] ) && $commerce_keys === array_keys( $commerce_copy[ $locale ] ), 'commerce UI translation keys must be complete for ' . $locale );
@@ -259,6 +259,10 @@ $assert( false !== strpos( $checkout_preview, 'ZipArchive' ) && false !== strpos
 $assert( false === strpos( $checkout_preview, 'api_request(' ) && false === strpos( $checkout_preview, 'wp_remote_request(' ) && false === strpos( $checkout_preview, 'nowpayments.io' ), 'the local simulator must not call NOWPayments or any remote payment API' );
 $assert( false !== strpos( $core, "'local_simulator_enabled' => 0" ) && false !== strpos( $core, "'local_simulator_networks' => array( 'trc20' => 1, 'erc20' => 1, 'bep20' => 1 )" ), 'the local gateway must default to disabled while keeping all three test networks available' );
 $assert( false !== strpos( $checkout_preview, 'render_local_invoice_page' ) && false !== strpos( $checkout_preview, 'cforex_local_invoice' ) && false !== strpos( $checkout_preview, 'cforex_preview_payment_state' ), 'the local gateway must render an invoice and persist its payment state' );
+$assert( false !== strpos( $core, 'CFOREX_Checkout_Preview::get_product_page_preview_html( $download_id )' ), 'the canonical product purchase panel must call the local test-entry helper' );
+$assert( false !== strpos( $checkout_preview, 'public static function get_product_page_preview_html( $download_id )' ) && false !== strpos( $checkout_preview, "current_user_can( 'manage_options' )" ) && false !== strpos( $checkout_preview, 'cforex_start_checkout_preview' ), 'the product-page local test entry must be restricted to administrators and use the protected preview action' );
+$assert( false !== strpos( $checkout_preview, 'cf-local-test-purchase__networks' ) && false !== strpos( $checkout_preview, 'get_product_page_preview_html' ), 'the product page must display the enabled local USDT networks during preview' );
+$assert( false !== strpos( $styles, '.cf-local-test-purchase' ), 'the product-page local test panel must have dedicated responsive storefront styling' );
 $assert( false !== strpos( $setup, "'confirmation_page' => array(" ) && false !== strpos( $setup, "'success_page' => array(" ) && false !== strpos( $setup, 'wp:edd/checkout' ) && false !== strpos( $setup, 'wp:edd/confirmation' ) && false !== strpos( $setup, 'wp:edd/receipt' ) && false !== strpos( $setup, 'wp:edd/order-history' ) && false !== strpos( $setup, 'wp:edd/profile-editor' ), 'EDD checkout, confirmation, receipt and customer-account pages must be separate' );
 $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url' ), 'the customer dashboard URL must resolve through Polylang when a translation exists' );
 
