@@ -231,13 +231,13 @@ function cforex_theme_navigation() {
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 
 	$buy_labels = array(
-		'fa' => 'مشاهده بسته', 'en' => 'Explore bundle', 'de' => 'Bundle ansehen',
-		'es' => 'Ver el paquete', 'fr' => 'Voir le pack', 'pt' => 'Ver pacote',
-		'ar' => 'عرض الحزمة', 'ru' => 'Смотреть пакет', 'zh' => '查看套装', 'ja' => '製品を見る',
-		'tr' => 'Paketi incele', 'it' => 'Scopri il pacchetto', 'hi' => 'बंडल देखें',
-		'id' => 'Lihat paket', 'nl' => 'Bekijk bundel', 'pl' => 'Zobacz pakiet',
-		'ko' => '번들 보기', 'vi' => 'Xem bộ sản phẩm', 'th' => 'ดูชุดเครื่องมือ',
-		'ms' => 'Lihat pakej', 'uk' => 'Переглянути пакет',
+		'fa' => 'خرید بسته', 'en' => 'Buy bundle', 'de' => 'Bundle kaufen',
+		'es' => 'Comprar paquete', 'fr' => 'Acheter le pack', 'pt' => 'Comprar pacote',
+		'ar' => 'شراء الحزمة', 'ru' => 'Купить пакет', 'zh' => '购买套餐', 'ja' => 'パッケージを購入',
+		'tr' => 'Paketi satın al', 'it' => 'Acquista il pacchetto', 'hi' => 'पैकेज खरीदें',
+		'id' => 'Beli paket', 'nl' => 'Bundel kopen', 'pl' => 'Kup pakiet',
+		'ko' => '번들 구매', 'vi' => 'Mua gói', 'th' => 'ซื้อแพ็กเกจ',
+		'ms' => 'Beli pakej', 'uk' => 'Купити пакет',
 	);
 
 	$home    = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
@@ -323,21 +323,61 @@ function cforex_theme_hero_chart_shortcode() {
 		'fa' => array(
 			'aria' => 'نمودار نمایشی و متحرک XAUUSD با ساختار سوینگ، سیگنال‌ها و نواحی تحلیلی',
 			'screen_reader' => 'داده‌های این چارت نمایشی و شبیه‌سازی‌شده‌اند. فلش‌های سوینگ و تریگر، نواحی FVG و Order Block و Breaker و خطوط ثابت حد ضرر و حد سود برای نمایش بصری ابزارها رسم شده‌اند.',
+			'pair' => 'طلا / دلار آمریکا', 'feed' => 'شبیه‌سازی نمایشی · بدون اتصال به بروکر',
+			'price' => 'قیمت نمایشی', 'timeframe' => '۵ دقیقه', 'signals' => 'سیگنال‌ها',
+			'ema' => 'EMA 21', 'fvg' => 'FVG', 'zones' => 'OB / Breaker',
+			'session' => 'زمان شبیه‌سازی', 'footer' => 'ساختار سوینگ · نواحی تحلیلی · حدضرر و حدسود ثابت',
 		),
 		'en' => array(
 			'aria' => 'Illustrative animated XAUUSD chart with swing structure, signal markers and analytical zones',
 			'screen_reader' => 'Illustrative synthetic chart with separate swing and trigger arrows, FVG, Order Block and Breaker zones, and fixed stop-loss and take-profit guide lines.',
+			'pair' => 'Gold / US Dollar', 'feed' => 'Illustrative simulation · no broker feed',
+			'price' => 'SIMULATED PRICE', 'timeframe' => '5 MIN', 'signals' => 'Signals',
+			'ema' => 'EMA 21', 'fvg' => 'FVG', 'zones' => 'OB / Breaker',
+			'session' => 'SIMULATED SESSION', 'footer' => 'Swing structure · analytical zones · fixed SL / TP',
 		),
 		'de' => array(
 			'aria' => 'Animiertes XAUUSD-Beispieldiagramm mit Swing-Struktur, Signalen und Analysezonen',
 			'screen_reader' => 'Simuliertes Diagramm mit getrennten Swing- und Trigger-Pfeilen, FVG-, Order-Block- und Breaker-Zonen sowie festen Stop-Loss- und Take-Profit-Hilfslinien.',
+			'pair' => 'Gold / US-Dollar', 'feed' => 'Simulierte Darstellung · kein Broker-Feed',
+			'price' => 'SIMULIERTER PREIS', 'timeframe' => '5 MIN', 'signals' => 'Signale',
+			'ema' => 'EMA 21', 'fvg' => 'FVG', 'zones' => 'OB / Breaker',
+			'session' => 'SIMULIERTE SESSION', 'footer' => 'Swing-Struktur · Analysezonen · feste SL / TP',
 		),
 	);
 	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 	ob_start();
 	?>
 	<div class="cf-chart-widget" data-cforex-chart-widget role="group" aria-label="<?php echo esc_attr( $copy['aria'] ); ?>">
+		<header class="cf-chart-topbar">
+			<div class="cf-chart-instrument">
+				<span class="cf-chart-symbol-mark" aria-hidden="true">Au</span>
+				<div class="cf-chart-instrument-copy">
+					<strong>XAUUSD</strong>
+					<span><?php echo esc_html( $copy['pair'] ); ?></span>
+				</div>
+				<span class="cf-chart-timeframe"><?php echo esc_html( $copy['timeframe'] ); ?></span>
+			</div>
+			<div class="cf-chart-quote">
+				<span><?php echo esc_html( $copy['price'] ); ?></span>
+				<strong data-cf-live-price>—</strong>
+				<small>USD</small>
+			</div>
+		</header>
+		<div class="cf-chart-tools" aria-hidden="true">
+			<span class="cf-chart-simulation"><i></i><?php echo esc_html( $copy['feed'] ); ?></span>
+			<div class="cf-chart-indicators">
+				<span><i class="is-ema"></i><?php echo esc_html( $copy['ema'] ); ?></span>
+				<span><i class="is-signal"></i><?php echo esc_html( $copy['signals'] ); ?></span>
+				<span><i class="is-zone"></i><?php echo esc_html( $copy['fvg'] . ' · ' . $copy['zones'] ); ?></span>
+			</div>
+		</div>
 		<div class="cf-chart-stage"><canvas data-cf-price-chart aria-hidden="true"></canvas></div>
+		<div class="cf-chart-statusbar">
+			<span class="cf-chart-status"><i></i><?php echo esc_html( $copy['feed'] ); ?></span>
+			<span class="cf-chart-session-label"><?php echo esc_html( $copy['session'] ); ?> <b data-cf-session>—</b></span>
+		</div>
+		<div class="cf-chart-footer-note"><?php echo esc_html( $copy['footer'] ); ?></div>
 		<span class="screen-reader-text"><?php echo esc_html( $copy['screen_reader'] ); ?></span>
 	</div>
 	<?php
