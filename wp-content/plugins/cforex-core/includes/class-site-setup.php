@@ -121,6 +121,54 @@ class CFOREX_Site_Setup {
 				$definitions['home']['slugs'][ $language ] = $home_slugs[ $language ];
 			}
 		}
+		$page_labels = json_decode( '{"es":["Tienda CFOREX Atlas","Acerca de CFOREX","Preguntas frecuentes","Aviso de riesgos","TIENDA OFICIAL","INFORMACIÓN DEL PRODUCTO","GESTIÓN RESPONSABLE DEL RIESGO"],"fr":["Boutique CFOREX Atlas","À propos de CFOREX","Questions fréquentes","Avertissement sur les risques","BOUTIQUE OFFICIELLE","INFORMATIONS PRODUIT","GESTION RESPONSABLE DES RISQUES"],"pt":["Loja CFOREX Atlas","Sobre a CFOREX","Perguntas frequentes","Aviso de riscos","LOJA OFICIAL","INFORMAÇÕES DO PRODUTO","GESTÃO RESPONSÁVEL DE RISCO"],"ar":["متجر CFOREX Atlas","حول CFOREX","الأسئلة الشائعة","إفصاح المخاطر","المتجر الرسمي","معلومات المنتج","إدارة المخاطر بمسؤولية"],"ru":["Магазин CFOREX Atlas","О CFOREX","Часто задаваемые вопросы","Раскрытие информации о рисках","ОФИЦИАЛЬНЫЙ МАГАЗИН","ИНФОРМАЦИЯ О ПРОДУКТЕ","ОТВЕТСТВЕННОЕ УПРАВЛЕНИЕ РИСКАМИ"],"zh":["CFOREX Atlas 商店","关于 CFOREX","常见问题","风险提示","官方商店","产品信息","负责任的风险管理"],"ja":["CFOREX Atlas ストア","CFOREX について","よくある質問","取引リスクの開示","公式ストア","製品情報","責任あるリスク管理"],"tr":["CFOREX Atlas Mağazası","CFOREX Hakkında","Sık Sorulan Sorular","Risk Bildirimi","RESMÎ MAĞAZA","ÜRÜN BİLGİLERİ","SORUMLU RİSK YÖNETİMİ"],"it":["Negozio CFOREX Atlas","Informazioni su CFOREX","Domande frequenti","Informativa sui rischi","NEGOZIO UFFICIALE","INFORMAZIONI SUL PRODOTTO","GESTIONE RESPONSABILE DEL RISCHIO"],"hi":["CFOREX Atlas स्टोर","CFOREX के बारे में","अक्सर पूछे जाने वाले प्रश्न","जोखिम प्रकटीकरण","आधिकारिक स्टोर","उत्पाद जानकारी","जिम्मेदार जोखिम प्रबंधन"],"id":["Toko CFOREX Atlas","Tentang CFOREX","Pertanyaan Umum","Pernyataan Risiko","TOKO RESMI","INFORMASI PRODUK","PENGELOLAAN RISIKO YANG BERTANGGUNG JAWAB"],"nl":["CFOREX Atlas-winkel","Over CFOREX","Veelgestelde vragen","Risicowaarschuwing","OFFICIËLE WINKEL","PRODUCTINFORMATIE","VERANTWOORD RISICOBEHEER"],"pl":["Sklep CFOREX Atlas","O CFOREX","Częste pytania","Informacja o ryzyku","OFICJALNY SKLEP","INFORMACJE O PRODUKCIE","ODPOWIEDZIALNE ZARZĄDZANIE RYZYKIEM"],"ko":["CFOREX Atlas 스토어","CFOREX 소개","자주 묻는 질문","거래 위험 고지","공식 스토어","제품 정보","책임 있는 위험 관리"],"vi":["Cửa hàng CFOREX Atlas","Giới thiệu CFOREX","Câu hỏi thường gặp","Công bố rủi ro","CỬA HÀNG CHÍNH THỨC","THÔNG TIN SẢN PHẨM","QUẢN LÝ RỦI RO CÓ TRÁCH NHIỆM"],"th":["ร้านค้า CFOREX Atlas","เกี่ยวกับ CFOREX","คำถามที่พบบ่อย","การเปิดเผยความเสี่ยง","ร้านค้าอย่างเป็นทางการ","ข้อมูลผลิตภัณฑ์","การบริหารความเสี่ยงอย่างรับผิดชอบ"],"ms":["Kedai CFOREX Atlas","Tentang CFOREX","Soalan Lazim","Pendedahan Risiko","KEDAI RASMI","MAKLUMAT PRODUK","PENGURUSAN RISIKO YANG BERTANGGUNGJAWAB"],"uk":["Магазин CFOREX Atlas","Про CFOREX","Поширені запитання","Розкриття ризиків","ОФІЦІЙНИЙ МАГАЗИН","ІНФОРМАЦІЯ ПРО ПРОДУКТ","ВІДПОВІДАЛЬНЕ УПРАВЛІННЯ РИЗИКАМИ"]}', true );
+		foreach ( (array) $extra_home_translations as $language => $home_copy ) {
+			$labels = isset( $page_labels[ $language ] ) ? $page_labels[ $language ] : $page_labels['es'];
+			$product_copy = $home_copy;
+			$product_copy['title'] = 'CFOREX Atlas — MetaTrader 5';
+			$definitions['product'][ $language ] = $product_copy;
+
+			$definitions['shop'][ $language ] = array(
+				'title' => $labels[0],
+				'eyebrow' => $labels[4],
+				'headline' => $home_copy['cta'],
+				'intro' => $home_copy['intro'],
+				'sections' => array( $home_copy['sections'][3] ),
+				'cta' => $home_copy['cta'],
+				'risk' => '',
+			);
+			$definitions['about'][ $language ] = array(
+				'title' => $labels[1],
+				'eyebrow' => $home_copy['eyebrow'],
+				'headline' => $home_copy['headline'],
+				'intro' => $home_copy['intro'],
+				'sections' => array( $home_copy['sections'][0], $home_copy['sections'][1], $home_copy['sections'][2] ),
+				'cta' => $home_copy['cta'],
+				'risk' => $home_copy['risk'],
+			);
+			$definitions['faq'][ $language ] = array(
+				'title' => $labels[2],
+				'eyebrow' => $home_copy['eyebrow'],
+				'headline' => $home_copy['headline'],
+				'intro' => $home_copy['intro'],
+				'sections' => $home_copy['sections'],
+				'cta' => $home_copy['cta'],
+				'risk' => $home_copy['risk'],
+			);
+			$definitions['risk-disclosure'][ $language ] = array(
+				'title' => $labels[3],
+				'eyebrow' => $labels[6],
+				'headline' => $home_copy['risk'],
+				'intro' => $home_copy['risk'],
+				'sections' => array(
+					array( 'title' => $labels[5], 'text' => $home_copy['risk'] ),
+					$home_copy['sections'][2],
+					$home_copy['sections'][3],
+				),
+				'cta' => $home_copy['cta'],
+				'risk' => $home_copy['risk'],
+			);
+		}
 		return $definitions;
 	
 	}
