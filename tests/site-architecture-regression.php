@@ -44,7 +44,21 @@ $product_copy_data = $read_json_heredoc( $localized_product_copy, 'CFOREX_PRODUC
 $page_copy_data = $read_json_heredoc( $localized_copy, 'CFOREX_TRANSLATIONS' );
 $method_copy_data = $read_json_heredoc( $localized_method_copy, 'CFOREX_METHOD_TRANSLATIONS' );
 $read_json_assignment = static function ( $source, $variable ) {
-	$marker = '
+	$prefix = '$' . $variable . ' = json_decode( ';
+	$assignment = strpos( $source, $prefix );
+	if ( false === $assignment ) { return array(); }
+	$quote_start = strpos( $source, "'", $assignment + strlen( $prefix ) );
+	if ( false === $quote_start ) { return array(); }
+	$json_start = $quote_start + 1;
+	$json_end = strpos( $source, "', true );", $json_start );
+	if ( false === $json_end ) { return array(); }
+	$json = str_replace( "\\'", "'", substr( $source, $json_start, $json_end - $json_start ) );
+	$data = json_decode( $json, true );
+	return is_array( $data ) ? $data : array();
+};
+$extra_home_data = $read_json_assignment( $setup, 'extra_home_translations' );
+$installation_data = $read_json_assignment( $setup, 'installation' );
+$draft_locale_pages_data = $read_json_assignment( $setup, 'draft_locale_pages' );
 $admin_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin.css' );
 $editor_styles = $read( 'wp-content/themes/cforex/assets/css/editor.css' );
 $site_script   = $read( 'wp-content/themes/cforex/assets/js/site.js' );
