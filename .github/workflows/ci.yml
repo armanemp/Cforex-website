@@ -70,39 +70,21 @@ jobs:
           grep -q 'drawSwingMarker' wp-content/themes/cforex/assets/js/site.js
           grep -q 'drawStructureZones' wp-content/themes/cforex/assets/js/site.js
           ! grep -q 'cf-chart-legend__swing' wp-content/themes/cforex/functions.php
-          grep -q 'cforex_core_get_bundle_variable_prices' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'migrate_atlas_suite_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'migrate_atlas_independent_plans_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'migrate_atlas_independent_plans_copy' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'migrate_atlas_repair_numbered_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'migrate_atlas_repair_numbered_copy' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'repair_atlas_numbered_copy_content' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "repair_atlas_numbered_copy_content' ), 7" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "\$version = '2.4.9'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           ! grep -Eq "^[[:space:]]*'The package includes three indicators" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q 'cf-plan-guide-link' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'An installation guide is included.' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'Smart Zones' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q 'cforex_core_bundle_plans_are_ready' wp-content/plugins/cforex-core/includes/class-admin.php
-          grep -q "'۱ ماهه'" wp-content/plugins/cforex-core/cforex-core.php
-          grep -q "'۱ ساله'" wp-content/plugins/cforex-core/cforex-core.php
-          grep -q "'نامحدود'" wp-content/plugins/cforex-core/cforex-core.php
-          grep -q 'cf-plan-card__duration' wp-content/themes/cforex/assets/css/site.css
-          grep -q 'migrate_atlas_customer_facing_copy' wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'migrate_atlas_customer_facing_copy' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q 'cf-plan-card__subtitle' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q 'Choose the plan that suits you' wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Every plan includes three indicators and one Expert Advisor for MetaTrader 5' wp-content/plugins/cforex-core/cforex-core.php
           ! grep -q 'Price not configured yet' wp-content/plugins/cforex-core/cforex-core.php
           ! grep -q 'Checkout activates only after EDD' wp-content/plugins/cforex-core/cforex-core.php
           ! grep -q 'independent expiry timer' wp-content/plugins/cforex-core/cforex-core.php
           grep -Fq 'const regimeAmplitude = 5 + random() * 5' wp-content/themes/cforex/assets/js/site.js
           grep -q 'function createLiveTrend' wp-content/themes/cforex/assets/js/site.js
           grep -q "'2.4.6'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -Fq 'edd_options[price_id]' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q "cf-plan-grid" wp-content/themes/cforex/assets/css/site.css
           test -f wp-content/themes/cforex/templates/page-legal.html
           grep -q 'wp:post-content' wp-content/themes/cforex/templates/page-wide.html
           ! grep -q 'cforex_homepage' wp-content/themes/cforex/templates/front-page.html
@@ -288,9 +270,6 @@ jobs:
           ! grep -q 'class="cf-payment-section"' wp-content/plugins/cforex-core/includes/class-site-setup.php
           ! grep -q "payment_eye" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -Fq "cforex_product_catalog]" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'cf-plan-grid' wp-content/themes/cforex/assets/css/site.css
-          grep -q 'cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q 'Multi-option purchase mode' wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q "'es' => 'inicio'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "'uk' => 'holovna'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex-managed-home' wp-content/themes/cforex/functions.php
@@ -305,10 +284,19 @@ jobs:
           test "$(grep -c "migrate_atlas_suite_copy' ), 104" wp-content/plugins/cforex-core/cforex-core.php)" -eq 1
           echo "CFOREX architecture checks passed"
 
-          grep -q 'cforex_core_bundle_plan_files_are_ready' wp-content/plugins/cforex-core/cforex-core.php
           grep -Fq 'edd_options[price_id]' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'ensure_edd_store_pages' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_create_bundle_product' wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q 'cforex_core_bundle_price_is_ready' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'cforex_core_bundle_file_is_ready' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'cforex_core_get_bundle_purchase_html' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'cforex_core_commerce_text' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'migrate_atlas_lifetime_copy' wp-content/plugins/cforex-core/cforex-core.php
+          test -f wp-content/plugins/cforex-core/includes/data/multilingual-commerce-copy.php
+          grep -q 'cf-product-purchase__card' wp-content/themes/cforex/assets/css/site.css
+          ! grep -q 'cf-plan-' wp-content/themes/cforex/assets/css/site.css
+          ! grep -q 'cforex_core_get_bundle_variable_prices\|cforex_core_bundle_plans_are_ready\|cforex_core_get_bundle_plan_cards_html' wp-content/plugins/cforex-core/cforex-core.php
+          ! grep -Fq 'edd_options[price_id]' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'youtube_url' wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q 'cforex-nav-youtube' wp-content/themes/cforex/functions.php
           grep -q 'cforex_brand_logo' wp-content/themes/cforex/functions.php

@@ -167,7 +167,7 @@ $assert( false !== strpos( $admin, "'post_status' => 'draft'" ) && false !== str
 $assert( false === strpos( $admin, 'US$29' ) && false === strpos( $admin, 'US$149' ) && false === strpos( $admin, 'three named, zero-priced placeholders' ), 'the admin must not invent prices or retain three-plan setup' );
 $assert( false === strpos( $styles, 'cf-plan-' ) && false !== strpos( $styles, '.cf-product-purchase__card' ), 'storefront CSS must contain one purchase component and no legacy tier-card styles' );
 $assert( false !== strpos( $setup, 'public static function migrate_atlas_lifetime_copy()' ) && false !== strpos( $setup, 'pll_languages_list( array( \'fields\' => \'slug\' ) )' ), 'product migration must preflight every active language before completion' );
-$assert( false !== strpos( $setup, "'post_status' => isset( $definitions[ $key ]['status'] )" ) && false !== strpos( $setup, "'status' => $post->post_status" ), 'migration must preserve a backup and enforce published product / draft legal-page states' );
+$assert( false !== strpos( $setup, "post_status' => isset" ) && false !== strpos( $setup, '\'status\' => $post->post_status' ), 'migration must preserve a backup and enforce published product / draft legal-page states' );
 
 $assert( false !== strpos( $localized_method_copy, '"es":' ) && false !== strpos( $localized_method_copy, '"uk":' ), 'method-section copy must be translated for the full starter locale set' );
 $assert( false !== strpos( $setup, 'foreach ( (array) $translation[3] as $card )' ), 'method translations must build four translated cards from the authored tuple data' );
