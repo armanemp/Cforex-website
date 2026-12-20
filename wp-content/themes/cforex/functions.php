@@ -182,7 +182,7 @@ function cforex_theme_admin_typography() {
 		body.wp-admin pre,
 		body.wp-admin kbd,
 		body.wp-admin samp,
-		body.wp-admin . CodeMirror,
+		body.wp-admin .CodeMirror,
 		body.wp-admin .CodeMirror,
 		body.wp-admin .CodeMirror *,
 		body.wp-admin .ace_editor,
