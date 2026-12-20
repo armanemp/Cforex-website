@@ -115,3 +115,21 @@ body.wp-admin .cforex-admin-wrap :where(code,pre,kbd,samp) {
 .cforex-hero-image-picker__actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
 .cforex-hero-image-picker .description{margin:12px 0 0;color:#9eb0c1;line-height:1.9}
 @media(max-width:782px){.cforex-hero-choice-grid{grid-template-columns:1fr}.cforex-hero-image-picker{padding:11px}}
+
+
+/* CFOREX single-product editor */
+.cforex-product-editor__model{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.cforex-product-editor__model span{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid #34495c;border-radius:9px;background:#0b1521;color:#c5d3e1;font-size:10px}
+.cforex-product-editor__model b{margin-left:5px;color:#c7f36b}
+.cforex-product-editor__form{max-width:none}
+.cforex-product-editor__form .cforex-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cforex-product-price-input{display:flex;align-items:center;overflow:hidden;border:1px solid #30445a;border-radius:10px;background:#0b1420;direction:ltr}
+.cforex-product-price-input>span{padding:0 13px;color:#c7f36b;font:800 16px Inter,Arial,sans-serif}
+.cforex-product-price-input input{min-width:0;border:0!important;border-radius:0!important;background:transparent!important;direction:ltr;text-align:left}
+.cforex-product-price-input input:focus{box-shadow:none!important}
+.cforex-product-file-control{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.cforex-product-file-control input[type=url]{min-width:0;min-height:42px;padding:9px 12px;border:1px solid #30445a;border-radius:9px;background:#0b1420;color:#f4f7fb;font-size:11px}
+.cforex-product-file-control .button{min-height:42px}
+.cforex-product-editor__form textarea{width:100%;padding:11px 12px;border:1px solid #30445a;border-radius:10px;background:#0b1420;color:#f4f7fb;font:12px/1.9 "Estedad",Arial,Tahoma,sans-serif}
+.cforex-product-editor__form textarea:focus,.cforex-product-file-control input:focus{border-color:#c7f36b;outline:0;box-shadow:0 0 0 1px #c7f36b}
+@media(max-width:782px){.cforex-product-editor__form .cforex-form-grid{grid-template-columns:1fr}.cforex-product-file-control{grid-template-columns:1fr}.cforex-product-editor__model{align-items:flex-start;flex-direction:column}}
