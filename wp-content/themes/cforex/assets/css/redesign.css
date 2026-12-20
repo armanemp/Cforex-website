@@ -1025,7 +1025,7 @@ body.cforex-lang-fa .cf-eyebrow {
 }
 .cf-method-footnote {
   max-width: 880px;
-  margin: 18px 0 0;
+  margin: clamp(30px, 3vw, 38px) 0 0;
   padding: 13px 15px;
   border-inline-start: 2px solid rgba(196, 238, 131, .48);
   border-radius: 0 9px 9px 0;
