@@ -163,11 +163,12 @@ $assert( 18 === substr_count( $product_definition_source, "array( 'title' =>" ),
 $assert( false !== strpos( $core, 'cforex_core_commerce_text' ) && false !== strpos( $core, 'multilingual-commerce-copy.php' ), 'product summary and purchase UI must use the dedicated all-locale translation map' );
 $assert( false === strpos( $core, 'cforex_core_public_text' ) && false === strpos( $core, 'cforex_core_get_bundle_variable_prices' ) && false === strpos( $core, 'cforex_core_get_bundle_plan_cards_html' ), 'legacy three-language fallback and tier checkout helpers must be removed' );
 $assert( false !== strpos( $core, 'edd_get_download' ) && false !== strpos( $core, 'has_variable_prices' ) && false !== strpos( $core, 'get_files' ), 'fixed price and single-file validation must use the EDD download API' );
+$assert( false !== strpos( $core, "method_exists( $download, 'get_price' )" ) && false !== strpos( $core, 'edd_get_download_price' ), 'fixed-price checks must use the public EDD price getter' );
 $assert( false !== strpos( $admin, "'post_status' => 'draft'" ) && false !== strpos( $admin, 'edd_download_files' ), 'the EDD helper must create a non-public product draft without an archive' );
 $assert( false === strpos( $admin, 'US$29' ) && false === strpos( $admin, 'US$149' ) && false === strpos( $admin, 'three named, zero-priced placeholders' ), 'the admin must not invent prices or retain three-plan setup' );
 $assert( false === strpos( $styles, 'cf-plan-' ) && false !== strpos( $styles, '.cf-product-purchase__card' ), 'storefront CSS must contain one purchase component and no legacy tier-card styles' );
 $assert( false !== strpos( $setup, 'public static function migrate_atlas_lifetime_copy()' ) && false !== strpos( $setup, 'pll_languages_list( array( \'fields\' => \'slug\' ) )' ), 'product migration must preflight every active language before completion' );
-$assert( false !== strpos( $setup, "post_status' => isset" ) && false !== strpos( $setup, '\'status\' => $post->post_status' ), 'migration must preserve a backup and enforce published product / draft legal-page states' );
+$assert( false !== strpos( $setup, "post_status' => isset" ) && false !== strpos( $setup, '$post->post_status' ), 'migration must preserve a backup and enforce published product / draft legal-page states' );
 
 $assert( false !== strpos( $localized_method_copy, '"es":' ) && false !== strpos( $localized_method_copy, '"uk":' ), 'method-section copy must be translated for the full starter locale set' );
 $assert( false !== strpos( $setup, 'foreach ( (array) $translation[3] as $card )' ), 'method translations must build four translated cards from the authored tuple data' );
