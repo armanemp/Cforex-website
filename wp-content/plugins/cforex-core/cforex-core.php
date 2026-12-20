@@ -164,6 +164,21 @@ function cforex_core_product_summary_shortcode() {
 }
 add_shortcode( 'cforex_product_summary', 'cforex_core_product_summary_shortcode' );
 
+/** Keep the configured EDD download summary localized even when Site Editor templates are overridden. */
+function cforex_core_localize_bundle_download_content( $content ) {
+	if ( is_admin() || ! is_singular( 'download' ) || ! function_exists( 'cforex_core_get_localized_download_id' ) ) {
+		return $content;
+	}
+	$current_download_id = absint( get_queried_object_id() );
+	$configured_download_id = absint( cforex_core_get_localized_download_id() );
+	if ( ! $current_download_id || $current_download_id !== $configured_download_id ) {
+		return $content;
+	}
+	return cforex_core_product_summary_shortcode();
+}
+add_filter( 'the_content', 'cforex_core_localize_bundle_download_content', 7 );
+
+
 function cforex_core_public_text( $fa, $en, $de ) {
 	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'fa';
 	if ( 'fa' === $language || ! $language ) {
