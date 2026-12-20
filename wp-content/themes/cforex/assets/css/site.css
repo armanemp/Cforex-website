@@ -5127,75 +5127,94 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
 }
 
 
-/* Canonical multilingual visual parity: one English-led design system. */
-body.cforex-site {
+/* Canonical multilingual visual parity: the English storefront is the sole visual baseline. */
+html[dir] body.cforex-site,
+html[dir] body.cforex-site :where(*) {
+  font-family: var(--cf-font-latin), "Inter", "Vazirmatn", "Noto Sans Arabic",
+    "Noto Sans Devanagari", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR",
+    "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif !important;
+}
+html[dir] body.cforex-site {
   font-size: 15px !important;
   line-height: 1.8 !important;
   letter-spacing: 0 !important;
+  text-align: start;
 }
 html[dir="rtl"] body.cforex-site { direction: rtl !important; }
 html[dir="ltr"] body.cforex-site { direction: ltr !important; }
-body.cforex-site :where(h1, h2, h3, h4, h5, h6, p, li, a, button, label, summary) {
+
+/* These fixed component metrics apply to every locale, desktop and mobile. */
+html[dir] body.cforex-site :where(h1, h2, h3, h4, h5, h6, p, li, a, button, label, summary) {
   letter-spacing: 0 !important;
 }
-body.cforex-site .cf-display-title {
+html[dir] body.cforex-site .cf-display-title {
   font-size: clamp(2.1rem, 4.9vw, 4.2rem) !important;
   line-height: 1.2 !important;
 }
-body.cforex-site .cf-section-heading h2,
-body.cforex-site .cf-page-title,
-body.cforex-site .cf-cta-panel h2 {
+html[dir] body.cforex-site .cf-section-heading h2,
+html[dir] body.cforex-site .cf-page-title,
+html[dir] body.cforex-site .cf-cta-panel h2 {
   font-size: clamp(1.7rem, 3.1vw, 2.8rem) !important;
   line-height: 1.3 !important;
 }
-body.cforex-site .cf-content-section h2 {
+html[dir] body.cforex-site .cf-content-section h2 {
   font-size: clamp(1.3rem, 2.25vw, 1.8rem) !important;
   line-height: 1.4 !important;
 }
-body.cforex-site .cf-eyebrow { font-size: .67rem !important; line-height: 1.5 !important; }
-body.cforex-site .cf-lead { font-size: .94rem !important; line-height: 1.9 !important; }
-body.cforex-site .cf-content-section p,
-body.cforex-site .cf-method-card p,
-body.cforex-site .cf-card p,
-body.cforex-site .cf-feature-item p { line-height: 1.85 !important; }
-@media (max-width: 760px) {
-  body.cforex-site .cf-display-title {
-    font-size: clamp(2rem, 8vw, 2.9rem) !important;
-    line-height: 1.25 !important;
-  }
-  body.cforex-site .cf-section-heading h2,
-  body.cforex-site .cf-page-title,
-  body.cforex-site .cf-cta-panel h2 {
-    font-size: clamp(1.55rem, 6vw, 2.15rem) !important;
-    line-height: 1.35 !important;
-  }
+html[dir] body.cforex-site .cf-eyebrow {
+  font-size: .67rem !important;
+  line-height: 1.5 !important;
 }
-
-
-/* Shared component metrics also neutralize older fa/ar-only typography overrides. */
-body.cforex-site :where(h1, h2, h3, h4, h5, h6, .wp-block-heading) {
-  letter-spacing: 0 !important;
+html[dir] body.cforex-site .cf-lead {
+  font-size: .94rem !important;
+  line-height: 1.9 !important;
+}
+html[dir] body.cforex-site .cf-content-section p,
+html[dir] body.cforex-site .cf-method-card p,
+html[dir] body.cforex-site .cf-card p,
+html[dir] body.cforex-site .cf-feature-item p {
+  line-height: 1.85 !important;
+}
+html[dir] body.cforex-site :where(h1, h2, h3, h4, h5, h6, .wp-block-heading) {
   line-height: 1.4 !important;
 }
-body.cforex-site .cf-card h3,
-body.cforex-site .cf-method-card h3 {
-  line-height: 1.55 !important;
-}
-body.cforex-site .cf-feature-item h3 {
-  line-height: 1.45 !important;
-}
-body.cforex-site .cf-value-strip h4 {
+html[dir] body.cforex-site .cf-display-title { line-height: 1.2 !important; }
+html[dir] body.cforex-site .cf-card h3,
+html[dir] body.cforex-site .cf-method-card h3 { line-height: 1.55 !important; }
+html[dir] body.cforex-site .cf-feature-item h3 { line-height: 1.45 !important; }
+html[dir] body.cforex-site .cf-value-strip h4 {
   font-size: .92rem !important;
   line-height: 1.8 !important;
 }
-body.cforex-site .cf-visual-title {
-  line-height: 1.5 !important;
-}
-body.cforex-site .cf-visual-module h4 {
+html[dir] body.cforex-site .cf-visual-title { line-height: 1.5 !important; }
+html[dir] body.cforex-site .cf-visual-module h4 {
   font-size: .88rem !important;
   line-height: 1.45 !important;
 }
-body.cforex-site .cf-hero-tag {
+html[dir] body.cforex-site .cf-hero-tag {
   font-size: .74rem !important;
   line-height: 1.5 !important;
+}
+html[dir] body.cforex-site :where(code, pre, kbd, samp) {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+}
+
+/* Directional exceptions are intrinsic to charts and numeric identifiers, not locales. */
+html[dir] body.cforex-site .cf-method-number,
+html[dir] body.cforex-site .cf-card-index,
+html[dir] body.cforex-site .cf-feature-symbol { direction: ltr !important; }
+html[dir] body.cforex-site .cf-chart-topbar { direction: inherit !important; }
+html[dir] body.cforex-site .cf-chart-quote { direction: ltr !important; }
+
+@media (max-width: 760px) {
+  html[dir] body.cforex-site .cf-display-title {
+    font-size: clamp(2rem, 8vw, 2.9rem) !important;
+    line-height: 1.25 !important;
+  }
+  html[dir] body.cforex-site .cf-section-heading h2,
+  html[dir] body.cforex-site .cf-page-title,
+  html[dir] body.cforex-site .cf-cta-panel h2 {
+    font-size: clamp(1.55rem, 6vw, 2.15rem) !important;
+    line-height: 1.35 !important;
+  }
 }

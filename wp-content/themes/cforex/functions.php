@@ -169,6 +169,28 @@ function cforex_theme_language() {
 	return preg_match( '/^[a-z][a-z0-9_-]*$/', $language ) ? $language : 'fa';
 }
 
+/** Resolve the current language's configured writing direction from Polylang. */
+function cforex_theme_language_direction() {
+	$current_language = cforex_theme_language();
+	if ( function_exists( 'pll_the_languages' ) ) {
+		$language_data = pll_the_languages( array( 'raw' => 1, 'hide_if_empty' => 0 ) );
+		if ( is_array( $language_data ) ) {
+			foreach ( $language_data as $item ) {
+				if ( ! is_array( $item ) || empty( $item['slug'] ) || $current_language !== sanitize_key( $item['slug'] ) ) {
+					continue;
+				}
+				if ( isset( $item['direction'] ) && in_array( $item['direction'], array( 'ltr', 'rtl' ), true ) ) {
+					return $item['direction'];
+				}
+				if ( array_key_exists( 'is_rtl', $item ) ) {
+					return ! empty( $item['is_rtl'] ) ? 'rtl' : 'ltr';
+				}
+			}
+		}
+	}
+	return function_exists( 'is_rtl' ) && is_rtl() ? 'rtl' : 'ltr';
+}
+
 /** Set the public document language and direction without changing wp-admin. */
 function cforex_theme_language_attributes( $output ) {
 	if ( is_admin() ) {
@@ -177,7 +199,7 @@ function cforex_theme_language_attributes( $output ) {
 
 	$locale = function_exists( 'pll_current_language' ) ? pll_current_language( 'locale' ) : get_locale();
 	$locale = str_replace( '_', '-', sanitize_text_field( $locale ? $locale : get_locale() ) );
-	$direction = function_exists( 'is_rtl' ) && is_rtl() ? 'rtl' : 'ltr';
+	$direction = cforex_theme_language_direction();
 
 	return 'lang="' . esc_attr( $locale ) . '" dir="' . esc_attr( $direction ) . '"';
 }
