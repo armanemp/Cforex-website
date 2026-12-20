@@ -3,7 +3,7 @@ Contributors: cforex
 Tags: easy-digital-downloads, polylang, usdt, nowpayments, rtl
 Requires at least: 6.8
 Requires PHP: 8.0
-Stable tag: 2.7.5
+Stable tag: 2.7.6
 License: GPL-2.0-or-later
 
 CFOREX admin dashboard and verified USDT payment integration for the CFOREX MT5 bundle.
@@ -33,3 +33,5 @@ The gateway is disabled until a published EDD Download ID, NOWPayments API key, 
 The plugin does not offer financial advice or guarantee trading results. Partial, late, expired or wrong-network payments require manual review.
 
 * Homepage hero visual selector: switch between the animated illustrative chart and a replaceable Media Library screenshot.
+
+* Existing CFOREX-managed pages are rebuilt once from the English layout baseline; their previous page body and template are backed up in post meta before synchronization.
