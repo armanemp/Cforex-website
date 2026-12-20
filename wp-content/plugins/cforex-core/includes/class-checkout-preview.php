@@ -892,6 +892,52 @@ class CFOREX_Checkout_Preview {
 		return absint( end( $order_ids ) );
 	}
 
+	/**
+	 * Show a local test entry on the public product page only to an administrator.
+	 * The form starts the existing private preview session; EDD checkout then
+	 * exposes the three selected local USDT networks. Public visitors never see it.
+	 */
+	public static function get_product_page_preview_html( $download_id ) {
+		if (
+			! is_user_logged_in() ||
+			! current_user_can( 'manage_options' ) ||
+			! self::is_safe_environment() ||
+			! function_exists( 'edd_get_currency' ) ||
+			'USD' !== strtoupper( (string) edd_get_currency() ) ||
+			! function_exists( 'cforex_core_bundle_price_is_ready' ) ||
+			! cforex_core_bundle_price_is_ready( $download_id )
+		) {
+			return '';
+		}
+
+		$instance = self::instance();
+		$config = $instance->simulator_settings();
+		$networks = $instance->enabled_network_gateways();
+		if ( empty( $config['enabled'] ) || empty( $networks ) ) {
+			return '';
+		}
+
+		$tiles = '';
+		foreach ( $networks as $network ) {
+			$tiles .= '<div class="cf-local-test-purchase__network"><b>USDT</b><span>' .
+				esc_html( $network['chain'] . ' · ' . $network['network'] ) .
+				'</span></div>';
+		}
+
+		$form_action = esc_url( admin_url( 'admin-post.php' ) );
+		$nonce = wp_nonce_field( 'cforex_start_checkout_preview', '_wpnonce', true, false );
+		return '<section class="cf-local-test-purchase" aria-label="' . esc_attr( cforex_core_commerce_text( 'local_test_title' ) ) . '">' .
+			'<div class="cf-local-test-purchase__heading"><span class="cf-local-test-purchase__badge">' . esc_html( cforex_core_commerce_text( 'local_test_badge' ) ) . '</span>' .
+			'<strong>' . esc_html( cforex_core_commerce_text( 'local_test_title' ) ) . '</strong>' .
+			'<p>' . esc_html( cforex_core_commerce_text( 'local_test_description' ) ) . '</p></div>' .
+			'<div class="cf-local-test-purchase__networks">' . $tiles . '</div>' .
+			'<form method="post" action="' . $form_action . '">' .
+			'<input type="hidden" name="action" value="cforex_start_checkout_preview">' . $nonce .
+			'<button type="submit" class="cf-local-test-purchase__button">' . esc_html( cforex_core_commerce_text( 'local_test_button' ) ) . '</button></form>' .
+			'<p class="cf-local-test-purchase__note">' . esc_html( cforex_core_commerce_text( 'local_test_note' ) ) . '</p>' .
+			'</section>';
+	}
+
 	public static function render_admin_panel() {
 		if ( ! function_exists( 'edd_get_currency' ) ) {
 			return;
