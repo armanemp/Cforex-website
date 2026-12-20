@@ -1824,4 +1824,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		return $status;
 	}}
 
-add_action( 'admin_init', array( 'CFOREX_Site_Setup', 'sync_managed_pages_to_english_baseline' ), 20 );
+if ( function_exists( 'add_action' ) ) {
+	add_action( 'admin_init', array( 'CFOREX_Site_Setup', 'sync_managed_pages_to_english_baseline' ), 20 );
+}
