@@ -107,6 +107,17 @@ jobs:
           grep -q 'cforex_theme_language_attributes' wp-content/themes/cforex/functions.php
           grep -q "'raw'.*=> true" wp-content/themes/cforex/functions.php
           grep -q 'cf-language-options' wp-content/themes/cforex/functions.php
+          grep -Fq 'pll_the_languages(' wp-content/themes/cforex/functions.php
+          grep -Fq "'hide_if_empty'          => false" wp-content/themes/cforex/functions.php
+          grep -Fq "'hide_if_no_translation' => false" wp-content/themes/cforex/functions.php
+          grep -Fq "['url']" wp-content/themes/cforex/functions.php
+          grep -Fq "pll_default_language( 'slug' )" wp-content/themes/cforex/functions.php
+          ! grep -q 'ordered_languages' wp-content/themes/cforex/functions.php
+          ! grep -q 'cforex_theme_language_home_id' wp-content/themes/cforex/functions.php
+          ! grep -q 'synchronize_primary_language_pages' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          ! grep -q 'ensure_primary_languages_registered' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -Fq 'pll_save_post_translations( $page_ids );' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -Fq 'cforex_core_pending_polylang_page_sync' wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q 'data-cforex-menu-toggle' wp-content/themes/cforex/functions.php
           grep -Fq "add_shortcode( 'cforex_navigation', 'cforex_theme_navigation' );" wp-content/themes/cforex/functions.php
           grep -Fq "add_shortcode( 'cforex_hero_chart', 'cforex_theme_hero_chart_shortcode' );" wp-content/themes/cforex/functions.php
@@ -207,7 +218,7 @@ jobs:
           grep -q 'Version: 2.6.9' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.7.3' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.7.4' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
@@ -278,10 +289,8 @@ jobs:
           grep -q 'Multi-option purchase mode' wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q "'es' => 'inicio'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "'uk' => 'holovna'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q "\$sync_version = '2.0.0'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex-managed-home' wp-content/themes/cforex/functions.php
           grep -q 'cforex-managed-home .cf-page-title' wp-content/themes/cforex/assets/css/redesign.css
-          grep -q "'uk' => 'Українська'" wp-content/themes/cforex/functions.php
           echo "CFOREX architecture checks passed"
 
           grep -q 'cforex_core_bundle_plan_files_are_ready' wp-content/plugins/cforex-core/cforex-core.php
