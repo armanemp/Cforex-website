@@ -90,6 +90,8 @@ $delete_position = false === $rebuild_start ? false : strpos( $setup, 'wp_delete
 $assert( false !== $backup_position && false !== $delete_position && $backup_position < $delete_position, 'every removed translation must be backed up before permanent deletion' );
 $assert( false !== strpos( $setup, '$english_page->post_status' ), 'new translations must inherit the status of their English source' );
 $assert( false !== strpos( $setup, '$english_template ? $english_template : self::page_template_for_key' ), 'new translations must inherit the template of their English source' );
+$assert( false !== strpos( $setup, '$existing_managed && \'en\' !== $language' ), 'the page seeder must never rewrite an English source draft' );
+$assert( false !== strpos( $setup, 'if ( \'en\' === $language )' ), 'the English source must be excluded from legacy layout migration' );
 $assert( false !== strpos( $setup, "pll_save_post_translations( array( 'en' => $english_id ) );" ), 'old Polylang groups must be detached while retaining the English source' );
 $assert( false !== strpos( $admin, "admin_post_cforex_rebuild_translations" ), 'the dashboard must expose the translation rebuild action' );
 $assert( false !== strpos( $admin, 'cforex_rebuild_translations' ), 'the rebuild action must be nonce-protected' );
