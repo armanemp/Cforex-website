@@ -190,48 +190,23 @@ class CFOREX_Admin {
 		$this->redirect( 'hero', 'hero-saved' );
 	}
 
-	/** Create the single EDD product and its three named, zero-priced placeholders. */
+	/** Create an unpublished EDD product draft with no price or download file. */
 	public function create_bundle_product() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
-		}
+		if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) ); }
 		check_admin_referer( 'cforex_create_bundle_product' );
-		if ( ! function_exists( 'edd_get_currency' ) || ! post_type_exists( 'download' ) ) {
-			$this->redirect( 'payments', 'edd-missing' );
-		}
+		if ( ! function_exists( 'edd_get_currency' ) || ! post_type_exists( 'download' ) ) { $this->redirect( 'payments', 'edd-missing' ); }
 		$settings = cforex_core_get_settings();
 		$existing_id = absint( $settings['download_id'] );
-		if ( $existing_id && 'download' === get_post_type( $existing_id ) ) {
-			$this->redirect( 'payments', 'bundle-exists' );
-		}
-		$download_id = wp_insert_post(
-			array(
-				'post_type' => 'download',
-				'post_status' => 'publish',
-				'post_title' => 'CFOREX Atlas',
-				'post_name' => 'cforex-atlas-mt5-suite',
-				'post_excerpt' => 'Three MT5 indicators and one position-management Expert Advisor.',
-				'post_content' => 'Market Signals, Smart Zones and Candle Timer indicators, plus the Position Manager M1 EA for MetaTrader 5.',
-			),
-			true
-		);
-		if ( is_wp_error( $download_id ) || ! $download_id ) {
-			$this->redirect( 'payments', 'bundle-create-failed' );
-		}
-		$variable_prices = array(
-			0 => array( 'name' => '1 month', 'amount' => '0.00', 'index' => 0 ),
-			1 => array( 'name' => '1 year', 'amount' => '0.00', 'index' => 1 ),
-			2 => array( 'name' => 'Lifetime', 'amount' => '0.00', 'index' => 2 ),
-		);
-		update_post_meta( $download_id, '_variable_pricing', '1' );
-		update_post_meta( $download_id, '_edd_price_options_mode', '1' );
-		update_post_meta( $download_id, 'edd_variable_prices', $variable_prices );
+		if ( $existing_id && 'download' === get_post_type( $existing_id ) ) { $this->redirect( 'payments', 'bundle-exists' ); }
+		$download_id = wp_insert_post( array( 'post_type' => 'download', 'post_status' => 'draft', 'post_title' => 'CFOREX Atlas', 'post_name' => 'cforex-atlas-mt5-suite', 'post_excerpt' => 'Four independent MetaTrader 5 tools in one permanent-access bundle.', 'post_content' => 'Market Signals, Smart Zones and Candle Timer indicators, plus the Position Manager M1 EA for MetaTrader 5. One-time purchase with permanent access to the purchased release.' ), true );
+		if ( is_wp_error( $download_id ) || ! $download_id ) { $this->redirect( 'payments', 'bundle-create-failed' ); }
+		update_post_meta( $download_id, 'edd_price', '0.00' );
+		update_post_meta( $download_id, '_variable_pricing', '0' );
+		delete_post_meta( $download_id, 'edd_variable_prices' );
+		delete_post_meta( $download_id, '_edd_price_options_mode' );
 		update_post_meta( $download_id, 'edd_download_files', array() );
 		update_post_meta( $download_id, '_edd_hide_purchase_link', '1' );
-		if ( function_exists( 'pll_set_post_language' ) && function_exists( 'pll_default_language' ) ) {
-			$language = pll_default_language( 'slug' );
-			if ( $language ) pll_set_post_language( absint( $download_id ), $language );
-		}
+		if ( function_exists( 'pll_set_post_language' ) && function_exists( 'pll_default_language' ) ) { $language = pll_default_language( 'slug' ); if ( $language ) { pll_set_post_language( absint( $download_id ), $language ); } }
 		$settings['download_id'] = absint( $download_id );
 		$settings['payment_enabled'] = 0;
 		update_option( 'cforex_core_settings', $settings, false );
@@ -275,7 +250,7 @@ class CFOREX_Admin {
 			'pages-created'             => 'ساختار ۱۱ صفحهٔ اصلی بررسی شد. صفحه‌های موجود و محتوای ویرایش‌شده حفظ شدند و فقط موارد لازم ایجاد شدند.',
 			'translations-rebuilt'      => 'بازسازی کامل صفحات غیرانگلیسی انجام شد. صفحات انگلیسی حفظ شدند و نسخه‌های قبلی پیش از حذف در پشتیبان داخلی ذخیره شدند.',
 			'translations-rebuild-failed'=> 'بازسازی انجام نشد یا پیش از حذف متوقف شد. جزئیات و علت را در پیام وضعیت بررسی کنید؛ در صورت خطا پس از حذف، پشتیبان داخلی حفظ شده است.',
-			'bundle-created'            => 'محصول CFOREX Atlas و سه گزینه قیمت اولیه در EDD ساخته شد. مبلغ‌ها و فایل‌های ZIP را در محصول تکمیل کن.',
+			'bundle-created'            => 'پیش‌نویس محصول CFOREX Atlas ساخته شد؛ هنوز منتشر نشده است. هنگام آماده‌شدن فروش، یک قیمت ثابت و یک ZIP نهایی را در EDD ثبت کن.',
 			'bundle-exists'             => 'محصول CFOREX Atlas از قبل ثبت شده است؛ از لینک ویرایش محصول استفاده کن.',
 			'bundle-create-failed'      => 'ساخت محصول در EDD ناموفق بود. دسترسی‌ها و گزارش خطای وردپرس را بررسی کن.',
 			'edd-missing'               => 'ابتدا Easy Digital Downloads را نصب و فعال کن.',
