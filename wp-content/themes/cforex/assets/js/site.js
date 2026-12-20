@@ -46,6 +46,23 @@
     else if (typeof mobileQuery.addListener === 'function') mobileQuery.addListener(onViewportChange);
   }
 
+  // Close the language popover when focus or a click moves anywhere outside it.
+  const languageSwitchers = Array.from(document.querySelectorAll('.cforex-language-switcher'));
+  if (languageSwitchers.length) {
+    const closeLanguageSwitchers = (target) => {
+      languageSwitchers.forEach((switcher) => {
+        if (switcher.open && !switcher.contains(target)) switcher.removeAttribute('open');
+      });
+    };
+    document.addEventListener('click', (event) => closeLanguageSwitchers(event.target));
+    document.addEventListener('focusin', (event) => closeLanguageSwitchers(event.target));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        languageSwitchers.forEach((switcher) => switcher.removeAttribute('open'));
+      }
+    });
+  }
+
       // CFOREX Atlas XAUUSD sample chart. The feed is illustrative, not connected to a broker.
   document.querySelectorAll('[data-cforex-chart-widget]').forEach((root) => {
     const canvas = root.querySelector('[data-cf-price-chart]');
@@ -80,11 +97,11 @@
     const SIGNAL_MIN_EXTENSION_ATR = 0.20;
     const SIGNAL_MAX_EXTENSION_ATR = 2.4;
     const SCROLL_SPEED = 0.0075;
-    const UP = '#26a69a';
-    const DOWN = '#ef5350';
-    const TEAL = '#32c5d2';
-    const ORANGE = '#ffad62';
-    const GRID = 'rgba(144,164,186,.105)';
+    const UP = '#35d5a2';
+    const DOWN = '#ff647d';
+    const TEAL = '#56d5e8';
+    const ORANGE = '#ffbd72';
+    const GRID = 'rgba(135,159,187,.13)';
 
     let width = 0;
     let height = 0;
@@ -1168,6 +1185,34 @@
       });
     }
 
+    function drawMovingAverage(source, xFor, yFor, plotLeft, plotRight) {
+      if (!Array.isArray(source) || source.length < 21) return;
+      const multiplier = 2 / 22;
+      let average = source[0].close;
+      const points = [];
+      source.forEach((bar) => {
+        average = (bar.close - average) * multiplier + average;
+        const x = xFor(bar.index);
+        if (x >= plotLeft - 8 && x <= plotRight + 8) points.push({ x, y: yFor(average) });
+      });
+      if (points.length < 2) return;
+
+      ctx.save();
+      ctx.beginPath();
+      points.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
+      ctx.strokeStyle = 'rgba(112,190,255,.95)';
+      ctx.lineWidth = 1.65;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(72,159,237,.25)';
+      ctx.shadowBlur = 7;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawCrosshair(plotLeft, plotRight, plotTop, plotBottom) {
       if (!pointer || pointer.x < plotLeft || pointer.x > plotRight ||
           pointer.y < plotTop || pointer.y > plotBottom) return;
@@ -1258,11 +1303,17 @@
       chartBounds = { plotLeft, plotRight, axisX, axisWidth, plotTop, plotBottom };
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = '#09121d';
+      const plotGradient = ctx.createLinearGradient(0, 0, 0, height);
+      plotGradient.addColorStop(0, '#0a1421');
+      plotGradient.addColorStop(1, '#07101b');
+      ctx.fillStyle = plotGradient;
       ctx.fillRect(0, 0, width, height);
 
       // A separate price rail reserves the final right edge for all numeric labels.
-      ctx.fillStyle = '#0c1724';
+      const railGradient = ctx.createLinearGradient(axisX, 0, width, 0);
+      railGradient.addColorStop(0, '#0e1a29');
+      railGradient.addColorStop(1, '#101e2e');
+      ctx.fillStyle = railGradient;
       ctx.fillRect(axisX, 0, axisWidth, height);
       ctx.strokeStyle = 'rgba(144,164,186,.18)';
       ctx.lineWidth = 1;
@@ -1298,6 +1349,7 @@
       drawBreakerZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawFvgZones(xFor, yFor, plotRight, plotTop, plotBottom);
       drawCandles(visibleBars, xFor, yFor, step, plotLeft, plotRight);
+      drawMovingAverage(visibleBars, xFor, yFor, plotLeft, plotRight);
 
       drawSwingPath(structure.swings || [], xFor, yFor, plotLeft, plotRight);
       (structure.swings || []).forEach((pivot) => {
@@ -1355,8 +1407,8 @@
       );
 
       ctx.save();
-      ctx.font = '9px Inter, Arial, sans-serif';
-      ctx.fillStyle = '#7f91a7';
+      ctx.font = '10px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#9aacc0';
       ctx.textAlign = 'left';
       tickRows.forEach((row) => {
         const blocked = positionedTags.some((tag) => Math.abs(row.y - (tag.top + 9)) < 12);
@@ -1371,7 +1423,7 @@
       ctx.lineTo(plotRight, plotBottom + 5);
       ctx.stroke();
       ctx.fillStyle = '#8294a8';
-      ctx.font = '9px Inter, Arial, sans-serif';
+      ctx.font = '10px Inter, Arial, sans-serif';
       ctx.textAlign = 'center';
       for (let i = 0; i <= 6; i += 1) {
         const x = plotLeft + plotWidth / 6 * i;
@@ -1383,14 +1435,14 @@
       }
       ctx.textAlign = 'right';
       ctx.fillStyle = '#75889d';
-      ctx.font = '700 8px Inter, Arial, sans-serif';
+      ctx.font = '700 9px Inter, Arial, sans-serif';
       ctx.fillText('UTC', axisX - 7, height - 8);
 
       drawCrosshair(plotLeft, plotRight, plotTop, plotBottom);
 
       ctx.textAlign = 'left';
-      ctx.font = '700 8px Inter, Arial, sans-serif';
-      ctx.fillStyle = '#8fa2b6';
+      ctx.font = '700 9px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#a8bbce';
       const ohlc = 'O ' + formatPrice(liveBar.open) +
         '   H ' + formatPrice(liveBar.high) +
         '   L ' + formatPrice(liveBar.low) +
