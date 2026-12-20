@@ -49,7 +49,6 @@ CFOREX Core manages the 11 marketing, product, support and legal page types. The
 10. Do not deploy the site to public hosting yet. First finish the local product build, translations, legal copy, security review and end-to-end checkout checks. Only after those gates pass should a private HTTPS staging environment be prepared. Register its IPN callback using the URL displayed in the CFOREX dashboard: `https://YOUR-DOMAIN/wp-json/cforex/v1/nowpayments/ipn`.
 11. On staging, ensure EDD test mode is configured intentionally, then enable only the three CFOREX USDT methods (TRC20, ERC20 and BSC). Configure a reliable system cron for WordPress scheduled events and run one low-value end-to-end test per network. Keep the gateway disabled until IPN verification, order completion and protected file delivery all pass. Production launch is a separate, explicit decision after staging sign-off.
 
-## Local USDT gateway and complete checkout test
 
 Open **CFOREX → فروش و پرداخت → درگاه محلی آزمایشی USDT**. This is a separate local-only gateway with its own enable switch and three independently selectable rails: **USDT / TRC20 (TRON)**, **USDT / ERC20 (Ethereum)** and **USDT / BEP20 (BNB Smart Chain)**. These controls do not reuse, reveal or modify the live NOWPayments API Key, IPN Secret or live-payment enablement. The simulator is available only on Local/Development/Staging or when EDD's saved Test Mode setting is enabled, and only to the logged-in administrator who starts the test.
 
