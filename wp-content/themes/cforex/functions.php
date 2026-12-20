@@ -260,12 +260,16 @@ function cforex_theme_navigation() {
 		array( $about, $labels[4] ),
 	);
 
-	$html = '<nav class="cforex-primary-nav" aria-label="' . esc_attr( 'fa' === $language ? 'ناوبری اصلی' : 'Primary navigation' ) . '"><ul>';
+	$nav_aria = array( 'fa' => 'ناوبری اصلی', 'en' => 'Primary navigation', 'de' => 'Hauptnavigation' );
+	$nav_aria_label = isset( $nav_aria[ $language ] ) ? $nav_aria[ $language ] : $nav_aria['en'];
+	$html = '<nav class="cforex-primary-nav" aria-label="' . esc_attr( $nav_aria_label ) . '"><ul>';
 	foreach ( $links as $link ) {
 		$html .= '<li><a href="' . esc_url( $link[0] ) . '">' . esc_html( $link[1] ) . '</a></li>';
 	}
 	$youtube_url = cforex_theme_youtube_url();
-	$html .= '<li class="cforex-nav-youtube"><a href="' . esc_url( $youtube_url ) . '" target="_blank" rel="noopener noreferrer" aria-label="CFOREX on YouTube" title="CFOREX on YouTube">' . cforex_theme_youtube_icon_svg() . '</a></li>';
+	$youtube_labels = array( 'fa' => 'CFOREX در یوتیوب', 'en' => 'CFOREX on YouTube', 'de' => 'CFOREX auf YouTube' );
+	$youtube_label = isset( $youtube_labels[ $language ] ) ? $youtube_labels[ $language ] : $youtube_labels['en'];
+	$html .= '<li class="cforex-nav-youtube"><a href="' . esc_url( $youtube_url ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $youtube_label ) . '" title="' . esc_attr( $youtube_label ) . '">' . cforex_theme_youtube_icon_svg() . '</a></li>';
 	$html .= '<li class="cforex-nav-cta"><a href="' . esc_url( $product ) . '">' . esc_html( isset( $buy_labels[ $language ] ) ? $buy_labels[ $language ] : $buy_labels['en'] ) . '<span aria-hidden="true">↗</span></a></li>';
 	$language_menu = cforex_theme_language_switcher();
 	if ( $language_menu ) {
@@ -284,9 +288,9 @@ function cforex_theme_hero_chart_shortcode() {
 
 	if ( 'image' === $mode ) {
 		$labels = array(
-			'fa' => array( 'aria' => 'اسکرین‌شات محیط معاملاتی CFOREX Atlas', 'alt' => 'نمایی از داشبورد و ابزار تشخیص الگوهای معاملاتی CFOREX Atlas در MetaTrader 5' ),
-			'en' => array( 'aria' => 'CFOREX Atlas trading workspace screenshot', 'alt' => 'CFOREX Atlas MetaTrader 5 trading dashboard with market pattern analysis' ),
-			'de' => array( 'aria' => 'Screenshot der CFOREX Atlas Handelsoberfläche', 'alt' => 'CFOREX Atlas MetaTrader 5 Dashboard mit Marktstruktur- und Musteranalyse' ),
+			'fa' => array( 'aria' => 'اسکرین‌شات محیط معاملاتی CFOREX Atlas', 'alt' => 'نمایی از داشبورد و ابزار تشخیص الگوهای معاملاتی CFOREX Atlas در MetaTrader 5', 'workspace' => 'محیط MetaTrader 5', 'product_view' => 'نمای محصول', 'badge' => 'تحلیل الگوهای هوشمند' ),
+			'en' => array( 'aria' => 'CFOREX Atlas trading workspace screenshot', 'alt' => 'CFOREX Atlas MetaTrader 5 trading dashboard with market pattern analysis', 'workspace' => 'MT5 WORKSPACE', 'product_view' => 'PRODUCT VIEW', 'badge' => 'SMART PATTERN ANALYSIS' ),
+			'de' => array( 'aria' => 'Screenshot der CFOREX Atlas Handelsoberfläche', 'alt' => 'CFOREX Atlas MetaTrader 5 Dashboard mit Marktstruktur- und Musteranalyse', 'workspace' => 'MT5-ARBEITSBEREICH', 'product_view' => 'PRODUKTANSICHT', 'badge' => 'INTELLIGENTE MUSTERANALYSE' ),
 		);
 		$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 		$image_id = isset( $settings['hero_visual_image_id'] ) ? absint( $settings['hero_visual_image_id'] ) : 0;
@@ -316,12 +320,12 @@ function cforex_theme_hero_chart_shortcode() {
 			<div class="cf-hero-screenshot__chrome">
 				<div class="cf-hero-screenshot__topbar" aria-hidden="true">
 					<span class="cf-hero-screenshot__lights"><i></i><i></i><i></i></span>
-					<span class="cf-hero-screenshot__topbar-label">CFOREX <b>ATLAS</b> <span>·</span> MT5 WORKSPACE</span>
-					<span class="cf-hero-screenshot__topbar-meta">PRODUCT VIEW</span>
+					<span class="cf-hero-screenshot__topbar-label">CFOREX <b>ATLAS</b> <span>·</span> <?php echo esc_html( $copy['workspace'] ); ?></span>
+					<span class="cf-hero-screenshot__topbar-meta"><?php echo esc_html( $copy['product_view'] ); ?></span>
 				</div>
 				<div class="cf-hero-screenshot__media"><?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress generated image markup or escaped bundled data URI. ?></div>
 			</div>
-			<span class="cf-hero-screenshot__badge"><i aria-hidden="true"></i> SMART PATTERN ANALYSIS</span>
+			<span class="cf-hero-screenshot__badge"><i aria-hidden="true"></i> <?php echo esc_html( $copy['badge'] ); ?></span>
 		</div>
 		<?php
 		return ob_get_clean();
@@ -621,7 +625,9 @@ function cforex_theme_footer_links() {
 	if ( empty( $links ) ) {
 		return '';
 	}
-	return '<nav class="footer-links" aria-label="' . esc_attr__( 'Legal and support links', 'cforex' ) . '">' . implode( '<span aria-hidden="true">·</span>', $links ) . '</nav>';
+	$nav_labels = array( 'fa' => 'پیوندهای حقوقی و پشتیبانی', 'en' => 'Legal and support links', 'de' => 'Rechtliches und Support' );
+	$nav_label = isset( $nav_labels[ $language ] ) ? $nav_labels[ $language ] : $nav_labels['en'];
+	return '<nav class="footer-links" aria-label="' . esc_attr( $nav_label ) . '">' . implode( '<span aria-hidden="true">·</span>', $links ) . '</nav>';
 }
 add_shortcode( 'cforex_footer_links', 'cforex_theme_footer_links' );
 
@@ -662,7 +668,10 @@ add_shortcode( 'cforex_footer_tagline', 'cforex_theme_footer_tagline' );
 function cforex_theme_brand_logo() {
 	$home = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
 	$logo = get_theme_file_uri( 'assets/images/cforex-logo.svg' );
-	return '<a class="cf-brand-logo" href="' . esc_url( $home ) . '" aria-label="CFOREX home"><img src="' . esc_url( $logo ) . '" width="216" height="52" alt="CFOREX" decoding="async"></a>';
+	$language = cforex_theme_language();
+	$home_labels = array( 'fa' => 'صفحه اصلی CFOREX', 'en' => 'CFOREX home', 'de' => 'CFOREX Startseite' );
+	$home_label = isset( $home_labels[ $language ] ) ? $home_labels[ $language ] : $home_labels['en'];
+	return '<a class="cf-brand-logo" href="' . esc_url( $home ) . '" aria-label="' . esc_attr( $home_label ) . '"><img src="' . esc_url( $logo ) . '" width="216" height="52" alt="CFOREX" decoding="async"></a>';
 }
 add_shortcode( 'cforex_brand_logo', 'cforex_theme_brand_logo' );
 
@@ -687,8 +696,15 @@ function cforex_theme_youtube_icon_svg() {
 
 /** Footer social link; channel URL remains editable in CFOREX business settings. */
 function cforex_theme_footer_social() {
+	$language = cforex_theme_language();
 	$url = cforex_theme_youtube_url();
-	return '<nav class="cf-footer-social" aria-label="Social channels"><a class="cf-footer-social__youtube" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer" aria-label="CFOREX on YouTube" title="CFOREX on YouTube">' . cforex_theme_youtube_icon_svg() . '</a></nav>';
+	$labels = array(
+		'fa' => array( 'شبکه‌های اجتماعی', 'CFOREX در یوتیوب' ),
+		'en' => array( 'Social channels', 'CFOREX on YouTube' ),
+		'de' => array( 'Soziale Netzwerke', 'CFOREX auf YouTube' ),
+	);
+	$copy = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
+	return '<nav class="cf-footer-social" aria-label="' . esc_attr( $copy[0] ) . '"><a class="cf-footer-social__youtube" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $copy[1] ) . '" title="' . esc_attr( $copy[1] ) . '">' . cforex_theme_youtube_icon_svg() . '</a></nav>';
 }
 add_shortcode( 'cforex_footer_social', 'cforex_theme_footer_social' );
 
