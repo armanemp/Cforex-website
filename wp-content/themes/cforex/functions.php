@@ -25,10 +25,12 @@ add_action( 'after_setup_theme', 'cforex_theme_setup' );
 /** Enqueue the theme design system. */
 function cforex_theme_assets() {
 	$version  = wp_get_theme()->get( 'Version' );
-	$css_path = get_theme_file_path( 'assets/css/site.css' );
-	$js_path  = get_theme_file_path( 'assets/js/site.js' );
-	$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : $version;
-	$js_ver   = file_exists( $js_path ) ? (string) filemtime( $js_path ) : $version;
+	$css_path      = get_theme_file_path( 'assets/css/site.css' );
+	$redesign_path = get_theme_file_path( 'assets/css/redesign.css' );
+	$js_path       = get_theme_file_path( 'assets/js/site.js' );
+	$css_ver       = file_exists( $css_path ) ? (string) filemtime( $css_path ) : $version;
+	$redesign_ver  = file_exists( $redesign_path ) ? (string) filemtime( $redesign_path ) : $version;
+	$js_ver        = file_exists( $js_path ) ? (string) filemtime( $js_path ) : $version;
 
 	// A Latin UI family and a native Persian typeface keep all storefront languages consistent.
 	wp_enqueue_style(
@@ -54,6 +56,12 @@ function cforex_theme_assets() {
 		get_theme_file_uri( 'assets/css/site.css' ),
 		array( 'cforex-font-inter', 'cforex-font-vazirmatn', 'cforex-regional-fonts' ),
 		$css_ver
+	);
+	wp_enqueue_style(
+		'cforex-redesign',
+		get_theme_file_uri( 'assets/css/redesign.css' ),
+		array( 'cforex-theme' ),
+		$redesign_ver
 	);
 	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $js_ver, true );
 }
