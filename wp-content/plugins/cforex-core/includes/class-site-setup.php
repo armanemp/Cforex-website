@@ -1008,6 +1008,169 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		update_option( 'cforex_core_atlas_download_name_version', $version, false );
 	}
 
+
+	/**
+	 * Add the three fully translated storefront languages when the site owner is
+	 * logged in and Polylang exposes its documented language REST endpoint.
+	 */
+	private static function ensure_primary_languages_registered() {
+		if ( ! current_user_can( 'manage_options' ) || ! function_exists( 'pll_languages_list' ) || ! function_exists( 'rest_do_request' ) || ! class_exists( 'WP_REST_Request' ) ) {
+			return;
+		}
+
+		$definitions = array(
+			array( 'name' => 'فارسی', 'slug' => 'fa', 'locale' => 'fa_IR', 'is_rtl' => true, 'flag_code' => 'ir', 'term_group' => 0, 'no_default_cat' => true ),
+			array( 'name' => 'English', 'slug' => 'en', 'locale' => 'en_US', 'is_rtl' => false, 'flag_code' => 'us', 'term_group' => 1, 'no_default_cat' => true ),
+			array( 'name' => 'Deutsch', 'slug' => 'de', 'locale' => 'de_DE', 'is_rtl' => false, 'flag_code' => 'de', 'term_group' => 2, 'no_default_cat' => true ),
+		);
+
+		$existing = pll_languages_list( array( 'fields' => 'slug' ) );
+		$existing = is_array( $existing ) ? array_map( 'sanitize_key', $existing ) : array();
+		$missing = array();
+		foreach ( $definitions as $language ) {
+			if ( ! in_array( $language['slug'], $existing, true ) ) {
+				$missing[] = $language;
+			}
+		}
+		if ( empty( $missing ) ) {
+			return;
+		}
+
+		$server = rest_get_server();
+		$routes = $server ? $server->get_routes() : array();
+		if ( empty( $routes['/pll/v1/languages'] ) ) {
+			return;
+		}
+
+		foreach ( $missing as $language ) {
+			$request = new WP_REST_Request( 'POST', '/pll/v1/languages' );
+			$request->set_body_params( $language );
+			$response = rest_do_request( $request );
+			if (
+				is_wp_error( $response ) ||
+				! is_object( $response ) ||
+				! method_exists( $response, 'get_status' ) ||
+				$response->get_status() < 200 ||
+				$response->get_status() >= 300
+			) {
+				continue;
+			}
+		}
+	}
+
+	/**
+	 * Repair the managed home-page translation group after languages are added
+	 * or when an older installation has an incomplete page map.
+	 *
+	 * Existing page bodies are preserved. Only CFOREX-managed home pages with
+	 * supplied translations are promoted from draft to publish.
+	 */
+	public static function synchronize_primary_language_pages() {
+		static $running = false;
+		if ( $running || ! function_exists( 'pll_languages_list' ) || ! function_exists( 'pll_set_post_language' ) || ! function_exists( 'pll_save_post_translations' ) ) {
+			return;
+		}
+		$running = true;
+
+		self::ensure_primary_languages_registered();
+
+		$configured = pll_languages_list( array( 'fields' => 'slug' ) );
+		$configured = is_array( $configured ) ? array_map( 'sanitize_key', $configured ) : array();
+		$languages = array_values( array_intersect( array( 'fa', 'en', 'de' ), $configured ) );
+		if ( empty( $languages ) ) {
+			$running = false;
+			return;
+		}
+
+		$sync_version = '1.0.0';
+		$signature = implode( ',', $languages );
+		$map = self::get_page_map();
+		$needs_sync = get_option( 'cforex_core_polylang_home_sync_version' ) !== $sync_version ||
+			get_option( 'cforex_core_polylang_home_sync_languages' ) !== $signature;
+
+		foreach ( $languages as $language ) {
+			$page_id = ! empty( $map[ $language ]['home'] ) ? absint( $map[ $language ]['home'] ) : 0;
+			$post = $page_id ? get_post( $page_id ) : null;
+			if ( ! $post instanceof WP_Post || 'page' !== $post->post_type ) {
+				$needs_sync = true;
+				continue;
+			}
+
+			$is_managed_home = 'home' === get_post_meta( $page_id, '_cforex_core_page_key', true ) &&
+				get_post_meta( $page_id, '_cforex_core_managed', true );
+			if ( $is_managed_home && 'draft' === $post->post_status ) {
+				$needs_sync = true;
+			}
+		}
+
+		if ( ! $needs_sync ) {
+			foreach ( $languages as $source_language ) {
+				$source_id = ! empty( $map[ $source_language ]['home'] ) ? absint( $map[ $source_language ]['home'] ) : 0;
+				if ( ! $source_id ) {
+					$needs_sync = true;
+					break;
+				}
+				foreach ( $languages as $target_language ) {
+					$target_id = ! empty( $map[ $target_language ]['home'] ) ? absint( $map[ $target_language ]['home'] ) : 0;
+					if ( $target_id && absint( pll_get_post( $source_id, $target_language ) ) !== $target_id ) {
+						$needs_sync = true;
+						break 2;
+					}
+				}
+			}
+		}
+
+		if ( ! $needs_sync || get_transient( 'cforex_core_polylang_home_sync_retry' ) ) {
+			$running = false;
+			return;
+		}
+
+		set_transient( 'cforex_core_polylang_home_sync_retry', 1, 5 * MINUTE_IN_SECONDS );
+		self::create_pages();
+		$map = self::get_page_map();
+		$all_ready = true;
+
+		foreach ( $languages as $language ) {
+			$page_id = ! empty( $map[ $language ]['home'] ) ? absint( $map[ $language ]['home'] ) : 0;
+			$post = $page_id ? get_post( $page_id ) : null;
+			if ( ! $post instanceof WP_Post || 'page' !== $post->post_type ) {
+				$all_ready = false;
+				continue;
+			}
+
+			pll_set_post_language( $page_id, $language );
+			$is_managed_home = 'home' === get_post_meta( $page_id, '_cforex_core_page_key', true ) &&
+				get_post_meta( $page_id, '_cforex_core_managed', true );
+			if ( $is_managed_home && 'draft' === get_post_status( $page_id ) ) {
+				wp_update_post( array( 'ID' => $page_id, 'post_status' => 'publish' ) );
+			}
+			if ( 'publish' !== get_post_status( $page_id ) ) {
+				$all_ready = false;
+			}
+		}
+
+		if ( $all_ready ) {
+			$map = self::get_page_map();
+			foreach ( $languages as $source_language ) {
+				$source_id = ! empty( $map[ $source_language ]['home'] ) ? absint( $map[ $source_language ]['home'] ) : 0;
+				foreach ( $languages as $target_language ) {
+					$target_id = ! empty( $map[ $target_language ]['home'] ) ? absint( $map[ $target_language ]['home'] ) : 0;
+					if ( ! $source_id || ! $target_id || absint( pll_get_post( $source_id, $target_language ) ) !== $target_id ) {
+						$all_ready = false;
+						break 2;
+					}
+				}
+			}
+		}
+
+		if ( $all_ready ) {
+			update_option( 'cforex_core_polylang_home_sync_version', $sync_version, false );
+			update_option( 'cforex_core_polylang_home_sync_languages', $signature, false );
+			delete_transient( 'cforex_core_polylang_home_sync_retry' );
+		}
+		$running = false;
+	}
+
 	/** Create or repair pages without overwriting existing page content. */
 	public static function create_pages() {
 		$definitions = self::definitions();
