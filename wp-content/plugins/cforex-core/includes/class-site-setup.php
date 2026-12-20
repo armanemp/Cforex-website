@@ -1270,12 +1270,19 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				$found_id = 0;
 
 				if ( ! empty( $map[ $language ][ $key ] ) && 'page' === get_post_type( absint( $map[ $language ][ $key ] ) ) ) {
-					$found_id = absint( $map[ $language ][ $key ] );
+					$candidate_id = absint( $map[ $language ][ $key ] );
+					$candidate_language = $polylang_active && function_exists( 'pll_get_post_language' ) ? pll_get_post_language( $candidate_id, 'slug' ) : '';
+					if ( ! $candidate_language || $candidate_language === $language ) {
+						$found_id = $candidate_id;
+					}
 				}
 				if ( ! $found_id ) {
 					$existing_page = get_page_by_path( $slug, OBJECT, 'page' );
 					if ( $existing_page ) {
-						$found_id = absint( $existing_page->ID );
+						$candidate_language = $polylang_active && function_exists( 'pll_get_post_language' ) ? pll_get_post_language( absint( $existing_page->ID ), 'slug' ) : '';
+						if ( ! $candidate_language || $candidate_language === $language ) {
+							$found_id = absint( $existing_page->ID );
+						}
 					}
 				}
 
@@ -1288,7 +1295,15 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					}
 					$existing_managed = get_post_meta( $found_id, '_cforex_core_managed', true ) && $key === get_post_meta( $found_id, '_cforex_core_page_key', true );
 					if ( $existing_managed && 'home' === $key && isset( $definition[ $language ] ) && 'draft' === get_post_status( $found_id ) ) {
-						wp_update_post( array( 'ID' => $found_id, 'post_status' => 'publish' ) );
+						wp_update_post(
+							array(
+								'ID'           => $found_id,
+								'post_title'   => $definition[ $language ]['title'],
+								'post_content' => self::build_content( $key, $definition[ $language ], $language, $map ),
+								'post_status'  => 'publish',
+							)
+						);
+						update_post_meta( $found_id, '_cforex_core_home_language_copy', '1' );
 					}
 					continue;
 				}
@@ -1309,6 +1324,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 						'_cforex_core_managed'      => 1,
 						'_cforex_core_page_key'     => $key,
 						'_cforex_core_seed_version' => '2.0.0',
+						'_cforex_core_home_language_copy' => 'home' === $key && isset( $definition[ $language ] ) ? '1' : '',
 						'_wp_page_template'         => ! empty( $definition['legal'] ) ? 'page-legal' : ( 'home' === $key ? 'page-wide' : 'page' ),
 					),
 				), true );
