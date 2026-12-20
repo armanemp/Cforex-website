@@ -84,9 +84,12 @@ $assert( false !== strpos( $setup, 'public static function rebuild_translations_
 $assert( false !== strpos( $setup, "'english-language-not-configured'" ), 'the rebuild must refuse to run without the English Polylang language' );
 $assert( false !== strpos( $setup, "'missing-localized-copy'" ), 'the rebuild must preflight translations for every configured language and page' );
 $assert( false !== strpos( $setup, "'_cforex_core_managed', 'value' => '1'" ), 'the rebuild may only select CFOREX-managed pages for removal' );
-$backup_position = strpos( $setup, 'update_option( $backup_option, $backup, false );' );
-$delete_position = strpos( $setup, 'wp_delete_post( $page_id, true )' );
+$rebuild_start = strpos( $setup, 'public static function rebuild_translations_from_english()' );
+$backup_position = false === $rebuild_start ? false : strpos( $setup, 'update_option( $backup_option, $backup, false );', $rebuild_start );
+$delete_position = false === $rebuild_start ? false : strpos( $setup, 'wp_delete_post( $page_id, true )', $rebuild_start );
 $assert( false !== $backup_position && false !== $delete_position && $backup_position < $delete_position, 'every removed translation must be backed up before permanent deletion' );
+$assert( false !== strpos( $setup, '$english_page->post_status' ), 'new translations must inherit the status of their English source' );
+$assert( false !== strpos( $setup, '$english_template ? $english_template : self::page_template_for_key' ), 'new translations must inherit the template of their English source' );
 $assert( false !== strpos( $setup, "pll_save_post_translations( array( 'en' => $english_id ) );" ), 'old Polylang groups must be detached while retaining the English source' );
 $assert( false !== strpos( $admin, "admin_post_cforex_rebuild_translations" ), 'the dashboard must expose the translation rebuild action' );
 $assert( false !== strpos( $admin, 'cforex_rebuild_translations' ), 'the rebuild action must be nonce-protected' );

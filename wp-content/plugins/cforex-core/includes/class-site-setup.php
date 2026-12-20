@@ -1338,17 +1338,21 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					continue;
 				}
 
-				$status = isset( $definition['status'] ) ? $definition['status'] : 'publish';
-				$content = self::build_content( $key, $copy, $language, $map, $definitions );
 				$english_page_id = ! empty( $map['en'][ $key ] ) ? absint( $map['en'][ $key ] ) : 0;
 				$english_page = $english_page_id ? get_post( $english_page_id ) : null;
+				$status = $english_page
+					? $english_page->post_status
+					: ( isset( $definition['status'] ) ? $definition['status'] : 'publish' );
+				$content = self::build_content( $key, $copy, $language, $map, $definitions );
 				$english_thumbnail_id = $english_page ? absint( get_post_thumbnail_id( $english_page_id ) ) : 0;
+				$english_template = $english_page ? get_post_meta( $english_page_id, '_wp_page_template', true ) : '';
+				$page_template = $english_template ? $english_template : self::page_template_for_key( $key, $definition );
 				$meta_input = array(
 					'_cforex_core_managed'      => 1,
 					'_cforex_core_page_key'     => $key,
 					'_cforex_core_seed_version' => '2.0.0',
 					'_cforex_core_home_language_copy' => 'home' === $key && isset( $definition[ $language ] ) ? '1' : '',
-					'_wp_page_template'         => self::page_template_for_key( $key, $definition ),
+					'_wp_page_template'         => $page_template,
 				);
 				if ( $english_thumbnail_id ) {
 					$meta_input['_thumbnail_id'] = $english_thumbnail_id;
