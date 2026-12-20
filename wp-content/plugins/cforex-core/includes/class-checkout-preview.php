@@ -554,6 +554,9 @@ class CFOREX_Checkout_Preview {
 		$order_ids = is_array( $order_ids ) ? array_map( 'absint', $order_ids ) : array();
 		$order_ids[] = absint( $order_id );
 		update_post_meta( $product_id, self::ORDERS_META, array_values( array_unique( $order_ids ) ) );
+		if ( function_exists( 'edd_empty_cart' ) ) {
+			edd_empty_cart();
+		}
 
 		wp_safe_redirect( $this->invoice_url( $order_id ) );
 		exit;
@@ -582,7 +585,8 @@ class CFOREX_Checkout_Preview {
 		if ( ! isset( $_GET['cforex_local_invoice'] ) ) {
 			return;
 		}
-		$order_id = absint( wp_unslash( $_GET['cforex_local_invoice'] ) );
+		$invoice_value = wp_unslash( $_GET['cforex_local_invoice'] );
+		$order_id = is_scalar( $invoice_value ) ? absint( $invoice_value ) : 0;
 		if ( ! $this->is_owned_preview_order( $order_id ) ) {
 			status_header( 404 );
 			nocache_headers();
@@ -600,7 +604,8 @@ class CFOREX_Checkout_Preview {
 		) {
 			return $content;
 		}
-		$order_id = absint( wp_unslash( $_GET['cforex_local_invoice'] ) );
+		$invoice_value = wp_unslash( $_GET['cforex_local_invoice'] );
+		$order_id = is_scalar( $invoice_value ) ? absint( $invoice_value ) : 0;
 		if ( ! $this->is_owned_preview_order( $order_id ) ) {
 			return $content;
 		}
@@ -665,7 +670,17 @@ class CFOREX_Checkout_Preview {
 			$this->redirect_to_admin( 'local-payment-confirm-failed' );
 		}
 		$order = edd_get_order( $order_id );
-		if ( ! $order || 'pending' !== $order->status ) {
+		$definitions = $this->network_definitions();
+		$gateway = $order && isset( $order->gateway ) ? sanitize_key( $order->gateway ) : '';
+		$expected_network = isset( $definitions[ $gateway ] ) ? $definitions[ $gateway ] : array();
+		if (
+			! $order ||
+			'pending' !== $order->status ||
+			empty( $expected_network ) ||
+			(string) edd_get_payment_meta( $order_id, 'cforex_preview_network' ) !== $expected_network['network'] ||
+			(string) edd_get_payment_meta( $order_id, 'cforex_preview_currency' ) !== $expected_network['currency'] ||
+			'pending' !== (string) edd_get_payment_meta( $order_id, 'cforex_preview_payment_state' )
+		) {
 			$this->redirect_to_admin( 'local-payment-confirm-failed' );
 		}
 
@@ -976,4 +991,5 @@ class CFOREX_Checkout_Preview {
 			<?php endif; ?>
 		</section>
 		<?php
-	}}
+	}
+}
