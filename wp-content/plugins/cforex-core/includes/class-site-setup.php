@@ -1977,6 +1977,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 
 			$translated_id = absint( pll_get_post( $page_id, $language ) );
+			$is_managed = false;
 			if ( ! $translated_id ) {
 				$managed = get_posts(
 					array(
@@ -1994,6 +1995,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					)
 				);
 				$translated_id = ! empty( $managed[0] ) ? absint( $managed[0] ) : 0;
+				$is_managed = (bool) $translated_id;
 			}
 
 			$title = class_exists( 'CFOREX_EDD_Checkout' )
@@ -2022,9 +2024,11 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				}
 				$translated_id = absint( $translated_id );
 				pll_set_post_language( $translated_id, $language );
+				$is_managed = true;
 			} else {
 				$owned_key = (string) get_post_meta( $translated_id, '_cforex_edd_page', true );
-				if ( $owned_key === $option_key ) {
+				$is_managed = $owned_key === $option_key;
+				if ( $is_managed ) {
 					$post = get_post( $translated_id );
 					if ( $post instanceof WP_Post ) {
 						$update = array( 'ID' => $translated_id );
@@ -2046,8 +2050,10 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 
 			if ( $translated_id ) {
-				update_post_meta( $translated_id, '_cforex_edd_page', $option_key );
-				update_post_meta( $translated_id, '_cforex_edd_language', $language );
+				if ( $is_managed ) {
+					update_post_meta( $translated_id, '_cforex_edd_page', $option_key );
+					update_post_meta( $translated_id, '_cforex_edd_language', $language );
+				}
 				$translation_ids[ $language ] = $translated_id;
 			}
 		}
@@ -2178,11 +2184,12 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					in_array( $current_content, $definition['legacy_content'], true ) ||
 					$option_key === (string) get_post_meta( $page_id, '_cforex_edd_page', true )
 				) {
-					if ( $current_content !== $definition['content'] ) {
+					$desired_title = ( $default_language && class_exists( 'CFOREX_EDD_Checkout' ) ) ? CFOREX_EDD_Checkout::get_store_page_title( $option_key, $default_language ) : $definition['title'];
+					if ( $current_content !== $definition['content'] || $page->post_title !== $desired_title ) {
 						wp_update_post(
 							array(
 								'ID' => $page_id,
-								'post_title' => ( $default_language && class_exists( 'CFOREX_EDD_Checkout' ) ) ? CFOREX_EDD_Checkout::get_store_page_title( $option_key, $default_language ) : $definition['title'],
+								'post_title' => $desired_title,
 								'post_content' => $definition['content'],
 							)
 						);
@@ -2195,6 +2202,9 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 
 			update_post_meta( $page_id, '_cforex_edd_page', $option_key );
+			if ( $default_language ) {
+				update_post_meta( $page_id, '_cforex_edd_language', $default_language );
+			}
 			if (
 				function_exists( 'pll_set_post_language' ) &&
 				$default_language &&
@@ -2206,7 +2216,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			$assigned_ids[] = $page_id;
 		}
 
-		if ( $default_language && ! empty( $languages ) && function_exists( 'pll_save_post_translations' ) ) {
+		if ( $default_language && ! empty( $languages ) && count( $assigned_ids ) === count( $definitions ) && function_exists( 'pll_save_post_translations' ) ) {
 			$signature = md5( $default_language . '|' . implode( '|', $languages ) . '|' . implode( '|', $assigned_ids ) );
 			if ( get_option( 'cforex_core_edd_page_translation_signature' ) !== $signature ) {
 				foreach ( $definitions as $option_key => $definition ) {
