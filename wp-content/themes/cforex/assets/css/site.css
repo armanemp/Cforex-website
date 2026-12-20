@@ -3555,8 +3555,9 @@ html[lang^="fa"] .cf-chart-quote,body.cforex-lang-fa .cf-chart-quote{direction:l
 @media(max-width:760px){
   .cf-header-inner{width:calc(100% - 28px)!important;min-height:66px}
   .cf-header-menu{width:100%}
-  .cforex-primary-nav{overflow:visible}
-  .cforex-primary-nav ul{gap:4px}
+  .cforex-primary-nav{overflow-x:auto;overflow-y:visible;scrollbar-width:none}
+  .cforex-primary-nav::-webkit-scrollbar{display:none}
+  .cforex-primary-nav ul{gap:4px;width:max-content;min-width:100%}
   .cforex-primary-nav a{min-height:35px;padding:6px 7px;font-size:.7rem}
   .cforex-nav-cta a{min-height:37px;padding:7px 10px}
   .cforex-primary-nav .cforex-language-switcher>summary{min-height:35px;padding:5px 8px}
