@@ -691,3 +691,32 @@ html[lang^="fa"] .cf-chart-quote,body.cforex-lang-fa .cf-chart-quote{direction:l
   .cforex-nav-cta a,.cf-theme-toggle,.cf-chart-stage canvas{transition:none!important}
   .cf-feature-item:hover,.cf-card:hover,.cf-plan-card:hover,.cf-network-card:hover{transform:none!important}
 }
+
+
+/* Screenshot mode shares the same restrained lime/blue identity as chart mode. */
+.cf-hero-screenshot::before{
+  background:linear-gradient(125deg,rgba(123,188,255,.24),rgba(123,188,255,.06) 45%,rgba(201,244,122,.15));
+}
+.cf-hero-screenshot__chrome{
+  border-color:rgba(143,166,193,.27);
+  background:linear-gradient(145deg,#132337,#081320 72%);
+  box-shadow:0 30px 82px rgba(0,0,0,.4),0 0 0 1px rgba(123,188,255,.06),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.cf-hero-screenshot__topbar{
+  border-bottom-color:rgba(143,166,193,.14);
+  background:linear-gradient(90deg,rgba(20,37,56,.98),rgba(9,20,33,.98));
+}
+.cf-hero-screenshot__topbar-meta{color:#bfe68b}
+.cf-hero-screenshot__badge{
+  border-color:rgba(201,244,122,.23);
+  background:rgba(9,22,32,.88);
+  color:#c8e99e;
+}
+.cf-hero-screenshot__badge i{
+  background:#c9f47a;
+  box-shadow:0 0 10px rgba(201,244,122,.52);
+}
+.cf-hero-screenshot:hover .cf-hero-screenshot__chrome{
+  border-color:rgba(123,188,255,.48);
+  box-shadow:0 36px 94px rgba(0,0,0,.45),0 0 32px rgba(123,188,255,.1),inset 0 1px 0 rgba(255,255,255,.08);
+}
