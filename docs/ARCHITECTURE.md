@@ -36,6 +36,10 @@ A purchase grants permanent access to the specific release that the customer bou
 
 The future update policy, permitted personal/commercial use, number of authorised users/devices and redistribution rules must be defined in the legal terms before sales. Do not promise free future major-version upgrades until that policy is settled. The private MT5 source and binaries are not stored in this repository; before release, audit all four packaged tools and ensure legacy 30/365-day timer logic is removed from the deliverables. The website repository alone cannot verify or certify external binaries.
 
+## Local checkout preview
+
+CFOREX Core provides an administrator-only checkout preview on Local, Development or Staging environments (or when EDD's saved Test Mode setting is enabled). It creates one disposable EDD Download per administrator and a sample ZIP containing only a README. A temporary gateway is registered only for that administrator's preview session; EDD is forced into Test Mode and other gateways are hidden during that session. The gateway creates and completes a normal EDD order without contacting NOWPayments. EDD's receipt, confirmation, order-history and protected-download flows are therefore exercised with an actual test-mode order. Receipt email delivery is suppressed. A cleanup action reverses and destroys the marked preview orders and removes the sample product and files. This preview fixture is not part of the one-product/one-ZIP sales model and is never the real MT5 bundle.
+
 ## Payment flow
 
 1. EDD creates a pending order for the single fixed-price CFOREX Atlas product using the customer's selected CFOREX gateway: TRC20, ERC20 or BSC.
