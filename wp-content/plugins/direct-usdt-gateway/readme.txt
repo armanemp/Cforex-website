@@ -28,13 +28,13 @@ Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
 == Requirements ==
 
 * WordPress 6.4+, PHP 8.0+ and Easy Digital Downloads 3.3.9+.
-* One or more HTTPS JSON-RPC endpoints for Ethereum and BNB Smart Chain, and one or more HTTPS TRON HTTP API endpoints.
+* Up to three HTTPS JSON-RPC endpoints for Ethereum and BNB Smart Chain, and up to three HTTPS TRON HTTP API endpoints.
 * A pool of unique public receiving addresses for each enabled network.
 
 == Setup ==
 
 1. Open Settings > Direct USDT Gateway.
-2. Configure one or more HTTPS RPC endpoints per network, one per line. Add fallback endpoints from independent providers.
+2. Configure up to three HTTPS RPC endpoints per network, one per line. Add fallback endpoints from independent providers.
 3. Paste unused public receiving addresses, one per line.
 4. Enable each network and save.
 5. Enable the corresponding gateway methods in Downloads > Settings > Payments.
