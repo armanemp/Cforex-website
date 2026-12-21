@@ -70,6 +70,7 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
 		add_filter( 'edd_auto_register_insert_user_args', array( $this, 'filter_auto_register_user' ), 20, 3 );
 		add_filter( 'edd_checkout_cart_columns', array( $this, 'checkout_cart_columns' ), 99 );
+		add_filter( 'edd_enabled_payment_gateways_before_sort', array( $this, 'restrict_cforex_payment_methods' ), 80 );
 		add_filter( 'edd_get_checkout_uri', array( $this, 'localize_checkout_uri' ), 20 );
 		add_filter( 'edd_get_success_page_uri', array( $this, 'localize_success_uri' ), 20 );
 		add_filter( 'edd_get_failed_transaction_uri', array( $this, 'localize_failure_uri' ), 20 );
@@ -193,6 +194,51 @@ class CFOREX_EDD_Checkout {
 		$user_args['last_name']  = '';
 
 		return $user_args;
+	}
+
+	private function is_cforex_bundle_in_cart() {
+		if ( ! function_exists( 'edd_get_cart_contents' ) || ! function_exists( 'cforex_core_get_settings' ) ) {
+			return false;
+		}
+
+		$settings = cforex_core_get_settings();
+		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
+		if ( ! $bundle_id ) {
+			return false;
+		}
+
+		$allowed_ids = array( $bundle_id );
+		if ( function_exists( 'pll_current_language' ) && function_exists( 'pll_get_post' ) ) {
+			$language = pll_current_language( 'slug' );
+			$translated_id = $language ? absint( pll_get_post( $bundle_id, $language ) ) : 0;
+			if ( $translated_id ) {
+				$allowed_ids[] = $translated_id;
+			}
+		}
+
+		foreach ( (array) edd_get_cart_contents() as $item ) {
+			$item_id = is_array( $item ) && isset( $item['id'] ) ? absint( $item['id'] ) : 0;
+			if ( $item_id && in_array( $item_id, $allowed_ids, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** Do not expose unrelated EDD gateways beside the three CFOREX USDT rails. */
+	public function restrict_cforex_payment_methods( $gateways ) {
+		if ( ! is_array( $gateways ) || ! $this->is_cforex_bundle_in_cart() ) {
+			return $gateways;
+		}
+
+		$allowed = array(
+			'cforex_usdt_trc20',
+			'cforex_usdt_erc20',
+			'cforex_usdt_bsc',
+		);
+
+		return array_intersect_key( $gateways, array_fill_keys( $allowed, true ) );
 	}
 
 	/** The checkout is a single fixed-price product, so remove the action column. */
