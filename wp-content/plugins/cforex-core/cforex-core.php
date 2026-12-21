@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.9
+ * Version: 2.8.10
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.9' );
+define( 'CFOREX_CORE_VERSION', '2.8.10' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -509,3 +509,29 @@ function cforex_core_init() {
 	}
 }
 add_action( 'plugins_loaded', 'cforex_core_init', 20 );
+
+/**
+ * Hide only EDD's decorative inline add-to-cart spinner.
+ *
+ * The EDD button and its AJAX request remain active. This intentionally does
+ * not hide checkout processing or payment-status indicators.
+ */
+function cforex_core_hide_edd_add_to_cart_spinner() {
+	if ( is_admin() || ! function_exists( 'edd_get_purchase_link' ) ) {
+		return;
+	}
+
+	$css = '
+		.edd_download_purchase_form .edd-add-to-cart .edd-loading {
+			display: none !important;
+			visibility: hidden !important;
+			opacity: 0 !important;
+		}
+	';
+
+	wp_register_style( 'cforex-core-edd-spinner', false, array(), CFOREX_CORE_VERSION );
+	wp_enqueue_style( 'cforex-core-edd-spinner' );
+	wp_add_inline_style( 'cforex-core-edd-spinner', $css );
+}
+add_action( 'wp_enqueue_scripts', 'cforex_core_hide_edd_add_to_cart_spinner', 99 );
+
