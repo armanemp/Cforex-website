@@ -391,9 +391,10 @@ class CFOREX_EDD_Checkout {
 				continue;
 			}
 
-			if ( isset( $item['options'] ) && is_array( $item['options'] ) && isset( $item['options']['quantity'] ) ) {
-				$item['options']['quantity'] = 1;
+			if ( ! isset( $item['options'] ) || ! is_array( $item['options'] ) ) {
+				$item['options'] = array();
 			}
+			$item['options']['quantity'] = 1;
 			$normalized[ $key ] = $item;
 			$has_store_item = true;
 		}
@@ -427,6 +428,11 @@ class CFOREX_EDD_Checkout {
 		$already_added = $is_preview
 			? $this->is_download_in_cart( array( $item_id ) )
 			: $this->is_cforex_bundle_in_cart();
+
+		if ( ! isset( $item['options'] ) || ! is_array( $item['options'] ) ) {
+			$item['options'] = array();
+		}
+		$item['options']['quantity'] = 1;
 
 		if ( $already_added ) {
 			if ( function_exists( 'edd_set_error' ) ) {
