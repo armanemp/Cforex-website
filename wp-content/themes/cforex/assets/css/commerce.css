@@ -43,7 +43,7 @@ body.cforex-edd-page main.cf-page-shell > .wp-block-post-content {
 	max-width: none;
 	margin: 0;
 	color: var(--cf-commerce-muted);
-	font-family: var(--cf-font-current, var(--cf-font-latin, inherit)), sans-serif;
+	font-family: var(--cf-font-current, var(--cf-font-latin, sans-serif));
 	font-size: .94rem;
 	line-height: 1.85;
 }
@@ -187,7 +187,6 @@ body.cforex-edd-cart-page .edd_download_cart {
 
 body.cforex-edd-cart-page #edd_download_cart table,
 body.cforex-edd-cart-page .edd_download_cart table,
-body.cforex-edd-cart-page #edd_download_cart table,
 body.cforex-edd-checkout-page #edd_checkout_cart {
 	width: 100%;
 	margin: 0;
@@ -324,7 +323,7 @@ body.cforex-edd-checkout-page #edd_checkout_wrap {
 	max-width: 1120px;
 	margin: 0 auto;
 	color: var(--cf-commerce-text);
-	font-family: var(--cf-font-current, var(--cf-font-latin, inherit)), sans-serif;
+	font-family: var(--cf-font-current, var(--cf-font-latin, sans-serif));
 }
 
 body.cforex-edd-checkout-page #edd_checkout_wrap *,
@@ -524,7 +523,7 @@ body.cforex-edd-page :where(.edd-blocks__checkout, .edd-blocks__confirmation, .e
 	max-width: 1120px;
 	margin-inline: auto;
 	color: var(--cf-commerce-text);
-	font-family: var(--cf-font-current, var(--cf-font-latin, inherit)), sans-serif;
+	font-family: var(--cf-font-current, var(--cf-font-latin, sans-serif));
 }
 
 body.cforex-edd-page .edd-blocks__checkout :where(.edd-blocks__checkout-form, .edd-blocks__purchase-form, .edd-blocks__cart) {
@@ -963,7 +962,7 @@ body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link):focus-v
 		linear-gradient(145deg, #132438, #0b1622);
 	box-shadow: 0 24px 64px rgba(0, 0, 0, .17);
 	color: #edf3f9;
-	font-family: var(--cf-font-current, var(--cf-font-latin, inherit)), sans-serif;
+	font-family: var(--cf-font-current, var(--cf-font-latin, sans-serif));
 }
 
 .cf-local-invoice__header h1 {
