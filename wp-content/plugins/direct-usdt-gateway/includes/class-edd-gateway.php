@@ -171,7 +171,7 @@ final class DUSDT_EDD_Gateway {
 			self::redirect_error( $id, $key, __( 'The transfer was verified, but the store could not finalize the order. Contact support.', 'direct-usdt-gateway' ) );
 		}
 		delete_transient( $attempt_key );
-		$url = self::receipt_url( $payment_id );
+		$url = self::receipt_url( $id );
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), $url ) );
 		exit;
 	}
