@@ -23,7 +23,7 @@
   --cf-gold: #e5b96f;
   --cf-radius: 18px;
   --cf-shadow: 0 24px 64px rgba(0, 0, 0, .28);
-  --cf-wide: 1320px;
+  --cf-wide: 1480px;
   --cf-gutter: clamp(18px, 3.2vw, 46px);
   --cf-section-space: clamp(58px, 7vw, 94px);
   --cf-font-latin: "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
