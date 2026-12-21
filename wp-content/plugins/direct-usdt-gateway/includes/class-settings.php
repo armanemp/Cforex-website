@@ -85,13 +85,18 @@ final class DUSDT_Settings {
 		if ( ! function_exists( 'is_ssl' ) || ! is_ssl() ) return false;
 		if ( ! DUSDT_Installer::tables_ready() ) return false;
 		if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return false;
+		if ( function_exists( 'edd_get_option' ) ) {
+			$checkout_page = absint( edd_get_option( 'purchase_page', 0 ) );
+			$confirmation_page = absint( edd_get_option( 'confirmation_page', edd_get_option( 'success_page', 0 ) ) );
+			if ( ! $checkout_page || 'publish' !== get_post_status( $checkout_page ) || ! $confirmation_page || 'publish' !== get_post_status( $confirmation_page ) ) return false;
+		}
 		$config = self::network( $network );
 		if ( empty( $config['enabled'] ) || empty( self::rpc_urls( $config ) ) ) return false;
 		return DUSDT_Address_Pool::available_count( $network ) > 0;
 	}
 
 	public static function all_networks_ready() {
-		foreach ( array( 'tron', 'ethereum', 'bsc' ) as $network ) {
+		foreach ( self::NETWORKS as $network ) {
 			if ( ! self::is_network_ready( $network ) ) return false;
 		}
 		return true;
