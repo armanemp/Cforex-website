@@ -13,6 +13,6 @@ class DUSDT_ETHEREUM_Gateway extends \EDD\Gateways\Gateway {
 }
 class DUSDT_BSC_Gateway extends \EDD\Gateways\Gateway {
 	protected $id = 'dusdt_bsc';
-	public function get_admin_label(): string { return 'USDT — BNB Smart Chain (BEP20)'; }
-	public function get_checkout_label(): string { return __( 'USDT — BNB Smart Chain / BEP20', 'direct-usdt-gateway' ); }
+	public function get_admin_label(): string { return 'Binance-Peg BSC-USD — BEP20'; }
+	public function get_checkout_label(): string { return __( 'Binance-Peg BSC-USD — BEP20', 'direct-usdt-gateway' ); }
 }
