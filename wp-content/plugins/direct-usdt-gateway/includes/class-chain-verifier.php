@@ -57,6 +57,9 @@ final class DUSDT_Chain_Verifier {
 	}
 
 	public static function verify( $network, $txid, $amount, $config ) {
+		self::$verified_rpc_endpoints = array();
+		self::$failed_rpc_endpoints = array();
+		self::$selected_rpc_endpoints = array();
 		$network = sanitize_key( $network );
 		if ( ! in_array( $network, array( 'tron', 'ethereum', 'bsc' ), true ) || ! is_array( $config ) ) {
 			return new WP_Error( 'dusdt_config_invalid', __('The network is not configured.', 'direct-usdt-gateway') );
