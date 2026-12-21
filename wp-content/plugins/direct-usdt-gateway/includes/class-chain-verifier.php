@@ -35,6 +35,24 @@ final class DUSDT_Chain_Verifier {
 		return $n;
 	}
 
+	public static function decimal_add( $left, $right ) {
+		$left = (string) $left;
+		$right = (string) $right;
+		if ( ! preg_match( '/^[0-9]+$/', $left ) || ! preg_match( '/^[0-9]+$/', $right ) ) return false;
+		$i = strlen( $left ) - 1;
+		$j = strlen( $right ) - 1;
+		$carry = 0;
+		$out = '';
+		while ( $i >= 0 || $j >= 0 || $carry > 0 ) {
+			$sum = $carry;
+			if ( $i >= 0 ) $sum += (int) $left[ $i-- ];
+			if ( $j >= 0 ) $sum += (int) $right[ $j-- ];
+			$out = (string) ( $sum % 10 ) . $out;
+			$carry = (int) floor( $sum / 10 );
+		}
+		return ltrim( $out, '0' ) ?: '0';
+	}
+
 	public static function verify( $network, $txid, $amount, $config ) {
 		$network = sanitize_key( $network );
 		if ( ! in_array( $network, array( 'tron', 'ethereum', 'bsc' ), true ) || ! is_array( $config ) || empty( $config['rpc_url'] ) ) {
@@ -51,7 +69,7 @@ final class DUSDT_Chain_Verifier {
 			: self::verify_evm( $network, strtolower( trim( $txid ) ), $units, $config, $decimals );
 	}
 
-	private static function verify_evm( $network, $txid, $units, $config, $decimals ) {
+	private static function verify_evm( $network, $txid, $expected_units, $config, $decimals ) {
 		if ( ! preg_match( '/^0x[a-f0-9]{64}$/', $txid ) ) return new WP_Error( 'dusdt_txid_invalid', 'Invalid transaction hash.' );
 		$contract = strtolower( DUSDT_Settings::token_contract( $network ) );
 		$receiver = self::evm_address( $config['receiver'] );
@@ -72,20 +90,25 @@ final class DUSDT_Chain_Verifier {
 		if ( '0x1' !== strtolower( (string) ( $receipt['status'] ?? '' ) ) ) return new WP_Error( 'dusdt_execution_failed', 'The transaction did not execute successfully.' );
 		if ( ! empty( $receipt['transactionHash'] ) && strtolower( $receipt['transactionHash'] ) !== $txid ) return new WP_Error( 'dusdt_receipt_mismatch', 'The RPC returned a receipt for a different transaction.' );
 
-		$matched = false;
-		$sender = '';
+		$total_units = '0';
+		$match_count = 0;
+		$senders = array();
 		foreach ( (array) ( $receipt['logs'] ?? array() ) as $log ) {
 			if ( ! is_array( $log ) || strtolower( (string) ( $log['address'] ?? '' ) ) !== $contract ) continue;
 			$topics = isset( $log['topics'] ) && is_array( $log['topics'] ) ? $log['topics'] : array();
 			if ( count( $topics ) < 3 || strtolower( $topics[0] ) !== '0x' . self::TRANSFER_TOPIC ) continue;
 			if ( strtolower( substr( $topics[2], -40 ) ) !== substr( $receiver, 2 ) ) continue;
 			$data = strtolower( (string) ( $log['data'] ?? '' ) );
-			if ( ! preg_match( '/^0x[0-9a-f]{64}$/', $data ) || self::hex_to_decimal( substr( $data, 2 ) ) !== $units ) continue;
-			$sender = '0x' . substr( strtolower( $topics[1] ), -40 );
-			$matched = true;
-			break;
+			if ( ! preg_match( '/^0x[0-9a-f]{64}$/', $data ) ) return new WP_Error( 'dusdt_transfer_log_invalid', 'The token transfer event data is invalid.' );
+			$units = self::hex_to_decimal( substr( $data, 2 ) );
+			if ( false === $units ) return new WP_Error( 'dusdt_transfer_log_invalid', 'The token transfer amount could not be decoded.' );
+			$total_units = self::decimal_add( $total_units, $units );
+			$match_count++;
+			$senders[] = '0x' . substr( strtolower( $topics[1] ), -40 );
 		}
-		if ( ! $matched ) return new WP_Error( 'dusdt_transfer_mismatch', 'No exact token transfer to this order address was found.' );
+		if ( 0 === $match_count || $total_units !== $expected_units ) return new WP_Error( 'dusdt_transfer_mismatch', 'The total token amount sent to this order address does not exactly match the invoice.' );
+		$senders = array_values( array_unique( $senders ) );
+		$sender = 1 === count( $senders ) ? $senders[0] : 'multiple';
 
 		$latest = self::rpc( $config['rpc_url'], 'eth_blockNumber', array() );
 		if ( is_wp_error( $latest ) || ! is_string( $latest ) || ! preg_match( '/^0x[0-9a-f]+$/i', $latest ) ) return new WP_Error( 'dusdt_chain_unavailable', 'Could not read the latest block.' );
@@ -96,7 +119,7 @@ final class DUSDT_Chain_Verifier {
 		return array( 'verified' => true, 'network' => $network, 'transaction_id' => $txid, 'from' => $sender, 'to' => $receiver, 'amount_units' => $units, 'decimals' => $decimals, 'confirmations' => $count, 'block_number' => $block );
 	}
 
-	private static function verify_tron( $txid, $units, $config, $decimals ) {
+	private static function verify_tron( $txid, $expected_units, $config, $decimals ) {
 		if ( ! preg_match( '/^[a-f0-9]{64}$/', $txid ) ) return new WP_Error( 'dusdt_txid_invalid', 'Invalid TRON transaction ID.' );
 		$contract = self::tron_address_hex( DUSDT_Settings::token_contract( 'tron' ) );
 		$receiver = self::tron_address_hex( $config['receiver'] );
@@ -112,8 +135,9 @@ final class DUSDT_Chain_Verifier {
 		if ( empty( $info['id'] ) || strtolower( $info['id'] ) !== $txid || empty( $info['blockNumber'] ) ) return new WP_Error( 'dusdt_not_solidified', 'The transaction is not yet solidified on TRON.' );
 		if ( 'FAILED' === strtoupper( (string) ( $info['result'] ?? '' ) ) || 'SUCCESS' !== strtoupper( (string) ( $info['receipt']['result'] ?? '' ) ) ) return new WP_Error( 'dusdt_execution_failed', 'TRON transaction execution failed.' );
 
-		$matched = false;
-		$sender = '';
+		$total_units = '0';
+		$match_count = 0;
+		$senders = array();
 		foreach ( (array) ( $info['log'] ?? array() ) as $log ) {
 			$log_address = strtolower( preg_replace( '/^0x/', '', (string) ( $log['address'] ?? '' ) ) );
 			if ( 42 === strlen( $log_address ) && 0 === strpos( $log_address, '41' ) ) $log_address = substr( $log_address, 2 );
@@ -121,12 +145,17 @@ final class DUSDT_Chain_Verifier {
 			$topics = isset( $log['topics'] ) && is_array( $log['topics'] ) ? $log['topics'] : array();
 			if ( count( $topics ) < 3 || strtolower( $topics[0] ) !== self::TRANSFER_TOPIC || strtolower( substr( $topics[2], -40 ) ) !== substr( $receiver, 2 ) ) continue;
 			$data = strtolower( (string) ( $log['data'] ?? '' ) );
-			if ( ! preg_match( '/^[0-9a-f]{64}$/', $data ) || self::hex_to_decimal( $data ) !== $units ) continue;
-			$sender = '41' . substr( strtolower( $topics[1] ), -40 );
-			$matched = true;
-			break;
+			if ( ! preg_match( '/^[0-9a-f]{64}$/', $data ) ) return new WP_Error( 'dusdt_transfer_log_invalid', 'The TRC-20 transfer event data is invalid.' );
+			$units = self::hex_to_decimal( $data );
+			if ( false === $units ) return new WP_Error( 'dusdt_transfer_log_invalid', 'The TRC-20 transfer amount could not be decoded.' );
+			$total_units = self::decimal_add( $total_units, $units );
+			$match_count++;
+			$senders[] = '41' . substr( strtolower( $topics[1] ), -40 );
 		}
-		if ( ! $matched ) return new WP_Error( 'dusdt_transfer_mismatch', 'No exact TRC-20 transfer to this order address was found.' );
+		if ( 0 === $match_count || $total_units !== $expected_units ) return new WP_Error( 'dusdt_transfer_mismatch', 'The total TRC-20 amount sent to this order address does not exactly match the invoice.' );
+		$senders = array_values( array_unique( $senders ) );
+		$sender = 1 === count( $senders ) ? $senders[0] : 'multiple';
+
 		return array( 'verified' => true, 'network' => 'tron', 'transaction_id' => $txid, 'from' => $sender, 'to' => $config['receiver'], 'amount_units' => $units, 'decimals' => $decimals, 'confirmations' => 'solidified', 'block_number' => absint( $info['blockNumber'] ) );
 	}
 
