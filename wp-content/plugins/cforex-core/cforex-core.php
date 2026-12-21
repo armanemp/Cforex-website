@@ -20,6 +20,27 @@ define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
 
+/**
+ * One-time retirement of the hosted NOWPayments integration.
+ * Keep historical order metadata for audit, but remove obsolete credentials and queued jobs.
+ */
+function cforex_core_migrate_direct_usdt_gateway() {
+	if ( get_option( 'cforex_core_direct_usdt_migration_v1' ) ) {
+		return;
+	}
+	$settings = get_option( 'cforex_core_settings', array() );
+	if ( is_array( $settings ) ) {
+		unset( $settings['nowpayments_api_key'], $settings['ipn_secret'] );
+		update_option( 'cforex_core_settings', $settings, false );
+	}
+	if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+		wp_clear_scheduled_hook( 'cforex_process_nowpayments_ipn' );
+	}
+	update_option( 'cforex_core_direct_usdt_migration_v1', 1, false );
+}
+add_action( 'plugins_loaded', 'cforex_core_migrate_direct_usdt_gateway', 1 );
+
+
 /** Enforce whole-dollar precision for all Easy Digital Downloads amounts. */
 function cforex_core_edd_zero_price_decimals( $decimals, $amount = null, $currency = null ) {
 	return 0;
