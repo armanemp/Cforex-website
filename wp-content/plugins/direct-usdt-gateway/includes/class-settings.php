@@ -17,8 +17,17 @@ final class DUSDT_Settings {
 	}
 
 	public static function all() {
+		$settings = self::$defaults;
 		$saved = get_option( self::OPTION, array() );
-		return array_replace_recursive( self::$defaults, is_array( $saved ) ? $saved : array() );
+		if ( ! is_array( $saved ) ) return $settings;
+		foreach ( self::NETWORKS as $network ) {
+			if ( ! isset( $saved[ $network ] ) || ! is_array( $saved[ $network ] ) ) continue;
+			$settings[ $network ] = array_merge( $settings[ $network ], $saved[ $network ] );
+			if ( ! array_key_exists( 'rpc_urls', $saved[ $network ] ) && ! empty( $saved[ $network ]['rpc_url'] ) ) {
+				$settings[ $network ]['rpc_urls'] = array( $saved[ $network ]['rpc_url'] );
+			}
+		}
+		return $settings;
 	}
 	public static function network( $network ) {
 		$all = self::all();
