@@ -666,7 +666,11 @@ class CFOREX_Admin {
 				<div class="cforex-field">
 					<label>درگاه مستقل پرداخت مستقیم USDT</label>
 					<p>تنظیم RPC، آدرس‌های اختصاصی هر سفارش و فعال‌سازی شبکه‌ها در صفحه تنظیمات افزونه مستقل انجام می‌شود.</p>
-					<p><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=direct-usdt-gateway' ) ); ?>">تنظیمات Direct USDT Gateway</a></p>
+					<?php if ( class_exists( 'DUSDT_Settings' ) ) : ?>
+						<p><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=direct-usdt-gateway' ) ); ?>">تنظیمات Direct USDT Gateway</a></p>
+					<?php else : ?>
+						<p><a class="button" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>">ابتدا افزونه Direct USDT Gateway را فعال کن</a></p>
+					<?php endif; ?>
 				</div>
 				<div class="cforex-field">
 					<label>شبکه‌های پرداخت</label>
