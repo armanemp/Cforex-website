@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.8
+ * Version: 2.8.9
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.8' );
+define( 'CFOREX_CORE_VERSION', '2.8.9' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -449,10 +449,22 @@ function cforex_core_support_email_shortcode() {
 	return '<a class="cf-contact-address" href="mailto:' . esc_attr( antispambot( $email ) ) . '">' . esc_html( antispambot( $email ) ) . '</a>';
 }
 
+/** Render the localized customer-account link used in the global header. */
+function cforex_core_account_link_shortcode() {
+	$url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : home_url( '/' );
+	$key = is_user_logged_in() ? 'account_nav_dashboard' : 'account_nav_login';
+	$label = function_exists( 'cforex_core_commerce_text' ) ? cforex_core_commerce_text( $key ) : '';
+	if ( '' === $label ) {
+		$label = is_user_logged_in() ? 'My account' : 'Sign in';
+	}
+	return '<a class="cf-account-link" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
+}
+
 /** Register frontend shortcodes used inside editable WordPress Shortcode blocks. */
 function cforex_core_register_shortcodes() {
 	add_shortcode( 'cforex_product_purchase', 'cforex_core_product_purchase_shortcode' );
 	add_shortcode( 'cforex_support_email', 'cforex_core_support_email_shortcode' );
+	add_shortcode( 'cforex_account_link', 'cforex_core_account_link_shortcode' );
 }
 add_action( 'init', 'cforex_core_register_shortcodes', 20 );
 

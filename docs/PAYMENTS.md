@@ -23,6 +23,8 @@ The three networks are separate EDD gateway choices so a customer cannot acciden
 - Provider callbacks cannot reach `localhost` or a private LAN XAMPP address. Use HTTPS on a public staging or production domain.
 - The browser redirect back from an invoice is not proof of settlement.
 - The IPN route validates the signature and queues canonical API verification so the provider can receive a fast acknowledgement (NOWPayments recommends that webhook endpoints respond within 3 seconds). Production should run WP-Cron from a real system scheduler so queued checks and retries execute reliably.
-- Only a valid HMAC-SHA512 IPN followed by a successful server-side payment lookup and matching order/network/amount can complete an EDD order.
-- Partial, wrong-asset, wrong-network, expired and late payments need manual review. Do not manually mark these complete without checking the actual transaction on the relevant chain/provider dashboard.
+- Only a valid HMAC-SHA512 IPN followed by a successful server-side payment lookup and matching order, payment ID, invoice, network, currency and amount can change an EDD order.
+- `finished` completes the order and releases its protected download. `failed` and `expired` close the order without granting downloads. A verified `refunded` event moves the EDD order to refunded. `partially_paid` is recorded for manual review and never releases files; in-progress states remain pending.
+- A stale failure event must never downgrade a completed order. A refund is the only verified terminal event that can move a completed order out of complete status.
+- Wrong-asset, wrong-network, partial and late payments require manual review. Do not manually mark these complete without checking the actual transaction on the relevant chain/provider dashboard.
 - Provider pricing, fees, availability and account eligibility can change. Re-check the NOWPayments account and official API documentation before launch.

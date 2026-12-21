@@ -94,8 +94,8 @@ class CFOREX_NowPayments_Gateway {
 			'ipn_callback_url'   => rest_url( self::REST_NAMESPACE . '/nowpayments/ipn' ),
 			'order_id'           => (string) absint( $payment_id ),
 			'order_description'  => 'CFOREX MT5 Bundle order #' . absint( $payment_id ),
-			'success_url'        => function_exists( 'cforex_core_get_success_url' ) ? cforex_core_get_success_url() : home_url( '/' ),
-			'cancel_url'         => function_exists( 'cforex_core_get_checkout_url' ) ? cforex_core_get_checkout_url() : home_url( '/' ),
+			'success_url'        => function_exists( 'edd_get_receipt_page_uri' ) ? esc_url_raw( edd_get_receipt_page_uri( $payment_id ) ) : ( function_exists( 'cforex_core_get_success_url' ) ? cforex_core_get_success_url() : home_url( '/' ) ),
+			'cancel_url'         => function_exists( 'edd_get_failed_transaction_uri' ) ? add_query_arg( 'payment-id', absint( $payment_id ), edd_get_failed_transaction_uri() ) : ( function_exists( 'cforex_core_get_checkout_url' ) ? cforex_core_get_checkout_url() : home_url( '/' ) ),
 			'is_fixed_rate'      => true,
 		);
 
@@ -172,8 +172,12 @@ class CFOREX_NowPayments_Gateway {
 		if ( ! $order_id || '' === $payment_id ) {
 			return new WP_REST_Response( array( 'received' => false, 'reason' => 'missing_order_or_payment' ), 400 );
 		}
-		if ( 'finished' !== $status ) {
-			return new WP_REST_Response( array( 'received' => true, 'completed' => false ), 200 );
+
+		// In-progress and partial-payment states never grant delivery. Only final provider states
+		// are queued for a fresh server-side lookup; the browser redirect is not trusted.
+		$terminal_statuses = array( 'finished', 'failed', 'expired', 'refunded', 'partially_paid' );
+		if ( ! in_array( $status, $terminal_statuses, true ) ) {
+			return new WP_REST_Response( array( 'received' => true, 'queued' => false, 'status' => $status ), 200 );
 		}
 
 		if ( ! function_exists( 'edd_get_payment' ) || ! function_exists( 'edd_get_payment_meta' ) || ! function_exists( 'edd_update_payment_meta' ) || ! function_exists( 'edd_update_payment_status' ) ) {
@@ -183,22 +187,31 @@ class CFOREX_NowPayments_Gateway {
 		if ( ! $payment ) {
 			return new WP_REST_Response( array( 'received' => false, 'reason' => 'order_not_found' ), 404 );
 		}
-		if ( 'complete' === edd_get_payment_status( $order_id ) ) {
-			return new WP_REST_Response( array( 'received' => true, 'completed' => true, 'duplicate' => true ), 200 );
+		if ( 'refunded' === edd_get_payment_status( $order_id ) ) {
+			return new WP_REST_Response( array( 'received' => true, 'completed' => false, 'duplicate' => true ), 200 );
 		}
+
 		$meta = edd_get_payment_meta( $order_id, 'cforex_nowpayments', true );
-		if ( ! is_array( $meta ) || empty( $meta['pay_currency'] ) || ! isset( $this->networks[ $payment->gateway ] ) || $this->networks[ $payment->gateway ] !== $meta['pay_currency'] ) {
+		if (
+			! is_array( $meta ) ||
+			empty( $meta['pay_currency'] ) ||
+			empty( $meta['gateway'] ) ||
+			! isset( $this->networks[ $payment->gateway ] ) ||
+			$this->networks[ $payment->gateway ] !== $meta['pay_currency'] ||
+			$payment->gateway !== $meta['gateway']
+		) {
 			return new WP_REST_Response( array( 'received' => false, 'reason' => 'gateway_metadata_mismatch' ), 409 );
 		}
 		if ( isset( $event['invoice_id'], $meta['invoice_id'] ) && (string) $event['invoice_id'] !== (string) $meta['invoice_id'] ) {
 			return new WP_REST_Response( array( 'received' => false, 'reason' => 'invoice_mismatch' ), 409 );
 		}
 
-		// Store only the minimum event fields required for the asynchronous server-side check.
+		// Store the signed event status only as a queue marker. The authoritative status is
+		// always fetched from the provider API in process_queued_ipn().
 		$pending = array(
 			'payment_id' => $payment_id,
 			'order_id'   => $order_id,
-			'status'     => 'finished',
+			'event_status' => $status,
 			'received'   => time(),
 			'attempts'   => 0,
 		);
@@ -206,7 +219,7 @@ class CFOREX_NowPayments_Gateway {
 		if ( ! wp_next_scheduled( 'cforex_process_nowpayments_ipn', array( $order_id, $payment_id ) ) ) {
 			wp_schedule_single_event( time() + 5, 'cforex_process_nowpayments_ipn', array( $order_id, $payment_id ) );
 		}
-		return new WP_REST_Response( array( 'received' => true, 'queued' => true ), 200 );
+		return new WP_REST_Response( array( 'received' => true, 'queued' => true, 'status' => $status ), 200 );
 	}
 
 	/** Process a previously signed callback outside the provider's short IPN response window. */
@@ -216,13 +229,29 @@ class CFOREX_NowPayments_Gateway {
 		if ( ! $order_id || '' === $payment_id || ! function_exists( 'edd_get_payment' ) ) {
 			return;
 		}
+
 		$payment = edd_get_payment( $order_id );
-		if ( ! $payment || 'complete' === edd_get_payment_status( $order_id ) ) {
+		if ( ! $payment ) {
 			return;
 		}
+		$current_status = function_exists( 'edd_get_payment_status' ) ? edd_get_payment_status( $order_id ) : '';
+		if ( 'refunded' === $current_status ) {
+			edd_update_payment_meta( $order_id, 'cforex_nowpayments_ipn_pending', array() );
+			return;
+		}
+
 		$pending = edd_get_payment_meta( $order_id, 'cforex_nowpayments_ipn_pending', true );
 		$meta = edd_get_payment_meta( $order_id, 'cforex_nowpayments', true );
-		if ( ! is_array( $pending ) || ! is_array( $meta ) || $payment_id !== (string) $pending['payment_id'] || $order_id !== absint( $pending['order_id'] ) ) {
+		if (
+			! is_array( $pending ) ||
+			! isset( $pending['payment_id'], $pending['order_id'], $pending['event_status'] ) ||
+			! is_array( $meta ) ||
+			$payment_id !== (string) $pending['payment_id'] ||
+			$order_id !== absint( $pending['order_id'] ) ||
+			! in_array( $pending['event_status'], array( 'finished', 'failed', 'expired', 'refunded', 'partially_paid' ), true ) ||
+			empty( $meta['gateway'] ) ||
+			! isset( $meta['pay_currency'], $meta['price_amount'], $meta['price_currency'], $meta['invoice_id'] )
+		) {
 			return;
 		}
 
@@ -231,22 +260,25 @@ class CFOREX_NowPayments_Gateway {
 			$this->retry_queued_ipn( $order_id, $payment_id, $pending, 'NOWPayments status lookup temporarily failed. Verification will be retried.' );
 			return;
 		}
+
 		$remote_order = isset( $remote['order_id'] ) ? (string) $remote['order_id'] : '';
 		$remote_status = isset( $remote['payment_status'] ) ? sanitize_key( $remote['payment_status'] ) : '';
 		$remote_currency = isset( $remote['pay_currency'] ) ? strtolower( sanitize_text_field( $remote['pay_currency'] ) ) : '';
 		$remote_price_currency = isset( $remote['price_currency'] ) ? strtoupper( sanitize_text_field( $remote['price_currency'] ) ) : '';
 		$precision = function_exists( 'edd_currency_decimal_filter' ) ? absint( edd_currency_decimal_filter() ) : 2;
 		$expected_amount = round( (float) $payment->total, $precision );
-		$meta_amount = isset( $meta['price_amount'] ) ? round( (float) $meta['price_amount'], $precision ) : -1;
-		$remote_amount = isset( $remote['price_amount'] ) ? round( (float) $remote['price_amount'], $precision ) : -1;
+		$meta_amount = round( (float) $meta['price_amount'], $precision );
+		$remote_amount = isset( $remote['price_amount'] ) && is_numeric( $remote['price_amount'] ) ? round( (float) $remote['price_amount'], $precision ) : -1;
+		$final_statuses = array( 'finished', 'failed', 'expired', 'refunded', 'partially_paid' );
 
-		if ( 'finished' !== $remote_status ) {
-			$this->retry_queued_ipn( $order_id, $payment_id, $pending, 'Signed IPN was received but provider status is not finished yet. Verification will be retried.' );
+		if ( ! in_array( $remote_status, $final_statuses, true ) ) {
+			$this->retry_queued_ipn( $order_id, $payment_id, $pending, 'NOWPayments has not reached a final payment status yet. Verification will be retried.' );
 			return;
 		}
+
 		if (
 			(string) $order_id !== $remote_order ||
-			( isset( $remote['invoice_id'], $meta['invoice_id'] ) && (string) $remote['invoice_id'] !== (string) $meta['invoice_id'] ) ||
+			( isset( $remote['invoice_id'] ) && (string) $remote['invoice_id'] !== (string) $meta['invoice_id'] ) ||
 			! isset( $this->networks[ $payment->gateway ] ) ||
 			$payment->gateway !== $meta['gateway'] ||
 			$this->networks[ $payment->gateway ] !== $remote_currency ||
@@ -262,18 +294,63 @@ class CFOREX_NowPayments_Gateway {
 			return;
 		}
 
-		if ( ! edd_update_payment_status( $order_id, 'complete' ) ) {
-			$this->retry_queued_ipn( $order_id, $payment_id, $pending, 'Verified payment could not update the EDD order status. Verification will be retried.' );
+		$last_verified = edd_get_payment_meta( $order_id, 'cforex_nowpayments_last_verified_state', true );
+		if (
+			is_array( $last_verified ) &&
+			isset( $last_verified['payment_id'], $last_verified['status'] ) &&
+			$payment_id === (string) $last_verified['payment_id'] &&
+			$remote_status === (string) $last_verified['status']
+		) {
+			edd_update_payment_meta( $order_id, 'cforex_nowpayments_ipn_pending', array() );
 			return;
 		}
-		if ( class_exists( 'EDD_Payment' ) ) {
-			$payment_object = new EDD_Payment( $order_id );
-			$payment_object->transaction_id = $payment_id;
-			$payment_object->save();
+
+		// Never downgrade a completed order because of a stale failure event. A verified refund
+		// is the sole terminal event allowed to move a completed order to refunded.
+		if ( 'finished' === $remote_status ) {
+			if ( 'complete' !== $current_status ) {
+				if ( ! edd_update_payment_status( $order_id, 'complete' ) ) {
+					$this->retry_queued_ipn( $order_id, $payment_id, $pending, 'Verified payment could not update the EDD order status. Verification will be retried.' );
+					return;
+				}
+			}
+			if ( class_exists( 'EDD_Payment' ) ) {
+				$payment_object = new EDD_Payment( $order_id );
+				$payment_object->transaction_id = $payment_id;
+				$payment_object->save();
+			}
+			edd_update_payment_meta( $order_id, 'cforex_nowpayments_payment_id', $payment_id );
+			edd_update_payment_meta( $order_id, 'cforex_nowpayments_manual_review', array() );
+			$this->add_payment_note( $order_id, 'USDT payment verified by NOWPayments. Network: ' . $remote_currency . '; payment ID: ' . $payment_id . '.' );
+		} elseif ( in_array( $remote_status, array( 'failed', 'expired' ), true ) ) {
+			if ( ! in_array( $current_status, array( 'complete', 'refunded', 'failed' ), true ) ) {
+				if ( ! edd_update_payment_status( $order_id, 'failed' ) ) {
+					$this->retry_queued_ipn( $order_id, $payment_id, $pending, 'Verified unsuccessful payment could not update the EDD order status. Verification will be retried.' );
+					return;
+				}
+				$this->add_payment_note( $order_id, 'NOWPayments confirmed the payment as ' . $remote_status . '. No download access was granted.' );
+			} elseif ( 'complete' === $current_status ) {
+				$this->add_payment_note( $order_id, 'NOWPayments reported ' . $remote_status . ' after the order was completed. The completed order was not downgraded; review provider records.' );
+			}
+		} elseif ( 'partially_paid' === $remote_status ) {
+			edd_update_payment_meta(
+				$order_id,
+				'cforex_nowpayments_manual_review',
+				array( 'status' => 'partially_paid', 'payment_id' => $payment_id, 'checked_at' => time() )
+			);
+			$this->add_payment_note( $order_id, 'NOWPayments reports a partial payment. No download access was granted; manual review is required.' );
+		} elseif ( 'refunded' === $remote_status ) {
+			if ( 'refunded' !== $current_status ) {
+				if ( ! edd_update_payment_status( $order_id, 'refunded' ) ) {
+					$this->retry_queued_ipn( $order_id, $payment_id, $pending, 'Verified refund could not update the EDD order status. Verification will be retried.' );
+					return;
+				}
+				$this->add_payment_note( $order_id, 'NOWPayments confirmed a refund for payment ID: ' . $payment_id . '.' );
+			}
 		}
-		edd_update_payment_meta( $order_id, 'cforex_nowpayments_payment_id', $payment_id );
+
+		edd_update_payment_meta( $order_id, 'cforex_nowpayments_last_verified_state', array( 'payment_id' => $payment_id, 'status' => $remote_status, 'verified_at' => time() ) );
 		edd_update_payment_meta( $order_id, 'cforex_nowpayments_ipn_pending', array() );
-		$this->add_payment_note( $order_id, 'USDT payment verified by NOWPayments. Network: ' . $remote_currency . '; payment ID: ' . $payment_id . '.' );
 	}
 
 	/** Retry provider lookups on transient failure without holding the IPN request open. */
