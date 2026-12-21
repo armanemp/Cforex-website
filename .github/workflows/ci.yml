@@ -229,7 +229,9 @@ jobs:
           grep -q "DUSDT_Chain_Verifier::verify" wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php
           grep -q "eth_chainId" wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php
           grep -q "gettransactioninfobyid" wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php
-          ! grep -Rqi "nowpayments" wp-content/plugins/cforex-core
+          ! test -f wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "cforex_core_migrate_direct_usdt_gateway" wp-content/plugins/cforex-core/cforex-core.php
+          grep -q "wp_clear_scheduled_hook" wp-content/plugins/cforex-core/cforex-core.php
           grep -q "pll_get_post_types" wp-content/plugins/cforex-core/includes/class-polylang-bridge.php
           grep -q "dir=\"rtl\"" wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q "cforex_core_get_success_url" wp-content/plugins/cforex-core/cforex-core.php
