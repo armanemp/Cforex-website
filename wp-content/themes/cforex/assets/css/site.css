@@ -5182,8 +5182,7 @@ body.cforex-site #edd_checkout_cart thead th{
 	font-size:10px;
 	font-weight:750;
 }
-body.cforex-site #edd_checkout_cart .edd_cart_actions,
-body.cforex-site #edd_checkout_cart .edd_cart_header_row .edd_cart_actions{display:none!important}
+/* Keep EDD cart actions visible so customers can remove their item. */
 body.cforex-site #edd_checkout_cart .edd_checkout_cart_item_title{
 	color:#f0f5fa;
 	font-size:13px;
@@ -5601,3 +5600,169 @@ body.cforex-site .cf-customer-account__profile .edd-blocks__profile-editor{
 	body.cforex-site .cf-customer-account__intro{align-items:flex-start;flex-direction:column;gap:14px}
 	body.cforex-site .cf-header-menu .cf-account-link{min-height:36px;margin-inline-start:0;padding:0 10px;font-size:10px}
 }
+
+/* Standard EDD cart: one product, visible remove action and no white card outlines. */
+body.cforex-site .cf-header-menu .cf-cart-link{
+	display:inline-flex;
+	min-height:40px;
+	align-items:center;
+	justify-content:center;
+	gap:8px;
+	margin-inline-start:8px;
+	padding:0 12px;
+	border:1px solid rgba(185,231,104,.32);
+	border-radius:9px;
+	background:rgba(185,231,104,.06);
+	color:#dcebbf;
+	font-size:11px;
+	font-weight:800;
+	line-height:1.4;
+	text-decoration:none;
+	white-space:nowrap;
+}
+body.cforex-site .cf-header-menu .cf-cart-link:hover,
+body.cforex-site .cf-header-menu .cf-cart-link:focus-visible{
+	border-color:rgba(199,243,107,.6);
+	background:rgba(185,231,104,.12);
+	color:#fff;
+}
+body.cforex-site .cf-cart-link__count{
+	display:inline-grid;
+	min-width:19px;
+	height:19px;
+	place-items:center;
+	padding:0 4px;
+	border-radius:999px;
+	background:#c7f36b;
+	color:#14200b;
+	font-size:10px;
+	font-weight:900;
+	font-variant-numeric:tabular-nums;
+}
+body.cforex-site #edd_checkout_cart_form,
+body.cforex-site #edd_checkout_form_wrap,
+body.cforex-site .edd-blocks__checkout :where(.edd-blocks__checkout-form,.edd-blocks__purchase-form),
+body.cforex-site :where(.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor),
+body.cforex-site #edd_download_cart,
+body.cforex-site .edd_download_cart{
+	border:0!important;
+	box-shadow:none!important;
+}
+body.cforex-site #edd_checkout_cart_form,
+body.cforex-site #edd_checkout_form_wrap{
+	background:linear-gradient(145deg,rgba(18,34,49,.78),rgba(9,20,31,.78));
+}
+body.cforex-site .edd-blocks__checkout :where(.edd-blocks__checkout-form,.edd-blocks__purchase-form),
+body.cforex-site :where(.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor){
+	background:transparent!important;
+}
+body.cforex-site .cf-customer-account__panel{
+	border:0!important;
+	box-shadow:none!important;
+}
+body.cforex-site #edd_download_cart,
+body.cforex-site .edd_download_cart{
+	box-sizing:border-box;
+	width:min(100% - 36px,1120px);
+	margin:clamp(28px,5vw,68px) auto;
+	color:var(--cf-text,#e8eef5);
+	font-family:var(--cf-font-current,var(--cf-font-latin)),sans-serif;
+}
+body.cforex-site #edd_download_cart table,
+body.cforex-site .edd_download_cart table,
+body.cforex-site #edd_checkout_cart{
+	width:100%;
+	margin:0;
+	border:0!important;
+	border-collapse:collapse;
+	border-spacing:0;
+	border-radius:0;
+	background:transparent!important;
+	box-shadow:none!important;
+	color:inherit;
+}
+body.cforex-site #edd_download_cart :where(th,td),
+body.cforex-site .edd_download_cart :where(th,td),
+body.cforex-site #edd_checkout_cart :where(th,td){
+	padding:14px 12px;
+	border:0;
+	border-bottom:1px solid rgba(135,164,190,.16);
+	background:transparent;
+	color:inherit;
+	text-align:start;
+	vertical-align:middle;
+}
+body.cforex-site #edd_download_cart :where(thead th),
+body.cforex-site .edd_download_cart :where(thead th){
+	color:#91a7bb;
+	font-size:10px;
+	font-weight:800;
+}
+body.cforex-site #edd_download_cart :where(.edd_cart_item,.edd_cart_item_name),
+body.cforex-site .edd_download_cart :where(.edd_cart_item,.edd_cart_item_name){
+	color:#f0f5fa;
+	font-size:13px;
+	font-weight:750;
+}
+body.cforex-site #edd_download_cart :where(.edd_cart_item_price,.edd_cart_amount),
+body.cforex-site .edd_download_cart :where(.edd_cart_item_price,.edd_cart_amount){
+	color:#c7f36b;
+	font-weight:850;
+	white-space:nowrap;
+}
+body.cforex-site #edd_download_cart :where(.edd_cart_actions),
+body.cforex-site .edd_download_cart :where(.edd_cart_actions),
+body.cforex-site #edd_checkout_cart :where(.edd_cart_actions){
+	display:table-cell!important;
+	white-space:nowrap;
+}
+body.cforex-site #edd_download_cart :where(.edd_cart_remove_item_btn,.edd-remove-from-cart,.edd_cart_actions a),
+body.cforex-site .edd_download_cart :where(.edd_cart_remove_item_btn,.edd-remove-from-cart,.edd_cart_actions a),
+body.cforex-site #edd_checkout_cart :where(.edd_cart_remove_item_btn,.edd-remove-from-cart,.edd_cart_actions a){
+	color:#ff9c9c!important;
+	font-size:11px;
+	font-weight:750;
+	text-decoration:none;
+}
+body.cforex-site #edd_download_cart :where(.edd_cart_remove_item_btn,.edd-remove-from-cart,.edd_cart_actions a):hover,
+body.cforex-site .edd_download_cart :where(.edd_cart_remove_item_btn,.edd-remove-from-cart,.edd_cart_actions a):hover{
+	color:#ffd0d0!important;
+	text-decoration:underline;
+}
+body.cforex-site #edd_download_cart :where(.edd-submit,.edd-button,a.edd-submit,.edd-cart-item-actions a),
+body.cforex-site .edd_download_cart :where(.edd-submit,.edd-button,a.edd-submit,.edd-cart-item-actions a){
+	display:inline-flex;
+	min-height:44px;
+	align-items:center;
+	justify-content:center;
+	padding:10px 18px;
+	border:0;
+	border-radius:10px;
+	background:#c7f36b;
+	color:#15200b!important;
+	font-size:12px;
+	font-weight:850;
+	text-decoration:none;
+}
+body.cforex-site #edd_download_cart :where(.edd_errors,.edd_error,.edd-alert),
+body.cforex-site .edd_download_cart :where(.edd_errors,.edd_error,.edd-alert){
+	border:0!important;
+	border-inline-start:3px solid #e18a8a!important;
+	border-radius:8px;
+	background:rgba(145,48,48,.12);
+	color:#ffc6c6;
+}
+@media(max-width:620px){
+	body.cforex-site .cf-header-menu .cf-cart-link,
+	body.cforex-site .cf-header-menu .cf-account-link{
+		min-height:36px;
+		margin-inline-start:0;
+		padding:0 9px;
+		font-size:10px;
+	}
+	body.cforex-site #edd_download_cart,
+	body.cforex-site .edd_download_cart{width:calc(100% - 24px);margin:24px auto}
+	body.cforex-site #edd_download_cart :where(th,td),
+	body.cforex-site .edd_download_cart :where(th,td){padding:11px 7px;font-size:10px}
+}
+
