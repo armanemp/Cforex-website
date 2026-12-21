@@ -2091,8 +2091,8 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				'legacy_slugs' => array( 'customer-account' ),
 				'fallback_slug' => 'customer-account',
 				'title' => 'Customer account',
-				'content' => '<!-- wp:edd/order-history /-->',
-				'legacy_content' => array( '[purchase_history]', '<!-- wp:edd/order-history /-->', '<!-- wp:edd/profile-editor /-->' . "\n\n" . '<!-- wp:edd/order-history /-->' ),
+				'content' => '<!-- wp:edd/order-history /-->\n<!-- wp:edd/profile-editor /-->',
+				'legacy_content' => array( '[purchase_history]', '<!-- wp:edd/order-history /-->', '<!-- wp:edd/order-history /-->\n<!-- wp:edd/profile-editor /-->', '<!-- wp:edd/profile-editor /-->' . "\n\n" . '<!-- wp:edd/order-history /-->' ),
 			),
 			'failure_page' => array(
 				'slug' => 'payment-failed',
@@ -2202,7 +2202,23 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 
 		if ( $default_language && ! empty( $languages ) && count( $assigned_ids ) === count( $definitions ) && function_exists( 'pll_save_post_translations' ) ) {
-			$signature = md5( $default_language . '|' . implode( '|', $languages ) . '|' . implode( '|', $assigned_ids ) );
+			$signature_parts = array( 'cforex-edd-system-pages-v2', $default_language );
+			foreach ( $languages as $language ) {
+				$language = sanitize_key( $language );
+				$signature_parts[] = 'locale:' . $language;
+			}
+			foreach ( $definitions as $option_key => $definition ) {
+				$signature_parts[] = 'page:' . $option_key . ':' . absint( edd_get_option( $option_key, 0 ) );
+				$signature_parts[] = 'content:' . $option_key . ':' . hash( 'sha256', (string) $definition['content'] );
+				foreach ( $languages as $language ) {
+					$language = sanitize_key( $language );
+					$title = class_exists( 'CFOREX_EDD_Checkout' )
+						? CFOREX_EDD_Checkout::get_store_page_title( $option_key, $language )
+						: $definition['title'];
+					$signature_parts[] = 'title:' . $option_key . ':' . $language . ':' . $title;
+				}
+			}
+			$signature = hash( 'sha256', implode( '|', $signature_parts ) );
 			if ( get_option( 'cforex_core_edd_page_translation_signature' ) !== $signature ) {
 				foreach ( $definitions as $option_key => $definition ) {
 					$page_id = absint( edd_get_option( $option_key, 0 ) );
