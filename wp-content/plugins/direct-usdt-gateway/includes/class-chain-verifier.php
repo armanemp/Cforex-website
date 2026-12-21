@@ -116,7 +116,7 @@ final class DUSDT_Chain_Verifier {
 		$count = max( 0, hexdec( $latest ) - $block + 1 );
 		$required = isset( $config['confirmations'] ) ? max( 1, absint( $config['confirmations'] ) ) : ( 'ethereum' === $network ? 12 : 15 );
 		if ( $count < $required ) return new WP_Error( 'dusdt_confirmations_pending', sprintf( 'Waiting for confirmations (%1$d/%2$d).', $count, $required ) );
-		return array( 'verified' => true, 'network' => $network, 'transaction_id' => $txid, 'from' => $sender, 'to' => $receiver, 'amount_units' => $units, 'decimals' => $decimals, 'confirmations' => $count, 'block_number' => $block );
+		return array( 'verified' => true, 'network' => $network, 'transaction_id' => $txid, 'from' => $sender, 'to' => $receiver, 'amount_units' => $total_units, 'decimals' => $decimals, 'confirmations' => $count, 'block_number' => $block );
 	}
 
 	private static function verify_tron( $txid, $expected_units, $config, $decimals ) {
@@ -156,7 +156,7 @@ final class DUSDT_Chain_Verifier {
 		$senders = array_values( array_unique( $senders ) );
 		$sender = 1 === count( $senders ) ? $senders[0] : 'multiple';
 
-		return array( 'verified' => true, 'network' => 'tron', 'transaction_id' => $txid, 'from' => $sender, 'to' => $config['receiver'], 'amount_units' => $units, 'decimals' => $decimals, 'confirmations' => 'solidified', 'block_number' => absint( $info['blockNumber'] ) );
+		return array( 'verified' => true, 'network' => 'tron', 'transaction_id' => $txid, 'from' => $sender, 'to' => $config['receiver'], 'amount_units' => $total_units, 'decimals' => $decimals, 'confirmations' => 'solidified', 'block_number' => absint( $info['blockNumber'] ) );
 	}
 
 	private static function rpc( $url, $method, $params ) {
