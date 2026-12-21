@@ -67,7 +67,7 @@ Theme and plugin junctions point to this repository, so a single pull updates bo
 
 CFOREX is a native WordPress block theme. Page bodies are ordinary Gutenberg blocks and are edited under **Pages → All Pages**. The global header, footer, templates, theme styles, colours, font families and spacing are edited under **Appearance → Editor**. CFOREX block patterns are available in the block inserter under the **CFOREX Sections** category. No page builder is required.
 
-The custom **CFOREX Core** plugin is part of this repository and should be activated under Plugins. It assigns the EDD Checkout, Confirmation, Receipt, Customer Account and Payment Failed pages and creates their Polylang translations. The customer account contains Order History only.
+The custom **CFOREX Core** plugin is part of this repository and should be activated under Plugins. It assigns the EDD Checkout, Confirmation, Receipt, Customer Account and Payment Failed pages and creates their Polylang translations. The customer account provides login and registration forms to guests, and order history with secure receipt/download links plus sign-out to signed-in customers.
 
 Install and activate only the external plugins needed for the planned store: **Easy Digital Downloads** and **Polylang**. Do not install WooCommerce, a page builder or a separate NOWPayments addon. Keep the WordPress user profile language set to Persian; Polylang controls the public website language separately.
 
