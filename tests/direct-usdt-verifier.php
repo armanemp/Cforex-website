@@ -56,6 +56,8 @@ $rpc_urls = DUSDT_Settings::rpc_urls( array( 'rpc_urls' => array( 'https://rpc-a
 $assert( array( 'https://rpc-a.example', 'https://rpc-b.example' ) === $rpc_urls, 'RPC endpoint list keeps unique HTTPS endpoints and rejects insecure URLs' );
 $legacy_rpc = DUSDT_Settings::rpc_urls( array( 'rpc_url' => 'https://legacy-rpc.example' ) );
 $assert( array( 'https://legacy-rpc.example' ) === $legacy_rpc, 'legacy single RPC setting migrates to a one-endpoint list' );
+$empty_rpc = DUSDT_Settings::rpc_urls( array( 'rpc_urls' => array(), 'rpc_url' => '' ) );
+$assert( array() === $empty_rpc, 'an explicitly cleared RPC list remains empty' );
 $assert( 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t' === DUSDT_Settings::token_contract( 'tron' ), 'canonical TRON USDT contract' );
 $assert( '0xdAC17F958D2ee523a2206206994597C13D831ec7' === DUSDT_Settings::token_contract( 'ethereum' ), 'canonical Ethereum USDT contract' );
 $assert( '0x55d398326f99059fF775485246999027B3197955' === DUSDT_Settings::token_contract( 'bsc' ), 'Binance-Peg BSC-USD contract' );
