@@ -5,6 +5,7 @@
 defined( 'ABSPATH' ) || exit;
 final class DUSDT_Settings {
 	const OPTION = 'dusdt_settings';
+	const NETWORKS = array( 'tron', 'ethereum', 'bsc' );
 	private static $defaults = array(
 		'tron' => array( 'enabled' => 0, 'rpc_url' => 'https://api.trongrid.io', 'rpc_urls' => array( 'https://api.trongrid.io' ), 'api_key' => '', 'confirmations' => 1, 'addresses' => array() ),
 		'ethereum' => array( 'enabled' => 0, 'rpc_url' => '', 'rpc_urls' => array(), 'api_key' => '', 'confirmations' => 12, 'addresses' => array() ),
