@@ -1977,7 +1977,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 
 			$translated_id = absint( pll_get_post( $page_id, $language ) );
-			$is_managed = false;
 			if ( ! $translated_id ) {
 				$managed = get_posts(
 					array(
@@ -1995,7 +1994,6 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					)
 				);
 				$translated_id = ! empty( $managed[0] ) ? absint( $managed[0] ) : 0;
-				$is_managed = (bool) $translated_id;
 			}
 
 			$title = class_exists( 'CFOREX_EDD_Checkout' )
@@ -2026,21 +2024,17 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				pll_set_post_language( $translated_id, $language );
 				$is_managed = true;
 			} else {
-				$owned_key = (string) get_post_meta( $translated_id, '_cforex_edd_page', true );
-				$is_managed = $owned_key === $option_key;
-				if ( $is_managed ) {
-					$post = get_post( $translated_id );
-					if ( $post instanceof WP_Post ) {
-						$update = array( 'ID' => $translated_id );
-						if ( $post->post_title !== $title ) {
-							$update['post_title'] = $title;
-						}
-						if ( trim( (string) $post->post_content ) !== $definition['content'] ) {
-							$update['post_content'] = $definition['content'];
-						}
-						if ( count( $update ) > 1 ) {
-							wp_update_post( $update );
-						}
+				$post = get_post( $translated_id );
+				if ( $post instanceof WP_Post ) {
+					$update = array( 'ID' => $translated_id );
+					if ( $post->post_title !== $title ) {
+						$update['post_title'] = $title;
+					}
+					if ( trim( (string) $post->post_content ) !== $definition['content'] ) {
+						$update['post_content'] = $definition['content'];
+					}
+					if ( count( $update ) > 1 ) {
+						wp_update_post( $update );
 					}
 				}
 
@@ -2050,10 +2044,8 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 
 			if ( $translated_id ) {
-				if ( $is_managed ) {
-					update_post_meta( $translated_id, '_cforex_edd_page', $option_key );
-					update_post_meta( $translated_id, '_cforex_edd_language', $language );
-				}
+				update_post_meta( $translated_id, '_cforex_edd_page', $option_key );
+				update_post_meta( $translated_id, '_cforex_edd_language', $language );
 				$translation_ids[ $language ] = $translated_id;
 			}
 		}
@@ -2063,7 +2055,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 	}
 
-	/** Ensure EDD's canonical checkout, receipt and customer history pages exist. Existing pages are never overwritten. */
+	/** Ensure EDD's assigned system pages use the canonical CFOREX checkout and account layouts. */
 	public static function ensure_edd_store_pages() {
 		if ( ! function_exists( 'edd_get_option' ) || ! function_exists( 'edd_update_option' ) ) {
 			return;
@@ -2178,22 +2170,15 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				$page = get_post( $page_id );
 			} elseif ( $page instanceof WP_Post ) {
 				$current_content = trim( (string) $page->post_content );
-				if (
-					'' === $current_content ||
-					$current_content === $definition['content'] ||
-					in_array( $current_content, $definition['legacy_content'], true ) ||
-					$option_key === (string) get_post_meta( $page_id, '_cforex_edd_page', true )
-				) {
-					$desired_title = ( $default_language && class_exists( 'CFOREX_EDD_Checkout' ) ) ? CFOREX_EDD_Checkout::get_store_page_title( $option_key, $default_language ) : $definition['title'];
-					if ( $current_content !== $definition['content'] || $page->post_title !== $desired_title ) {
-						wp_update_post(
-							array(
-								'ID' => $page_id,
-								'post_title' => $desired_title,
-								'post_content' => $definition['content'],
-							)
-						);
-					}
+				$desired_title = ( $default_language && class_exists( 'CFOREX_EDD_Checkout' ) ) ? CFOREX_EDD_Checkout::get_store_page_title( $option_key, $default_language ) : $definition['title'];
+				if ( $current_content !== $definition['content'] || $page->post_title !== $desired_title ) {
+					wp_update_post(
+						array(
+							'ID' => $page_id,
+							'post_title' => $desired_title,
+							'post_content' => $definition['content'],
+						)
+					);
 				}
 			}
 
