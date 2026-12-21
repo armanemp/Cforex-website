@@ -78,8 +78,8 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_edd_confirmation_block' ), 30, 2 );
 		add_filter( 'the_content', array( $this, 'render_edd_confirmation_content' ), 99 );
-		add_filter( 'gettext', array( $this, 'translate_edd_confirmation_text' ), 20, 3 );
-		add_filter( 'gettext_with_context', array( $this, 'translate_edd_confirmation_text_with_context' ), 20, 4 );
+		add_filter( 'gettext', array( $this, 'translate_edd_confirmation_text' ), 99, 3 );
+		add_filter( 'gettext_with_context', array( $this, 'translate_edd_confirmation_text_with_context' ), 99, 4 );
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
 		add_filter( 'edd_add_to_cart_item', array( $this, 'enforce_single_bundle_cart_item' ), 20 );
 		add_filter( 'edd_cart_contents', array( $this, 'normalize_cart_contents' ), 99 );
@@ -359,18 +359,19 @@ class CFOREX_EDD_Checkout {
 			'Order' => 'edd_order_id',
 			'Order ID' => 'edd_order_id',
 			'Order Number' => 'edd_order_id',
+			'Payment' => 'edd_order_id',
 			'Payment ID' => 'edd_order_id',
 			'Payment Key' => 'edd_order_id',
 			'Transaction ID' => 'edd_order_id',
 			'Payment Method' => 'edd_payment_method',
 			'Payment method' => 'edd_payment_method',
-			'Payment' => 'edd_payment_method',
 			'Date' => 'edd_date',
 			'Order Date' => 'edd_date',
 			'Purchase Date' => 'edd_date',
 			'Total' => 'edd_total',
 			'Grand Total' => 'edd_total',
 			'Payment Total' => 'edd_total',
+			'Total Price' => 'edd_total',
 			'Subtotal' => 'edd_subtotal',
 			'Status' => 'edd_status',
 			'Payment Status' => 'edd_status',
@@ -385,12 +386,15 @@ class CFOREX_EDD_Checkout {
 			'Quantity' => 'edd_quantity',
 			'Discount' => 'edd_discount',
 			'Discounts' => 'edd_discount',
+			'Discount(s)' => 'edd_discount',
 			'Fee' => 'edd_fee',
 			'Fees' => 'edd_fee',
 			'Tax' => 'edd_tax',
 			'Credit' => 'edd_credit',
 			'Credits' => 'edd_credit',
+			'The specified receipt ID appears to be invalid' => 'edd_invalid_receipt',
 			'The specified receipt ID appears to be invalid.' => 'edd_invalid_receipt',
+			'No downloadable files found' => 'edd_no_files',
 			'No downloadable files found.' => 'edd_no_files',
 			'No downloadable files found for this bundled item.' => 'edd_no_files',
 			'Order Confirmation' => 'confirmation_title',
@@ -657,6 +661,15 @@ class CFOREX_EDD_Checkout {
 	}
 
 	private function is_current_edd_page( $option_key ) {
+		$current_page_id = absint( get_queried_object_id() );
+		if (
+			is_page() &&
+			$current_page_id &&
+			$option_key === get_post_meta( $current_page_id, '_cforex_edd_page', true )
+		) {
+			return true;
+		}
+
 		if ( ! function_exists( 'edd_get_option' ) ) {
 			return false;
 		}

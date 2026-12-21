@@ -219,36 +219,47 @@ function cforex_theme_body_classes( $classes ) {
 		}
 	}
 
-	// Give each EDD system page an explicit body class. This keeps the
-	// commerce design system scoped to store pages and away from editorial content.
-	if ( is_page() && function_exists( 'edd_get_option' ) ) {
+	// Resolve EDD system-page classes from CFOREX metadata first. The metadata
+	// is written to every Polylang copy and remains reliable if EDD's configured
+	// page ID points only to the default-language page.
+	if ( is_page() ) {
 		$commerce_pages = array(
-			'cart_page'            => 'cforex-edd-cart-page',
-			'purchase_page'        => 'cforex-edd-checkout-page',
-			'confirmation_page'    => 'cforex-edd-confirmation-page',
-			'success_page'         => 'cforex-edd-receipt-page',
-			'purchase_history_page'=> 'cforex-edd-account-page',
-			'failure_page'         => 'cforex-edd-failed-page',
+			'cart_page'             => 'cforex-edd-cart-page',
+			'purchase_page'         => 'cforex-edd-checkout-page',
+			'confirmation_page'     => 'cforex-edd-confirmation-page',
+			'success_page'          => 'cforex-edd-receipt-page',
+			'purchase_history_page' => 'cforex-edd-account-page',
+			'failure_page'          => 'cforex-edd-failed-page',
 		);
 
-		$current_language = cforex_theme_language();
-		foreach ( $commerce_pages as $option_key => $class_name ) {
-			$base_page_id = absint( edd_get_option( $option_key, 0 ) );
-			if ( ! $base_page_id ) {
-				continue;
-			}
+		$managed_page_key = sanitize_key( (string) get_post_meta( $queried_id, '_cforex_edd_page', true ) );
+		if ( isset( $commerce_pages[ $managed_page_key ] ) ) {
+			$classes[] = 'cforex-edd-page';
+			$classes[] = $commerce_pages[ $managed_page_key ];
+		}
 
-			$page_ids = array( $base_page_id );
-			if ( function_exists( 'pll_get_post' ) ) {
-				$translated_id = absint( pll_get_post( $base_page_id, $current_language ) );
-				if ( $translated_id ) {
-					$page_ids[] = $translated_id;
+		// Retain the EDD/Polylang ID lookup for pre-existing pages not yet
+		// adopted by the CFOREX page manager.
+		if ( function_exists( 'edd_get_option' ) ) {
+			$current_language = cforex_theme_language();
+			foreach ( $commerce_pages as $option_key => $class_name ) {
+				$base_page_id = absint( edd_get_option( $option_key, 0 ) );
+				if ( ! $base_page_id ) {
+					continue;
 				}
-			}
 
-			if ( in_array( $queried_id, array_unique( $page_ids ), true ) ) {
-				$classes[] = 'cforex-edd-page';
-				$classes[] = $class_name;
+				$page_ids = array( $base_page_id );
+				if ( function_exists( 'pll_get_post' ) ) {
+					$translated_id = absint( pll_get_post( $base_page_id, $current_language ) );
+					if ( $translated_id ) {
+						$page_ids[] = $translated_id;
+					}
+				}
+
+				if ( in_array( $queried_id, array_unique( $page_ids ), true ) ) {
+					$classes[] = 'cforex-edd-page';
+					$classes[] = $class_name;
+				}
 			}
 		}
 	}
