@@ -29,6 +29,9 @@ foreach ( $cases as $case ) {
 	$assert( DUSDT_Chain_Verifier::decimal_to_units( $case[0], $case[1] ) === $case[2], 'exact decimal conversion ' . $case[0] );
 }
 
+$assert( '1000' === DUSDT_Chain_Verifier::decimal_add( '999', '1' ), 'exact decimal integer addition with carry' );
+$assert( '115792089237316195423570985008687907853269984665640564039457584007913129639935' === DUSDT_Chain_Verifier::decimal_add( '115792089237316195423570985008687907853269984665640564039457584007913129639934', '1' ), 'uint256-scale decimal integer addition' );
+
 $hex_cases = array(
 	'000000000000000000000000000000000000000000000000000000000000000a' => '10',
 	'00000000000000000000000000000000000000000000000000000000000003e8' => '1000',
