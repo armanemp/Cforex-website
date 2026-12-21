@@ -342,8 +342,8 @@ body.cforex-lang-fa {
   grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr) !important;
   align-items: center;
   gap: clamp(24px, 3vw, 44px) !important;
-  width: min(100%, 1480px) !important;
-  max-width: 1480px !important;
+  width: min(100%, 1540px) !important;
+  max-width: 1540px !important;
   margin-inline: auto !important;
 }
 .cf-hero-grid > .wp-block-column {
