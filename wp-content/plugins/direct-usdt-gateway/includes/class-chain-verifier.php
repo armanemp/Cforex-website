@@ -55,11 +55,11 @@ final class DUSDT_Chain_Verifier {
 
 	public static function verify( $network, $txid, $amount, $config ) {
 		$network = sanitize_key( $network );
-		if ( ! in_array( $network, array( 'tron', 'ethereum', 'bsc' ), true ) || ! is_array( $config ) || empty( $config['rpc_url'] ) ) {
+		if ( ! in_array( $network, array( 'tron', 'ethereum', 'bsc' ), true ) || ! is_array( $config ) ) {
 			return new WP_Error( 'dusdt_config_invalid', 'The network is not configured.' );
 		}
-		$parts = wp_parse_url( $config['rpc_url'] );
-		if ( ! is_array( $parts ) || empty( $parts['host'] ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) ) return new WP_Error( 'dusdt_rpc_https', 'The RPC endpoint must use HTTPS.' );
+		$config['rpc_urls'] = DUSDT_Settings::rpc_urls( $config );
+		if ( empty( $config['rpc_urls'] ) ) return new WP_Error( 'dusdt_rpc_https', 'At least one valid HTTPS RPC endpoint is required.' );
 		if ( (string) ( $config['token_contract'] ?? '' ) !== DUSDT_Settings::token_contract( $network ) ) return new WP_Error( 'dusdt_token_not_allowed', 'The token contract is not on the supported asset allowlist.' );
 		$decimals = DUSDT_Settings::decimals( $network );
 		$units = self::decimal_to_units( $amount, $decimals );
@@ -75,16 +75,13 @@ final class DUSDT_Chain_Verifier {
 		$receiver = self::evm_address( $config['receiver'] );
 		if ( ! $receiver ) return new WP_Error( 'dusdt_receiver_invalid', 'Invalid receiving address.' );
 
-		$chain = self::rpc( $config['rpc_url'], 'eth_chainId', array() );
-		$expected_chain = '0x' . dechex( DUSDT_Settings::chain_id( $network ) );
-		if ( is_wp_error( $chain ) || strtolower( (string) $chain ) !== $expected_chain ) return new WP_Error( 'dusdt_wrong_chain', 'The RPC endpoint is connected to the wrong blockchain.' );
-
-		$precision = self::rpc( $config['rpc_url'], 'eth_call', array( array( 'to' => $contract, 'data' => '0x313ce567' ), 'latest' ) );
-		if ( is_wp_error( $precision ) || ! is_string( $precision ) || ! preg_match( '/^0x[0-9a-f]+$/i', $precision ) || self::hex_to_decimal( substr( $precision, 2 ) ) !== (string) $decimals ) {
+		$precision = self::rpc_with_fallback( $config, $network, 'eth_call', array( array( 'to' => $contract, 'data' => '0x313ce567' ), 'latest' ) );
+		if ( is_wp_error( $precision ) ) return $precision;
+		if ( ! is_string( $precision ) || ! preg_match( '/^0x[0-9a-f]+$/i', $precision ) || self::hex_to_decimal( substr( $precision, 2 ) ) !== (string) $decimals ) {
 			return new WP_Error( 'dusdt_token_precision', 'The token contract does not report the expected decimal precision.' );
 		}
 
-		$receipt = self::rpc( $config['rpc_url'], 'eth_getTransactionReceipt', array( $txid ) );
+		$receipt = self::rpc_with_fallback( $config, $network, 'eth_getTransactionReceipt', array( $txid ) );
 		if ( is_wp_error( $receipt ) ) return $receipt;
 		if ( ! is_array( $receipt ) || empty( $receipt['blockNumber'] ) ) return new WP_Error( 'dusdt_not_mined', 'The transaction is not mined yet.' );
 		if ( '0x1' !== strtolower( (string) ( $receipt['status'] ?? '' ) ) ) return new WP_Error( 'dusdt_execution_failed', 'The transaction did not execute successfully.' );
@@ -110,7 +107,7 @@ final class DUSDT_Chain_Verifier {
 		$senders = array_values( array_unique( $senders ) );
 		$sender = 1 === count( $senders ) ? $senders[0] : 'multiple';
 
-		$latest = self::rpc( $config['rpc_url'], 'eth_blockNumber', array() );
+		$latest = self::rpc_with_fallback( $config, $network, 'eth_blockNumber', array() );
 		if ( is_wp_error( $latest ) || ! is_string( $latest ) || ! preg_match( '/^0x[0-9a-f]+$/i', $latest ) ) return new WP_Error( 'dusdt_chain_unavailable', 'Could not read the latest block.' );
 		$block = hexdec( $receipt['blockNumber'] );
 		$count = max( 0, hexdec( $latest ) - $block + 1 );
@@ -124,15 +121,21 @@ final class DUSDT_Chain_Verifier {
 		$contract = self::tron_address_hex( DUSDT_Settings::token_contract( 'tron' ) );
 		$receiver = self::tron_address_hex( $config['receiver'] );
 		if ( ! $contract || ! $receiver ) return new WP_Error( 'dusdt_receiver_invalid', 'Invalid TRON address.' );
-		$base = untrailingslashit( esc_url_raw( $config['rpc_url'] ) );
 		$headers = array( 'Content-Type' => 'application/json', 'Accept' => 'application/json' );
 		if ( ! empty( $config['api_key'] ) ) $headers['TRON-PRO-API-KEY'] = sanitize_text_field( $config['api_key'] );
-		$res = wp_safe_remote_post( $base . '/walletsolidity/gettransactioninfobyid', array( 'timeout' => 15, 'redirection' => 0, 'headers' => $headers, 'body' => wp_json_encode( array( 'value' => $txid ) ) ) );
-		if ( is_wp_error( $res ) ) return new WP_Error( 'dusdt_tron_rpc_error', 'TRON RPC request failed.' );
-		$info = json_decode( wp_remote_retrieve_body( $res ), true );
-		$code = (int) wp_remote_retrieve_response_code( $res );
-		if ( $code < 200 || $code >= 300 || ! is_array( $info ) ) return new WP_Error( 'dusdt_tron_rpc_invalid', 'TRON RPC returned an invalid response.' );
-		if ( empty( $info['id'] ) || strtolower( $info['id'] ) !== $txid || empty( $info['blockNumber'] ) ) return new WP_Error( 'dusdt_not_solidified', 'The transaction is not yet solidified on TRON.' );
+		$info = false;
+		foreach ( DUSDT_Settings::rpc_urls( $config ) as $rpc_url ) {
+			$base = untrailingslashit( esc_url_raw( $rpc_url ) );
+			$res = wp_safe_remote_post( $base . '/walletsolidity/gettransactioninfobyid', array( 'timeout' => 15, 'redirection' => 0, 'headers' => $headers, 'body' => wp_json_encode( array( 'value' => $txid ) ) ) );
+			if ( is_wp_error( $res ) ) continue;
+			$code = (int) wp_remote_retrieve_response_code( $res );
+			if ( $code < 200 || $code >= 300 ) continue;
+			$candidate = json_decode( wp_remote_retrieve_body( $res ), true );
+			if ( ! is_array( $candidate ) || empty( $candidate['id'] ) || strtolower( $candidate['id'] ) !== $txid || empty( $candidate['blockNumber'] ) ) continue;
+			$info = $candidate;
+			break;
+		}
+		if ( ! is_array( $info ) ) return new WP_Error( 'dusdt_not_solidified', 'The transaction is not yet available in the solidified TRON chain through the configured endpoints.' );
 		if ( 'FAILED' === strtoupper( (string) ( $info['result'] ?? '' ) ) || 'SUCCESS' !== strtoupper( (string) ( $info['receipt']['result'] ?? '' ) ) ) return new WP_Error( 'dusdt_execution_failed', 'TRON transaction execution failed.' );
 
 		$total_units = '0';
@@ -157,6 +160,22 @@ final class DUSDT_Chain_Verifier {
 		$sender = 1 === count( $senders ) ? $senders[0] : 'multiple';
 
 		return array( 'verified' => true, 'network' => 'tron', 'transaction_id' => $txid, 'from' => $sender, 'to' => $config['receiver'], 'amount_units' => $total_units, 'decimals' => $decimals, 'confirmations' => 'solidified', 'block_number' => absint( $info['blockNumber'] ) );
+	}
+
+	private static function rpc_with_fallback( $config, $network, $method, $params ) {
+		$expected_chain = '0x' . dechex( DUSDT_Settings::chain_id( $network ) );
+		$wrong_chain = false;
+		foreach ( DUSDT_Settings::rpc_urls( $config ) as $url ) {
+			$chain = self::rpc( $url, 'eth_chainId', array() );
+			if ( is_wp_error( $chain ) ) continue;
+			if ( strtolower( (string) $chain ) !== $expected_chain ) { $wrong_chain = true; continue; }
+			$result = self::rpc( $url, $method, $params );
+			if ( is_wp_error( $result ) ) continue;
+			if ( 'eth_getTransactionReceipt' === $method && null === $result ) continue;
+			return $result;
+		}
+		if ( $wrong_chain ) return new WP_Error( 'dusdt_wrong_chain', 'All reachable EVM RPC endpoints are connected to the wrong blockchain.' );
+		return new WP_Error( 'dusdt_rpc_unavailable', 'No configured EVM RPC endpoint returned a usable response.' );
 	}
 
 	private static function rpc( $url, $method, $params ) {
