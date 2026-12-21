@@ -36,6 +36,9 @@ jobs:
       - name: Site architecture regression
         run: php tests/site-architecture-regression.php
 
+      - name: Standalone USDT verifier unit tests
+        run: php tests/direct-usdt-verifier.php
+
       - name: Synthetic chart candle distribution
         run: node tests/chart-candle-model.js
 
