@@ -1265,6 +1265,10 @@ body.cforex-edd-checkout-page #edd_checkout_cart{
 	color:var(--cf-commerce-text)!important;
 	box-shadow:none!important;
 }
+/* Keep the product title roomy while reserving compact price and action columns. */
+body.cforex-edd-checkout-page #edd_checkout_cart :where(thead th,tbody td):nth-child(1){width:56%}
+body.cforex-edd-checkout-page #edd_checkout_cart :where(thead th,tbody td):nth-child(2){width:22%}
+body.cforex-edd-checkout-page #edd_checkout_cart :where(thead th,tbody td):nth-child(3){width:22%}
 body.cforex-edd-checkout-page #edd_checkout_cart :where(th,td){
 	min-width:0;
 	padding:13px 10px!important;
