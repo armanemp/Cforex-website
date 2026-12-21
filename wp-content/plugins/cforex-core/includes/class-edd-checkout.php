@@ -278,21 +278,29 @@ class CFOREX_EDD_Checkout {
 		}
 
 		$is_receipt = 'edd/receipt' === $block['blockName'];
+		$block_content = $this->localize_edd_confirmation_markup( $block_content );
 		return $this->wrap_edd_confirmation_content( $block_content, $is_receipt );
 	}
 
 	/** Also cover legacy [edd_receipt] pages after their shortcode has rendered. */
 	public function render_edd_confirmation_content( $content ) {
-		if (
-			is_admin() ||
-			! $this->is_edd_confirmation_context() ||
-			false !== strpos( $content, 'cf-edd-confirmation' ) ||
-			(
-				false === strpos( $content, 'edd_purchase_receipt' ) &&
-				false === strpos( $content, 'edd_purchase_receipt_products' ) &&
-				false === strpos( $content, 'edd_receipt' )
-			)
-		) {
+		if ( is_admin() || false !== strpos( $content, 'cf-edd-confirmation' ) ) {
+			return $content;
+		}
+
+		$has_receipt_markup = false !== strpos( $content, 'edd_purchase_receipt' )
+			|| false !== strpos( $content, 'edd_purchase_receipt_products' )
+			|| false !== strpos( $content, 'edd_receipt' );
+		$has_confirmation_context = $this->is_edd_confirmation_context();
+		if ( ! $has_receipt_markup && ! $has_confirmation_context ) {
+			return $content;
+		}
+
+		// Legacy shortcodes are expanded before this late the_content filter.
+		// Translate the rendered text itself so localization does not depend on
+		// EDD's page-ID detection or on gettext being called during rendering.
+		$content = $this->localize_edd_confirmation_markup( $content );
+		if ( ! $has_receipt_markup ) {
 			return $content;
 		}
 
@@ -338,6 +346,67 @@ class CFOREX_EDD_Checkout {
 			'</header>' .
 			'<div class="cf-edd-confirmation__body">' . $content . '</div>' .
 			'</section>';
+	}
+
+	/** Translate visible EDD receipt text after blocks and shortcodes have rendered. */
+	private function localize_edd_confirmation_markup( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) {
+			return $html;
+		}
+
+		$strings = array(
+			'Thank you for your purchase!' => 'edd_thank_you',
+			'Thank you for your purchase.' => 'edd_thank_you',
+			'Your purchase is complete.' => 'edd_purchase_complete',
+			'Your purchase was successful.' => 'edd_purchase_complete',
+			'Your order is being processed.' => 'edd_order_processing',
+			'Your order has been received.' => 'edd_order_processing',
+			'Order Details' => 'edd_order_details', 'Order details' => 'edd_order_details',
+			'Purchase Details' => 'edd_order_details', 'Order' => 'edd_order_id',
+			'Order ID' => 'edd_order_id', 'Order Number' => 'edd_order_id',
+			'Payment ID' => 'edd_order_id', 'Payment Key' => 'edd_order_id',
+			'Transaction ID' => 'edd_order_id', 'Payment Method' => 'edd_payment_method',
+			'Payment method' => 'edd_payment_method', 'Date' => 'edd_date',
+			'Order Date' => 'edd_date', 'Purchase Date' => 'edd_date',
+			'Total' => 'edd_total', 'Grand Total' => 'edd_total',
+			'Payment Total' => 'edd_total', 'Total Price' => 'edd_total',
+			'Subtotal' => 'edd_subtotal', 'Status' => 'edd_status',
+			'Payment Status' => 'edd_status', 'Order Status' => 'edd_status',
+			'Complete' => 'edd_complete', 'Completed' => 'edd_complete',
+			'Pending' => 'edd_pending', 'Products' => 'edd_products',
+			'Name' => 'edd_name', 'Price' => 'edd_price', 'SKU' => 'edd_sku',
+			'Quantity' => 'edd_quantity', 'Discount' => 'edd_discount',
+			'Discounts' => 'edd_discount', 'Discount(s)' => 'edd_discount',
+			'Fee' => 'edd_fee', 'Fees' => 'edd_fee', 'Tax' => 'edd_tax',
+			'Credit' => 'edd_credit', 'Credits' => 'edd_credit',
+			'The specified receipt ID appears to be invalid' => 'edd_invalid_receipt',
+			'No downloadable files found' => 'edd_no_files',
+			'No downloadable files found for this bundled item.' => 'edd_no_files',
+		);
+		$normalized = array();
+		foreach ( $strings as $source => $key ) {
+			$normalized[ strtolower( trim( preg_replace( '/[\\s:：.!?]+$/u', '', $source ) ) ] = $key;
+		}
+
+		return preg_replace_callback(
+			'/(>)([^<>]+)(<)/u',
+			function ( $match ) use ( $normalized ) {
+				$decoded = html_entity_decode( $match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				$trimmed = trim( $decoded );
+				$lookup = strtolower( trim( preg_replace( '/[\\s:：.!?]+$/u', '', $trimmed ) ) );
+				if ( ! isset( $normalized[ $lookup ] ) ) {
+					return $match[0];
+				}
+				$localized = cforex_core_commerce_text( $normalized[ $lookup ] );
+				if ( '' === $localized ) {
+					return $match[0];
+				}
+				$leading = substr( $decoded, 0, strlen( $decoded ) - strlen( ltrim( $decoded ) ) );
+				$trailing = substr( $decoded, strlen( rtrim( $decoded ) ) );
+				return '>' . $leading . esc_html( $localized ) . $trailing . '<';
+			},
+			$html
+		);
 	}
 
 	/** Translate EDD's real receipt-template labels, independent of text domain. */
