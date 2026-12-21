@@ -7,7 +7,7 @@ final class DUSDT_EDD_Gateway {
 	private static $gateways = array( 'dusdt_tron' => 'tron', 'dusdt_ethereum' => 'ethereum', 'dusdt_bsc' => 'bsc' );
 
 	public static function init() {
-		if ( ! class_exists( '\\EDD\\Gateways\\Gateway' ) ) return;
+		if ( ! DUSDT_Settings::edd_compatible() ) return;
 		require_once DUSDT_PATH . 'includes/class-edd-gateway-classes.php';
 		add_filter( 'edd_registered_gateways', array( __CLASS__, 'register_gateways' ) );
 		foreach ( self::$gateways as $gateway_id => $network ) {
