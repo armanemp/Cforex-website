@@ -82,9 +82,15 @@ final class DUSDT_EDD_Gateway {
 			edd_update_payment_status( $payment_id, 'failed' );
 			self::checkout_error( $gateway );
 		}
-		$receipt = function_exists( 'edd_get_receipt_page_uri' ) ? edd_get_receipt_page_uri( $payment_id ) : home_url( '/' );
+		$receipt = self::receipt_url( $1 );
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => absint( $payment_id ), 'payment_key' => $key ), $receipt ) );
 		exit;
+	}
+
+	private static function receipt_url( $payment_id ) {
+		if ( function_exists( 'edd_get_success_page_uri' ) ) return edd_get_success_page_uri( $payment_id );
+		if ( function_exists( 'edd_get_receipt_page_uri' ) ) return edd_get_receipt_page_uri( $payment_id );
+		return home_url( '/' );
 	}
 
 	private static function payment_key( $payment_id ) {
@@ -96,8 +102,6 @@ final class DUSDT_EDD_Gateway {
 	public static function append_invoice( $content ) {
 		if ( is_admin() || ! is_main_query() || ! in_the_loop() || empty( $_GET['dusdt_payment_id'] ) ) return $content;
 		$id = absint( wp_unslash( $_GET['dusdt_payment_id'] ) );
-		$receipt_page = function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'success_page', 0 ) ) : 0;
-		if ( $receipt_page && absint( get_queried_object_id() ) !== $receipt_page ) return $content;
 		$payment = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
 		$key = isset( $_GET['payment_key'] ) ? sanitize_text_field( wp_unslash( $_GET['payment_key'] ) ) : '';
 		if ( ! $payment || ! is_object( $payment ) || '' === $key || ! hash_equals( (string) $payment->key, $key ) ) return $content;
@@ -167,14 +171,14 @@ final class DUSDT_EDD_Gateway {
 			self::redirect_error( $id, $key, __( 'The transfer was verified, but the store could not finalize the order. Contact support.', 'direct-usdt-gateway' ) );
 		}
 		delete_transient( $attempt_key );
-		$url = function_exists( 'edd_get_receipt_page_uri' ) ? edd_get_receipt_page_uri( $id ) : home_url( '/' );
+		$url = self::receipt_url( $1 );
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), $url ) );
 		exit;
 	}
 
 	private static function redirect_error( $id, $key, $message ) {
 		edd_update_payment_meta( $id, 'dusdt_last_error', sanitize_text_field( $message ) );
-		$url = function_exists( 'edd_get_receipt_page_uri' ) ? edd_get_receipt_page_uri( $id ) : home_url( '/' );
+		$url = self::receipt_url( $1 );
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), $url ) );
 		exit;
 	}
