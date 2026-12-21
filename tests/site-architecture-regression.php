@@ -27,6 +27,7 @@ $checkout_preview = $read( 'wp-content/plugins/cforex-core/includes/class-checko
 $edd_checkout = $read( 'wp-content/plugins/cforex-core/includes/class-edd-checkout.php' );
 $edd_gateway = $read( 'wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php' );
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
+$header     = $read( 'wp-content/themes/cforex/parts/header.html' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
 $localized_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-page-copy.php' );
@@ -288,8 +289,8 @@ $assert( false !== strpos( $edd_checkout, "add_filter( 'render_block', array( \$
 $assert( false !== strpos( $edd_checkout, 'checkout_account_note' ) && false !== strpos( $edd_checkout, 'checkout_login_prompt' ) && false !== strpos( $edd_checkout, 'get_account_redirect_url' ), 'checkout must explain automatic account creation and offer a return-safe sign-in route for existing customers' );
 $assert( false !== strpos( $edd_checkout, 'validate_checkout_username' ) && false !== strpos( $edd_checkout, 'cforex_invalid_username' ) && false !== strpos( $edd_checkout, 'cforex_username_taken' ), 'optional usernames must fail checkout with a clear validation message instead of silently falling back' );
 $assert( false !== strpos( $edd_gateway, 'edd_get_receipt_page_uri( $payment_id )' ) && false !== strpos( $edd_gateway, "add_query_arg( 'payment-id', absint( \$payment_id )" ), 'NOWPayments success and cancellation URLs must resolve to the order-specific receipt and failure route' );
-$assert( false !== strpos( $edd_gateway, "'finished', 'failed', 'expired', 'refunded'" ) && false !== strpos( $edd_gateway, "edd_update_payment_status( \$order_id, 'refunded' )" ) && false !== strpos( $edd_gateway, "edd_update_payment_status( \$order_id, 'failed' )" ), 'signed terminal NOWPayments events must reconcile completed, failed, expired and refunded EDD orders' );
-$assert( false !== strpos( $edd_gateway, "api_request( 'GET', '/payment/'" ) && false !== strpos( $edd_gateway, 'canonical payment/order/network/amount verification' ), 'terminal IPN events must be rechecked against the provider API and matched to the EDD order, network and amount' );
+$assert( false !== strpos( $edd_gateway, "'finished', 'failed', 'expired', 'refunded', 'partially_paid'" ) && false !== strpos( $edd_gateway, "edd_update_payment_status( \$order_id, 'refunded' )" ) && false !== strpos( $edd_gateway, "edd_update_payment_status( \$order_id, 'failed' )" ), 'signed terminal NOWPayments events must reconcile completed, failed, expired, refunded and partial-payment EDD orders' );
+$assert( false !== strpos( $edd_gateway, "api_request( 'GET', '/payment/'" ) && false !== strpos( $edd_gateway, 'canonical payment/order/network/amount verification' ) && false !== strpos( $edd_gateway, 'cforex_nowpayments_manual_review' ), 'terminal IPN events must be rechecked against the provider API and partial payments must be flagged for manual review' );
 foreach ( array( 'account_nav_login', 'account_nav_dashboard', 'account_guest_intro', 'account_logged_in_intro', 'account_login_heading', 'account_register_heading', 'account_logout_label', 'checkout_account_note', 'checkout_login_prompt', 'checkout_username_invalid', 'checkout_username_taken' ) as $commerce_key ) {
 	foreach ( $commerce_copy as $locale => $copy ) {
 		$assert( isset( $copy[ $commerce_key ] ) && is_string( $copy[ $commerce_key ] ) && '' !== $copy[ $commerce_key ], 'commerce key ' . $commerce_key . ' must exist in locale ' . $locale );
