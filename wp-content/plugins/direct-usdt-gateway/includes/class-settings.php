@@ -23,9 +23,24 @@ final class DUSDT_Settings {
 	}
 
 	public static function dependency_notice() {
-		if ( self::edd_compatible() || ! current_user_can( 'manage_options' ) ) return;
-		if ( ! isset( $_GET['page'] ) || 'direct-usdt-gateway' !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) return;
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Direct USDT Gateway requires Easy Digital Downloads 3.3.9 or later. Checkout methods remain unavailable until a compatible EDD version is active.', 'direct-usdt-gateway' ) . '</p></div>';
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['page'] ) || 'direct-usdt-gateway' !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) return;
+		if ( ! self::edd_compatible() ) {
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Direct USDT Gateway requires Easy Digital Downloads 3.3.9 or later. Checkout methods remain unavailable until a compatible EDD version is active.', 'direct-usdt-gateway' ) . '</p></div>';
+			return;
+		}
+		if ( ! function_exists( 'is_ssl' ) || ! is_ssl() ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'HTTPS is required before Direct USDT checkout can be enabled.', 'direct-usdt-gateway' ) . '</p></div>';
+		}
+		if ( ! DUSDT_Installer::tables_ready() ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'The Direct USDT database tables are missing. Check database permissions and reload this page after correcting the issue.', 'direct-usdt-gateway' ) . '</p></div>';
+		}
+		if ( function_exists( 'edd_get_option' ) ) {
+			$checkout_page = absint( edd_get_option( 'purchase_page', 0 ) );
+			$confirmation_page = absint( edd_get_option( 'confirmation_page', edd_get_option( 'success_page', 0 ) ) );
+			if ( ! $checkout_page || 'publish' !== get_post_status( $checkout_page ) || ! $confirmation_page || 'publish' !== get_post_status( $confirmation_page ) ) {
+				echo '<div class="notice notice-warning"><p>' . esc_html__( 'Publish the EDD Checkout and Confirmation pages in Easy Digital Downloads settings before enabling this gateway.', 'direct-usdt-gateway' ) . '</p></div>';
+			}
+		}
 	}
 
 	public static function all() {
