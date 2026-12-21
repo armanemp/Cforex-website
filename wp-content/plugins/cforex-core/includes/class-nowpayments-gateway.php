@@ -294,6 +294,17 @@ class CFOREX_NowPayments_Gateway {
 			return;
 		}
 
+		$last_verified = edd_get_payment_meta( $order_id, 'cforex_nowpayments_last_verified_state', true );
+		if (
+			is_array( $last_verified ) &&
+			isset( $last_verified['payment_id'], $last_verified['status'] ) &&
+			$payment_id === (string) $last_verified['payment_id'] &&
+			$remote_status === (string) $last_verified['status']
+		) {
+			edd_update_payment_meta( $order_id, 'cforex_nowpayments_ipn_pending', array() );
+			return;
+		}
+
 		// Never downgrade a completed order because of a stale failure event. A verified refund
 		// is the sole terminal event allowed to move a completed order to refunded.
 		if ( 'finished' === $remote_status ) {
@@ -330,6 +341,7 @@ class CFOREX_NowPayments_Gateway {
 			}
 		}
 
+		edd_update_payment_meta( $order_id, 'cforex_nowpayments_last_verified_state', array( 'payment_id' => $payment_id, 'status' => $remote_status, 'verified_at' => time() ) );
 		edd_update_payment_meta( $order_id, 'cforex_nowpayments_ipn_pending', array() );
 	}
 
