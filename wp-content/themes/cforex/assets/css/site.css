@@ -5744,13 +5744,14 @@ body.cforex-edd-account-page .cf-customer-account #edd_purchase_history tbody tr
 	body.cforex-edd-account-page .cf-customer-account :where(th,td){padding:11px 9px!important}
 }
 
-/* Rounded methodology footnote must stay symmetrical in both writing directions. */
+/* Rounded methodology footnote with its original Persian-side accent restored. */
 .cf-method-footnote{
 	box-sizing:border-box;
 	max-width:880px;
 	margin:20px 0 0;
 	padding:17px 20px;
 	border:1px solid rgba(144,164,186,.16);
+	border-inline-start:3px solid #c7f36b;
 	border-radius:16px!important;
 	background:linear-gradient(135deg,rgba(18,34,49,.78),rgba(9,20,31,.72));
 	color:#c5d2df;
