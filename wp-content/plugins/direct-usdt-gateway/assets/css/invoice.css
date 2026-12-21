@@ -1,0 +1,14 @@
+.dusdt-invoice{max-width:760px;margin:2rem auto;padding:clamp(1.25rem,3vw,2rem);border:1px solid rgba(140,165,190,.2);border-radius:20px;background:linear-gradient(145deg,rgba(18,31,46,.96),rgba(9,17,28,.98));color:#edf3f9;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.dusdt-invoice h2{margin:0 0 1rem;font-size:1.35rem;color:inherit}
+.dusdt-invoice p{line-height:1.8;color:#aebdce}
+.dusdt-invoice__network{font-weight:700;color:#dce7f3!important}
+.dusdt-invoice__amount{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800;letter-spacing:.01em;color:#c7f36b!important;overflow-wrap:anywhere}
+.dusdt-invoice__address{padding:1rem;border:1px solid rgba(140,165,190,.2);border-radius:12px;background:rgba(4,10,17,.55);overflow-wrap:anywhere}
+.dusdt-invoice__address code{font-size:.92rem;line-height:1.7;color:#e8f0fa;overflow-wrap:anywhere;white-space:normal}
+.dusdt-invoice__form{display:grid;gap:.7rem;margin-top:1.2rem}
+.dusdt-invoice__form label{font-weight:700;color:#eaf1f8}
+.dusdt-invoice__form input{width:100%;min-height:48px;padding:.7rem .85rem;border:1px solid rgba(140,165,190,.3);border-radius:10px;background:#0a1420;color:#f5f8fc;font:inherit;direction:ltr}
+.dusdt-invoice__form button{justify-self:start;min-height:46px;padding:.7rem 1.25rem;border:0;border-radius:10px;background:#c7f36b;color:#101a24;font:inherit;font-weight:800;cursor:pointer}
+.dusdt-invoice__form button:hover{filter:brightness(1.06)}
+.dusdt-invoice__error,.dusdt-invoice__expired{padding:.8rem 1rem;border:1px solid rgba(245,165,110,.35);border-radius:10px;background:rgba(120,65,28,.16);color:#ffd2a8!important}
+@media(max-width:600px){.dusdt-invoice{margin:1rem .75rem;padding:1rem;border-radius:14px}.dusdt-invoice__form button{width:100%}}

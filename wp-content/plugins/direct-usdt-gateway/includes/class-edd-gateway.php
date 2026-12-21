@@ -20,6 +20,13 @@ final class DUSDT_EDD_Gateway {
 		add_filter( 'the_content', array( __CLASS__, 'append_invoice' ), 99 );
 		add_action( 'admin_post_dusdt_submit_tx', array( __CLASS__, 'submit_transaction' ) );
 		add_action( 'admin_post_nopriv_dusdt_submit_tx', array( __CLASS__, 'submit_transaction' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ), 120 );
+	}
+
+	public static function enqueue_assets() {
+		if ( empty( $_GET['dusdt_payment_id'] ) ) return;
+		$dependencies = wp_style_is( 'cforex-commerce', 'registered' ) ? array( 'cforex-commerce' ) : array();
+		wp_enqueue_style( 'dusdt-invoice', DUSDT_URL . 'assets/css/invoice.css', $dependencies, DUSDT_VERSION );
 	}
 
 	public static function register_gateways( $gateways ) {
@@ -28,6 +35,14 @@ final class DUSDT_EDD_Gateway {
 			if ( DUSDT_Settings::is_network_ready( $network ) ) $gateways[ $gateway_id ] = $classes[ $network ];
 		}
 		return $gateways;
+	}
+
+	private static function payment_status( $payment ) {
+		if ( function_exists( 'edd_get_payment_status' ) ) return (string) edd_get_payment_status( $payment );
+		return is_object( $payment ) && isset( $payment->status ) ? (string) $payment->status : '';
+	}
+	private static function is_complete( $payment ) {
+		return in_array( self::payment_status( $payment ), array( 'complete', 'publish' ), true );
 	}
 
 	public static function process_payment( $purchase_data ) {
@@ -41,7 +56,7 @@ final class DUSDT_EDD_Gateway {
 		if ( 'USD' !== $currency || ! is_email( $email ) || false === DUSDT_Chain_Verifier::decimal_to_units( $amount, DUSDT_Settings::decimals( $network ) ) ) self::checkout_error( $gateway );
 
 		$purchase_data['status'] = 'pending';
-		$purchase_data['mode'] = function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ? 'test' : 'live';
+		$purchase_data['mode'] = 'live';
 		$purchase_data['gateway'] = $gateway;
 		$purchase_data['currency'] = 'USD';
 		$payment_id = edd_insert_payment( $purchase_data );
@@ -49,7 +64,7 @@ final class DUSDT_EDD_Gateway {
 
 		$address = DUSDT_Address_Pool::allocate( $network, $payment_id );
 		if ( ! $address ) {
-			if ( function_exists( 'edd_update_payment_status' ) ) edd_update_payment_status( $payment_id, 'failed' );
+			edd_update_payment_status( $payment_id, 'failed' );
 			self::checkout_error( $gateway );
 		}
 		$invoice = array(
@@ -63,6 +78,10 @@ final class DUSDT_EDD_Gateway {
 		edd_update_payment_meta( $payment_id, 'dusdt_invoice', $invoice );
 		if ( function_exists( 'edd_empty_cart' ) ) edd_empty_cart();
 		$key = self::payment_key( $payment_id );
+		if ( '' === $key ) {
+			edd_update_payment_status( $payment_id, 'failed' );
+			self::checkout_error( $gateway );
+		}
 		$receipt = function_exists( 'edd_get_receipt_page_uri' ) ? edd_get_receipt_page_uri( $payment_id ) : home_url( '/' );
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => absint( $payment_id ), 'payment_key' => $key ), $receipt ) );
 		exit;
@@ -77,26 +96,36 @@ final class DUSDT_EDD_Gateway {
 	public static function append_invoice( $content ) {
 		if ( is_admin() || ! is_main_query() || ! in_the_loop() || empty( $_GET['dusdt_payment_id'] ) ) return $content;
 		$id = absint( wp_unslash( $_GET['dusdt_payment_id'] ) );
+		$receipt_page = function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'success_page', 0 ) ) : 0;
+		if ( $receipt_page && absint( get_queried_object_id() ) !== $receipt_page ) return $content;
 		$payment = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
 		$key = isset( $_GET['payment_key'] ) ? sanitize_text_field( wp_unslash( $_GET['payment_key'] ) ) : '';
 		if ( ! $payment || ! is_object( $payment ) || '' === $key || ! hash_equals( (string) $payment->key, $key ) ) return $content;
 		$invoice = edd_get_payment_meta( $id, 'dusdt_invoice', true );
 		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) ) return $content;
-		if ( 'complete' === (string) $payment->status ) return $content . '<section class="dusdt-invoice"><h2>' . esc_html__( 'Payment confirmed', 'direct-usdt-gateway' ) . '</h2><p>' . esc_html__( 'Your payment has been verified on the blockchain. Your order is complete.', 'direct-usdt-gateway' ) . '</p></section>';
-		if ( 'pending' !== (string) $payment->status ) return $content;
+
+		if ( self::is_complete( $payment ) ) {
+			return $content . '<section class="dusdt-invoice"><h2>' . esc_html__( 'Payment confirmed', 'direct-usdt-gateway' ) . '</h2><p>' . esc_html__( 'Your payment has been verified on the blockchain. Your order is complete.', 'direct-usdt-gateway' ) . '</p></section>';
+		}
+		if ( 'pending' !== self::payment_status( $payment ) ) return $content;
+
 		$network = sanitize_key( $invoice['network'] );
 		$expired = time() > absint( $invoice['expires_at'] );
-		$html = '<section class="dusdt-invoice"><h2>' . esc_html__( 'Complete your USDT payment', 'direct-usdt-gateway' ) . '</h2>';
-		$html .= '<p>' . esc_html( DUSDT_Settings::network_label( $network ) ) . '</p><p><strong>' . esc_html( $invoice['amount'] ) . ' USDT</strong></p>';
-		$html .= '<p><code dir="ltr">' . esc_html( $invoice['address'] ) . '</code></p>';
+		$error = edd_get_payment_meta( $id, 'dusdt_last_error', true );
+		$html = '<section class="dusdt-invoice"><h2>' . esc_html__( 'Complete your payment', 'direct-usdt-gateway' ) . '</h2>';
+		if ( $error ) $html .= '<div class="dusdt-invoice__error">' . esc_html( $error ) . '</div>';
+		$html .= '<p class="dusdt-invoice__network">' . esc_html( DUSDT_Settings::network_label( $network ) ) . '</p>';
+		$html .= '<p class="dusdt-invoice__amount">' . esc_html( $invoice['amount'] ) . ' ' . esc_html( DUSDT_Settings::asset_symbol( $network ) ) . '</p>';
+		$html .= '<p class="dusdt-invoice__address"><code dir="ltr">' . esc_html( $invoice['address'] ) . '</code></p>';
 		$html .= '<p>' . esc_html__( 'Send the exact amount. Network fees are paid separately; do not send native TRX, ETH or BNB.', 'direct-usdt-gateway' ) . '</p>';
 		if ( $expired ) {
-			$html .= '<p>' . esc_html__( 'This invoice has expired. Do not send funds to this address. If you already paid, contact the store for manual review.', 'direct-usdt-gateway' ) . '</p>';
+			$html .= '<p class="dusdt-invoice__expired">' . esc_html__( 'This invoice has expired. Do not send funds to this address. If you already paid, contact the store for manual review.', 'direct-usdt-gateway' ) . '</p>';
 		} else {
 			$html .= '<p>' . esc_html__( 'After sending, submit the transaction hash. The order remains pending until the server verifies the transfer on-chain.', 'direct-usdt-gateway' ) . '</p>';
-			$html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dusdt_submit_tx"><input type="hidden" name="payment_id" value="' . esc_attr( $id ) . '"><input type="hidden" name="payment_key" value="' . esc_attr( $key ) . '">';
+			$html .= '<form class="dusdt-invoice__form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dusdt_submit_tx"><input type="hidden" name="payment_id" value="' . esc_attr( $id ) . '"><input type="hidden" name="payment_key" value="' . esc_attr( $key ) . '">';
 			$html .= wp_nonce_field( 'dusdt_submit_tx_' . $id, '_wpnonce', true, false );
-			$html .= '<label for="dusdt-tx-hash">' . esc_html__( 'Blockchain transaction hash', 'direct-usdt-gateway' ) . '</label><input id="dusdt-tx-hash" name="tx_hash" type="text" required autocomplete="off" dir="ltr" class="regular-text"><button type="submit">' . esc_html__( 'Verify payment', 'direct-usdt-gateway' ) . '</button></form>';
+			$html .= '<label for="dusdt-tx-hash">' . esc_html__( 'Blockchain transaction hash', 'direct-usdt-gateway' ) . '</label><input id="dusdt-tx-hash" name="tx_hash" type="text" required autocomplete="off" dir="ltr">';
+			$html .= '<button type="submit">' . esc_html__( 'Verify payment', 'direct-usdt-gateway' ) . '</button></form>';
 		}
 		return $content . $html . '</section>';
 	}
@@ -108,9 +137,14 @@ final class DUSDT_EDD_Gateway {
 		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 		if ( ! $id || ! wp_verify_nonce( $nonce, 'dusdt_submit_tx_' . $id ) ) wp_die( esc_html__( 'The verification request could not be validated.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
 		$payment = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
-		if ( ! $payment || ! is_object( $payment ) || ! hash_equals( (string) $payment->key, $key ) || 'pending' !== (string) $payment->status ) wp_die( esc_html__( 'This order is not available for verification.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
+		if ( ! $payment || ! is_object( $payment ) || ! hash_equals( (string) $payment->key, $key ) || 'pending' !== self::payment_status( $payment ) ) wp_die( esc_html__( 'This order is not available for verification.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
 		$invoice = edd_get_payment_meta( $id, 'dusdt_invoice', true );
 		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) || time() > absint( $invoice['expires_at'] ) ) self::redirect_error( $id, $key, __( 'The invoice has expired. Contact the store if you already sent funds.', 'direct-usdt-gateway' ) );
+
+		$attempt_key = 'dusdt_attempts_' . $id;
+		$attempts = absint( get_transient( $attempt_key ) );
+		if ( $attempts >= 5 ) self::redirect_error( $id, $key, __( 'Too many verification attempts. Please wait one minute and try again.', 'direct-usdt-gateway' ) );
+		set_transient( $attempt_key, $attempts + 1, MINUTE_IN_SECONDS );
 
 		$network = sanitize_key( $invoice['network'] );
 		$config = DUSDT_Settings::network( $network );
@@ -123,20 +157,23 @@ final class DUSDT_EDD_Gateway {
 		if ( ! DUSDT_Address_Pool::claim_transaction( $network, $txid, $id, $result['amount_units'] ) ) self::redirect_error( $id, $key, __( 'This transaction hash has already been used.', 'direct-usdt-gateway' ) );
 
 		edd_update_payment_meta( $id, 'dusdt_transaction', $result );
+		edd_update_payment_meta( $id, 'dusdt_invoice_status', 'verified' );
+		edd_update_payment_meta( $id, 'dusdt_last_error', '' );
+		if ( isset( $payment->transaction_id ) ) { $payment->transaction_id = $txid; $payment->save(); }
 		edd_update_payment_status( $id, 'complete' );
 		$updated = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
-		if ( ! $updated || ! is_object( $updated ) || 'complete' !== (string) $updated->status ) {
+		if ( ! $updated || ! is_object( $updated ) || ! self::is_complete( $updated ) ) {
 			DUSDT_Address_Pool::release_transaction_claim( $network, $txid, $id );
 			self::redirect_error( $id, $key, __( 'The transfer was verified, but the store could not finalize the order. Contact support.', 'direct-usdt-gateway' ) );
 		}
-		if ( isset( $updated->transaction_id ) ) { $updated->transaction_id = $txid; $updated->save(); }
+		delete_transient( $attempt_key );
 		$url = function_exists( 'edd_get_receipt_page_uri' ) ? edd_get_receipt_page_uri( $id ) : home_url( '/' );
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), $url ) );
 		exit;
 	}
 
 	private static function redirect_error( $id, $key, $message ) {
-		if ( function_exists( 'edd_set_error' ) ) edd_set_error( 'dusdt_payment_verification', $message );
+		edd_update_payment_meta( $id, 'dusdt_last_error', sanitize_text_field( $message ) );
 		$url = function_exists( 'edd_get_receipt_page_uri' ) ? edd_get_receipt_page_uri( $id ) : home_url( '/' );
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), $url ) );
 		exit;

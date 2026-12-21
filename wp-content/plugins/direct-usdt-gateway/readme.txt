@@ -4,7 +4,7 @@ Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum, bnb, non-cus
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
 * Per-order receiving addresses from merchant-managed address pools. Assigned addresses are never recycled.
 * Server-side verification of token contract, recipient, exact integer amount, successful transaction and chain confirmations.
 * Database uniqueness constraints prevent the same transaction hash from completing multiple orders.
-* 30-minute invoice window; expired transfers are not auto-credited and require manual review.
+* 30-minute invoice window and per-order verification-attempt throttling.
 * No hosted payment processor, wallet signing, private keys or seed phrases.
 
 == Token identity ==
