@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.10
+ * Version: 2.8.11
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.10' );
+define( 'CFOREX_CORE_VERSION', '2.8.11' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -511,27 +511,56 @@ function cforex_core_init() {
 add_action( 'plugins_loaded', 'cforex_core_init', 20 );
 
 /**
- * Hide only EDD's decorative inline add-to-cart spinner.
+ * Suppress EDD's decorative cart-loading visuals without disabling its controller.
  *
- * The EDD button and its AJAX request remain active. This intentionally does
- * not hide checkout processing or payment-status indicators.
+ * EDD 3.7+ adds a page-wide .edd-cart-loading overlay to the body during
+ * asynchronous cart and checkout operations. Keep its aria-live status node
+ * available to assistive technology, but remove the visible overlay/spinner.
  */
-function cforex_core_hide_edd_add_to_cart_spinner() {
+function cforex_core_suppress_edd_decorative_loaders() {
 	if ( is_admin() || ! function_exists( 'edd_get_purchase_link' ) ) {
 		return;
 	}
 
 	$css = '
+		/* Inline spinner inside the purchase button. */
 		.edd_download_purchase_form .edd-add-to-cart .edd-loading {
 			display: none !important;
 			visibility: hidden !important;
 			opacity: 0 !important;
 		}
+
+		/* EDD 3.7+ full-screen cart/checkout loader: visually hide it only. */
+		.edd-cart-loading:not([hidden]) {
+			align-items: initial !important;
+			background: transparent !important;
+			bottom: auto !important;
+			border: 0 !important;
+			clip: rect(0, 0, 0, 0) !important;
+			clip-path: inset(50%) !important;
+			display: block !important;
+			height: 1px !important;
+			justify-content: initial !important;
+			left: 0 !important;
+			margin: -1px !important;
+			overflow: hidden !important;
+			padding: 0 !important;
+			position: absolute !important;
+			right: auto !important;
+			top: 0 !important;
+			white-space: nowrap !important;
+			width: 1px !important;
+			z-index: auto !important;
+		}
+
+		.edd-cart-loading .edd-cart-loading__spinner {
+			display: none !important;
+		}
 	';
 
-	wp_register_style( 'cforex-core-edd-spinner', false, array(), CFOREX_CORE_VERSION );
-	wp_enqueue_style( 'cforex-core-edd-spinner' );
-	wp_add_inline_style( 'cforex-core-edd-spinner', $css );
+	wp_register_style( 'cforex-core-edd-loading', false, array(), CFOREX_CORE_VERSION );
+	wp_enqueue_style( 'cforex-core-edd-loading' );
+	wp_add_inline_style( 'cforex-core-edd-loading', $css );
 }
-add_action( 'wp_enqueue_scripts', 'cforex_core_hide_edd_add_to_cart_spinner', 99 );
+add_action( 'wp_enqueue_scripts', 'cforex_core_suppress_edd_decorative_loaders', 99 );
 
