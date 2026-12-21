@@ -82,12 +82,12 @@ final class DUSDT_EDD_Gateway {
 			edd_update_payment_status( $payment_id, 'failed' );
 			self::checkout_error( $gateway );
 		}
-		$receipt = self::receipt_url( $payment_id );
+		$receipt = self::receipt_url();
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => absint( $payment_id ), 'payment_key' => $key ), $receipt ) );
 		exit;
 	}
 
-	private static function receipt_url( $payment_id ) {
+	private static function receipt_url() {
 		if ( function_exists( 'edd_get_success_page_uri' ) ) return edd_get_success_page_uri();
 		if ( function_exists( 'edd_get_receipt_page_uri' ) ) return edd_get_receipt_page_uri();
 		return home_url( '/' );
@@ -171,7 +171,7 @@ final class DUSDT_EDD_Gateway {
 			self::redirect_error( $id, $key, __( 'The transfer was verified, but the store could not finalize the order. Contact support.', 'direct-usdt-gateway' ) );
 		}
 		delete_transient( $attempt_key );
-		$url = self::receipt_url( $id );
+		$url = self::receipt_url();
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), $url ) );
 		exit;
 	}
