@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.28
+ * Version: 2.8.29
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.28' );
+define( 'CFOREX_CORE_VERSION', '2.8.29' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -179,7 +179,16 @@ function cforex_core_commerce_text( $key ) {
 			$translations = array();
 		}
 	}
-	$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'en';
+	$language = '';
+	if ( function_exists( 'pll_get_post_language' ) ) {
+		$queried_id = function_exists( 'get_queried_object_id' ) ? absint( get_queried_object_id() ) : 0;
+		if ( $queried_id ) {
+			$language = (string) pll_get_post_language( $queried_id, 'slug' );
+		}
+	}
+	if ( ! $language && function_exists( 'pll_current_language' ) ) {
+		$language = (string) pll_current_language( 'slug' );
+	}
 	if ( ! $language ) {
 		$language = 'en';
 	}
