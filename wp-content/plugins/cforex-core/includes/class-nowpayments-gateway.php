@@ -175,7 +175,7 @@ class CFOREX_NowPayments_Gateway {
 
 		// In-progress and partial-payment states never grant delivery. Only final provider states
 		// are queued for a fresh server-side lookup; the browser redirect is not trusted.
-		$terminal_statuses = array( 'finished', 'failed', 'expired', 'refunded' );
+		$terminal_statuses = array( 'finished', 'failed', 'expired', 'refunded', 'partially_paid' );
 		if ( ! in_array( $status, $terminal_statuses, true ) ) {
 			return new WP_REST_Response( array( 'received' => true, 'queued' => false, 'status' => $status ), 200 );
 		}
@@ -248,7 +248,7 @@ class CFOREX_NowPayments_Gateway {
 			! is_array( $meta ) ||
 			$payment_id !== (string) $pending['payment_id'] ||
 			$order_id !== absint( $pending['order_id'] ) ||
-			! in_array( $pending['event_status'], array( 'finished', 'failed', 'expired', 'refunded' ), true ) ||
+			! in_array( $pending['event_status'], array( 'finished', 'failed', 'expired', 'refunded', 'partially_paid' ), true ) ||
 			empty( $meta['gateway'] ) ||
 			! isset( $meta['pay_currency'], $meta['price_amount'], $meta['price_currency'], $meta['invoice_id'] )
 		) {
@@ -269,7 +269,7 @@ class CFOREX_NowPayments_Gateway {
 		$expected_amount = round( (float) $payment->total, $precision );
 		$meta_amount = round( (float) $meta['price_amount'], $precision );
 		$remote_amount = isset( $remote['price_amount'] ) && is_numeric( $remote['price_amount'] ) ? round( (float) $remote['price_amount'], $precision ) : -1;
-		$final_statuses = array( 'finished', 'failed', 'expired', 'refunded' );
+		$final_statuses = array( 'finished', 'failed', 'expired', 'refunded', 'partially_paid' );
 
 		if ( ! in_array( $remote_status, $final_statuses, true ) ) {
 			$this->retry_queued_ipn( $order_id, $payment_id, $pending, 'NOWPayments has not reached a final payment status yet. Verification will be retried.' );
@@ -320,6 +320,7 @@ class CFOREX_NowPayments_Gateway {
 				$payment_object->save();
 			}
 			edd_update_payment_meta( $order_id, 'cforex_nowpayments_payment_id', $payment_id );
+			edd_update_payment_meta( $order_id, 'cforex_nowpayments_manual_review', array() );
 			$this->add_payment_note( $order_id, 'USDT payment verified by NOWPayments. Network: ' . $remote_currency . '; payment ID: ' . $payment_id . '.' );
 		} elseif ( in_array( $remote_status, array( 'failed', 'expired' ), true ) ) {
 			if ( ! in_array( $current_status, array( 'complete', 'refunded', 'failed' ), true ) ) {
@@ -331,6 +332,13 @@ class CFOREX_NowPayments_Gateway {
 			} elseif ( 'complete' === $current_status ) {
 				$this->add_payment_note( $order_id, 'NOWPayments reported ' . $remote_status . ' after the order was completed. The completed order was not downgraded; review provider records.' );
 			}
+		} elseif ( 'partially_paid' === $remote_status ) {
+			edd_update_payment_meta(
+				$order_id,
+				'cforex_nowpayments_manual_review',
+				array( 'status' => 'partially_paid', 'payment_id' => $payment_id, 'checked_at' => time() )
+			);
+			$this->add_payment_note( $order_id, 'NOWPayments reports a partial payment. No download access was granted; manual review is required.' );
 		} elseif ( 'refunded' === $remote_status ) {
 			if ( 'refunded' !== $current_status ) {
 				if ( ! edd_update_payment_status( $order_id, 'refunded' ) ) {
