@@ -12,6 +12,27 @@ function esc_url_raw( $url, $protocols = array() ) {
 	if ( ! is_array( $parts ) || ( ! empty( $protocols ) && ! in_array( strtolower( $parts['scheme'] ?? '' ), $protocols, true ) ) ) return '';
 	return $url;
 }
+class WP_Error {
+	private $message;
+	public function __construct( $code = '', $message = '' ) { $this->message = $message; }
+	public function get_error_message() { return $this->message; }
+}
+function is_wp_error( $value ) { return $value instanceof WP_Error; }
+function wp_json_encode( $value ) { return json_encode( $value ); }
+function wp_safe_remote_post( $url, $args = array() ) {
+	$request = json_decode( $args['body'] ?? '{}', true );
+	$method = $request['method'] ?? '';
+	$host = parse_url( $url, PHP_URL_HOST );
+	if ( 'wrong.example' === $host ) $result = '0x5';
+	elseif ( 'eth_chainId' === $method ) $result = '0x1';
+	elseif ( 'eth_call' === $method ) $result = '0x06';
+	elseif ( 'eth_getTransactionReceipt' === $method ) $result = $GLOBALS['dusdt_test_receipt'];
+	elseif ( 'eth_blockNumber' === $method ) $result = '0x80';
+	else $result = null;
+	return array( 'response' => array( 'code' => 200 ), 'body' => json_encode( array( 'result' => $result ) ) );
+}
+function wp_remote_retrieve_response_code( $response ) { return $response['response']['code'] ?? 0; }
+function wp_remote_retrieve_body( $response ) { return $response['body'] ?? ''; }
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-settings.php';
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php';
 
@@ -66,5 +87,33 @@ $assert( DUSDT_Settings::valid_wallet_address( 'ethereum', '0x111111111111111111
 $assert( DUSDT_Settings::valid_wallet_address( 'bsc', '0x2222222222222222222222222222222222222222' ), 'valid BSC receiving address' );
 $assert( ! DUSDT_Settings::valid_wallet_address( 'ethereum', 'TJRabPrwbZy45sbavfcjinPJC18kjpRTv8' ), 'reject TRON address on Ethereum' );
 $assert( ! DUSDT_Settings::valid_wallet_address( 'bsc', '0x1234' ), 'reject malformed EVM address' );
+
+
+$receiver = '0x1111111111111111111111111111111111111111';
+$sender = '0x2222222222222222222222222222222222222222';
+$topic_sender = '0x' . str_repeat( '0', 24 ) . substr( $sender, 2 );
+$topic_receiver = '0x' . str_repeat( '0', 24 ) . substr( $receiver, 2 );
+$transfer_topic = '0x' . DUSDT_Chain_Verifier::TRANSFER_TOPIC;
+$transfer_data = '0x' . str_pad( dechex( 139000000 ), 64, '0', STR_PAD_LEFT );
+$token = strtolower( DUSDT_Settings::token_contract( 'ethereum' ) );
+$log = array( 'address' => $token, 'topics' => array( $transfer_topic, $topic_sender, $topic_receiver ), 'data' => $transfer_data );
+$GLOBALS['dusdt_test_receipt'] = array(
+	'status' => '0x1',
+	'blockNumber' => '0x64',
+	'logs' => array( $log ),
+);
+$evm_config = array(
+	'rpc_urls' => array( 'https://wrong.example', 'https://good.example' ),
+	'token_contract' => DUSDT_Settings::token_contract( 'ethereum' ),
+	'receiver' => $receiver,
+	'decimals' => 6,
+	'confirmations' => 12,
+);
+$verified = DUSDT_Chain_Verifier::verify( 'ethereum', '0x' . str_repeat( 'a', 64 ), '139.00', $evm_config );
+$assert( ! is_wp_error( $verified ) && ! empty( $verified['verified'] ) && '139000000' === $verified['amount_units'] && 29 === $verified['confirmations'], 'EVM verification falls back from a wrong-chain RPC and verifies exact token transfer plus confirmations' );
+
+$GLOBALS['dusdt_test_receipt']['logs'] = array( $log, $log );
+$overpaid = DUSDT_Chain_Verifier::verify( 'ethereum', '0x' . str_repeat( 'b', 64 ), '139.00', $evm_config );
+$assert( is_wp_error( $overpaid ), 'aggregate transfer verification rejects excess payment in one transaction' );
 
 exit( $failed ? 1 : 0 );
