@@ -63,7 +63,7 @@ An expired invoice, wrong asset/network, wrong address, wrong amount, failed tra
 ## Security boundaries
 
 - The gateway uses only public receiving addresses; wallet private keys and seed phrases are never requested or stored.
-- Token contract addresses are fixed for the supported networks; the EVM chain ID and token decimals are checked against the configured RPC endpoint.
+- Token contract addresses are fixed for the supported networks; EVM chain IDs and token decimals are checked against configured RPC endpoints.
 - RPC calls are HTTPS-only and use WordPress safe HTTP requests with redirects disabled.
 - Every EDD order receives its own receiving address. Assigned addresses are never recycled.
 - A transaction hash is claimed under a database unique key before the order is completed.
