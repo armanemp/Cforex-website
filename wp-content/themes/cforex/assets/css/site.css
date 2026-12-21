@@ -5533,7 +5533,7 @@ body.cforex-site .cf-customer-account :where(input:not([type=checkbox]):not([typ
 	border-radius:9px;
 	background:rgba(5,15,24,.75);
 	color:#f2f6fa;
-	font:500 13px/1.5 inherit;
+	font-family:inherit;font-size:13px;font-weight:500;line-height:1.5;
 }
 body.cforex-site .cf-customer-account :where(input,select,textarea):focus{
 	border-color:#b9e768;
