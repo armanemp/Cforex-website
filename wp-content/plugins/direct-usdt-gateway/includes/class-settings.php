@@ -70,6 +70,7 @@ final class DUSDT_Settings {
 		return in_array( $network, array( 'ethereum', 'bsc' ), true ) && (bool) preg_match( '/^0x[a-fA-F0-9]{40}$/', $address );
 	}
 	public static function is_network_ready( $network ) {
+		if ( ! function_exists( 'is_ssl' ) || ! is_ssl() ) return false;
 		if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return false;
 		$config = self::network( $network );
 		if ( empty( $config['enabled'] ) || empty( self::rpc_urls( $config ) ) ) return false;
