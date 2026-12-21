@@ -6,6 +6,12 @@
 define( 'ABSPATH', __DIR__ );
 function absint( $value ) { return abs( (int) $value ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\\-]/', '', strtolower( $value ) ); }
+function wp_parse_url( $url ) { return parse_url( $url ); }
+function esc_url_raw( $url, $protocols = array() ) {
+	$parts = parse_url( $url );
+	if ( ! is_array( $parts ) || ( ! empty( $protocols ) && ! in_array( strtolower( $parts['scheme'] ?? '' ), $protocols, true ) ) ) return '';
+	return $url;
+}
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-settings.php';
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php';
 
@@ -46,6 +52,10 @@ $assert( 6 === DUSDT_Settings::decimals( 'ethereum' ), 'Ethereum token precision
 $assert( 18 === DUSDT_Settings::decimals( 'bsc' ), 'BSC token precision is eighteen decimals' );
 $assert( 1 === DUSDT_Settings::chain_id( 'ethereum' ), 'Ethereum chain ID is one' );
 $assert( 56 === DUSDT_Settings::chain_id( 'bsc' ), 'BSC chain ID is 56' );
+$rpc_urls = DUSDT_Settings::rpc_urls( array( 'rpc_urls' => array( 'https://rpc-a.example', 'http://insecure.example', 'https://rpc-b.example', 'https://rpc-a.example' ) ) );
+$assert( array( 'https://rpc-a.example', 'https://rpc-b.example' ) === $rpc_urls, 'RPC endpoint list keeps unique HTTPS endpoints and rejects insecure URLs' );
+$legacy_rpc = DUSDT_Settings::rpc_urls( array( 'rpc_url' => 'https://legacy-rpc.example' ) );
+$assert( array( 'https://legacy-rpc.example' ) === $legacy_rpc, 'legacy single RPC setting migrates to a one-endpoint list' );
 $assert( 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t' === DUSDT_Settings::token_contract( 'tron' ), 'canonical TRON USDT contract' );
 $assert( '0xdAC17F958D2ee523a2206206994597C13D831ec7' === DUSDT_Settings::token_contract( 'ethereum' ), 'canonical Ethereum USDT contract' );
 $assert( '0x55d398326f99059fF775485246999027B3197955' === DUSDT_Settings::token_contract( 'bsc' ), 'Binance-Peg BSC-USD contract' );
