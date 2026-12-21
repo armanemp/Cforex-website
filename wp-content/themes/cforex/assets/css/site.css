@@ -1762,6 +1762,21 @@ summary:focus-visible{outline:2px solid var(--cf-blue);outline-offset:3px}
 	color:#0d1708!important;
 	transform:translateY(-1px);
 }
+.cforex-primary-nav .cforex-nav-cta > a,
+.cforex-primary-nav .cforex-nav-cta > a:visited,
+.cforex-primary-nav .cforex-nav-cta > a:focus,
+.cforex-primary-nav .cforex-nav-cta > a:focus-visible {
+  background-color: #c7f36b !important; background-image: none !important;
+  color: #0d1708 !important; opacity: 1 !important; animation: none !important;
+}
+.cforex-primary-nav .cforex-nav-cta > a:hover,
+.cforex-primary-nav .cforex-nav-cta > a:active {
+  background-color: #d7ff88 !important; background-image: none !important;
+  color: #0d1708 !important; opacity: 1 !important;
+}
+.cforex-primary-nav .cforex-nav-cta > a {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+}
 .cforex-nav-cta span{font-size:1rem}
 .cf-theme-toggle{
 	width:39px;

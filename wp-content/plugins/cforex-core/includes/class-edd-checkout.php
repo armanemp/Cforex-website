@@ -232,9 +232,12 @@ class CFOREX_EDD_Checkout {
 			return $this->render_compact_customer_profile();
 		}
 
-		if ( 'edd/order-history' !== $block_name ) {
+		if ( ! in_array( $block_name, array( 'edd/order-history', 'edd/downloads' ), true ) ) {
 			return $block_content;
 		}
+
+		// The EDD account block is rendered separately from the receipt page.
+		// Localize its final markup instead of relying only on EDD gettext calls.
 
 		if ( ! is_user_logged_in() ) {
 			$redirect = $this->get_account_redirect_url();
@@ -258,7 +261,7 @@ class CFOREX_EDD_Checkout {
 		return '<section class="cf-customer-account cf-customer-account--signed-in" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
 			'<div class="cf-customer-account__intro"><div><span class="cf-customer-account__eyebrow">CFOREX ATLAS</span><p>' . esc_html( cforex_core_commerce_text( 'account_logged_in_intro' ) ) . '</p></div>' .
 			'<a class="cf-customer-account__logout" href="' . esc_url( $logout_url ) . '">' . esc_html( cforex_core_commerce_text( 'account_logout_label' ) ) . '</a></div>' .
-			$block_content .
+			$this->localize_edd_confirmation_markup( $block_content ) .
 			'</section>';
 	}
 

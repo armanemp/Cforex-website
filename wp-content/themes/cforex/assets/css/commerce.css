@@ -1918,3 +1918,46 @@ body.cforex-edd-account-page .cf-account-settings-table tr:first-child th { bord
 body.cforex-edd-account-page .cf-account-settings-table tr:first-child td { border-start-end-radius: 14px; }
 body.cforex-edd-account-page .cf-account-settings-table tr:last-child th { border-end-start-radius: 14px; }
 body.cforex-edd-account-page .cf-account-settings-table tr:last-child td { border-end-end-radius: 14px; }
+
+
+/* EDD account order-history cards: polished dark panels instead of browser-default boxes. */
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history,
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__downloads {
+  width: 100% !important; max-width: 100% !important; margin: 24px 0 0 !important;
+  padding: 0 !important; border: 0 !important; background: transparent !important;
+}
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history ul,
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__downloads ul {
+  display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 14px !important; margin: 0 !important; padding: 0 !important; list-style: none !important;
+}
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history li,
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__downloads li,
+body.cforex-edd-account-page .cf-customer-account .edd_purchase_history li,
+body.cforex-edd-account-page .cf-customer-account .edd_downloads_list li {
+  min-width: 0 !important; padding: 20px !important;
+  border: 1px solid rgba(143,166,193,.20) !important; border-radius: 16px !important;
+  background: linear-gradient(145deg,rgba(19,36,56,.92),rgba(9,20,32,.96)) !important;
+  color: #dce6ef !important; box-shadow: 0 12px 30px rgba(0,0,0,.14) !important;
+}
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history a,
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__downloads a,
+body.cforex-edd-account-page .cf-customer-account .edd_purchase_history a,
+body.cforex-edd-account-page .cf-customer-account .edd_downloads_list a {
+  color: var(--cf-lime,#c7f36b) !important; font-weight: 800 !important; text-decoration: none !important;
+}
+body.cforex-edd-account-page .cf-customer-account :where(table,.edd-table) {
+  border: 1px solid rgba(143,166,193,.20) !important; border-radius: 16px !important;
+  border-collapse: separate !important; border-spacing: 0 !important; overflow: hidden !important;
+  background: linear-gradient(145deg,#122438,#0b1724) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.14) !important;
+}
+body.cforex-edd-account-page .cf-customer-account :where(th,td) {
+  padding: 15px 18px !important; border: 0 !important;
+  border-bottom: 1px solid rgba(143,166,193,.14) !important;
+  background: transparent !important; color: #dce6ef !important; text-align: start !important;
+}
+@media(max-width:760px) {
+  body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history ul,
+  body.cforex-edd-account-page .cf-customer-account .edd-blocks__downloads ul { grid-template-columns: minmax(0,1fr) !important; }
+}

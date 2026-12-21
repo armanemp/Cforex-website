@@ -394,7 +394,7 @@ class CFOREX_Checkout_Preview {
 		update_post_meta( $product_id, '_edd_hide_purchase_link', '1' );
 		update_post_meta( $product_id, 'edd_download_files', array(
 			'1' => array(
-				'name' => 'CFOREX Atlas — Preview ZIP (not the real product)',
+				'name' => 'CFOREX Atlas',
 				'file' => $archive['zip_path'],
 				'condition' => 'all',
 			),
