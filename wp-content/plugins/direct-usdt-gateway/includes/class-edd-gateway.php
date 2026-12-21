@@ -180,6 +180,7 @@ final class DUSDT_EDD_Gateway {
 		set_transient( $attempt_key, $attempts + 1, MINUTE_IN_SECONDS );
 
 		if ( time() > absint( $invoice['expires_at'] ) ) {
+			edd_update_payment_meta( $id, 'dusdt_invoice_status', 'expired' );
 			self::record_manual_review( $id, $invoice['network'], $txid, 'invoice_expired', __( 'A transaction hash was submitted after the invoice expiry. Verify the transfer and arrange manual settlement if funds arrived.', 'direct-usdt-gateway' ) );
 			self::redirect_error( $id, $key, __( 'The invoice has expired. Contact the store if you already sent funds.', 'direct-usdt-gateway' ) );
 		}
@@ -191,8 +192,8 @@ final class DUSDT_EDD_Gateway {
 		$config['decimals'] = DUSDT_Settings::decimals( $network );
 		$config['chain_id'] = DUSDT_Settings::chain_id( $network );
 		$result = DUSDT_Chain_Verifier::verify( $network, $txid, $invoice['amount'], $config );
-		if ( is_wp_error( $result ) ) { self::record_manual_review( $id, $network, $txid, $result->get_error_code(), $result->get_error_message() ); self::redirect_error( $id, $key, $result->get_error_message() ); }
-		if ( ! DUSDT_Address_Pool::claim_transaction( $network, $txid, $id, $result['amount_units'] ) ) { self::record_manual_review( $id, $network, $txid, 'duplicate_transaction', __( 'This transaction hash was already claimed by another order. Manual investigation is required.', 'direct-usdt-gateway' ) ); self::redirect_error( $id, $key, __( 'This transaction hash has already been used.', 'direct-usdt-gateway' ) ); }
+		if ( is_wp_error( $result ) ) { edd_update_payment_meta( $id, 'dusdt_invoice_status', 'manual_review' ); self::record_manual_review( $id, $network, $txid, $result->get_error_code(), $result->get_error_message() ); self::redirect_error( $id, $key, $result->get_error_message() ); }
+		if ( ! DUSDT_Address_Pool::claim_transaction( $network, $txid, $id, $result['amount_units'] ) ) { edd_update_payment_meta( $id, 'dusdt_invoice_status', 'manual_review' ); self::record_manual_review( $id, $network, $txid, 'duplicate_transaction', __( 'This transaction hash was already claimed by another order. Manual investigation is required.', 'direct-usdt-gateway' ) ); self::redirect_error( $id, $key, __( 'This transaction hash has already been used.', 'direct-usdt-gateway' ) ); }
 
 		edd_update_payment_meta( $id, 'dusdt_transaction', $result );
 		edd_update_payment_meta( $id, 'dusdt_invoice_status', 'verified' );
@@ -201,6 +202,7 @@ final class DUSDT_EDD_Gateway {
 		edd_update_payment_status( $id, 'complete' );
 		$updated = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
 		if ( ! $updated || ! is_object( $updated ) || ! self::is_complete( $updated ) ) {
+			edd_update_payment_meta( $id, 'dusdt_invoice_status', 'manual_review' );
 			self::record_manual_review( $id, $network, $txid, 'order_completion_failed', __( 'The chain transfer was verified, but EDD did not complete the order. Manual reconciliation is required.', 'direct-usdt-gateway' ) );
 			DUSDT_Address_Pool::release_transaction_claim( $network, $txid, $id );
 			self::redirect_error( $id, $key, __( 'The transfer was verified, but the store could not finalize the order. Contact support.', 'direct-usdt-gateway' ) );
