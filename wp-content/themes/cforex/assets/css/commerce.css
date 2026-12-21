@@ -1155,6 +1155,36 @@ body.cforex-edd-cart-page .edd-cart .cart-tax{
 	unicode-bidi:isolate;
 	white-space:nowrap;
 }
+
+/* EDD widget-cart total rows: override the plugin's white .edd_total surface
+   and explicitly style both label and amount in RTL/LTR locales. */
+body.cforex-edd-cart-page .wp-block-post-content .edd-cart > li.edd_total,
+body.cforex-edd-cart-page .wp-block-post-content .edd-cart > li.edd-cart-meta.edd_total,
+body.cforex-edd-cart-page .wp-block-post-content .edd-cart > li.edd-cart-meta,
+body.cforex-edd-cart-page .wp-block-post-content .edd-cart > li.edd_total :where(span,strong,b){
+	background:transparent!important;
+	background-color:transparent!important;
+	background-image:none!important;
+	color:#d8e2ec!important;
+	box-shadow:none!important;
+}
+body.cforex-edd-cart-page .wp-block-post-content .edd-cart > li.edd_total :where(.cart-total,.subtotal,.cart-tax),
+body.cforex-edd-cart-page .wp-block-post-content .edd-cart > li.edd-cart-meta.edd_total :where(.cart-total,.subtotal,.cart-tax){
+	color:var(--cf-lime)!important;
+	font-weight:900!important;
+	direction:ltr;
+	unicode-bidi:isolate;
+	white-space:nowrap;
+}
+body.cforex-edd-cart-page .wp-block-post-content .edd-cart > li.edd_total{
+	min-height:54px;
+	align-items:center;
+	padding:14px 0!important;
+	border-top:1px solid var(--cf-commerce-line-strong)!important;
+	border-bottom:0!important;
+	border-radius:0!important;
+}
+
 body.cforex-edd-cart-page .edd-cart .edd_checkout{
 	margin-top:18px;
 	padding-top:4px;

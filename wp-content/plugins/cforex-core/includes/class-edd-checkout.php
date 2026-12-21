@@ -402,11 +402,15 @@ class CFOREX_EDD_Checkout {
 			'Receipt' => 'receipt_title',
 		);
 
-		if ( ! isset( $strings[ $text ] ) ) {
+		// EDD versions and receipt templates vary in capitalization and trailing punctuation.
+		// Normalize the original msgid (not the already translated output) before lookup.
+		$lookup_text = strtolower( trim( preg_replace( '/[\\s:：]+$/u', '', (string) $text ) ) );
+		$normalized_strings = array_change_key_case( $strings, CASE_LOWER );
+		if ( ! isset( $normalized_strings[ $lookup_text ] ) ) {
 			return $translated;
 		}
 
-		$localized = cforex_core_commerce_text( $strings[ $text ] );
+		$localized = cforex_core_commerce_text( $normalized_strings[ $lookup_text ] );
 		return '' !== $localized ? $localized : $translated;
 	}
 
