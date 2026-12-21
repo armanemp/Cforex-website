@@ -1502,3 +1502,124 @@ body.cforex-edd-page .cf-edd-confirmation__body :where(tfoot th,tfoot td){
 	color:var(--cf-lime)!important;
 	font-weight:850;
 }
+
+
+/* Unified EDD receipt, order-history and downloads tables. */
+body.cforex-edd-page .cf-edd-confirmation__body :where(table, .edd-table),
+body.cforex-edd-page .cf-edd-confirmation__body .edd-blocks__receipt table,
+body.cforex-edd-account-page .cf-customer-account :where(table, .edd-table, .edd-blocks__order-history table, .edd-blocks__downloads table),
+body.cforex-edd-account-page .cf-customer-account :where(.edd_purchase_history, .edd_downloads_list) {
+	width: 100%;
+	border: 1px solid var(--cf-commerce-line) !important;
+	border-collapse: separate !important;
+	border-spacing: 0;
+	border-radius: 15px;
+	overflow: hidden;
+	background: rgba(8, 18, 29, .72) !important;
+	color: var(--cf-commerce-text);
+	box-shadow: none !important;
+}
+
+body.cforex-edd-page .cf-edd-confirmation__body :where(th, td),
+body.cforex-edd-account-page .cf-customer-account :where(th, td) {
+	padding: 14px 16px !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--cf-commerce-line) !important;
+	background: transparent !important;
+	color: var(--cf-commerce-text) !important;
+	text-align: start;
+	vertical-align: middle;
+	font-size: .86rem;
+	line-height: 1.7;
+}
+
+body.cforex-edd-page .cf-edd-confirmation__body thead th,
+body.cforex-edd-account-page .cf-customer-account thead th,
+body.cforex-edd-account-page .cf-customer-account :where(th) {
+	background: rgba(255, 255, 255, .045) !important;
+	color: #e8f0f7 !important;
+	font-weight: 800;
+}
+
+body.cforex-edd-page .cf-edd-confirmation__body tbody tr:last-child > *,
+body.cforex-edd-account-page .cf-customer-account tbody tr:last-child > * {
+	border-bottom: 0 !important;
+}
+
+body.cforex-edd-account-page .cf-customer-account :where(.edd-blocks__order-history, .edd-blocks__downloads, .edd_downloads_list, .edd_purchase_history) {
+	min-width: 0;
+	margin: 22px 0 0;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+body.cforex-edd-account-page .cf-customer-account__profile,
+body.cforex-edd-account-page .cf-account-password,
+body.cforex-edd-account-page .cf-account-profile-form,
+body.cforex-edd-account-page .cf-account-password form,
+body.cforex-edd-account-page .cf-account-password fieldset,
+body.cforex-edd-account-page .cf-account-profile-form fieldset {
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+body.cforex-edd-account-page .cf-customer-account__profile {
+	margin: 34px 0 0;
+}
+
+body.cforex-edd-account-page .cf-account-settings-table {
+	margin: 0;
+}
+
+body.cforex-edd-account-page .cf-account-settings-table th {
+	width: 30%;
+}
+
+body.cforex-edd-account-page .cf-account-settings-table input,
+body.cforex-edd-account-page .cf-account-settings-table select {
+	width: 100%;
+	max-width: 520px;
+	margin: 0 !important;
+}
+
+body.cforex-edd-account-page .cf-account-form-actions {
+	margin: 16px 0 0;
+}
+
+body.cforex-edd-account-page .cf-account-password {
+	margin: 28px 0 0;
+}
+
+body.cforex-edd-account-page .cf-account-password h3 {
+	margin: 0 0 16px;
+	color: var(--cf-commerce-text);
+	font-size: 1rem;
+	font-weight: 850;
+}
+
+body.cforex-edd-account-page .cf-account-password__fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+body.cforex-edd-account-page .cf-account-password__fields p {
+	margin: 0;
+}
+
+@media (max-width: 680px) {
+	body.cforex-edd-account-page .cf-account-settings-table th,
+	body.cforex-edd-account-page .cf-account-settings-table td {
+		display: block;
+		width: 100%;
+	}
+	body.cforex-edd-account-page .cf-account-password__fields {
+		grid-template-columns: 1fr;
+	}
+}

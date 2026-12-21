@@ -42,11 +42,11 @@ class CFOREX_EDD_Checkout {
 			'ko' => '주문 확인', 'vi' => 'Xác nhận đơn hàng', 'th' => 'ยืนยันคำสั่งซื้อ', 'ms' => 'Pengesahan pesanan', 'uk' => 'Підтвердження замовлення',
 		),
 		'purchase_history_page' => array(
-			'fa' => 'حساب مشتری', 'en' => 'Customer account', 'de' => 'Kundenkonto', 'es' => 'Cuenta del cliente',
-			'fr' => 'Compte client', 'pt' => 'Conta do cliente', 'ar' => 'حساب العميل', 'ru' => 'Аккаунт клиента',
-			'zh' => '客户账户', 'ja' => 'お客様アカウント', 'tr' => 'Müşteri hesabı', 'it' => 'Account cliente',
-			'hi' => 'ग्राहक खाता', 'id' => 'Akun pelanggan', 'nl' => 'Klantaccount', 'pl' => 'Konto klienta',
-			'ko' => '고객 계정', 'vi' => 'Tài khoản khách hàng', 'th' => 'บัญชีลูกค้า', 'ms' => 'Akaun pelanggan', 'uk' => 'Обліковий запис клієнта',
+			'fa' => 'حساب من', 'en' => 'My Account', 'de' => 'Mein Konto', 'es' => 'Mi cuenta',
+			'fr' => 'Mon compte', 'pt' => 'Minha conta', 'ar' => 'حسابي', 'ru' => 'Мой аккаунт',
+			'zh' => '我的账户', 'ja' => 'マイアカウント', 'tr' => 'Hesabım', 'it' => 'Il mio account',
+			'hi' => 'मेरा खाता', 'id' => 'Akun saya', 'nl' => 'Mijn account', 'pl' => 'Moje konto',
+			'ko' => '내 계정', 'vi' => 'Tài khoản của tôi', 'th' => 'บัญชีของฉัน', 'ms' => 'Akaun saya', 'uk' => 'Мій обліковий запис',
 		),
 		'failure_page' => array(
 			'fa' => 'پرداخت ناموفق', 'en' => 'Payment failed', 'de' => 'Zahlung fehlgeschlagen', 'es' => 'Pago fallido',
@@ -229,11 +229,7 @@ class CFOREX_EDD_Checkout {
 				return '';
 			}
 
-			return '<section class="cf-customer-account__profile" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
-				'<div class="cf-customer-account__profile-intro"><h2>' . esc_html( cforex_core_commerce_text( 'account_profile_heading' ) ) . '</h2>' .
-				'<p>' . esc_html( cforex_core_commerce_text( 'account_profile_intro' ) ) . '</p></div>' .
-				$block_content .
-				'</section>';
+			return $this->render_compact_customer_profile();
 		}
 
 		if ( 'edd/order-history' !== $block_name ) {
@@ -264,6 +260,51 @@ class CFOREX_EDD_Checkout {
 			'<a class="cf-customer-account__logout" href="' . esc_url( $logout_url ) . '">' . esc_html( cforex_core_commerce_text( 'account_logout_label' ) ) . '</a></div>' .
 			$block_content .
 			'</section>';
+	}
+
+	/** Render one compact profile/billing table and keep password changes separate. */
+	private function render_compact_customer_profile() {
+		$user = wp_get_current_user();
+		if ( ! $user instanceof WP_User || ! $user->exists() ) {
+			return '';
+		}
+
+		$user_id = (int) $user->ID;
+		$address = function_exists( 'edd_get_customer_address' ) ? edd_get_customer_address( $user_id ) : array();
+		$country = is_array( $address ) && ! empty( $address['country'] ) ? $address['country'] : '';
+		$countries = function_exists( 'edd_get_country_list' ) ? edd_get_country_list() : array();
+		$account_url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : get_permalink();
+		$form_action = function_exists( 'edd_get_current_page_url' ) ? edd_get_current_page_url() : $account_url;
+		$nonce = wp_create_nonce( 'edd-profile-editor-nonce' );
+
+		$html  = '<section class="cf-customer-account__profile" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">';
+		$html .= '<div class="cf-customer-account__profile-intro"><h2>' . esc_html( cforex_core_commerce_text( 'account_profile_heading' ) ) . '</h2>';
+		$html .= '<p>' . esc_html( cforex_core_commerce_text( 'account_profile_intro' ) ) . '</p></div>';
+		$html .= '<form id="edd_profile_editor_form" class="edd_form cf-account-profile-form" action="' . esc_url( $form_action ) . '" method="post">';
+		$html .= '<table class="cf-account-settings-table"><tbody>';
+		$html .= '<tr><th scope="row"><label for="edd_display_name">' . esc_html__( 'Display Name', 'easy-digital-downloads' ) . '</label></th><td><input type="text" name="edd_display_name" id="edd_display_name" value="' . esc_attr( $user->display_name ) . '" required></td></tr>';
+		$html .= '<tr><th scope="row"><label for="edd_email">' . esc_html__( 'Email', 'easy-digital-downloads' ) . '</label></th><td><input type="email" name="edd_email" id="edd_email" value="' . esc_attr( $user->user_email ) . '" required></td></tr>';
+		$html .= '<tr><th scope="row"><label for="edd_address_country">' . esc_html__( 'Country', 'easy-digital-downloads' ) . '</label></th><td><select name="edd_address_country" id="edd_address_country">';
+		foreach ( $countries as $code => $name ) {
+			$html .= '<option value="' . esc_attr( $code ) . '"' . selected( $country, $code, false ) . '>' . esc_html( $name ) . '</option>';
+		}
+		$html .= '</select></td></tr></tbody></table>';
+		$html .= '<input type="hidden" name="edd_profile_editor_nonce" value="' . esc_attr( $nonce ) . '">';
+		$html .= '<input type="hidden" name="edd_action" value="edit_user_profile">';
+		$html .= '<input type="hidden" name="edd_redirect" value="' . esc_url( $account_url ) . '">';
+		$html .= '<p class="cf-account-form-actions"><button type="submit" name="edd_profile_editor_submit" id="edd_profile_editor_submit" class="edd-submit">' . esc_html__( 'Save Changes', 'easy-digital-downloads' ) . '</button></p>';
+		$html .= '</form>';
+
+		// Password is intentionally kept as its own compact, borderless form.
+		$html .= '<section class="cf-account-password"><h3>' . esc_html__( 'Change your Password', 'easy-digital-downloads' ) . '</h3>';
+		$html .= '<form id="edd_profile_password_form" class="edd_form" action="' . esc_url( $form_action ) . '" method="post">';
+		$html .= '<div class="cf-account-password__fields"><p><label for="edd_new_user_pass1">' . esc_html__( 'New Password', 'easy-digital-downloads' ) . '</label><input type="password" name="edd_new_user_pass1" id="edd_new_user_pass1" autocomplete="new-password"></p>';
+		$html .= '<p><label for="edd_new_user_pass2">' . esc_html__( 'Re-enter Password', 'easy-digital-downloads' ) . '</label><input type="password" name="edd_new_user_pass2" id="edd_new_user_pass2" autocomplete="new-password"></p></div>';
+		$html .= '<input type="hidden" name="edd_profile_editor_nonce" value="' . esc_attr( $nonce ) . '"><input type="hidden" name="edd_action" value="edit_user_profile"><input type="hidden" name="edd_redirect" value="' . esc_url( $account_url ) . '">';
+		$html .= '<p class="cf-account-form-actions"><button type="submit" name="edd_profile_editor_submit" class="edd-submit">' . esc_html__( 'Update Password', 'easy-digital-downloads' ) . '</button></p></form></section>';
+		$html .= '</section>';
+
+		return $html;
 	}
 
 	/** Add a localized CFOREX introduction to EDD receipt and confirmation blocks. */
@@ -385,7 +426,7 @@ class CFOREX_EDD_Checkout {
 		);
 		$normalized = array();
 		foreach ( $strings as $source => $key ) {
-			$normalized[ strtolower( trim( preg_replace( '/[\\s:：.!?]+$/u', '', $source ) ) ] = $key;
+			$normalized[ strtolower( trim( preg_replace( '/[\\s:：.!?]+$/u', '', $source ) ) ) ] = $key;
 		}
 
 		return preg_replace_callback(
