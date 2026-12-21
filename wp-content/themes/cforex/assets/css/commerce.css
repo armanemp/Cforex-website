@@ -1961,3 +1961,123 @@ body.cforex-edd-account-page .cf-customer-account :where(th,td) {
   body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history ul,
   body.cforex-edd-account-page .cf-customer-account .edd-blocks__downloads ul { grid-template-columns: minmax(0,1fr) !important; }
 }
+
+/* Final CFOREX commerce polish: consistent tables and working receipt navigation. */
+body.cforex-edd-page .cf-edd-confirmation__body :where(
+  table.edd_purchase_receipt,
+  table#edd_purchase_receipt,
+  table.edd_purchase_receipt_products,
+  table.edd-table,
+  table[id*="edd"]
+),
+body.cforex-edd-account-page .cf-customer-account :where(
+  table.edd-table,
+  table.edd_purchase_history,
+  table#edd_purchase_history,
+  table.edd_downloads_list,
+  table.edd_download_history
+) {
+  width: 100% !important;
+  border: 1px solid rgba(151, 181, 209, .22) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: linear-gradient(145deg, #13263a 0%, #0b1725 100%) !important;
+  color: #e8f0f7 !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.025) !important;
+}
+body.cforex-edd-page .cf-edd-confirmation__body :where(
+  table.edd_purchase_receipt,
+  table#edd_purchase_receipt,
+  table.edd_purchase_receipt_products,
+  table.edd-table,
+  table[id*="edd"]
+) :where(th, td),
+body.cforex-edd-account-page .cf-customer-account :where(
+  table.edd-table,
+  table.edd_purchase_history,
+  table#edd_purchase_history,
+  table.edd_downloads_list,
+  table.edd_download_history
+) :where(th, td) {
+  padding: 15px 17px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(151,181,209,.13) !important;
+  background: transparent !important;
+  color: #dce7f1 !important;
+  text-align: start !important;
+  vertical-align: middle !important;
+  line-height: 1.65 !important;
+}
+body.cforex-edd-page .cf-edd-confirmation__body :where(
+  table.edd_purchase_receipt,
+  table#edd_purchase_receipt,
+  table.edd_purchase_receipt_products,
+  table.edd-table,
+  table[id*="edd"]
+) :where(thead th, th),
+body.cforex-edd-account-page .cf-customer-account :where(
+  table.edd-table,
+  table.edd_purchase_history,
+  table#edd_purchase_history,
+  table.edd_downloads_list,
+  table.edd_download_history
+) :where(thead th, th) {
+  background: linear-gradient(135deg, rgba(199,243,107,.13), rgba(151,181,209,.07)) !important;
+  color: #f1f6fb !important;
+  font-weight: 850 !important;
+}
+body.cforex-edd-page .cf-edd-confirmation__body :where(table, .edd-table) tbody tr:last-child > *,
+body.cforex-edd-account-page .cf-customer-account :where(table, .edd-table) tbody tr:last-child > * {
+  border-bottom: 0 !important;
+}
+body.cforex-edd-page .cf-edd-confirmation__body :where(table, .edd-table) tbody tr:hover > *,
+body.cforex-edd-account-page .cf-customer-account :where(table, .edd-table) tbody tr:hover > * {
+  background: rgba(199,243,107,.035) !important;
+}
+.cf-edd-receipt-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding-top: 19px;
+  border-top: 1px solid rgba(151,181,209,.14);
+}
+.cf-edd-receipt-actions a {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border: 1px solid rgba(199,243,107,.42);
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 850;
+  text-decoration: none !important;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.cf-edd-receipt-actions a:hover { transform: translateY(-2px); }
+.cf-edd-receipt-actions__primary {
+  background: linear-gradient(135deg,#d4f69d,#b9e77b) !important;
+  color: #14200b !important;
+  box-shadow: 0 8px 22px rgba(185,231,123,.12);
+}
+.cf-edd-receipt-actions__secondary {
+  border-color: rgba(151,181,209,.25) !important;
+  background: rgba(255,255,255,.035) !important;
+  color: #dce7f1 !important;
+}
+@media(max-width:620px) {
+  body.cforex-edd-page .cf-edd-confirmation__body :where(table, .edd-table),
+  body.cforex-edd-account-page .cf-customer-account :where(table, .edd-table) {
+    font-size: .78rem !important;
+  }
+  body.cforex-edd-page .cf-edd-confirmation__body :where(th,td),
+  body.cforex-edd-account-page .cf-customer-account :where(th,td) {
+    padding: 11px 9px !important;
+  }
+  .cf-edd-receipt-actions { align-items: stretch; flex-direction: column; }
+  .cf-edd-receipt-actions a { width: 100%; }
+}
