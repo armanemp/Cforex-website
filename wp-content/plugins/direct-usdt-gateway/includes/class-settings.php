@@ -47,11 +47,19 @@ final class DUSDT_Settings {
 		return in_array( $network, array( 'ethereum', 'bsc' ), true ) && (bool) preg_match( '/^0x[a-fA-F0-9]{40}$/', $address );
 	}
 	public static function is_network_ready( $network ) {
+		if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return false;
 		$config = self::network( $network );
 		if ( empty( $config['enabled'] ) || empty( $config['rpc_url'] ) ) return false;
 		$parts = wp_parse_url( $config['rpc_url'] );
 		if ( ! is_array( $parts ) || empty( $parts['host'] ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) ) return false;
 		return DUSDT_Address_Pool::available_count( $network ) > 0;
+	}
+
+	public static function all_networks_ready() {
+		foreach ( array( 'tron', 'ethereum', 'bsc' ) as $network ) {
+			if ( ! self::is_network_ready( $network ) ) return false;
+		}
+		return true;
 	}
 
 	public static function menu() {

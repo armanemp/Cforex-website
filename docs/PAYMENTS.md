@@ -1,30 +1,44 @@
-# USDT payment operations
+# Direct USDT payment operations
 
-## Supported checkout methods
+## Supported networks
 
-- Tether on Tron — `usdttrc20`.
-- Tether on Ethereum — `usdterc20`.
-- Tether on BNB Smart Chain — `usdtbsc`.
+- TRON — Tether USD, TRC20, 6 decimals.
+- Ethereum — Tether USD, ERC20, 6 decimals.
+- BNB Smart Chain — Binance-Peg BSC-USD, BEP20, 18 decimals.
 
-The three networks are separate EDD gateway choices so a customer cannot accidentally select one chain and receive an address on another. No BTC, ETH, BNB, card, bank-transfer or other rail is added by CFOREX Core.
+The BNB Smart Chain asset is Binance-Peg BSC-USD, not a native Tether-issued deployment. Its exact contract and precision are fixed in the plugin.
 
 ## Merchant setup
 
-1. Create/verify the merchant account with NOWPayments.
-2. Configure the receiving wallet for each of the three exact USDT networks in Payment Settings.
-3. Create an API key and an IPN secret.
-4. Set the public callback URL shown by the CFOREX admin dashboard.
-5. Paste the API key and IPN secret in CFOREX → مرکز مدیریت. Keep them private.
-6. Confirm the WordPress EDD store currency is USD unless the store has a deliberate reason to price in another currency.
-7. Enable the gateway only after a real end-to-end verification on each network.
+1. Install and activate Direct USDT Gateway and Easy Digital Downloads.
+2. Open Settings → Direct USDT Gateway.
+3. Configure an HTTPS RPC/API endpoint for each network.
+4. Add a pool of unused public receiving addresses for each enabled network, one per line.
+5. Enable each network and save.
+6. In Downloads → Settings → Payments, enable the Direct USDT Gateway methods.
+7. In CFOREX Core, complete product and checkout checks, then explicitly enable payment.
+8. Test a real low-value transaction on each chain before opening checkout to customers.
 
-## Important constraints
+Create receiving addresses in a wallet you control. Keep signing keys offline. The plugin never asks for wallet private keys or seed phrases.
 
-- Provider callbacks cannot reach `localhost` or a private LAN XAMPP address. Use HTTPS on a public staging or production domain.
-- The browser redirect back from an invoice is not proof of settlement.
-- The IPN route validates the signature and queues canonical API verification so the provider can receive a fast acknowledgement (NOWPayments recommends that webhook endpoints respond within 3 seconds). Production should run WP-Cron from a real system scheduler so queued checks and retries execute reliably.
-- Only a valid HMAC-SHA512 IPN followed by a successful server-side payment lookup and matching order, payment ID, invoice, network, currency and amount can change an EDD order.
-- `finished` completes the order and releases its protected download. `failed` and `expired` close the order without granting downloads. A verified `refunded` event moves the EDD order to refunded. `partially_paid` is recorded for manual review and never releases files; in-progress states remain pending.
-- A stale failure event must never downgrade a completed order. A refund is the only verified terminal event that can move a completed order out of complete status.
-- Wrong-asset, wrong-network, partial and late payments require manual review. Do not manually mark these complete without checking the actual transaction on the relevant chain/provider dashboard.
-- Provider pricing, fees, availability and account eligibility can change. Re-check the NOWPayments account and official API documentation before launch.
+## Per-order address allocation
+
+Each pending EDD order atomically consumes one unused address from the selected network's pool. An assigned address is never reused, including after invoice expiry, because a late transfer can still arrive. Maintain a healthy address reserve and add more addresses before a pool is exhausted.
+
+## Verification and settlement
+
+- The invoice is valid for 30 minutes. The exact amount, network, token contract and order-specific receiving address must match.
+- Customers submit the transaction hash after sending funds.
+- The server checks successful execution, the canonical token contract, recipient, exact integer amount, EVM chain ID, token precision and required confirmations.
+- TRON transfers are checked against the solidified chain.
+- A database uniqueness constraint prevents a transaction hash from completing more than one order.
+- A browser redirect or customer-submitted status is never proof of payment.
+- Expired, wrong-network, wrong-token, underpaid, overpaid, failed, unconfirmed or duplicate transfers are not auto-credited. They require manual review.
+
+## Hosting
+
+Use public HTTPS RPC endpoints with adequate rate limits and uptime. Shared hosting can run the request-based verification flow, but provider rate limits and outbound HTTPS restrictions must be tested on the actual host. The plugin does not require Docker, a permanent node process or a hosted payment processor.
+
+## Security
+
+Never paste private keys or seed phrases into WordPress. Keep wallet signing material offline. Only public receiving addresses and transaction metadata are stored.

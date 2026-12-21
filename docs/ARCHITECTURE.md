@@ -9,10 +9,10 @@ CFOREX is a focused digital storefront for a single future MT5 bundle. The initi
 | Component | Responsibility |
 |---|---|
 | `wp-content/themes/cforex` | Front-end design system, responsive block templates, RTL/LTR-aware layout and translated landing page |
-| `wp-content/plugins/cforex-core` | Persian dark admin dashboard, setup checks, EDD/Polylang bridge and NOWPayments USDT gateway |
+| `wp-content/plugins/cforex-core` | Persian dark admin dashboard, setup checks and EDD/Polylang bridge |
 | Easy Digital Downloads | Product record, checkout, customer/order records and protected digital delivery |
 | Polylang | Language routes and translated page/product records |
-| NOWPayments | Hosted invoice and settlement on the selected USDT network |
+| Direct USDT Gateway | Standalone, self-hosted EDD adapter and read-only blockchain verification |
 
 ## Languages
 
@@ -42,30 +42,30 @@ The future update policy, permitted personal/commercial use, number of authorise
 
 ## Local USDT payment simulator
 
-CFOREX Core includes a private local gateway configuration that is separate from the live NOWPayments integration. It registers three EDD gateway choices matching the production rails—USDT/TRC20 (TRON), USDT/ERC20 (Ethereum) and USDT/BEP20 (BNB Smart Chain)—only while an administrator's protected preview session is active and only when the local simulator is enabled on a safe environment. During this session EDD is forced into Test Mode and all live gateways are hidden from that administrator's checkout.
+CFOREX Core includes a private local gateway configuration that is separate from the live Direct USDT Gateway plugin. It registers three EDD gateway choices matching the production rails—USDT/TRC20 (TRON), USDT/ERC20 (Ethereum) and USDT/BEP20 (BNB Smart Chain)—only while an administrator's protected preview session is active and only when the local simulator is enabled on a safe environment. During this session EDD is forced into Test Mode and all live gateways are hidden from that administrator's checkout.
 
 The local process creates a disposable EDD product and README-only sample ZIP, places that test product in the standard EDD Cart page, and then creates a pending EDD order under the selected network when the administrator proceeds to Checkout. A protected invoice view displays the order reference, amount, chosen chain and state. A nonce-protected administrator action acts as a local provider callback and changes the pending order to complete through EDD's normal status transition. That transition triggers EDD's standard receipt, customer-history and download-entitlement paths; receipt email delivery is suppressed. The invoice can then be refreshed to display the completed test state and links to the receipt and customer dashboard.
 
-The local simulator never creates a wallet address or QR code, never calculates a settlement quote, never contacts NOWPayments, never handles a blockchain transaction and never modifies live payment settings. Its completed state is a test-only state, not evidence of on-chain payment. The fixture and its orders/files can be removed with the administrator-only cleanup action; it is not part of the public one-product/one-ZIP sales model.
+The local simulator never creates a wallet address or QR code, never calculates a settlement quote, never contacts a blockchain RPC or payment processor, never handles a blockchain transaction and never modifies live payment settings. Its completed state is a test-only state, not evidence of on-chain payment. The fixture and its orders/files can be removed with the administrator-only cleanup action; it is not part of the public one-product/one-ZIP sales model.
 
 ## Payment flow
 
-1. The customer adds CFOREX Atlas to the EDD Cart page, reviews the single line item and can remove it before continuing. The server rejects duplicate copies and all unrelated downloads.
-2. After the customer proceeds to Checkout, EDD creates a pending order for the single fixed-price CFOREX Atlas product using the selected CFOREX gateway: TRC20, ERC20 or BSC.
-3. CFOREX creates a NOWPayments hosted invoice with the corresponding exact `pay_currency` and the EDD order ID. The success URL is the per-order EDD receipt URL with its receipt hash; the cancellation URL returns to the localized failure page with the EDD payment ID.
-4. The customer pays on the provider-hosted invoice page.
-5. NOWPayments sends an IPN to `/wp-json/cforex/v1/nowpayments/ipn`.
-6. CFOREX verifies the recursively key-sorted JSON using HMAC-SHA512 and the IPN secret, stores the minimal event data and schedules server-side verification.
-7. The queued job fetches the canonical payment from NOWPayments and verifies order ID, payment ID, invoice ID, status, token/network, currency and amount.
-8. A verified `finished` payment completes the EDD order and unlocks protected downloads. Verified `failed` and `expired` states close the order without downloads; a verified `refunded` state updates the EDD order to refunded. In-progress and partially paid states never grant files. Duplicate callbacks are idempotent; transient API errors are retried by WP-Cron.
+1. The customer adds the single CFOREX Atlas download to the EDD cart and proceeds to Checkout.
+2. The selected Direct USDT Gateway method creates a pending EDD order for TRC20, ERC20 or BEP20.
+3. The plugin atomically allocates a unique, network-specific public receiving address from the merchant's address pool. The address is never reused.
+4. The receipt page displays the exact USDT amount, selected network, token identity, receiving address and a 30-minute invoice window.
+5. After sending funds, the customer submits the transaction hash.
+6. The server independently checks the canonical token contract, successful transaction, exact recipient and amount, EVM chain ID and token precision, and required confirmations. TRON is checked against its solidified chain.
+7. A unique database constraint prevents reuse of the same transaction hash. Only a verified transfer changes the EDD order to complete and releases the protected download.
 
-`waiting`, `confirming`, `confirmed`, `sending` and `partially_paid` statuses do not release files. Failed and expired states close pending orders; refunds are recorded only after canonical API verification. Manual reconciliation is required for partial/late/wrong-network deposits.
+An expired invoice, wrong asset/network, wrong address, wrong amount, failed transaction, insufficient confirmations or duplicate transaction cannot complete an order automatically. Late and partial transfers require manual review. No hosted processor, IPN secret or browser redirect is trusted as payment proof.
 
 ## Security boundaries
 
-- API credentials are stored in WordPress options and never emitted into HTML or JavaScript.
-- Webhook route is public by design but rejects requests without a valid HMAC signature.
-- Payment status is confirmed server-to-server; a return URL is never proof of payment.
-- The gateway remains disabled until credentials, product ID, explicit enablement and public HTTPS are present; it is also hidden while EDD test mode is on to prevent accidental real invoices during test checkout.
-- Production should use a real server cron to run WordPress scheduled events reliably, including queued payment verification.
-- The checkout exposes exactly the three USDT networks for the same single product; no other coin, price tier or payment rail is registered by this plugin.
+- The gateway uses only public receiving addresses; wallet private keys and seed phrases are never requested or stored.
+- Token contract addresses are fixed for the supported networks; the EVM chain ID and token decimals are checked against the configured RPC endpoint.
+- RPC calls are HTTPS-only and use WordPress safe HTTP requests with redirects disabled.
+- Every EDD order receives its own receiving address. Assigned addresses are never recycled.
+- A transaction hash is claimed under a database unique key before the order is completed.
+- The customer-facing return URL and submitted transaction hash are untrusted until the server verifies the chain receipt.
+- Production requires reliable RPC providers and a live end-to-end test on each network.

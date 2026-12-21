@@ -253,20 +253,10 @@ class CFOREX_Admin {
 	}
 
 	public function save_payments() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
-		}
+		if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
 		check_admin_referer( 'cforex_save_payments' );
 		$settings = cforex_core_get_settings();
 		$settings['download_id'] = isset( $_POST['download_id'] ) ? absint( wp_unslash( $_POST['download_id'] ) ) : 0;
-		$api_key = isset( $_POST['nowpayments_api_key'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['nowpayments_api_key'] ) ) ) : '';
-		$ipn_secret = isset( $_POST['ipn_secret'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['ipn_secret'] ) ) ) : '';
-		if ( '' !== $api_key ) {
-			$settings['nowpayments_api_key'] = $api_key;
-		}
-		if ( '' !== $ipn_secret ) {
-			$settings['ipn_secret'] = $ipn_secret;
-		}
 		$requested_enabled = isset( $_POST['payment_enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['payment_enabled'] ) );
 		$settings['payment_enabled'] = 0;
 		update_option( 'cforex_core_settings', $settings, false );
@@ -645,9 +635,8 @@ class CFOREX_Admin {
 
 	private function render_payments( $settings ) {
 		$edd = function_exists( 'edd_get_currency' );
-		$ipn_url = rest_url( CFOREX_NowPayments_Gateway::REST_NAMESPACE . '/nowpayments/ipn' );
 		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
-		$gateway_ready = '' === cforex_core_gateway_readiness() && ! cforex_core_payment_credentials_are_placeholders();
+		$gateway_ready = '' === cforex_core_gateway_readiness();
 		?>
 		<?php if ( ! $edd ) : ?>
 			<section class="cforex-admin-panel">
@@ -674,27 +663,18 @@ class CFOREX_Admin {
 				<input type="hidden" name="action" value="cforex_save_payments">
 				<input type="hidden" name="download_id" value="<?php echo esc_attr( $bundle_id ); ?>">
 				<?php wp_nonce_field( 'cforex_save_payments' ); ?>
-				<div class="cforex-form-grid">
-					<div class="cforex-field">
-						<label for="cf-api-key">NOWPayments API Key</label>
-						<input id="cf-api-key" name="nowpayments_api_key" type="text" autocomplete="off" dir="ltr" value="<?php echo esc_attr( $settings['nowpayments_api_key'] ); ?>">
-					</div>
-					<div class="cforex-field">
-						<label for="cf-ipn-secret">NOWPayments IPN Secret</label>
-						<input id="cf-ipn-secret" name="ipn_secret" type="text" autocomplete="off" dir="ltr" value="<?php echo esc_attr( $settings['ipn_secret'] ); ?>">
-					</div>
+				<div class="cforex-field">
+					<label>درگاه مستقل پرداخت مستقیم USDT</label>
+					<p>تنظیم RPC، آدرس‌های اختصاصی هر سفارش و فعال‌سازی شبکه‌ها در صفحه تنظیمات افزونه مستقل انجام می‌شود.</p>
+					<p><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=direct-usdt-gateway' ) ); ?>">تنظیمات Direct USDT Gateway</a></p>
 				</div>
 				<div class="cforex-field">
-					<label>شبکه‌های پرداخت USDT</label>
+					<label>شبکه‌های پرداخت</label>
 					<ul class="cforex-network-checks">
 						<li><span>TRON</span><b>USDT · TRC20</b></li>
 						<li><span>Ethereum</span><b>USDT · ERC20</b></li>
-						<li><span>BNB Smart Chain</span><b>USDT · BEP20</b></li>
+						<li><span>BNB Smart Chain</span><b>Binance-Peg BSC-USD · BEP20</b></li>
 					</ul>
-				</div>
-				<div class="cforex-field">
-					<label for="cf-ipn-url">IPN Callback URL</label>
-					<div class="cforex-copy-field"><code id="cf-ipn-url" dir="ltr"><?php echo esc_html( $ipn_url ); ?></code><button type="button" data-cforex-copy="<?php echo esc_attr( $ipn_url ); ?>">کپی</button></div>
 				</div>
 				<?php if ( $gateway_ready ) : ?>
 					<label class="cforex-switch-row"><input type="checkbox" name="payment_enabled" value="1" <?php checked( ! empty( $settings['payment_enabled'] ) ); ?>><span class="cforex-switch"></span><span><b>فعال‌سازی درگاه</b></span></label>
@@ -717,7 +697,7 @@ class CFOREX_Admin {
 				<div class="cforex-plugin-row"><div><b>Easy Digital Downloads</b><small>محصول دیجیتال، سبد خرید، Checkout، سفارش‌ها، رسید و تحویل فایل.</small></div><?php if ( $edd ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>Polylang</b><small>زبان‌های مستقل برای وب‌سایت و صفحه‌های ترجمه‌شده؛ زبان پیشخوان حساب کاربری جدا می‌ماند.</small></div><?php if ( $polylang ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'polylang' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>CFOREX Core</b><small>افزونه اختصاصی پروژه، داخل همین مخزن و پوشه wp-content/plugins قرار دارد.</small></div><span class="cforex-state cforex-state--publish">در حال اجرا</span></div>
-				<div class="cforex-notice cforex-notice--warning">هیچ صفحه‌ساز، افزونه پرداخت رمزارزی جداگانه یا افزونه فروشگاهی دوم نصب نکن. درگاه NOWPayments به‌صورت اختصاصی در CFOREX Core پیاده‌سازی شده است.</div>
+				<div class="cforex-notice cforex-notice--warning">درگاه Direct USDT Gateway یک افزونه مستقل است؛ تنظیمات شبکه و آدرس‌های دریافت را فقط از صفحه تنظیمات همان افزونه مدیریت کن.</div>
 			</section>
 			<aside class="cforex-admin-panel">
 				<?php $this->section_heading( 'ویرایش کامل', 'راهنمای مدیریت قالب' ); ?>

@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.31
+ * Version: 2.8.39
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.31' );
+define( 'CFOREX_CORE_VERSION', '2.8.39' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -28,7 +28,6 @@ add_filter( 'edd_sanitize_amount_decimals', 'cforex_core_edd_zero_price_decimals
 add_filter( 'edd_format_amount_decimals', 'cforex_core_edd_zero_price_decimals', 99, 3 );
 
 require_once CFOREX_CORE_PATH . 'includes/class-polylang-bridge.php';
-require_once CFOREX_CORE_PATH . 'includes/class-nowpayments-gateway.php';
 require_once CFOREX_CORE_PATH . 'includes/class-site-setup.php';
 require_once CFOREX_CORE_PATH . 'includes/class-admin.php';
 require_once CFOREX_CORE_PATH . 'includes/class-product-admin.php';
@@ -138,8 +137,6 @@ add_filter( 'pll_preferred_language', 'cforex_core_geo_preferred_language', 20 )
 function cforex_core_get_settings() {
 	$defaults = array(
 		'download_id'          => 0,
-		'nowpayments_api_key'  => 'cforex_np_key_7f42b8d1a96e4c3a',
-		'ipn_secret'           => 'cforex_ipn_secret_51a9d2f6c84b7e30',
 		'payment_enabled'      => 0,
 		'support_email'        => '',
 		'business_name'        => '',
@@ -153,20 +150,7 @@ function cforex_core_get_settings() {
 		'hero_visual_image_id' => 0,
 	);
 	$settings = wp_parse_args( is_array( get_option( 'cforex_core_settings', array() ) ) ? get_option( 'cforex_core_settings', array() ) : array(), $defaults );
-	if ( '' === trim( (string) $settings['nowpayments_api_key'] ) ) {
-		$settings['nowpayments_api_key'] = $defaults['nowpayments_api_key'];
-	}
-	if ( '' === trim( (string) $settings['ipn_secret'] ) ) {
-		$settings['ipn_secret'] = $defaults['ipn_secret'];
-	}
 	return $settings;
-}
-
-/** Identify the built-in gateway values so they can never enable live charges. */
-function cforex_core_payment_credentials_are_placeholders() {
-	$settings = cforex_core_get_settings();
-	return 'cforex_np_key_7f42b8d1a96e4c3a' === (string) $settings['nowpayments_api_key']
-		|| 'cforex_ipn_secret_51a9d2f6c84b7e30' === (string) $settings['ipn_secret'];
 }
 
 /** Get a translated commerce string for the active Polylang locale. */
@@ -214,13 +198,9 @@ function cforex_core_bundle_is_ready() {
 
 /** Check whether the owner enabled every CFOREX network in EDD settings. */
 function cforex_core_edd_gateways_enabled() {
-	if ( ! function_exists( 'edd_is_gateway_active' ) ) {
-		return false;
-	}
-	foreach ( array( 'cforex_usdt_trc20', 'cforex_usdt_erc20', 'cforex_usdt_bsc' ) as $gateway ) {
-		if ( ! edd_is_gateway_active( $gateway ) ) {
-			return false;
-		}
+	if ( ! function_exists( 'edd_is_gateway_active' ) ) return false;
+	foreach ( array( 'dusdt_tron', 'dusdt_ethereum', 'dusdt_bsc' ) as $gateway ) {
+		if ( ! edd_is_gateway_active( $gateway ) ) return false;
 	}
 	return true;
 }
@@ -228,45 +208,21 @@ function cforex_core_edd_gateways_enabled() {
 /** Report why live checkout is not ready yet. */
 function cforex_core_gateway_readiness() {
 	$settings = cforex_core_get_settings();
-	if ( cforex_core_payment_credentials_are_placeholders() ) {
-		return 'API credentials are not configured.';
-	}
-	if ( ! function_exists( 'edd_get_currency' ) ) {
-		return 'افزونه Easy Digital Downloads نصب و فعال نیست.';
-	}
-	if ( ! class_exists( '\\EDD\\Gateways\\Gateway' ) ) {
-		return 'نسخه EDD باید با درگاه‌های کلاس‌محور CFOREX سازگار باشد.';
-	}
-	if ( 'USD' !== strtoupper( (string) edd_get_currency() ) ) {
-		return 'واحد پول فروشگاه EDD باید USD باشد؛ قیمت CFOREX Atlas بر مبنای دلار آمریکا تنظیم شده است.';
-	}
-	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) {
-		return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
-	}
-	if ( ! cforex_core_bundle_price_is_ready( absint( $settings['download_id'] ) ) ) {
-		return 'برای محصول CFOREX Atlas یک قیمت ثابتِ مثبت ثبت و Variable Pricing در EDD غیرفعال شود.';
-	}
-	if ( ! cforex_core_bundle_file_is_ready( absint( $settings['download_id'] ) ) ) {
-		return 'دقیقاً یک فایل ZIP نهایی و بدون محدودیت گزینه قیمت به محصول متصل شود.';
-	}
+	if ( ! function_exists( 'edd_get_currency' ) ) return 'افزونه Easy Digital Downloads نصب و فعال نیست.';
+	if ( ! class_exists( '\\EDD\\Gateways\\Gateway' ) ) return 'نسخه EDD باید با درگاه‌های کلاس‌محور سازگار باشد.';
+	if ( 'USD' !== strtoupper( (string) edd_get_currency() ) ) return 'واحد پول فروشگاه EDD باید USD باشد.';
+	if ( ! class_exists( 'DUSDT_Settings' ) ) return 'افزونه مستقل Direct USDT Gateway نصب و فعال نیست.';
+	if ( ! DUSDT_Settings::all_networks_ready() ) return 'سه شبکه پرداخت باید فعال باشند و برای هر شبکه RPC امن و آدرس دریافت استفاده‌نشده تنظیم شود.';
+	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
+	if ( ! cforex_core_bundle_price_is_ready( absint( $settings['download_id'] ) ) ) return 'برای محصول یک قیمت ثابت مثبت ثبت و Variable Pricing در EDD غیرفعال شود.';
+	if ( ! cforex_core_bundle_file_is_ready( absint( $settings['download_id'] ) ) ) return 'دقیقاً یک فایل ZIP نهایی به محصول متصل شود.';
 	$checkout_page = absint( edd_get_option( 'purchase_page', 0 ) );
 	if ( ! $checkout_page || 'publish' !== get_post_status( $checkout_page ) ) return 'صفحه Checkout فروشگاه ایجاد یا منتشر نشده است.';
-	if ( empty( $settings['nowpayments_api_key'] ) || empty( $settings['ipn_secret'] ) ) {
-		return 'اطلاعات API و IPN درگاه پرداخت تکمیل نشده است.';
-	}
-	if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) {
-		return 'حالت آزمایشی EDD فعال است؛ پرداخت واقعی در این حالت غیرفعال می‌ماند.';
-	}
+	if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return 'حالت آزمایشی EDD فعال است؛ پرداخت واقعی در این حالت غیرفعال می‌ماند.';
 	$scheme = wp_parse_url( home_url(), PHP_URL_SCHEME );
 	$host = wp_parse_url( home_url(), PHP_URL_HOST );
 	$local_hosts = array( 'localhost', '127.0.0.1', '::1' );
-	if (
-		'https' !== strtolower( (string) $scheme ) ||
-		in_array( strtolower( (string) $host ), $local_hosts, true ) ||
-		( $host && ( false !== strpos( $host, '.local' ) || false !== strpos( $host, '.test' ) ) )
-	) {
-		return 'برای دریافت IPN واقعی، سایت باید روی دامنه عمومی و HTTPS در دسترس باشد.';
-	}
+	if ( 'https' !== strtolower( (string) $scheme ) || in_array( strtolower( (string) $host ), $local_hosts, true ) || ( $host && ( false !== strpos( $host, '.local' ) || false !== strpos( $host, '.test' ) ) ) ) return 'برای پرداخت واقعی، سایت باید روی دامنه عمومی و HTTPS در دسترس باشد.';
 	return '';
 }
 
@@ -591,7 +547,6 @@ function cforex_core_init() {
 		require_once CFOREX_CORE_PATH . 'includes/class-checkout-preview.php';
 		CFOREX_Checkout_Preview::instance();
 	}
-	CFOREX_NowPayments_Gateway::instance();
 	if ( is_admin() ) {
 		CFOREX_Admin::instance();
 	}

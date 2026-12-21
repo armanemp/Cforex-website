@@ -750,9 +750,9 @@ class CFOREX_EDD_Checkout {
 		}
 
 		$allowed = array(
-			'cforex_usdt_trc20',
-			'cforex_usdt_erc20',
-			'cforex_usdt_bsc',
+			'dusdt_tron',
+			'dusdt_ethereum',
+			'dusdt_bsc',
 		);
 
 		return array_intersect_key( $gateways, array_fill_keys( $allowed, true ) );
