@@ -33,7 +33,7 @@ Each pending EDD order atomically consumes one unused address from the selected 
 - TRON transfers are checked against the solidified chain.
 - A database uniqueness constraint prevents a transaction hash from completing more than one order.
 - A browser redirect or customer-submitted status is never proof of payment.
-- Expired, wrong-network, wrong-token, underpaid, overpaid, failed, unconfirmed or duplicate transfers are not auto-credited. They require manual review.
+- Expired, wrong-network, wrong-token, underpaid, overpaid, failed, unconfirmed or duplicate transfers are not auto-credited. Their submitted transaction hashes and reasons are stored on the EDD order and shown in its admin details for manual review.
 
 ## Hosting
 
