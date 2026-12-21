@@ -19,10 +19,13 @@ class WP_Error {
 }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function wp_json_encode( $value ) { return json_encode( $value ); }
+function untrailingslashit( $value ) { return rtrim( $value, '/' ); }
 function wp_safe_remote_post( $url, $args = array() ) {
 	$request = json_decode( $args['body'] ?? '{}', true );
 	$method = $request['method'] ?? '';
 	$host = parse_url( $url, PHP_URL_HOST );
+	if ( 'tron-wrong.example' === $host ) return array( 'response' => array( 'code' => 503 ), 'body' => '' );
+	if ( 'tron-good.example' === $host ) return array( 'response' => array( 'code' => 200 ), 'body' => json_encode( $GLOBALS['dusdt_test_tron_info'] ) );
 	if ( 'wrong.example' === $host ) $result = '0x5';
 	elseif ( 'eth_chainId' === $method ) $result = '0x1';
 	elseif ( 'eth_call' === $method ) $result = '0x06';
@@ -115,5 +118,32 @@ $assert( ! is_wp_error( $verified ) && ! empty( $verified['verified'] ) && '1390
 $GLOBALS['dusdt_test_receipt']['logs'] = array( $log, $log );
 $overpaid = DUSDT_Chain_Verifier::verify( 'ethereum', '0x' . str_repeat( 'b', 64 ), '139.00', $evm_config );
 $assert( is_wp_error( $overpaid ), 'aggregate transfer verification rejects excess payment in one transaction' );
+
+$tron_receiver = '41' . str_repeat( '1', 40 );
+$tron_sender = '41' . str_repeat( '2', 40 );
+$tron_contract_hex = '41a614f803b6fd780986a42c78ec9c7f77e6ded13c';
+$tron_topic_sender = str_repeat( '0', 24 ) . substr( $tron_sender, 2 );
+$tron_topic_receiver = str_repeat( '0', 24 ) . substr( $tron_receiver, 2 );
+$GLOBALS['dusdt_test_tron_info'] = array(
+	'id' => str_repeat( 'c', 64 ),
+	'blockNumber' => 100,
+	'receipt' => array( 'result' => 'SUCCESS' ),
+	'log' => array(
+		array(
+			'address' => $tron_contract_hex,
+			'topics' => array( DUSDT_Chain_Verifier::TRANSFER_TOPIC, $tron_topic_sender, $tron_topic_receiver ),
+			'data' => str_pad( dechex( 139000000 ), 64, '0', STR_PAD_LEFT ),
+		),
+	),
+);
+$tron_config = array(
+	'rpc_urls' => array( 'https://tron-wrong.example', 'https://tron-good.example' ),
+	'token_contract' => DUSDT_Settings::token_contract( 'tron' ),
+	'receiver' => $tron_receiver,
+	'decimals' => 6,
+);
+$tron_verified = DUSDT_Chain_Verifier::verify( 'tron', str_repeat( 'c', 64 ), '139.00', $tron_config );
+$assert( ! is_wp_error( $tron_verified ) && ! empty( $tron_verified['verified'] ) && '139000000' === $tron_verified['amount_units'] && 'solidified' === $tron_verified['confirmations'], 'TRON verification falls back to a second API endpoint and checks a solidified TRC-20 transfer' );
+
 
 exit( $failed ? 1 : 0 );
