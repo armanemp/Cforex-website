@@ -88,8 +88,8 @@ final class DUSDT_EDD_Gateway {
 	}
 
 	private static function receipt_url( $payment_id ) {
-		if ( function_exists( 'edd_get_success_page_uri' ) ) return edd_get_success_page_uri( $payment_id );
-		if ( function_exists( 'edd_get_receipt_page_uri' ) ) return edd_get_receipt_page_uri( $payment_id );
+		if ( function_exists( 'edd_get_success_page_uri' ) ) return edd_get_success_page_uri();
+		if ( function_exists( 'edd_get_receipt_page_uri' ) ) return edd_get_receipt_page_uri();
 		return home_url( '/' );
 	}
 
@@ -163,7 +163,7 @@ final class DUSDT_EDD_Gateway {
 		edd_update_payment_meta( $id, 'dusdt_transaction', $result );
 		edd_update_payment_meta( $id, 'dusdt_invoice_status', 'verified' );
 		edd_update_payment_meta( $id, 'dusdt_last_error', '' );
-		if ( isset( $payment->transaction_id ) ) { $payment->transaction_id = $txid; $payment->save(); }
+		if ( method_exists( $payment, 'save' ) ) { $payment->transaction_id = $txid; $payment->save(); }
 		edd_update_payment_status( $id, 'complete' );
 		$updated = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
 		if ( ! $updated || ! is_object( $updated ) || ! self::is_complete( $updated ) ) {
