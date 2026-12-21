@@ -6,39 +6,7 @@
    Compact typography, intentional contrast, layered surfaces and restrained motion.
    ========================================================================== */
 
-:root {
-  color-scheme: dark;
-  --cf-bg: #080e15;
-  --cf-surface: #0d1722;
-  --cf-panel: #111e2c;
-  --cf-raised: #17283a;
-  --cf-text: #edf3f8;
-  --cf-muted: #9aabba;
-  --cf-dim: #718397;
-  --cf-line: rgba(166, 190, 215, .14);
-  --cf-line-strong: rgba(166, 190, 215, .22);
-  --cf-lime: #c4ee83;
-  --cf-blue: #83bfff;
-  --cf-teal: #55d5bd;
-  --cf-gold: #e5b96f;
-  --cf-radius: 18px;
-  --cf-shadow: 0 24px 64px rgba(0, 0, 0, .28);
-  --cf-wide: 1480px;
-  --cf-gutter: clamp(18px, 3.2vw, 46px);
-  --cf-section-space: clamp(58px, 7vw, 94px);
-  --cf-font-latin: "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --cf-font-rtl: "Estedad", "Inter", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
-  --cf-font-arabic: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
-  --cf-font-hindi: "Noto Sans Devanagari", "Inter", sans-serif;
-  --cf-font-chinese:"Noto Sans","Noto Sans SC",Inter,sans-serif;
-  --cf-font-japanese:"Noto Sans","Noto Sans JP",Inter,sans-serif;
-  --cf-font-korean:"Noto Sans","Noto Sans KR",Inter,sans-serif;
-  --cf-font-thai: "Noto Sans Thai", "Inter", sans-serif;
-  --cf-font-vietnamese:"Be Vietnam Pro",Inter,sans-serif;
-  --cf-border: var(--cf-line);
-  --cf-panel-line: var(--cf-line);
-  --cf-card-radius: 20px;
-}
+
 
 /* Minimal WordPress structure and CFOREX utility selectors retained from the retired cascade. */
 .cf-main {
@@ -252,41 +220,14 @@ body.cforex-lang-fa {
   flex: 0 0 auto;
   vertical-align: middle;
 }
-.cforex-primary-nav .cforex-language-switcher {
-  position: relative;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.cforex-primary-nav .cforex-language-switcher > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  padding: 6px 10px;
-  border: 1px solid var(--cf-line);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .025);
-  color: #ccd7e2;
-  font-size: .76rem;
-  transition: border-color .18s ease, background .18s ease;
-}
+
+
 .cforex-primary-nav .cforex-language-switcher > summary:hover,
 .cforex-primary-nav .cforex-language-switcher[open] > summary {
   border-color: rgba(196, 238, 131, .36);
   background: rgba(196, 238, 131, .055);
 }
-.cforex-primary-nav .cf-language-options {
-  z-index: 130;
-  min-width: 224px;
-  max-height: min(68vh, 480px);
-  overflow-y: auto;
-  padding: 7px;
-  border: 1px solid rgba(166, 190, 215, .18);
-  border-radius: 13px;
-  background: rgba(12, 21, 31, .985);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, .42);
-  backdrop-filter: blur(18px);
-}
+
 .cforex-primary-nav .cf-language-options a {
   display: flex;
   align-items: center;
@@ -1096,17 +1037,7 @@ body.cforex-lang-fa .cf-eyebrow {
   font-size: .8rem;
   line-height: 1.82;
 }
-.cf-method-footnote {
-  max-width: 880px;
-  margin: 18px 0 0;
-  padding: 13px 15px;
-  border-inline-start: 2px solid rgba(196, 238, 131, .48);
-  border-radius: 0 9px 9px 0;
-  background: rgba(196, 238, 131, .035);
-  color: #b2c1ce;
-  font-size: .83rem;
-  line-height: 1.9;
-}
+
 html[lang^="fa"] .cf-method-card h3,
 body.cforex-lang-fa .cf-method-card h3 { line-height: 1.7; }
 
@@ -1763,19 +1694,8 @@ textarea:focus {
   .cforex-primary-nav .cforex-language-switcher {
     width: 100%;
   }
-  .cforex-primary-nav .cforex-language-switcher > summary {
-    width: 100%;
-    min-height: 42px;
-    justify-content: flex-start;
-  }
-  .cforex-primary-nav .cf-language-options {
-    position: static;
-    width: 100%;
-    min-width: 0;
-    max-height: 250px;
-    margin-top: 7px;
-    box-shadow: none;
-  }
+  
+  
   .cf-hero { padding-block: 52px 68px; }
   .cf-hero > .cf-hero-grid {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -1988,12 +1908,24 @@ body.cforex-lang-fa .cf-chart-quote {
   position: relative;
 }
 .cforex-primary-nav .cforex-language-switcher {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
   display: inline-block;
   z-index: 140;
 }
 .cforex-primary-nav .cforex-language-switcher > summary {
   display: inline-flex;
   align-items: center;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--cf-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .025);
+  color: #ccd7e2;
+  font-size: .76rem;
+  transition: border-color .18s ease, background .18s ease;
   justify-content: center;
   gap: 8px;
   min-width: 104px;
@@ -2008,6 +1940,16 @@ body.cforex-lang-fa .cf-chart-quote {
   content: "";
 }
 .cforex-primary-nav .cf-language-options {
+  z-index: 130;
+  min-width: 300px;
+  max-height: min(72vh, 430px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid rgba(166, 190, 215, .18);
+  border-radius: 14px;
+  background: rgba(12, 21, 31, .985);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .42);
+  backdrop-filter: blur(18px);
   position: absolute;
   inset-block-start: calc(100% + 10px);
   inset-inline-end: 0;
@@ -2015,19 +1957,10 @@ body.cforex-lang-fa .cf-chart-quote {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   width: min(344px, calc(100vw - 32px));
-  min-width: 300px;
-  max-height: min(72vh, 430px);
   margin: 0;
-  padding: 8px;
   overflow-x: hidden;
-  overflow-y: auto;
   list-style: none;
   scrollbar-width: thin;
-  border: 1px solid rgba(166, 190, 215, .18);
-  border-radius: 14px;
-  background: rgba(12, 21, 31, .985);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, .42);
-  backdrop-filter: blur(18px);
 }
 .cforex-primary-nav .cf-language-options li {
   display: block;
@@ -2115,17 +2048,20 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
     width: 100%;
   }
   .cforex-primary-nav .cforex-language-switcher > summary {
-    justify-content: space-between;
-    width: 100%;
-  }
+  width: 100%;
+  min-height: 42px;
+  justify-content: space-between;
+}
   .cforex-primary-nav .cf-language-options {
-    position: static;
-    width: 100%;
-    min-width: 0;
-    max-height: min(42vh, 280px);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-block-start: 7px;
-  }
+  position: static;
+  width: 100%;
+  min-width: 0;
+  max-height: min(42vh, 280px);
+  margin-top: 7px;
+  box-shadow: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block-start: 7px;
+}
 }
 @media (max-width: 440px) {
   .cforex-primary-nav .cf-language-options {
@@ -2137,9 +2073,40 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
 /* Canonical multilingual visual parity: the English storefront is the sole visual baseline. */
 /* Set the correct script font once; the shared component scale stays identical. */
 :root {
+  color-scheme: dark;
+  --cf-bg: #080e15;
+  --cf-surface: #0d1722;
+  --cf-panel: #111e2c;
+  --cf-raised: #17283a;
+  --cf-text: #edf3f8;
+  --cf-muted: #9aabba;
+  --cf-dim: #718397;
+  --cf-line: rgba(166, 190, 215, .14);
+  --cf-line-strong: rgba(166, 190, 215, .22);
+  --cf-lime: #c4ee83;
+  --cf-blue: #83bfff;
+  --cf-teal: #55d5bd;
+  --cf-gold: #e5b96f;
+  --cf-radius: 18px;
+  --cf-shadow: 0 24px 64px rgba(0, 0, 0, .28);
+  --cf-wide: 1480px;
+  --cf-gutter: clamp(18px, 3.2vw, 46px);
+  --cf-section-space: clamp(58px, 7vw, 94px);
+  --cf-font-latin: "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cf-font-rtl: "Estedad", "Inter", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+  --cf-font-arabic: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
+  --cf-font-hindi: "Noto Sans Devanagari", "Inter", sans-serif;
+  --cf-font-chinese: "Noto Sans","Noto Sans SC",Inter,sans-serif;
+  --cf-font-japanese: "Noto Sans","Noto Sans JP",Inter,sans-serif;
+  --cf-font-korean: "Noto Sans","Noto Sans KR",Inter,sans-serif;
+  --cf-font-thai: "Noto Sans Thai", "Inter", sans-serif;
+  --cf-font-vietnamese: "Be Vietnam Pro",Inter,sans-serif;
+  --cf-border: var(--cf-line);
+  --cf-panel-line: var(--cf-line);
+  --cf-card-radius: 20px;
   --cf-font-cyrillic: "Noto Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
-html[dir] body.cforex-site { --cf-font-current: var(--cf-font-latin); }
+
 html[lang^="fa"] body.cforex-site,
 body.cforex-lang-fa { --cf-font-current: var(--cf-font-rtl); }
 html[lang^="ar"] body.cforex-site,
@@ -2166,6 +2133,7 @@ html[dir] body.cforex-site :where(*) {
   font-family: var(--cf-font-current, var(--cf-font-latin)) !important;
 }
 html[dir] body.cforex-site {
+  --cf-font-current: var(--cf-font-latin);
   font-size: 15px !important;
   line-height: 1.8 !important;
   letter-spacing: 0 !important;
@@ -2178,10 +2146,7 @@ html[dir="ltr"] body.cforex-site { direction: ltr !important; }
 html[dir] body.cforex-site :where(h1, h2, h3, h4, h5, h6, p, li, a, button, label, summary) {
   letter-spacing: 0 !important;
 }
-html[dir] body.cforex-site .cf-display-title {
-  font-size: clamp(2.1rem, 4.9vw, 4.2rem) !important;
-  line-height: 1.2 !important;
-}
+
 html[dir] body.cforex-site .cf-section-heading h2,
 html[dir] body.cforex-site .cf-page-title,
 html[dir] body.cforex-site .cf-cta-panel h2 {
@@ -2209,7 +2174,10 @@ html[dir] body.cforex-site .cf-feature-item p {
 html[dir] body.cforex-site :where(h1, h2, h3, h4, h5, h6, .wp-block-heading) {
   line-height: 1.4 !important;
 }
-html[dir] body.cforex-site .cf-display-title { line-height: 1.2 !important; }
+html[dir] body.cforex-site .cf-display-title {
+  font-size: clamp(2.1rem, 4.9vw, 4.2rem) !important;
+  line-height: 1.2 !important;
+}
 html[dir] body.cforex-site .cf-card h3,
 html[dir] body.cforex-site .cf-method-card h3 { line-height: 1.55 !important; }
 html[dir] body.cforex-site .cf-feature-item h3 { line-height: 1.45 !important; }
@@ -2252,11 +2220,11 @@ html[dir] body.cforex-site .cf-chart-quote { direction: ltr !important; }
 
 
 /* Easy Digital Downloads checkout, confirmation, receipt and customer account */
-body.cforex-site :where(.wp-block-edd-checkout,.wp-block-edd-confirmation,.wp-block-edd-receipt,.wp-block-edd-order-history,.wp-block-edd-profile-editor,.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor,#edd_checkout_form_wrap,#edd_purchase_form){
-  color:var(--cf-text);
-}
-body.cforex-site :where(.wp-block-edd-checkout,.wp-block-edd-confirmation,.wp-block-edd-receipt,.wp-block-edd-order-history,.wp-block-edd-profile-editor,.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor,#edd_checkout_form_wrap,#edd_purchase_form){
-  max-width:var(--cf-wide);margin-inline:auto;
+
+body.cforex-site :where(.wp-block-edd-checkout,.wp-block-edd-confirmation,.wp-block-edd-receipt,.wp-block-edd-order-history,.wp-block-edd-profile-editor,.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor,#edd_checkout_form_wrap,#edd_purchase_form) {
+  color: var(--cf-text);
+  max-width: var(--cf-wide);
+  margin-inline: auto;
 }
 body.cforex-site :where(.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor,.edd-blocks__checkout) :where(.edd-alert,.edd_errors,.edd_error){
   padding:13px 16px;border:1px solid var(--cf-border);border-radius:12px;background:var(--cf-surface);color:var(--cf-text);
@@ -2348,16 +2316,7 @@ body.cforex-site #edd_checkout_wrap{
 body.cforex-site #edd_checkout_wrap *,
 body.cforex-site #edd_checkout_cart_form *,
 body.cforex-site #edd_checkout_form_wrap *{box-sizing:border-box}
-body.cforex-site #edd_checkout_cart_form,
-body.cforex-site #edd_checkout_form_wrap{
-	min-width:0;
-	margin:0;
-	padding:clamp(19px,2.4vw,28px);
-	border:1px solid var(--cf-border,rgba(137,165,190,.2));
-	border-radius:20px;
-	background:linear-gradient(145deg,rgba(18,34,49,.97),rgba(9,20,31,.97));
-	box-shadow:0 20px 55px rgba(0,0,0,.16);
-}
+
 body.cforex-site #edd_checkout_cart_form{grid-column:1}
 body.cforex-site #edd_checkout_form_wrap{grid-column:2}
 body.cforex-site #edd_checkout_cart{
@@ -2697,14 +2656,7 @@ body.cforex-site .cf-customer-account__panels{
 	grid-template-columns:repeat(2,minmax(0,1fr));
 	gap:18px;
 }
-body.cforex-site .cf-customer-account__panel{
-	min-width:0;
-	padding:clamp(18px,3vw,28px);
-	border:1px solid rgba(135,164,190,.22);
-	border-radius:18px;
-	background:linear-gradient(145deg,rgba(16,29,43,.96),rgba(8,18,29,.96));
-	box-shadow:0 18px 48px rgba(0,0,0,.14);
-}
+
 body.cforex-site .cf-customer-account__panel h2{
 	margin:0 0 20px;
 	color:#f5f8fb;
@@ -2849,17 +2801,26 @@ body.cforex-site :where(.edd-blocks__confirmation,.edd-blocks__receipt,.edd-bloc
 	border:0!important;
 	box-shadow:none!important;
 }
-body.cforex-site #edd_checkout_cart_form,
-body.cforex-site #edd_checkout_form_wrap{
-	background:linear-gradient(145deg,rgba(18,34,49,.78),rgba(9,20,31,.78));
+body.cforex-site #edd_checkout_cart_form, body.cforex-site #edd_checkout_form_wrap {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(19px,2.4vw,28px);
+  border: 1px solid var(--cf-border,rgba(137,165,190,.2));
+  border-radius: 20px;
+  background: linear-gradient(145deg,rgba(18,34,49,.78),rgba(9,20,31,.78));
+  box-shadow: 0 20px 55px rgba(0,0,0,.16);
 }
 body.cforex-site .edd-blocks__checkout :where(.edd-blocks__checkout-form,.edd-blocks__purchase-form),
 body.cforex-site :where(.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor){
 	background:transparent!important;
 }
-body.cforex-site .cf-customer-account__panel{
-	border:0!important;
-	box-shadow:none!important;
+body.cforex-site .cf-customer-account__panel {
+  min-width: 0;
+  padding: clamp(18px,3vw,28px);
+  border: 0!important;
+  border-radius: 18px;
+  background: linear-gradient(145deg,rgba(16,29,43,.96),rgba(8,18,29,.96));
+  box-shadow: none!important;
 }
 @media(max-width:620px){
 	body.cforex-site .cf-header-menu .cf-cart-link,
@@ -2990,16 +2951,17 @@ body.cforex-edd-account-page .cf-customer-account #edd_purchase_history tbody tr
 }
 
 /* Rounded methodology footnote with its original Persian-side accent restored. */
-.cf-method-footnote{
-	box-sizing:border-box;
-	max-width:880px;
-	margin:20px 0 0;
-	padding:17px 20px;
-	border:1px solid rgba(144,164,186,.16);
-	border-inline-start:3px solid #c7f36b;
-	border-radius:16px!important;
-	background:linear-gradient(135deg,rgba(18,34,49,.78),rgba(9,20,31,.72));
-	color:#c5d2df;
-	line-height:1.95;
-	text-align:start;
+.cf-method-footnote {
+  max-width: 880px;
+  margin: 20px 0 0;
+  padding: 17px 20px;
+  border-inline-start: 3px solid #c7f36b;
+  border-radius: 16px!important;
+  background: linear-gradient(135deg,rgba(18,34,49,.78),rgba(9,20,31,.72));
+  color: #c5d2df;
+  font-size: .83rem;
+  line-height: 1.95;
+  box-sizing: border-box;
+  border: 1px solid rgba(144,164,186,.16);
+  text-align: start;
 }
