@@ -383,6 +383,15 @@ class CFOREX_EDD_Checkout {
 		$title_key = $is_receipt ? 'receipt_title' : 'confirmation_title';
 		$intro_key = $is_receipt ? 'receipt_intro' : 'confirmation_intro';
 
+		 $actions = '';
+		if ( $is_receipt ) {
+			$account_url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : home_url( '/' );
+			$actions = '<nav class="cf-edd-receipt-actions" aria-label="' . esc_attr( cforex_core_commerce_text( 'account_nav_dashboard' ) ) . '">' .
+				'<a class="cf-edd-receipt-actions__primary" href="' . esc_url( $account_url ) . '">' . esc_html( cforex_core_commerce_text( 'account_nav_dashboard' ) ) . '</a>' .
+				'<a class="cf-edd-receipt-actions__secondary" href="' . esc_url( home_url( '/' ) ) . '">CFOREX</a>' .
+				'</nav>';
+		}
+
 		return '<section class="cf-edd-confirmation" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
 			'<header class="cf-edd-confirmation__intro">' .
 			'<span class="cf-edd-confirmation__eyebrow">CFOREX ATLAS</span>' .
@@ -390,6 +399,7 @@ class CFOREX_EDD_Checkout {
 			'<p>' . esc_html( cforex_core_commerce_text( $intro_key ) ) . '</p>' .
 			'</header>' .
 			'<div class="cf-edd-confirmation__body">' . $content . '</div>' .
+			$actions .
 			'</section>';
 	}
 
@@ -519,6 +529,12 @@ class CFOREX_EDD_Checkout {
 			'Order Confirmation' => 'confirmation_title',
 			'Purchase Confirmation' => 'confirmation_title',
 			'Receipt' => 'receipt_title',
+			'Billing Details' => 'checkout_billing_details_hidden',
+			'Billing details' => 'checkout_billing_details_hidden',
+			'Billing Country' => 'account_country',
+			'Billing country' => 'account_country',
+			'Country of residence' => 'checkout_country_hint_hidden',
+			'Your country of residence' => 'checkout_country_hint_hidden',
 		);
 
 		// EDD versions and receipt templates vary in capitalization and trailing punctuation.
@@ -532,7 +548,11 @@ class CFOREX_EDD_Checkout {
 			return $translated;
 		}
 
-		$localized = cforex_core_commerce_text( $normalized_strings[ $lookup_text ] );
+		$key = $normalized_strings[ $lookup_text ];
+		if ( in_array( $key, array( 'checkout_billing_details_hidden', 'checkout_country_hint_hidden' ), true ) ) {
+			return '';
+		}
+		$localized = cforex_core_commerce_text( $key );
 		return '' !== $localized ? $localized : $translated;
 	}
 
