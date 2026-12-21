@@ -9,7 +9,7 @@ final class DUSDT_Settings {
 	private static $defaults = array(
 		'tron' => array( 'enabled' => 0, 'rpc_url' => 'https://api.trongrid.io', 'rpc_urls' => array( 'https://api.trongrid.io' ), 'api_key' => '', 'confirmations' => 1, 'addresses' => array() ),
 		'ethereum' => array( 'enabled' => 0, 'rpc_url' => '', 'rpc_urls' => array(), 'api_key' => '', 'confirmations' => 12, 'addresses' => array() ),
-		'bsc' => array( 'enabled' => 0, 'rpc_url' => '', 'api_key' => '', 'confirmations' => 15, 'addresses' => array() ),
+		'bsc' => array( 'enabled' => 0, 'rpc_url' => '', 'rpc_urls' => array(), 'api_key' => '', 'confirmations' => 15, 'addresses' => array() ),
 	);
 
 	public static function init() {
