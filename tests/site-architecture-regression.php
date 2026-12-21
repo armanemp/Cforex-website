@@ -29,6 +29,7 @@ $edd_gateway = $read( 'wp-content/plugins/cforex-core/includes/class-nowpayments
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $header     = $read( 'wp-content/themes/cforex/parts/header.html' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
+$commerce_styles = $read( 'wp-content/themes/cforex/assets/css/commerce.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
 $localized_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-page-copy.php' );
 $localized_product_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-product-copy.php' );
@@ -310,5 +311,10 @@ foreach ( array( 'account_nav_login', 'account_nav_dashboard', 'account_guest_in
 	}
 }
 $assert( false !== strpos( $styles, '.cf-customer-account__profile-intro' ) && false !== strpos( $styles, '.cf-customer-account__panels' ) && false !== strpos( $styles, '.cf-account-link' ) && false !== strpos( $styles, '.cf-edd-checkout__account-note' ), 'customer account, header sign-in and checkout guidance must use responsive CFOREX styling' );
+$assert( false !== strpos( $theme, "assets/css/commerce.css" ) && false !== strpos( $theme, "'cforex-commerce'" ) && false !== strpos( $theme, "array( 'cforex-theme' )" ), 'the dedicated commerce stylesheet must load after the main CFOREX design system' );
+$assert( false !== strpos( $theme, 'cforex-edd-cart-page' ) && false !== strpos( $theme, 'cforex-edd-checkout-page' ) && false !== strpos( $theme, 'cforex-edd-account-page' ) && false !== strpos( $theme, 'cforex-edd-receipt-page' ) && false !== strpos( $theme, 'cforex-edd-confirmation-page' ) && false !== strpos( $theme, 'cforex-edd-failed-page' ) && false !== strpos( $theme, 'cforex-product-page' ), 'every product and EDD system page must receive an explicit scoped body class' );
+$assert( false !== strpos( $commerce_styles, 'body.cforex-edd-cart-page' ) && false !== strpos( $commerce_styles, 'body.cforex-edd-checkout-page' ) && false !== strpos( $commerce_styles, 'body.cforex-edd-account-page' ) && false !== strpos( $commerce_styles, 'edd-blocks__receipt' ) && false !== strpos( $commerce_styles, 'cf-edd-result' ) && false !== strpos( $commerce_styles, 'cf-local-invoice' ), 'the dedicated stylesheet must cover cart, checkout, account, confirmation, receipt, failure and invoice surfaces' );
+$assert( false !== strpos( $commerce_styles, 'html[dir="rtl"]' ) && false !== strpos( $commerce_styles, '@media (max-width: 900px)' ) && false !== strpos( $commerce_styles, '@media (max-width: 680px)' ), 'commerce styling must preserve RTL typography and responsive tablet/mobile layouts' );
+$assert( false !== strpos( $commerce_styles, 'body.cforex-product-page .cf-product-buy-panel' ) && false !== strpos( $commerce_styles, 'body.cforex-site .cf-header-menu' ), 'the product purchase panel and shared header cart/account links must match the storefront design' );
 
 echo "CFOREX site architecture regression tests passed.\n";
