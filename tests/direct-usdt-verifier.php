@@ -6,6 +6,7 @@
 define( 'ABSPATH', __DIR__ );
 function absint( $value ) { return abs( (int) $value ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\\-]/', '', strtolower( $value ) ); }
+function __( $text, $domain = null ) { return $text; }
 function get_option( $name, $default = false ) { return $GLOBALS['dusdt_test_options'][ $name ] ?? $default; }
 $GLOBALS['dusdt_test_options'] = array();
 function wp_parse_url( $url ) { return parse_url( $url ); }
