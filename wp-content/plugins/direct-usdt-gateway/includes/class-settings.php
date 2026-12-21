@@ -79,6 +79,7 @@ final class DUSDT_Settings {
 	}
 	public static function is_network_ready( $network ) {
 		if ( ! function_exists( 'is_ssl' ) || ! is_ssl() ) return false;
+		if ( ! DUSDT_Installer::tables_ready() ) return false;
 		if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return false;
 		$config = self::network( $network );
 		if ( empty( $config['enabled'] ) || empty( self::rpc_urls( $config ) ) ) return false;
