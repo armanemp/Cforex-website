@@ -5,6 +5,9 @@
 defined( 'ABSPATH' ) || exit;
 final class DUSDT_Chain_Verifier {
 	const TRANSFER_TOPIC = 'ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+	private static $verified_rpc_endpoints = array();
+	private static $failed_rpc_endpoints = array();
+	private static $selected_rpc_endpoints = array();
 
 	public static function decimal_to_units( $amount, $decimals ) {
 		$amount = trim( (string) $amount );
@@ -126,7 +129,7 @@ final class DUSDT_Chain_Verifier {
 		$info = false;
 		foreach ( DUSDT_Settings::rpc_urls( $config ) as $rpc_url ) {
 			$base = untrailingslashit( esc_url_raw( $rpc_url ) );
-			$res = wp_safe_remote_post( $base . '/walletsolidity/gettransactioninfobyid', array( 'timeout' => 15, 'redirection' => 0, 'headers' => $headers, 'body' => wp_json_encode( array( 'value' => $txid ) ) ) );
+			$res = wp_safe_remote_post( $base . '/walletsolidity/gettransactioninfobyid', array( 'timeout' => 8, 'redirection' => 0, 'headers' => $headers, 'body' => wp_json_encode( array( 'value' => $txid ) ) ) );
 			if ( is_wp_error( $res ) ) continue;
 			$code = (int) wp_remote_retrieve_response_code( $res );
 			if ( $code < 200 || $code >= 300 ) continue;
@@ -165,15 +168,33 @@ final class DUSDT_Chain_Verifier {
 	private static function rpc_with_fallback( $config, $network, $method, $params ) {
 		$expected_chain = '0x' . dechex( DUSDT_Settings::chain_id( $network ) );
 		$wrong_chain = false;
-		foreach ( DUSDT_Settings::rpc_urls( $config ) as $url ) {
-			$chain = self::rpc( $url, 'eth_chainId', array() );
-			if ( is_wp_error( $chain ) ) continue;
-			if ( strtolower( (string) $chain ) !== $expected_chain ) { $wrong_chain = true; continue; }
+		$not_mined = false;
+		$urls = DUSDT_Settings::rpc_urls( $config );
+		if ( ! empty( self::$selected_rpc_endpoints[ $network ] ) ) {
+			$urls = array_values( array_unique( array_merge( array( self::$selected_rpc_endpoints[ $network ] ), $urls ) ) );
+		}
+		foreach ( $urls as $url ) {
+			if ( isset( self::$failed_rpc_endpoints[ $url ] ) ) continue;
+			if ( empty( self::$verified_rpc_endpoints[ $url ] ) ) {
+				$chain = self::rpc( $url, 'eth_chainId', array() );
+				if ( is_wp_error( $chain ) ) { self::$failed_rpc_endpoints[ $url ] = true; continue; }
+				if ( strtolower( (string) $chain ) !== $expected_chain ) {
+					$wrong_chain = true;
+					self::$failed_rpc_endpoints[ $url ] = true;
+					continue;
+				}
+				self::$verified_rpc_endpoints[ $url ] = true;
+			}
 			$result = self::rpc( $url, $method, $params );
-			if ( is_wp_error( $result ) ) continue;
-			if ( 'eth_getTransactionReceipt' === $method && null === $result ) continue;
+			if ( is_wp_error( $result ) ) { self::$failed_rpc_endpoints[ $url ] = true; continue; }
+			if ( null === $result ) {
+				if ( 'eth_getTransactionReceipt' === $method ) $not_mined = true;
+				continue;
+			}
+			self::$selected_rpc_endpoints[ $network ] = $url;
 			return $result;
 		}
+		if ( $not_mined ) return new WP_Error( 'dusdt_not_mined', 'The transaction is not yet available from the configured EVM RPC endpoints.' );
 		if ( $wrong_chain ) return new WP_Error( 'dusdt_wrong_chain', 'All reachable EVM RPC endpoints are connected to the wrong blockchain.' );
 		return new WP_Error( 'dusdt_rpc_unavailable', 'No configured EVM RPC endpoint returned a usable response.' );
 	}
