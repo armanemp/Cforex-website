@@ -42,6 +42,15 @@ final class DUSDT_Installer {
 			UNIQUE KEY network_tx (network,tx_hash),
 			UNIQUE KEY payment_id (payment_id)
 		) {$charset};" );
-		update_option( 'dusdt_db_version', DUSDT_VERSION, false );
+		if ( self::tables_ready() ) update_option( 'dusdt_db_version', DUSDT_VERSION, false );
+	}
+
+	public static function tables_ready() {
+		global $wpdb;
+		$addresses = self::addresses_table();
+		$transactions = self::transactions_table();
+		$found_addresses = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $addresses ) ) );
+		$found_transactions = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $transactions ) ) );
+		return $addresses === $found_addresses && $transactions === $found_transactions;
 	}
 }
