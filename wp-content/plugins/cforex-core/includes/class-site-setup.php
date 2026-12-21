@@ -2091,8 +2091,8 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				'legacy_slugs' => array( 'customer-account' ),
 				'fallback_slug' => 'customer-account',
 				'title' => 'Customer account',
-				'content' => '<!-- wp:edd/order-history /-->\n<!-- wp:edd/profile-editor /-->',
-				'legacy_content' => array( '[purchase_history]', '<!-- wp:edd/order-history /-->', '<!-- wp:edd/order-history /-->\n<!-- wp:edd/profile-editor /-->', '<!-- wp:edd/profile-editor /-->' . "\n\n" . '<!-- wp:edd/order-history /-->' ),
+				'content' => '<!-- wp:edd/order-history /-->' . "\n" . '<!-- wp:edd/profile-editor /-->',
+				'legacy_content' => array( '[purchase_history]', '<!-- wp:edd/order-history /-->', '<!-- wp:edd/order-history /-->' . "\n" . '<!-- wp:edd/profile-editor /-->', '<!-- wp:edd/profile-editor /-->' . "\n\n" . '<!-- wp:edd/order-history /-->' ),
 			),
 			'failure_page' => array(
 				'slug' => 'payment-failed',
