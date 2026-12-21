@@ -2062,6 +2062,14 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 
 		$definitions = array(
+			'cart_page' => array(
+				'slug' => 'cart',
+				'legacy_slugs' => array(),
+				'fallback_slug' => 'cforex-cart',
+				'title' => 'Cart',
+				'content' => '<!-- wp:shortcode -->[download_cart]<!-- /wp:shortcode -->',
+				'legacy_content' => array( '[download_cart]' ),
+			),
 			'purchase_page' => array(
 				'slug' => 'checkout',
 				'legacy_slugs' => array(),
@@ -2202,7 +2210,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 
 		if ( $default_language && ! empty( $languages ) && count( $assigned_ids ) === count( $definitions ) && function_exists( 'pll_save_post_translations' ) ) {
-			$signature_parts = array( 'cforex-edd-system-pages-v2', $default_language );
+			$signature_parts = array( 'cforex-edd-system-pages-v3', $default_language );
 			foreach ( $languages as $language ) {
 				$language = sanitize_key( $language );
 				$signature_parts[] = 'locale:' . $language;
