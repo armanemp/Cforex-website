@@ -78,6 +78,7 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
 		add_filter( 'edd_add_to_cart_item', array( $this, 'enforce_single_bundle_cart_item' ), 20 );
+		add_filter( 'edd_cart_contents', array( $this, 'normalize_cart_contents' ), 99 );
 		add_filter( 'edd_auto_register_insert_user_args', array( $this, 'filter_auto_register_user' ), 20, 3 );
 		add_filter( 'edd_checkout_cart_columns', array( $this, 'checkout_cart_columns' ), 99 );
 		add_filter( 'edd_enabled_payment_gateways_before_sort', array( $this, 'restrict_cforex_payment_methods' ), 80 );
@@ -357,6 +358,47 @@ class CFOREX_EDD_Checkout {
 
 	private function is_cforex_bundle_in_cart() {
 		return $this->is_download_in_cart( $this->get_bundle_download_ids() );
+	}
+
+	/**
+	 * Sanitize old EDD sessions as well as new add-to-cart requests. This removes
+	 * duplicate/foreign line items that may already exist in a visitor cookie
+	 * from before the one-product cart guard was deployed.
+	 */
+	public function normalize_cart_contents( $cart_contents ) {
+		if ( ! is_array( $cart_contents ) ) {
+			return array();
+		}
+
+		$allowed_ids = $this->get_bundle_download_ids();
+		$normalized = array();
+		$has_store_item = false;
+
+		foreach ( $cart_contents as $key => $item ) {
+			if ( ! is_array( $item ) || empty( $item['id'] ) ) {
+				continue;
+			}
+
+			$item_id = absint( $item['id'] );
+			$is_preview = class_exists( 'CFOREX_Checkout_Preview' )
+				&& CFOREX_Checkout_Preview::is_preview_product( $item_id );
+			if ( ! $is_preview && ! in_array( $item_id, $allowed_ids, true ) ) {
+				continue;
+			}
+
+			// The storefront is a one-product/one-copy offer, regardless of stale sessions.
+			if ( $has_store_item ) {
+				continue;
+			}
+
+			if ( isset( $item['options'] ) && is_array( $item['options'] ) && isset( $item['options']['quantity'] ) ) {
+				$item['options']['quantity'] = 1;
+			}
+			$normalized[ $key ] = $item;
+			$has_store_item = true;
+		}
+
+		return $normalized;
 	}
 
 	/**
