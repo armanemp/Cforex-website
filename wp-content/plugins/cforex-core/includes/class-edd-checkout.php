@@ -1,0 +1,407 @@
+<?php
+/**
+ * CFOREX checkout configuration and EDD storefront integration.
+ *
+ * @package CFOREX_Core
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class CFOREX_EDD_Checkout {
+	/** @var self|null */
+	private static $instance = null;
+
+	/** @var array<string,array<string,string>> */
+	private static $page_titles = array(
+		'purchase_page' => array(
+			'fa' => 'پرداخت', 'en' => 'Checkout', 'de' => 'Kasse', 'es' => 'Pago',
+			'fr' => 'Paiement', 'pt' => 'Finalizar compra', 'ar' => 'الدفع', 'ru' => 'Оплата',
+			'zh' => '结账', 'ja' => '購入手続き', 'tr' => 'Ödeme', 'it' => 'Pagamento',
+			'hi' => 'भुगतान', 'id' => 'Pembayaran', 'nl' => 'Afrekenen', 'pl' => 'Zamówienie',
+			'ko' => '결제', 'vi' => 'Thanh toán', 'th' => 'ชำระเงิน', 'ms' => 'Pembayaran', 'uk' => 'Оплата',
+		),
+		'success_page' => array(
+			'fa' => 'رسید سفارش', 'en' => 'Order receipt', 'de' => 'Bestellbeleg', 'es' => 'Recibo del pedido',
+			'fr' => 'Reçu de commande', 'pt' => 'Recibo do pedido', 'ar' => 'إيصال الطلب', 'ru' => 'Квитанция заказа',
+			'zh' => '订单收据', 'ja' => '注文領収書', 'tr' => 'Sipariş makbuzu', 'it' => 'Ricevuta ordine',
+			'hi' => 'ऑर्डर रसीद', 'id' => 'Tanda terima pesanan', 'nl' => 'Bestelbewijs', 'pl' => 'Potwierdzenie zamówienia',
+			'ko' => '주문 영수증', 'vi' => 'Biên nhận đơn hàng', 'th' => 'ใบเสร็จคำสั่งซื้อ', 'ms' => 'Resit pesanan', 'uk' => 'Квитанція замовлення',
+		),
+		'confirmation_page' => array(
+			'fa' => 'تأیید سفارش', 'en' => 'Order confirmation', 'de' => 'Bestellbestätigung', 'es' => 'Confirmación del pedido',
+			'fr' => 'Confirmation de commande', 'pt' => 'Confirmação do pedido', 'ar' => 'تأكيد الطلب', 'ru' => 'Подтверждение заказа',
+			'zh' => '订单确认', 'ja' => '注文確認', 'tr' => 'Sipariş onayı', 'it' => 'Conferma ordine',
+			'hi' => 'ऑर्डर की पुष्टि', 'id' => 'Konfirmasi pesanan', 'nl' => 'Orderbevestiging', 'pl' => 'Potwierdzenie zamówienia',
+			'ko' => '주문 확인', 'vi' => 'Xác nhận đơn hàng', 'th' => 'ยืนยันคำสั่งซื้อ', 'ms' => 'Pengesahan pesanan', 'uk' => 'Підтвердження замовлення',
+		),
+		'purchase_history_page' => array(
+			'fa' => 'حساب مشتری', 'en' => 'Customer account', 'de' => 'Kundenkonto', 'es' => 'Cuenta del cliente',
+			'fr' => 'Compte client', 'pt' => 'Conta do cliente', 'ar' => 'حساب العميل', 'ru' => 'Аккаунт клиента',
+			'zh' => '客户账户', 'ja' => 'お客様アカウント', 'tr' => 'Müşteri hesabı', 'it' => 'Account cliente',
+			'hi' => 'ग्राहक खाता', 'id' => 'Akun pelanggan', 'nl' => 'Klantaccount', 'pl' => 'Konto klienta',
+			'ko' => '고객 계정', 'vi' => 'Tài khoản khách hàng', 'th' => 'บัญชีลูกค้า', 'ms' => 'Akaun pelanggan', 'uk' => 'Обліковий запис клієнта',
+		),
+		'failure_page' => array(
+			'fa' => 'پرداخت ناموفق', 'en' => 'Payment failed', 'de' => 'Zahlung fehlgeschlagen', 'es' => 'Pago fallido',
+			'fr' => 'Échec du paiement', 'pt' => 'Pagamento falhou', 'ar' => 'فشل الدفع', 'ru' => 'Платёж не выполнен',
+			'zh' => '付款失败', 'ja' => '支払いに失敗しました', 'tr' => 'Ödeme başarısız', 'it' => 'Pagamento non riuscito',
+			'hi' => 'भुगतान विफल', 'id' => 'Pembayaran gagal', 'nl' => 'Betaling mislukt', 'pl' => 'Płatność nie powiodła się',
+			'ko' => '결제 실패', 'vi' => 'Thanh toán không thành công', 'th' => 'การชำระเงินไม่สำเร็จ', 'ms' => 'Pembayaran gagal', 'uk' => 'Платіж не виконано',
+		),
+	);
+
+	public static function get_store_page_title( $option_key, $language ) {
+		if ( isset( self::$page_titles[ $option_key ][ $language ] ) ) {
+			return self::$page_titles[ $option_key ][ $language ];
+		}
+		return isset( self::$page_titles[ $option_key ]['en'] ) ? self::$page_titles[ $option_key ]['en'] : 'CFOREX';
+	}
+
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	private function __construct() {
+		add_action( 'init', array( $this, 'configure_storefront' ), 99 );
+		add_action( 'edd_purchase_form_after_user_info', array( $this, 'render_customer_fields' ), 1 );
+		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
+		add_filter( 'edd_auto_register_insert_user_args', array( $this, 'filter_auto_register_user' ), 20, 3 );
+		add_filter( 'edd_checkout_cart_columns', array( $this, 'checkout_cart_columns' ), 99 );
+		add_filter( 'edd_enabled_payment_gateways_before_sort', array( $this, 'restrict_cforex_payment_methods' ), 80 );
+		add_filter( 'edd_enabled_payment_gateways', array( $this, 'restrict_cforex_payment_methods' ), 999 );
+		add_filter( 'edd_get_checkout_uri', array( $this, 'localize_checkout_uri' ), 20 );
+		add_filter( 'edd_get_success_page_uri', array( $this, 'localize_success_uri' ), 20 );
+		add_filter( 'edd_get_failed_transaction_uri', array( $this, 'localize_failure_uri' ), 20 );
+		add_filter( 'edd_is_success_page', array( $this, 'is_localized_success_page' ), 20 );
+		add_filter( 'edd_is_failure_page', array( $this, 'is_localized_failure_page' ), 20 );
+		add_filter( 'page_link', array( $this, 'localize_edd_page_link' ), 20, 2 );
+		add_action( 'template_redirect', array( $this, 'redirect_download_routes' ), 20 );
+		add_shortcode( 'cforex_edd_payment_failed', array( $this, 'render_payment_failed_page' ) );
+	}
+
+	/** Keep EDD focused on this store's one-product, three-network checkout. */
+	public function configure_storefront() {
+		if ( ! function_exists( 'edd_get_option' ) || ! function_exists( 'edd_update_option' ) ) {
+			return;
+		}
+
+		$options = array(
+			'checkout_address_fields'       => array( 'country' => 1 ),
+			'checkout_address_fields_order' => 'country',
+			'logged_in_only'                => 'auto',
+			'show_register_form'            => 'none',
+			'item_quantities'               => false,
+			'enable_cart_saving'            => false,
+		);
+
+		foreach ( $options as $key => $value ) {
+			if ( edd_get_option( $key, null ) !== $value ) {
+				edd_update_option( $key, $value );
+			}
+		}
+
+		// EDD's default personal-info form asks for first and last names.
+		remove_action( 'edd_purchase_form_after_user_info', 'edd_user_info_fields' );
+		remove_action( 'edd_register_fields_before', 'edd_user_info_fields' );
+
+		// Discount-code entry and payment-brand icons are not needed for this checkout.
+		remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 );
+		remove_action( 'edd_payment_mode_top', 'edd_show_payment_icons' );
+		remove_action( 'edd_checkout_form_top', 'edd_show_payment_icons' );
+		remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 );
+		remove_action( 'edd_cc_form', 'edd_get_cc_form' );
+	}
+
+	/** Render only the buyer email and an optional account username. */
+	public function render_customer_fields() {
+		$customer = class_exists( '\\EDD\\Sessions\\Customer' ) ? \EDD\Sessions\Customer::get() : array();
+		$email = ! empty( $customer['email'] ) ? sanitize_email( $customer['email'] ) : '';
+		if ( is_user_logged_in() ) {
+			$current_user = wp_get_current_user();
+			if ( $current_user instanceof WP_User ) {
+				$email = sanitize_email( $current_user->user_email );
+			}
+		}
+		if ( isset( $_POST['edd_email'] ) ) {
+			$email = sanitize_email( wp_unslash( $_POST['edd_email'] ) );
+		}
+
+		echo '<fieldset id="edd_checkout_user_info" class="cf-edd-checkout__contact">';
+		echo '<div class="cf-edd-checkout__field" id="edd-email-wrap">';
+		echo '<label for="edd-email" class="edd-label">' . esc_html( cforex_core_commerce_text( 'checkout_email_label' ) ) . ' <span class="edd-required-indicator">*</span></label>';
+		echo '<input type="email" name="edd_email" id="edd-email" class="edd-input required" autocomplete="email" inputmode="email" required value="' . esc_attr( $email ) . '">';
+		echo '</div>';
+
+		if ( ! is_user_logged_in() ) {
+			$username = isset( $_POST['cforex_username'] ) ? sanitize_user( wp_unslash( $_POST['cforex_username'] ), true ) : '';
+			echo '<div class="cf-edd-checkout__field" id="cforex-username-wrap">';
+			echo '<label for="cforex-username" class="edd-label">' . esc_html( cforex_core_commerce_text( 'checkout_username_label' ) ) . '</label>';
+			echo '<input type="text" name="cforex_username" id="cforex-username" class="edd-input" autocomplete="username" maxlength="60" value="' . esc_attr( $username ) . '">';
+			echo '</div>';
+		}
+		echo '</fieldset>';
+	}
+
+	/** Require email and country only; EDD keeps its standard validation pipeline. */
+	public function filter_required_fields( $required_fields ) {
+		$required_fields = is_array( $required_fields ) ? $required_fields : array();
+		unset(
+			$required_fields['edd_first'],
+			$required_fields['edd_last'],
+			$required_fields['card_state'],
+			$required_fields['card_city'],
+			$required_fields['card_zip']
+		);
+
+		if ( ! isset( $required_fields['edd_email'] ) ) {
+			$required_fields['edd_email'] = array(
+				'error_id'      => 'invalid_email',
+				'error_message' => __( 'Please enter a valid email address.', 'easy-digital-downloads' ),
+			);
+		}
+
+		$required_fields['billing_country'] = array(
+			'field'         => 'country',
+			'error_id'      => 'invalid_country',
+			'error_message' => __( 'Please select your country.', 'easy-digital-downloads' ),
+		);
+
+		return $required_fields;
+	}
+
+	/** Use a valid unique username when supplied; otherwise EDD derives one from email. */
+	public function filter_auto_register_user( $user_args, $order_id, $order_data ) {
+		if ( ! is_array( $user_args ) ) {
+			return $user_args;
+		}
+
+		$requested = isset( $_POST['cforex_username'] )
+			? sanitize_user( wp_unslash( $_POST['cforex_username'] ), true )
+			: '';
+
+		if (
+			'' !== $requested &&
+			strlen( $requested ) <= 60 &&
+			validate_username( $requested ) &&
+			! username_exists( $requested )
+		) {
+			$user_args['user_login'] = $requested;
+		}
+
+		$user_args['first_name'] = '';
+		$user_args['last_name']  = '';
+
+		return $user_args;
+	}
+
+	private function is_cforex_bundle_in_cart() {
+		if ( ! function_exists( 'edd_get_cart_contents' ) || ! function_exists( 'cforex_core_get_settings' ) ) {
+			return false;
+		}
+
+		$settings = cforex_core_get_settings();
+		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
+		if ( ! $bundle_id ) {
+			return false;
+		}
+
+		$allowed_ids = array( $bundle_id );
+		if ( function_exists( 'pll_current_language' ) && function_exists( 'pll_get_post' ) ) {
+			$language = pll_current_language( 'slug' );
+			$translated_id = $language ? absint( pll_get_post( $bundle_id, $language ) ) : 0;
+			if ( $translated_id ) {
+				$allowed_ids[] = $translated_id;
+			}
+		}
+
+		foreach ( (array) edd_get_cart_contents() as $item ) {
+			$item_id = is_array( $item ) && isset( $item['id'] ) ? absint( $item['id'] ) : 0;
+			if ( $item_id && in_array( $item_id, $allowed_ids, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** Do not expose unrelated EDD gateways beside the three CFOREX USDT rails. */
+	public function restrict_cforex_payment_methods( $gateways ) {
+		if ( ! is_array( $gateways ) || ! $this->is_cforex_bundle_in_cart() ) {
+			return $gateways;
+		}
+
+		$allowed = array(
+			'cforex_usdt_trc20',
+			'cforex_usdt_erc20',
+			'cforex_usdt_bsc',
+		);
+
+		return array_intersect_key( $gateways, array_fill_keys( $allowed, true ) );
+	}
+
+	/** The checkout is a single fixed-price product, so remove the action column. */
+	public function checkout_cart_columns( $columns ) {
+		return 2;
+	}
+
+	/** Replace an EDD system page with the current Polylang translation when available. */
+	private function localized_page_url( $option_key, $url ) {
+		if (
+			! function_exists( 'pll_current_language' ) ||
+			! function_exists( 'pll_get_post' ) ||
+			! function_exists( 'edd_get_option' )
+		) {
+			return $url;
+		}
+
+		$page_id = absint( edd_get_option( $option_key, 0 ) );
+		$language = pll_current_language( 'slug' );
+		if ( ! $page_id || ! $language ) {
+			return $url;
+		}
+
+		$translated_id = absint( pll_get_post( $page_id, $language ) );
+		if ( ! $translated_id ) {
+			return $url;
+		}
+
+		$localized = get_permalink( $translated_id );
+		if ( ! $localized ) {
+			return $url;
+		}
+
+		$query = wp_parse_url( (string) $url, PHP_URL_QUERY );
+		return $query ? add_query_arg( wp_parse_args( $query ), $localized ) : $localized;
+	}
+
+	public function localize_checkout_uri( $url ) {
+		return $this->localized_page_url( 'purchase_page', $url );
+	}
+
+	public function localize_success_uri( $url ) {
+		$option_key = wp_parse_url( (string) $url, PHP_URL_QUERY ) ? 'success_page' : 'confirmation_page';
+		return $this->localized_page_url( $option_key, $url );
+	}
+
+	public function localize_failure_uri( $url ) {
+		return $this->localized_page_url( 'failure_page', $url );
+	}
+
+	private function is_current_edd_page( $option_key ) {
+		if ( ! function_exists( 'edd_get_option' ) ) {
+			return false;
+		}
+		$page_id = absint( edd_get_option( $option_key, 0 ) );
+		if ( ! $page_id ) {
+			return false;
+		}
+		if ( function_exists( 'pll_current_language' ) && function_exists( 'pll_get_post' ) ) {
+			$language = pll_current_language( 'slug' );
+			$translated_id = $language ? absint( pll_get_post( $page_id, $language ) ) : 0;
+			if ( $translated_id ) {
+				$page_id = $translated_id;
+			}
+		}
+		return is_page( $page_id );
+	}
+
+	public function is_localized_success_page( $is_success_page ) {
+		return $is_success_page
+			|| $this->is_current_edd_page( 'success_page' )
+			|| $this->is_current_edd_page( 'confirmation_page' );
+	}
+
+	public function is_localized_failure_page( $is_failure_page ) {
+		return $is_failure_page || $this->is_current_edd_page( 'failure_page' );
+	}
+
+	/** Translate all EDD system-page links, including receipt links inside order history. */
+	public function localize_edd_page_link( $link, $page_id ) {
+		if (
+			is_admin() ||
+			! function_exists( 'pll_current_language' ) ||
+			! function_exists( 'pll_get_post' ) ||
+			! function_exists( 'edd_get_option' )
+		) {
+			return $link;
+		}
+
+		$language = pll_current_language( 'slug' );
+		if ( ! $language ) {
+			return $link;
+		}
+
+		foreach ( array( 'purchase_page', 'success_page', 'confirmation_page', 'purchase_history_page', 'failure_page' ) as $option_key ) {
+			$base_id = absint( edd_get_option( $option_key, 0 ) );
+			if ( ! $base_id || absint( $page_id ) !== $base_id ) {
+				continue;
+			}
+			$translated_id = absint( pll_get_post( $base_id, $language ) );
+			if ( $translated_id && $translated_id !== $base_id ) {
+				$translated_link = get_permalink( $translated_id );
+				return $translated_link ? $translated_link : $link;
+			}
+			break;
+		}
+
+		return $link;
+	}
+
+	/** Redirect EDD's product archive and single-download routes to the CFOREX product page. */
+	public function redirect_download_routes() {
+		if ( is_admin() || is_preview() ) {
+			return;
+		}
+
+		$download_id = 0;
+		if ( is_singular( 'download' ) ) {
+			$download_id = absint( get_queried_object_id() );
+			if ( ! $download_id || '1' === (string) get_post_meta( $download_id, '_cforex_internal_preview', true ) ) {
+				return;
+			}
+		} elseif ( ! is_post_type_archive( 'download' ) ) {
+			return;
+		}
+
+		$page_map = class_exists( 'CFOREX_Site_Setup' ) ? CFOREX_Site_Setup::get_page_map() : array();
+		$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : '';
+		$default_language = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
+		$product_page_id = 0;
+		if ( $language && ! empty( $page_map[ $language ]['product'] ) ) {
+			$product_page_id = absint( $page_map[ $language ]['product'] );
+		}
+		if ( ! $product_page_id && $default_language && ! empty( $page_map[ $default_language ]['product'] ) ) {
+			$product_page_id = absint( $page_map[ $default_language ]['product'] );
+		}
+		$target = $product_page_id ? get_permalink( $product_page_id ) : home_url( '/' );
+		if ( $target ) {
+			wp_safe_redirect( $target, 301 );
+			exit;
+		}
+	}
+
+	/** A matching branded failure page for EDD's failed-transaction route. */
+	public function render_payment_failed_page() {
+		$page_map = class_exists( 'CFOREX_Site_Setup' ) ? CFOREX_Site_Setup::get_page_map() : array();
+		$language = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : '';
+		$default_language = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
+		$product_page_id = 0;
+		if ( $language && ! empty( $page_map[ $language ]['product'] ) ) {
+			$product_page_id = absint( $page_map[ $language ]['product'] );
+		}
+		if ( ! $product_page_id && $default_language && ! empty( $page_map[ $default_language ]['product'] ) ) {
+			$product_page_id = absint( $page_map[ $default_language ]['product'] );
+		}
+		$product_url = $product_page_id ? get_permalink( $product_page_id ) : home_url( '/' );
+
+		return '<section class="cf-edd-result cf-edd-result--failed" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
+			'<span class="cf-edd-result__eyebrow">CFOREX ATLAS</span>' .
+			'<h1>' . esc_html( cforex_core_commerce_text( 'payment_failed_title' ) ) . '</h1>' .
+			'<p>' . esc_html( cforex_core_commerce_text( 'payment_failed_text' ) ) . '</p>' .
+			'<a class="cf-edd-result__button" href="' . esc_url( $product_url ) . '">' . esc_html( cforex_core_commerce_text( 'payment_failed_button' ) ) . '</a>' .
+			'</section>';
+	}
+}
