@@ -53,7 +53,7 @@ The local simulator never creates a wallet address or QR code, never calculates 
 1. The customer adds the single CFOREX Atlas download to the EDD cart and proceeds to Checkout.
 2. The selected Direct USDT Gateway method creates a pending EDD order for TRC20, ERC20 or BEP20.
 3. The plugin atomically allocates a unique, network-specific public receiving address from the merchant's address pool. The address is never reused.
-4. The receipt page displays the exact USDT amount, selected network, token identity, receiving address and a 30-minute invoice window.
+4. The EDD confirmation page displays the exact USDT amount, selected network, token identity, receiving address and a 30-minute invoice window.
 5. After sending funds, the customer submits the transaction hash.
 6. The server independently checks the canonical token contract, successful transaction, exact recipient and amount, EVM chain ID and token precision, and required confirmations. TRON is checked against its solidified chain.
 7. A unique database constraint prevents reuse of the same transaction hash. Only a verified transfer changes the EDD order to complete and releases the protected download.
