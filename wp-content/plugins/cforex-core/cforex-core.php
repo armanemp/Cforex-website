@@ -234,6 +234,7 @@ function cforex_core_gateway_readiness() {
 	if ( 'USD' !== strtoupper( (string) edd_get_currency() ) ) return 'واحد پول فروشگاه EDD باید USD باشد.';
 	if ( ! class_exists( 'DUSDT_Settings' ) ) return 'افزونه مستقل Direct USDT Gateway نصب و فعال نیست.';
 	if ( ! DUSDT_Settings::all_networks_ready() ) return 'سه شبکه پرداخت باید فعال باشند و برای هر شبکه RPC امن و آدرس دریافت استفاده‌نشده تنظیم شود.';
+	if ( ! cforex_core_edd_gateways_enabled() ) return 'هر سه روش پرداخت TRC20، ERC20 و BEP20 را در تنظیمات Payments افزونه EDD فعال کن.';
 	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
 	if ( ! cforex_core_bundle_price_is_ready( absint( $settings['download_id'] ) ) ) return 'برای محصول یک قیمت ثابت مثبت ثبت و Variable Pricing در EDD غیرفعال شود.';
 	if ( ! cforex_core_bundle_file_is_ready( absint( $settings['download_id'] ) ) ) return 'دقیقاً یک فایل ZIP نهایی به محصول متصل شود.';
