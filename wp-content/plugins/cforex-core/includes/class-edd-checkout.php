@@ -192,21 +192,39 @@ class CFOREX_EDD_Checkout {
 		return $account_url;
 	}
 
-	/** Give guests working login and registration forms on the EDD account page. */
+	/** Render the customer account's login, registration, order history and profile tools. */
 	public function render_customer_account_block( $block_content, $block ) {
 		if (
 			is_admin() ||
 			! is_array( $block ) ||
 			empty( $block['blockName'] ) ||
-			'edd/order-history' !== $block['blockName'] ||
 			! $this->is_current_edd_page( 'purchase_history_page' )
 		) {
 			return $block_content;
 		}
 
+		$block_name = $block['blockName'];
 		$account_url = function_exists( 'cforex_core_get_purchase_history_url' )
 			? cforex_core_get_purchase_history_url()
 			: home_url( '/' );
+
+		// Profile editing is private to signed-in customers. Do not expose a
+		// second login prompt beside the dedicated guest login/register panels.
+		if ( 'edd/profile-editor' === $block_name ) {
+			if ( ! is_user_logged_in() ) {
+				return '';
+			}
+
+			return '<section class="cf-customer-account__profile" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
+				'<div class="cf-customer-account__profile-intro"><h2>' . esc_html( cforex_core_commerce_text( 'account_profile_heading' ) ) . '</h2>' .
+				'<p>' . esc_html( cforex_core_commerce_text( 'account_profile_intro' ) ) . '</p></div>' .
+				$block_content .
+				'</section>';
+		}
+
+		if ( 'edd/order-history' !== $block_name ) {
+			return $block_content;
+		}
 
 		if ( ! is_user_logged_in() ) {
 			$redirect = $this->get_account_redirect_url();
