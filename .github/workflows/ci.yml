@@ -39,6 +39,9 @@ jobs:
       - name: Site architecture regression
         run: php tests/site-architecture-regression.php
 
+      - name: Standalone USDT verifier unit tests
+        run: php tests/direct-usdt-verifier.php
+
       - name: Synthetic chart candle distribution
         run: node tests/chart-candle-model.js
 
@@ -207,7 +210,7 @@ jobs:
           grep -q 'Version: 2.8.3' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.8.38' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.8.39' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
@@ -221,14 +224,14 @@ jobs:
           grep -q 'migrate_position_manager_copy' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'POSITION MANAGEMENT' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'CFOREX_Site_Setup::create_pages' wp-content/plugins/cforex-core/cforex-core.php
-          grep -q "usdttrc20" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
-          grep -q "usdterc20" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
-          grep -q "usdtbsc" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
-          grep -q "edd_registered_gateways" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
-          grep -q "hash_hmac" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
-          grep -q "cforex_process_nowpayments_ipn" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
-          grep -q "is_bundle_purchase" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
-          grep -q "x-nowpayments-sig" wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php
+          grep -q "dusdt_tron" wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php
+          grep -q "dusdt_ethereum" wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php
+          grep -q "dusdt_bsc" wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php
+          grep -q "DUSDT_Address_Pool::allocate" wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php
+          grep -q "DUSDT_Chain_Verifier::verify" wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php
+          grep -q "eth_chainId" wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php
+          grep -q "gettransactioninfobyid" wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php
+          ! grep -Rqi "nowpayments" wp-content/plugins/cforex-core
           grep -q "pll_get_post_types" wp-content/plugins/cforex-core/includes/class-polylang-bridge.php
           grep -q "dir=\"rtl\"" wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q "cforex_core_get_success_url" wp-content/plugins/cforex-core/cforex-core.php
