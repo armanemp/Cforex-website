@@ -4,7 +4,7 @@ Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum, bnb, non-cus
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
