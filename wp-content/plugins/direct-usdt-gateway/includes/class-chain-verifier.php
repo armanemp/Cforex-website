@@ -59,36 +59,36 @@ final class DUSDT_Chain_Verifier {
 	public static function verify( $network, $txid, $amount, $config ) {
 		$network = sanitize_key( $network );
 		if ( ! in_array( $network, array( 'tron', 'ethereum', 'bsc' ), true ) || ! is_array( $config ) ) {
-			return new WP_Error( 'dusdt_config_invalid', 'The network is not configured.' );
+			return new WP_Error( 'dusdt_config_invalid', __('The network is not configured.', 'direct-usdt-gateway') );
 		}
 		$config['rpc_urls'] = DUSDT_Settings::rpc_urls( $config );
-		if ( empty( $config['rpc_urls'] ) ) return new WP_Error( 'dusdt_rpc_https', 'At least one valid HTTPS RPC endpoint is required.' );
-		if ( (string) ( $config['token_contract'] ?? '' ) !== DUSDT_Settings::token_contract( $network ) ) return new WP_Error( 'dusdt_token_not_allowed', 'The token contract is not on the supported asset allowlist.' );
+		if ( empty( $config['rpc_urls'] ) ) return new WP_Error( 'dusdt_rpc_https', __('At least one valid HTTPS RPC endpoint is required.', 'direct-usdt-gateway') );
+		if ( (string) ( $config['token_contract'] ?? '' ) !== DUSDT_Settings::token_contract( $network ) ) return new WP_Error( 'dusdt_token_not_allowed', __('The token contract is not on the supported asset allowlist.', 'direct-usdt-gateway') );
 		$decimals = DUSDT_Settings::decimals( $network );
 		$units = self::decimal_to_units( $amount, $decimals );
-		if ( false === $units || '0' === $units ) return new WP_Error( 'dusdt_amount_invalid', 'The invoice amount is invalid.' );
+		if ( false === $units || '0' === $units ) return new WP_Error( 'dusdt_amount_invalid', __('The invoice amount is invalid.', 'direct-usdt-gateway') );
 		return 'tron' === $network
 			? self::verify_tron( strtolower( trim( $txid ) ), $units, $config, $decimals )
 			: self::verify_evm( $network, strtolower( trim( $txid ) ), $units, $config, $decimals );
 	}
 
 	private static function verify_evm( $network, $txid, $expected_units, $config, $decimals ) {
-		if ( ! preg_match( '/^0x[a-f0-9]{64}$/', $txid ) ) return new WP_Error( 'dusdt_txid_invalid', 'Invalid transaction hash.' );
+		if ( ! preg_match( '/^0x[a-f0-9]{64}$/', $txid ) ) return new WP_Error( 'dusdt_txid_invalid', __('Invalid transaction hash.', 'direct-usdt-gateway') );
 		$contract = strtolower( DUSDT_Settings::token_contract( $network ) );
 		$receiver = self::evm_address( $config['receiver'] );
-		if ( ! $receiver ) return new WP_Error( 'dusdt_receiver_invalid', 'Invalid receiving address.' );
+		if ( ! $receiver ) return new WP_Error( 'dusdt_receiver_invalid', __('Invalid receiving address.', 'direct-usdt-gateway') );
 
 		$precision = self::rpc_with_fallback( $config, $network, 'eth_call', array( array( 'to' => $contract, 'data' => '0x313ce567' ), 'latest' ) );
 		if ( is_wp_error( $precision ) ) return $precision;
 		if ( ! is_string( $precision ) || ! preg_match( '/^0x[0-9a-f]+$/i', $precision ) || self::hex_to_decimal( substr( $precision, 2 ) ) !== (string) $decimals ) {
-			return new WP_Error( 'dusdt_token_precision', 'The token contract does not report the expected decimal precision.' );
+			return new WP_Error( 'dusdt_token_precision', __('The token contract does not report the expected decimal precision.', 'direct-usdt-gateway') );
 		}
 
 		$receipt = self::rpc_with_fallback( $config, $network, 'eth_getTransactionReceipt', array( $txid ) );
 		if ( is_wp_error( $receipt ) ) return $receipt;
-		if ( ! is_array( $receipt ) || empty( $receipt['blockNumber'] ) ) return new WP_Error( 'dusdt_not_mined', 'The transaction is not mined yet.' );
-		if ( '0x1' !== strtolower( (string) ( $receipt['status'] ?? '' ) ) ) return new WP_Error( 'dusdt_execution_failed', 'The transaction did not execute successfully.' );
-		if ( ! empty( $receipt['transactionHash'] ) && strtolower( $receipt['transactionHash'] ) !== $txid ) return new WP_Error( 'dusdt_receipt_mismatch', 'The RPC returned a receipt for a different transaction.' );
+		if ( ! is_array( $receipt ) || empty( $receipt['blockNumber'] ) ) return new WP_Error( 'dusdt_not_mined', __('The transaction is not mined yet.', 'direct-usdt-gateway') );
+		if ( '0x1' !== strtolower( (string) ( $receipt['status'] ?? '' ) ) ) return new WP_Error( 'dusdt_execution_failed', __('The transaction did not execute successfully.', 'direct-usdt-gateway') );
+		if ( ! empty( $receipt['transactionHash'] ) && strtolower( $receipt['transactionHash'] ) !== $txid ) return new WP_Error( 'dusdt_receipt_mismatch', __('The RPC returned a receipt for a different transaction.', 'direct-usdt-gateway') );
 
 		$total_units = '0';
 		$match_count = 0;
@@ -99,31 +99,31 @@ final class DUSDT_Chain_Verifier {
 			if ( count( $topics ) < 3 || strtolower( $topics[0] ) !== '0x' . self::TRANSFER_TOPIC ) continue;
 			if ( strtolower( substr( $topics[2], -40 ) ) !== substr( $receiver, 2 ) ) continue;
 			$data = strtolower( (string) ( $log['data'] ?? '' ) );
-			if ( ! preg_match( '/^0x[0-9a-f]{64}$/', $data ) ) return new WP_Error( 'dusdt_transfer_log_invalid', 'The token transfer event data is invalid.' );
+			if ( ! preg_match( '/^0x[0-9a-f]{64}$/', $data ) ) return new WP_Error( 'dusdt_transfer_log_invalid', __('The token transfer event data is invalid.', 'direct-usdt-gateway') );
 			$units = self::hex_to_decimal( substr( $data, 2 ) );
-			if ( false === $units ) return new WP_Error( 'dusdt_transfer_log_invalid', 'The token transfer amount could not be decoded.' );
+			if ( false === $units ) return new WP_Error( 'dusdt_transfer_log_invalid', __('The token transfer amount could not be decoded.', 'direct-usdt-gateway') );
 			$total_units = self::decimal_add( $total_units, $units );
 			$match_count++;
 			$senders[] = '0x' . substr( strtolower( $topics[1] ), -40 );
 		}
-		if ( 0 === $match_count || $total_units !== $expected_units ) return new WP_Error( 'dusdt_transfer_mismatch', 'The total token amount sent to this order address does not exactly match the invoice.' );
+		if ( 0 === $match_count || $total_units !== $expected_units ) return new WP_Error( 'dusdt_transfer_mismatch', __('The total token amount sent to this order address does not exactly match the invoice.', 'direct-usdt-gateway') );
 		$senders = array_values( array_unique( $senders ) );
 		$sender = 1 === count( $senders ) ? $senders[0] : 'multiple';
 
 		$latest = self::rpc_with_fallback( $config, $network, 'eth_blockNumber', array() );
-		if ( is_wp_error( $latest ) || ! is_string( $latest ) || ! preg_match( '/^0x[0-9a-f]+$/i', $latest ) ) return new WP_Error( 'dusdt_chain_unavailable', 'Could not read the latest block.' );
+		if ( is_wp_error( $latest ) || ! is_string( $latest ) || ! preg_match( '/^0x[0-9a-f]+$/i', $latest ) ) return new WP_Error( 'dusdt_chain_unavailable', __('Could not read the latest block.', 'direct-usdt-gateway') );
 		$block = hexdec( $receipt['blockNumber'] );
 		$count = max( 0, hexdec( $latest ) - $block + 1 );
 		$required = isset( $config['confirmations'] ) ? max( 1, absint( $config['confirmations'] ) ) : ( 'ethereum' === $network ? 12 : 15 );
-		if ( $count < $required ) return new WP_Error( 'dusdt_confirmations_pending', sprintf( 'Waiting for confirmations (%1$d/%2$d).', $count, $required ) );
+		if ( $count < $required ) return new WP_Error( 'dusdt_confirmations_pending', sprintf( __( 'Waiting for confirmations (%1$d/%2$d).', 'direct-usdt-gateway' ), $count, $required ) );
 		return array( 'verified' => true, 'network' => $network, 'transaction_id' => $txid, 'from' => $sender, 'to' => $receiver, 'amount_units' => $total_units, 'decimals' => $decimals, 'confirmations' => $count, 'block_number' => $block );
 	}
 
 	private static function verify_tron( $txid, $expected_units, $config, $decimals ) {
-		if ( ! preg_match( '/^[a-f0-9]{64}$/', $txid ) ) return new WP_Error( 'dusdt_txid_invalid', 'Invalid TRON transaction ID.' );
+		if ( ! preg_match( '/^[a-f0-9]{64}$/', $txid ) ) return new WP_Error( 'dusdt_txid_invalid', __('Invalid TRON transaction ID.', 'direct-usdt-gateway') );
 		$contract = self::tron_address_hex( DUSDT_Settings::token_contract( 'tron' ) );
 		$receiver = self::tron_address_hex( $config['receiver'] );
-		if ( ! $contract || ! $receiver ) return new WP_Error( 'dusdt_receiver_invalid', 'Invalid TRON address.' );
+		if ( ! $contract || ! $receiver ) return new WP_Error( 'dusdt_receiver_invalid', __('Invalid TRON address.', 'direct-usdt-gateway') );
 		$headers = array( 'Content-Type' => 'application/json', 'Accept' => 'application/json' );
 		if ( ! empty( $config['api_key'] ) ) $headers['TRON-PRO-API-KEY'] = sanitize_text_field( $config['api_key'] );
 		$info = false;
@@ -138,8 +138,8 @@ final class DUSDT_Chain_Verifier {
 			$info = $candidate;
 			break;
 		}
-		if ( ! is_array( $info ) ) return new WP_Error( 'dusdt_not_solidified', 'The transaction is not yet available in the solidified TRON chain through the configured endpoints.' );
-		if ( 'FAILED' === strtoupper( (string) ( $info['result'] ?? '' ) ) || 'SUCCESS' !== strtoupper( (string) ( $info['receipt']['result'] ?? '' ) ) ) return new WP_Error( 'dusdt_execution_failed', 'TRON transaction execution failed.' );
+		if ( ! is_array( $info ) ) return new WP_Error( 'dusdt_not_solidified', __('The transaction is not yet available in the solidified TRON chain through the configured endpoints.', 'direct-usdt-gateway') );
+		if ( 'FAILED' === strtoupper( (string) ( $info['result'] ?? '' ) ) || 'SUCCESS' !== strtoupper( (string) ( $info['receipt']['result'] ?? '' ) ) ) return new WP_Error( 'dusdt_execution_failed', __('TRON transaction execution failed.', 'direct-usdt-gateway') );
 
 		$total_units = '0';
 		$match_count = 0;
@@ -151,14 +151,14 @@ final class DUSDT_Chain_Verifier {
 			$topics = isset( $log['topics'] ) && is_array( $log['topics'] ) ? $log['topics'] : array();
 			if ( count( $topics ) < 3 || strtolower( $topics[0] ) !== self::TRANSFER_TOPIC || strtolower( substr( $topics[2], -40 ) ) !== substr( $receiver, 2 ) ) continue;
 			$data = strtolower( (string) ( $log['data'] ?? '' ) );
-			if ( ! preg_match( '/^[0-9a-f]{64}$/', $data ) ) return new WP_Error( 'dusdt_transfer_log_invalid', 'The TRC-20 transfer event data is invalid.' );
+			if ( ! preg_match( '/^[0-9a-f]{64}$/', $data ) ) return new WP_Error( 'dusdt_transfer_log_invalid', __('The TRC-20 transfer event data is invalid.', 'direct-usdt-gateway') );
 			$units = self::hex_to_decimal( $data );
-			if ( false === $units ) return new WP_Error( 'dusdt_transfer_log_invalid', 'The TRC-20 transfer amount could not be decoded.' );
+			if ( false === $units ) return new WP_Error( 'dusdt_transfer_log_invalid', __('The TRC-20 transfer amount could not be decoded.', 'direct-usdt-gateway') );
 			$total_units = self::decimal_add( $total_units, $units );
 			$match_count++;
 			$senders[] = '41' . substr( strtolower( $topics[1] ), -40 );
 		}
-		if ( 0 === $match_count || $total_units !== $expected_units ) return new WP_Error( 'dusdt_transfer_mismatch', 'The total TRC-20 amount sent to this order address does not exactly match the invoice.' );
+		if ( 0 === $match_count || $total_units !== $expected_units ) return new WP_Error( 'dusdt_transfer_mismatch', __('The total TRC-20 amount sent to this order address does not exactly match the invoice.', 'direct-usdt-gateway') );
 		$senders = array_values( array_unique( $senders ) );
 		$sender = 1 === count( $senders ) ? $senders[0] : 'multiple';
 
@@ -194,9 +194,9 @@ final class DUSDT_Chain_Verifier {
 			self::$selected_rpc_endpoints[ $network ] = $url;
 			return $result;
 		}
-		if ( $not_mined ) return new WP_Error( 'dusdt_not_mined', 'The transaction is not yet available from the configured EVM RPC endpoints.' );
-		if ( $wrong_chain ) return new WP_Error( 'dusdt_wrong_chain', 'All reachable EVM RPC endpoints are connected to the wrong blockchain.' );
-		return new WP_Error( 'dusdt_rpc_unavailable', 'No configured EVM RPC endpoint returned a usable response.' );
+		if ( $not_mined ) return new WP_Error( 'dusdt_not_mined', __('The transaction is not yet available from the configured EVM RPC endpoints.', 'direct-usdt-gateway') );
+		if ( $wrong_chain ) return new WP_Error( 'dusdt_wrong_chain', __('All reachable EVM RPC endpoints are connected to the wrong blockchain.', 'direct-usdt-gateway') );
+		return new WP_Error( 'dusdt_rpc_unavailable', __('No configured EVM RPC endpoint returned a usable response.', 'direct-usdt-gateway') );
 	}
 
 	private static function rpc( $url, $method, $params ) {
@@ -205,10 +205,10 @@ final class DUSDT_Chain_Verifier {
 			'headers' => array( 'Content-Type' => 'application/json', 'Accept' => 'application/json' ),
 			'body' => wp_json_encode( array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => $params ) ),
 		) );
-		if ( is_wp_error( $res ) ) return new WP_Error( 'dusdt_rpc_error', 'Blockchain RPC request failed.' );
+		if ( is_wp_error( $res ) ) return new WP_Error( 'dusdt_rpc_error', __('Blockchain RPC request failed.', 'direct-usdt-gateway') );
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		$data = json_decode( wp_remote_retrieve_body( $res ), true );
-		if ( $code < 200 || $code >= 300 || ! is_array( $data ) || isset( $data['error'] ) || ! array_key_exists( 'result', $data ) ) return new WP_Error( 'dusdt_rpc_invalid', 'Blockchain RPC returned an invalid response.' );
+		if ( $code < 200 || $code >= 300 || ! is_array( $data ) || isset( $data['error'] ) || ! array_key_exists( 'result', $data ) ) return new WP_Error( 'dusdt_rpc_invalid', __('Blockchain RPC returned an invalid response.', 'direct-usdt-gateway') );
 		return $data['result'];
 	}
 
