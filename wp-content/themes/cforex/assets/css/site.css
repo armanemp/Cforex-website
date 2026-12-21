@@ -2102,7 +2102,7 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
   --cf-font-japanese: "Noto Sans","Noto Sans JP",Inter,sans-serif;
   --cf-font-korean: "Noto Sans","Noto Sans KR",Inter,sans-serif;
   --cf-font-thai: "Noto Sans Thai", "Inter", sans-serif;
-  --cf-font-vietnamese: "Be Vietnam Pro",Inter,sans-serif;
+  --cf-font-vietnamese:"Be Vietnam Pro",Inter,sans-serif;
   --cf-border: var(--cf-line);
   --cf-panel-line: var(--cf-line);
   --cf-card-radius: 20px;
