@@ -178,7 +178,7 @@ final class DUSDT_EDD_Gateway {
 
 	private static function redirect_error( $id, $key, $message ) {
 		edd_update_payment_meta( $id, 'dusdt_last_error', sanitize_text_field( $message ) );
-		$url = self::receipt_url( $payment_id );
+		$url = self::receipt_url();
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), $url ) );
 		exit;
 	}
