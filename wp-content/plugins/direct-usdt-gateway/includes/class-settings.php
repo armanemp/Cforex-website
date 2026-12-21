@@ -6,8 +6,8 @@ defined( 'ABSPATH' ) || exit;
 final class DUSDT_Settings {
 	const OPTION = 'dusdt_settings';
 	private static $defaults = array(
-		'tron' => array( 'enabled' => 0, 'rpc_url' => 'https://api.trongrid.io', 'api_key' => '', 'confirmations' => 1, 'addresses' => array() ),
-		'ethereum' => array( 'enabled' => 0, 'rpc_url' => '', 'api_key' => '', 'confirmations' => 12, 'addresses' => array() ),
+		'tron' => array( 'enabled' => 0, 'rpc_url' => 'https://api.trongrid.io', 'rpc_urls' => array( 'https://api.trongrid.io' ), 'api_key' => '', 'confirmations' => 1, 'addresses' => array() ),
+		'ethereum' => array( 'enabled' => 0, 'rpc_url' => '', 'rpc_urls' => array(), 'api_key' => '', 'confirmations' => 12, 'addresses' => array() ),
 		'bsc' => array( 'enabled' => 0, 'rpc_url' => '', 'api_key' => '', 'confirmations' => 15, 'addresses' => array() ),
 	);
 
@@ -24,6 +24,19 @@ final class DUSDT_Settings {
 		$all = self::all();
 		return isset( $all[ $network ] ) ? $all[ $network ] : array();
 	}
+	public static function rpc_urls( $config ) {
+		$raw = isset( $config['rpc_urls'] ) && is_array( $config['rpc_urls'] ) ? $config['rpc_urls'] : array();
+		if ( empty( $raw ) && ! empty( $config['rpc_url'] ) ) $raw = array( $config['rpc_url'] );
+		$urls = array();
+		foreach ( $raw as $value ) {
+			$url = esc_url_raw( trim( (string) $value ), array( 'https' ) );
+			$parts = wp_parse_url( $url );
+			if ( ! $url || ! is_array( $parts ) || empty( $parts['host'] ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) ) continue;
+			$urls[] = $url;
+		}
+		return array_values( array_unique( $urls ) );
+	}
+
 	public static function token_contract( $network ) {
 		$contracts = array(
 			'tron' => 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
@@ -50,9 +63,7 @@ final class DUSDT_Settings {
 	public static function is_network_ready( $network ) {
 		if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return false;
 		$config = self::network( $network );
-		if ( empty( $config['enabled'] ) || empty( $config['rpc_url'] ) ) return false;
-		$parts = wp_parse_url( $config['rpc_url'] );
-		if ( ! is_array( $parts ) || empty( $parts['host'] ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) ) return false;
+		if ( empty( $config['enabled'] ) || empty( self::rpc_urls( $config ) ) ) return false;
 		return DUSDT_Address_Pool::available_count( $network ) > 0;
 	}
 
@@ -75,7 +86,9 @@ final class DUSDT_Settings {
 
 		foreach ( array( 'tron', 'ethereum', 'bsc' ) as $network ) {
 			$raw = isset( $input[ $network ] ) && is_array( $input[ $network ] ) ? $input[ $network ] : array();
-			$rpc = isset( $raw['rpc_url'] ) ? esc_url_raw( trim( $raw['rpc_url'] ), array( 'https' ) ) : '';
+			$rpc_text = isset( $raw['rpc_urls'] ) ? sanitize_textarea_field( $raw['rpc_urls'] ) : ( isset( $raw['rpc_url'] ) ? sanitize_textarea_field( $raw['rpc_url'] ) : '' );
+			$rpc_urls = self::rpc_urls( array( 'rpc_urls' => preg_split( '/\r\n|\r|\n/', $rpc_text ) ) );
+			$rpc = $rpc_urls[0] ?? '';
 			$text = isset( $raw['addresses'] ) ? sanitize_textarea_field( $raw['addresses'] ) : '';
 			$addresses = array_values( array_unique( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $text ) ) ) ) );
 			$addresses = array_values( array_filter( $addresses, function( $address ) use ( $network ) {
@@ -84,6 +97,7 @@ final class DUSDT_Settings {
 			$settings[ $network ] = array(
 				'enabled' => ! empty( $raw['enabled'] ) ? 1 : 0,
 				'rpc_url' => $rpc,
+				'rpc_urls' => $rpc_urls,
 				'api_key' => 'tron' === $network && isset( $raw['api_key'] ) ? sanitize_text_field( $raw['api_key'] ) : '',
 				'confirmations' => 'tron' === $network ? 1 : max( 1, min( 10000, absint( $raw['confirmations'] ?? 12 ) ) ),
 				'addresses' => $addresses,
@@ -110,7 +124,7 @@ final class DUSDT_Settings {
 					<hr><h2><?php echo esc_html( self::network_label( $network ) ); ?></h2>
 					<table class="form-table" role="presentation"><tbody>
 						<tr><th scope="row"><?php esc_html_e( 'Enable network', 'direct-usdt-gateway' ); ?></th><td><label><input type="checkbox" name="networks[<?php echo esc_attr( $network ); ?>][enabled]" value="1" <?php checked( ! empty( $config['enabled'] ) ); ?>> <?php esc_html_e( 'Allow checkout on this network', 'direct-usdt-gateway' ); ?></label></td></tr>
-						<tr><th scope="row"><label for="dusdt-rpc-<?php echo esc_attr( $network ); ?>"><?php esc_html_e( 'HTTPS RPC endpoint', 'direct-usdt-gateway' ); ?></label></th><td><input class="regular-text" type="url" id="dusdt-rpc-<?php echo esc_attr( $network ); ?>" name="networks[<?php echo esc_attr( $network ); ?>][rpc_url]" value="<?php echo esc_attr( $config['rpc_url'] ); ?>" dir="ltr"><p class="description"><?php esc_html_e( 'Ethereum and BNB require JSON-RPC; TRON requires a TRON HTTP API endpoint.', 'direct-usdt-gateway' ); ?></p></td></tr>
+						<tr><th scope="row"><label for="dusdt-rpc-<?php echo esc_attr( $network ); ?>"><?php esc_html_e( 'HTTPS RPC endpoints (one per line)', 'direct-usdt-gateway' ); ?></label></th><td><textarea class="large-text code" rows="3" id="dusdt-rpc-<?php echo esc_attr( $network ); ?>" name="networks[<?php echo esc_attr( $network ); ?>][rpc_urls]" dir="ltr"><?php echo esc_textarea( implode( "\n", self::rpc_urls( $config ) ) ); ?></textarea><p class="description"><?php esc_html_e( 'Add one or more HTTPS endpoints. The gateway falls back to another endpoint if a provider is unavailable or connected to the wrong chain. Ethereum and BNB require JSON-RPC; TRON requires a TRON HTTP API base URL.', 'direct-usdt-gateway' ); ?></p></td></tr>
 						<?php if ( 'tron' === $network ) : ?><tr><th scope="row"><label for="dusdt-tron-key"><?php esc_html_e( 'TRON provider API key (optional)', 'direct-usdt-gateway' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="dusdt-tron-key" name="networks[tron][api_key]" value="<?php echo esc_attr( $config['api_key'] ); ?>"></td></tr><?php else : ?><tr><th scope="row"><label for="dusdt-conf-<?php echo esc_attr( $network ); ?>"><?php esc_html_e( 'Required confirmations', 'direct-usdt-gateway' ); ?></label></th><td><input type="number" min="1" max="10000" id="dusdt-conf-<?php echo esc_attr( $network ); ?>" name="networks[<?php echo esc_attr( $network ); ?>][confirmations]" value="<?php echo esc_attr( $config['confirmations'] ); ?>"></td></tr><?php endif; ?>
 						<tr><th scope="row"><label for="dusdt-addresses-<?php echo esc_attr( $network ); ?>"><?php esc_html_e( 'Unused receiving addresses (one per line)', 'direct-usdt-gateway' ); ?></label></th><td><textarea class="large-text code" rows="5" id="dusdt-addresses-<?php echo esc_attr( $network ); ?>" name="networks[<?php echo esc_attr( $network ); ?>][addresses]" dir="ltr"><?php echo esc_textarea( implode( "\n", (array) $config['addresses'] ) ); ?></textarea><p class="description"><?php esc_html_e( 'Add public addresses only. Create them in a wallet you control and keep private keys offline.', 'direct-usdt-gateway' ); ?> <?php printf( esc_html__( 'Available: %1$d · Assigned: %2$d', 'direct-usdt-gateway' ), DUSDT_Address_Pool::available_count( $network ), DUSDT_Address_Pool::assigned_count( $network ) ); ?></p></td></tr>
 					</tbody></table>
