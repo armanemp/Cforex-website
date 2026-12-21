@@ -2081,3 +2081,35 @@ body.cforex-edd-account-page .cf-customer-account :where(table, .edd-table) tbod
   .cf-edd-receipt-actions { align-items: stretch; flex-direction: column; }
   .cf-edd-receipt-actions a { width: 100%; }
 }
+/* Checkout order-summary table uses the same premium surface as receipts and account history. */
+body.cforex-edd-checkout-page #edd_checkout_cart,
+body.cforex-edd-checkout-page #edd_checkout_cart_form table,
+body.cforex-edd-page .edd-blocks__checkout :where(table,.edd-table) {
+  width: 100% !important;
+  border: 1px solid rgba(151,181,209,.22) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: linear-gradient(145deg,#13263a 0%,#0b1725 100%) !important;
+  color: #e8f0f7 !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.18) !important;
+}
+body.cforex-edd-checkout-page #edd_checkout_cart :where(th,td),
+body.cforex-edd-checkout-page #edd_checkout_cart_form table :where(th,td),
+body.cforex-edd-page .edd-blocks__checkout :where(table,.edd-table) :where(th,td) {
+  padding: 14px 16px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(151,181,209,.13) !important;
+  background: transparent !important;
+  color: #dce7f1 !important;
+  text-align: start !important;
+  vertical-align: middle !important;
+}
+body.cforex-edd-checkout-page #edd_checkout_cart :where(thead th,th),
+body.cforex-edd-checkout-page #edd_checkout_cart_form table :where(thead th,th),
+body.cforex-edd-page .edd-blocks__checkout :where(table,.edd-table) :where(thead th,th) {
+  background: linear-gradient(135deg,rgba(199,243,107,.13),rgba(151,181,209,.07)) !important;
+  color: #f1f6fb !important;
+  font-weight: 850 !important;
+}
