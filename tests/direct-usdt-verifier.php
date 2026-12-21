@@ -73,8 +73,8 @@ $assert( 6 === DUSDT_Settings::decimals( 'ethereum' ), 'Ethereum token precision
 $assert( 18 === DUSDT_Settings::decimals( 'bsc' ), 'BSC token precision is eighteen decimals' );
 $assert( 1 === DUSDT_Settings::chain_id( 'ethereum' ), 'Ethereum chain ID is one' );
 $assert( 56 === DUSDT_Settings::chain_id( 'bsc' ), 'BSC chain ID is 56' );
-$rpc_urls = DUSDT_Settings::rpc_urls( array( 'rpc_urls' => array( 'https://rpc-a.example', 'http://insecure.example', 'https://rpc-b.example', 'https://rpc-a.example' ) ) );
-$assert( array( 'https://rpc-a.example', 'https://rpc-b.example' ) === $rpc_urls, 'RPC endpoint list keeps unique HTTPS endpoints and rejects insecure URLs' );
+$rpc_urls = DUSDT_Settings::rpc_urls( array( 'rpc_urls' => array( 'https://rpc-a.example', 'http://insecure.example', 'https://rpc-b.example', 'https://rpc-c.example', 'https://rpc-d.example', 'https://rpc-a.example' ) ) );
+$assert( array( 'https://rpc-a.example', 'https://rpc-b.example', 'https://rpc-c.example' ) === $rpc_urls, 'RPC endpoint list keeps unique HTTPS endpoints and rejects insecure URLs' );
 $legacy_rpc = DUSDT_Settings::rpc_urls( array( 'rpc_url' => 'https://legacy-rpc.example' ) );
 $assert( array( 'https://legacy-rpc.example' ) === $legacy_rpc, 'legacy single RPC setting migrates to a one-endpoint list' );
 $empty_rpc = DUSDT_Settings::rpc_urls( array( 'rpc_urls' => array(), 'rpc_url' => '' ) );
