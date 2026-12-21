@@ -3,7 +3,7 @@ Contributors: cforex
 Tags: easy-digital-downloads, polylang, usdt, nowpayments, rtl
 Requires at least: 6.8
 Requires PHP: 8.0
-Stable tag: 2.8.13
+Stable tag: 2.8.14
 License: GPL-2.0-or-later
 
 CFOREX admin dashboard, 21-locale storefront support and verified USDT payment integration for the permanent-access CFOREX MT5 bundle.
@@ -15,7 +15,8 @@ CFOREX admin dashboard, 21-locale storefront support and verified USDT payment i
 * One CFOREX Atlas EDD Download with one standard fixed price and exactly one unrestricted ZIP containing all four tools.
 * No Variable Pricing, subscriptions, recurring renewals or expiry timers.
 * The product helper creates an unpublished draft only; it does not invent a price, publish a product or attach an unfinished customer archive.
-* All 21 supported languages share the English page structure and receive localized product, purchase and checkout UI copy.
+* All 21 supported languages share the English page structure and receive localized product, cart, purchase and checkout UI copy.
+* A standard EDD cart separates Add to Cart from Checkout, provides item removal and enforces one CFOREX product per cart.
 * Three USDT gateway choices only: TRON/TRC20, Ethereum/ERC20 and BNB Smart Chain/BEP20.
 * NOWPayments hosted invoice creation and signed IPN verification using HMAC-SHA512.
 * Queued server-to-server status, order, amount, price-currency and network verification before completing an order.
