@@ -18,7 +18,7 @@ Standalone, self-hosted WordPress plugin for direct USDT checkout and on-chain v
 | Ethereum / ERC20 | Tether USD | 0xdAC17F958D2ee523a2206206994597C13D831ec7 | 6 | 1 |
 | BNB Smart Chain / BEP20 | Binance-Peg BSC-USD | 0x55d398326f99059fF775485246999027B3197955 | 18 | 56 |
 
-The BSC asset is Binance-Peg BSC-USD, not a native Tether-issued deployment. EVM chain ID and token decimals are checked against the configured RPC endpoint.
+The BSC asset is Binance-Peg BSC-USD, not a native Tether-issued deployment. EVM chain IDs and token decimals are checked against the configured RPC endpoints.
 
 ## Payment flow
 
