@@ -12,7 +12,7 @@ The BNB Smart Chain asset is Binance-Peg BSC-USD, not a native Tether-issued dep
 
 1. Install and activate Direct USDT Gateway and Easy Digital Downloads.
 2. Open Settings → Direct USDT Gateway.
-3. Configure an HTTPS RPC/API endpoint for each network.
+3. Configure one or more HTTPS RPC/API endpoints per network, one per line. Use independent providers so the plugin can fail over if an endpoint is unavailable or connected to the wrong EVM chain.
 4. Add a pool of unused public receiving addresses for each enabled network, one per line.
 5. Enable each network and save.
 6. In Downloads → Settings → Payments, enable the Direct USDT Gateway methods.
