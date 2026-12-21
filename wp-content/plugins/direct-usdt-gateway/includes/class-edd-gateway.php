@@ -167,22 +167,22 @@ final class DUSDT_EDD_Gateway {
 	public static function submit_transaction() {
 		$id = isset( $_POST['payment_id'] ) ? absint( wp_unslash( $_POST['payment_id'] ) ) : 0;
 		$key = isset( $_POST['payment_key'] ) ? sanitize_text_field( wp_unslash( $_POST['payment_key'] ) ) : '';
-		$txid = isset( $_POST['tx_hash'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['tx_hash'] ) ) ) : '';
+		$txid = isset( $_POST['tx_hash'] ) ? substr( strtolower( sanitize_text_field( wp_unslash( $_POST['tx_hash'] ) ) ), 0, 128 ) : '';
 		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 		if ( ! $id || ! wp_verify_nonce( $nonce, 'dusdt_submit_tx_' . $id ) ) wp_die( esc_html__( 'The verification request could not be validated.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
 		$payment = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
 		if ( ! $payment || ! is_object( $payment ) || ! hash_equals( (string) $payment->key, $key ) || 'pending' !== self::payment_status( $payment ) ) wp_die( esc_html__( 'This order is not available for verification.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
 		$invoice = edd_get_payment_meta( $id, 'dusdt_invoice', true );
 		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) ) self::redirect_error( $id, $key, __( 'The invoice data is unavailable. Contact the store.', 'direct-usdt-gateway' ) );
-		if ( time() > absint( $invoice['expires_at'] ) ) {
-			self::record_manual_review( $id, $invoice['network'], $txid, 'invoice_expired', __( 'A transaction hash was submitted after the invoice expiry. Verify the transfer and arrange manual settlement if funds arrived.', 'direct-usdt-gateway' ) );
-			self::redirect_error( $id, $key, __( 'The invoice has expired. Contact the store if you already sent funds.', 'direct-usdt-gateway' ) );
-		}
-
 		$attempt_key = 'dusdt_attempts_' . $id;
 		$attempts = absint( get_transient( $attempt_key ) );
 		if ( $attempts >= 5 ) self::redirect_error( $id, $key, __( 'Too many verification attempts. Please wait one minute and try again.', 'direct-usdt-gateway' ) );
 		set_transient( $attempt_key, $attempts + 1, MINUTE_IN_SECONDS );
+
+		if ( time() > absint( $invoice['expires_at'] ) ) {
+			self::record_manual_review( $id, $invoice['network'], $txid, 'invoice_expired', __( 'A transaction hash was submitted after the invoice expiry. Verify the transfer and arrange manual settlement if funds arrived.', 'direct-usdt-gateway' ) );
+			self::redirect_error( $id, $key, __( 'The invoice has expired. Contact the store if you already sent funds.', 'direct-usdt-gateway' ) );
+		}
 
 		$network = sanitize_key( $invoice['network'] );
 		$config = DUSDT_Settings::network( $network );
