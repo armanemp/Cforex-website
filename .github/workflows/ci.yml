@@ -201,7 +201,7 @@ jobs:
           ! grep -q 'cf-chart-legend' wp-content/themes/cforex/functions.php
           grep -q 'cf-hero-grid' wp-content/themes/cforex/assets/css/site.css
           grep -q 'CFOREX Atlas Hero' wp-content/themes/cforex/patterns/hero.php
-          grep -q 'Version: 2.7.5' wp-content/themes/cforex/style.css
+          grep -q 'Version: 2.7.6' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.5'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'Version: 2.8.14' wp-content/plugins/cforex-core/cforex-core.php
