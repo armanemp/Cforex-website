@@ -173,7 +173,11 @@ final class DUSDT_EDD_Gateway {
 		$payment = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
 		if ( ! $payment || ! is_object( $payment ) || ! hash_equals( (string) $payment->key, $key ) || 'pending' !== self::payment_status( $payment ) ) wp_die( esc_html__( 'This order is not available for verification.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
 		$invoice = edd_get_payment_meta( $id, 'dusdt_invoice', true );
-		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) || time() > absint( $invoice['expires_at'] ) ) self::redirect_error( $id, $key, __( 'The invoice has expired. Contact the store if you already sent funds.', 'direct-usdt-gateway' ) );
+		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) ) self::redirect_error( $id, $key, __( 'The invoice data is unavailable. Contact the store.', 'direct-usdt-gateway' ) );
+		if ( time() > absint( $invoice['expires_at'] ) ) {
+			self::record_manual_review( $id, $invoice['network'], $txid, 'invoice_expired', __( 'A transaction hash was submitted after the invoice expiry. Verify the transfer and arrange manual settlement if funds arrived.', 'direct-usdt-gateway' ) );
+			self::redirect_error( $id, $key, __( 'The invoice has expired. Contact the store if you already sent funds.', 'direct-usdt-gateway' ) );
+		}
 
 		$attempt_key = 'dusdt_attempts_' . $id;
 		$attempts = absint( get_transient( $attempt_key ) );
@@ -187,7 +191,7 @@ final class DUSDT_EDD_Gateway {
 		$config['decimals'] = DUSDT_Settings::decimals( $network );
 		$config['chain_id'] = DUSDT_Settings::chain_id( $network );
 		$result = DUSDT_Chain_Verifier::verify( $network, $txid, $invoice['amount'], $config );
-		if ( is_wp_error( $result ) ) self::redirect_error( $id, $key, $result->get_error_message() );
+		if ( is_wp_error( $result ) ) { self::record_manual_review( $id, $network, $txid, $result->get_error_code(), $result->get_error_message() ); self::redirect_error( $id, $key, $result->get_error_message() ); }
 		if ( ! DUSDT_Address_Pool::claim_transaction( $network, $txid, $id, $result['amount_units'] ) ) self::redirect_error( $id, $key, __( 'This transaction hash has already been used.', 'direct-usdt-gateway' ) );
 
 		edd_update_payment_meta( $id, 'dusdt_transaction', $result );
