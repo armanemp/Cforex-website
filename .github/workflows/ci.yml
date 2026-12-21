@@ -75,6 +75,72 @@ jobs:
           console.log('CSS structure checks passed.');
           NODE
 
+      - name: Reject duplicate CSS selectors
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const files = [
+            'wp-content/themes/cforex/assets/css/site.css',
+            'wp-content/themes/cforex/assets/css/commerce.css',
+            'wp-content/themes/cforex/assets/css/editor.css',
+            'wp-content/plugins/cforex-core/assets/css/admin.css',
+            'wp-content/plugins/direct-usdt-gateway/assets/css/invoice.css'
+          ];
+          function duplicateSelectors(css) {
+            css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+            const stack = [];
+            const seen = new Map();
+            let index = 0;
+            let segmentStart = 0;
+            while (index < css.length) {
+              const open = css.indexOf('{', index);
+              const close = css.indexOf('}', index);
+              const semicolon = css.indexOf(';', index);
+              if (semicolon >= 0 && (open < 0 || semicolon < open) && (close < 0 || semicolon < close)) {
+                index = semicolon + 1;
+                segmentStart = index;
+                continue;
+              }
+              if (close >= 0 && (open < 0 || close < open)) {
+                if (stack.length) stack.pop();
+                index = close + 1;
+                segmentStart = index;
+                continue;
+              }
+              if (open < 0) break;
+              const header = css.slice(segmentStart, open).trim();
+              if (header.startsWith('@')) {
+                stack.push(header.replace(/\s+/g, ' '));
+                index = open + 1;
+                segmentStart = index;
+                continue;
+              }
+              if (header) {
+                const key = stack.join(' | ') + ' :: ' + header.replace(/\s+/g, ' ');
+                seen.set(key, (seen.get(key) || 0) + 1);
+                let cursor = open + 1;
+                let depth = 1;
+                while (cursor < css.length && depth) {
+                  if (css[cursor] === '{') depth++;
+                  if (css[cursor] === '}') depth--;
+                  cursor++;
+                }
+                index = cursor;
+                segmentStart = cursor;
+                continue;
+              }
+              index = open + 1;
+              segmentStart = index;
+            }
+            return [...seen].filter(([, count]) => count > 1).map(([selector, count]) => selector + ' (' + count + ')');
+          }
+          for (const file of files) {
+            const duplicates = duplicateSelectors(fs.readFileSync(file, 'utf8'));
+            if (duplicates.length) throw new Error(file + ': duplicate selectors: ' + duplicates.join(', '));
+          }
+          console.log('No duplicate CSS selectors found.');
+          NODE
+
       - name: Validate theme.json
         run: php -r '$j=json_decode(file_get_contents("wp-content/themes/cforex/theme.json"), true); if (!is_array($j) || json_last_error() !== JSON_ERROR_NONE) { fwrite(STDERR, "Invalid theme.json\n"); exit(1); } echo "theme.json valid\n";'
 
