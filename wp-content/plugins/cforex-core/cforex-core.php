@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.13
+ * Version: 2.8.14
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.13' );
+define( 'CFOREX_CORE_VERSION', '2.8.14' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -274,6 +274,45 @@ function cforex_core_get_localized_download_id() {
 	return $download_id;
 }
 
+/** Return all translated IDs for the single purchasable CFOREX Atlas download. */
+function cforex_core_get_bundle_download_ids() {
+	$settings = cforex_core_get_settings();
+	$download_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
+	if ( ! $download_id ) {
+		return array();
+	}
+
+	$download_ids = array( $download_id );
+	if ( function_exists( 'pll_languages_list' ) && function_exists( 'pll_get_post' ) ) {
+		foreach ( (array) pll_languages_list( array( 'fields' => 'slug' ) ) as $language ) {
+			$translated_id = absint( pll_get_post( $download_id, sanitize_key( $language ) ) );
+			if ( $translated_id ) {
+				$download_ids[] = $translated_id;
+			}
+		}
+	}
+
+	return array_values( array_unique( array_map( 'absint', $download_ids ) ) );
+}
+
+/** Determine whether any language version of the one CFOREX product is in the cart. */
+function cforex_core_cart_contains_bundle() {
+	if ( ! function_exists( 'edd_get_cart_contents' ) ) {
+		return false;
+	}
+
+	$allowed_ids = cforex_core_get_bundle_download_ids();
+	foreach ( (array) edd_get_cart_contents() as $item ) {
+		$item_id = is_array( $item ) && isset( $item['id'] ) ? absint( $item['id'] ) : 0;
+		if ( $item_id && in_array( $item_id, $allowed_ids, true ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
 /** Resolve the translated EDD checkout page for the active language. */
 function cforex_core_get_checkout_url() {
 	if ( ! function_exists( 'edd_get_checkout_uri' ) ) {
@@ -303,6 +342,24 @@ function cforex_core_get_purchase_history_url() {
 	}
 	return $page_id ? get_permalink( $page_id ) : home_url( '/' );
 }
+
+/** Resolve the native EDD shopping-cart page for the current Polylang locale. */
+function cforex_core_get_cart_url() {
+	if ( ! function_exists( 'edd_get_option' ) ) {
+		return home_url( '/' );
+	}
+
+	$page_id = absint( edd_get_option( 'cart_page', 0 ) );
+	if ( $page_id && function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) ) {
+		$translated_id = absint( pll_get_post( $page_id, pll_current_language( 'slug' ) ) );
+		if ( $translated_id ) {
+			$page_id = $translated_id;
+		}
+	}
+
+	return $page_id ? get_permalink( $page_id ) : home_url( '/' );
+}
+
 
 /** Resolve the translated EDD confirmation page for the active language. */
 function cforex_core_get_success_url() {
@@ -398,7 +455,7 @@ function cforex_core_get_bundle_purchase_html( $download_id ) {
 		&& cforex_core_edd_gateways_enabled()
 		&& cforex_core_bundle_purchase_is_ready( $download_id )
 		&& '' === cforex_core_gateway_readiness();
-	$button_label = cforex_core_commerce_text( 'buy_button' );
+	$button_label = cforex_core_commerce_text( 'cart_add_button' );
 	$access_note = cforex_core_commerce_text( 'access_note' );
 	$price_label = cforex_core_commerce_text( 'price_label' );
 	$pending_price = cforex_core_commerce_text( 'price_pending' );
@@ -418,10 +475,17 @@ function cforex_core_get_bundle_purchase_html( $download_id ) {
 		// On a safe local site, the administrator must see the test gateway rather than a live purchase button.
 		$purchase_action = $local_preview_action;
 	} elseif ( $purchase_ready ) {
-		$purchase_url = add_query_arg(
-			array( 'edd_action' => 'add_to_cart', 'download_id' => $download_id ),
-			cforex_core_get_checkout_url()
-		);
+		$already_in_cart = function_exists( 'cforex_core_cart_contains_bundle' ) && cforex_core_cart_contains_bundle();
+		$button_label = $already_in_cart
+			? cforex_core_commerce_text( 'cart_view_button' )
+			: cforex_core_commerce_text( 'cart_add_button' );
+		$cart_url = cforex_core_get_cart_url();
+		$purchase_url = $already_in_cart
+			? $cart_url
+			: add_query_arg(
+				array( 'edd_action' => 'add_to_cart', 'download_id' => $download_id ),
+				$cart_url
+			);
 		$purchase_action = '<a class="edd-submit button cf-product-purchase__button" href="' . esc_url( $purchase_url ) . '">' . esc_html( $button_label ) . '</a>';
 	} else {
 		$purchase_action = '<p class="cf-product-purchase__status">' . esc_html( $status ? $status : $pending_price ) . '</p>';
@@ -460,11 +524,26 @@ function cforex_core_account_link_shortcode() {
 	return '<a class="cf-account-link" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
 }
 
+/** Render a compact, accessible cart link with the current EDD line-item count. */
+function cforex_core_cart_link_shortcode() {
+	$url = function_exists( 'cforex_core_get_cart_url' ) ? cforex_core_get_cart_url() : home_url( '/' );
+	$items = function_exists( 'edd_get_cart_contents' ) ? (array) edd_get_cart_contents() : array();
+	$count = count( $items );
+	$label = function_exists( 'cforex_core_commerce_text' ) ? cforex_core_commerce_text( 'cart_nav_label' ) : 'Cart';
+
+	return '<a class="cf-cart-link" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $label . ': ' . $count ) . '">' .
+		'<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>' .
+		'<span class="cf-cart-link__label">' . esc_html( $label ) . '</span>' .
+		'<span class="cf-cart-link__count">' . esc_html( (string) $count ) . '</span>' .
+		'</a>';
+}
+
 /** Register frontend shortcodes used inside editable WordPress Shortcode blocks. */
 function cforex_core_register_shortcodes() {
 	add_shortcode( 'cforex_product_purchase', 'cforex_core_product_purchase_shortcode' );
 	add_shortcode( 'cforex_support_email', 'cforex_core_support_email_shortcode' );
 	add_shortcode( 'cforex_account_link', 'cforex_core_account_link_shortcode' );
+	add_shortcode( 'cforex_cart_link', 'cforex_core_cart_link_shortcode' );
 }
 add_action( 'init', 'cforex_core_register_shortcodes', 20 );
 
