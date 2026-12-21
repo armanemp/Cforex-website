@@ -966,18 +966,18 @@ html[dir="rtl"] .cf-local-invoice__header h1 {
 		margin-block-end: 22px;
 		font-size: clamp(1.8rem, 7vw, 2.5rem);
 	}
-	body.cforex-edd-cart-page #edd_download_cart,
-	body.cforex-edd-cart-page .edd_download_cart,
+	body.cforex-edd-cart-page .wp-block-post-content .edd-cart {
+		padding: 17px 14px;
+		border-radius: 17px;
+	}
 	body.cforex-edd-checkout-page #edd_checkout_cart_form,
 	body.cforex-edd-checkout-page #edd_checkout_form_wrap {
 		padding: 17px 14px;
 		border-radius: 17px;
 	}
-	body.cforex-edd-cart-page #edd_download_cart :where(th, td),
-	body.cforex-edd-cart-page .edd_download_cart :where(th, td),
 	body.cforex-edd-checkout-page #edd_checkout_cart :where(th, td) {
-		padding: 11px 8px;
-		font-size: .75rem;
+		padding: 12px 10px;
+		font-size: .78rem;
 	}
 	body.cforex-edd-checkout-page #edd-payment-mode-wrap {
 		grid-template-columns: minmax(0, 1fr);
@@ -1236,28 +1236,48 @@ body.cforex-edd-cart-page .edd-cart :where(.edd_errors,.edd_error,.edd-alert){
 
 
 
-/* Classic EDD order table: a deliberate CFOREX surface, not browser-default rows. */
+/* Classic EDD order summary: one consistent CFOREX table surface. */
 body.cforex-edd-checkout-page #edd_checkout_cart_form{
 	min-width:0;
 	overflow-x:auto;
 	overscroll-behavior-inline:contain;
+	background:var(--cf-commerce-panel)!important;
+	border:1px solid var(--cf-commerce-line)!important;
+	border-radius:22px;
+	box-shadow:0 22px 58px rgba(0,0,0,.14);
 }
 body.cforex-edd-checkout-page #edd_checkout_cart{
+	box-sizing:border-box;
+	width:100%;
 	min-width:520px;
-	border-collapse:separate;
-	border-spacing:0 7px;
-	isolation:isolate;
+	margin:0;
+	border:0!important;
+	border-collapse:separate!important;
+	border-spacing:0 7px!important;
+	background:transparent!important;
+	color:var(--cf-commerce-text)!important;
+	box-shadow:none!important;
+}
+body.cforex-edd-checkout-page #edd_checkout_cart :where(th,td){
+	padding:15px 14px!important;
+	border:0!important;
+	background:transparent!important;
+	color:#d8e2ec!important;
+	font-size:.84rem;
+	line-height:1.65;
+	text-align:start;
+	vertical-align:middle;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart thead th{
-	padding:12px 14px;
-	border:0;
-	background:rgba(255,255,255,.035);
-	color:#9eafc1;
+	padding-block:12px!important;
+	background:rgba(255,255,255,.035)!important;
+	color:#9eafc1!important;
 	font-size:.7rem;
 	font-weight:850;
 	letter-spacing:.045em;
 	text-transform:uppercase;
 }
+html[dir="rtl"] body.cforex-edd-checkout-page #edd_checkout_cart thead th{letter-spacing:0}
 body.cforex-edd-checkout-page #edd_checkout_cart thead th:first-child{
 	border-start-start-radius:10px;
 	border-end-start-radius:10px;
@@ -1267,65 +1287,96 @@ body.cforex-edd-checkout-page #edd_checkout_cart thead th:last-child{
 	border-end-end-radius:10px;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart tbody tr{
-	background:rgba(255,255,255,.025);
+	background:rgba(255,255,255,.025)!important;
 	transition:background .18s ease;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart tbody tr:hover{
-	background:rgba(199,243,107,.045);
+	background:rgba(199,243,107,.045)!important;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart tbody td{
-	padding:17px 14px;
-	border-top:1px solid rgba(143,166,193,.11);
-	border-bottom:1px solid rgba(143,166,193,.11);
-	color:#d8e2ec;
-	font-size:.84rem;
-	line-height:1.65;
+	border-top:1px solid rgba(143,166,193,.11)!important;
+	border-bottom:1px solid rgba(143,166,193,.11)!important;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart tbody td:first-child{
-	border-inline-start:1px solid rgba(143,166,193,.11);
+	border-inline-start:1px solid rgba(143,166,193,.11)!important;
 	border-start-start-radius:10px;
 	border-end-start-radius:10px;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart tbody td:last-child{
-	border-inline-end:1px solid rgba(143,166,193,.11);
+	border-inline-end:1px solid rgba(143,166,193,.11)!important;
 	border-start-end-radius:10px;
 	border-end-end-radius:10px;
 }
-body.cforex-edd-checkout-page #edd_checkout_cart tbody .edd_cart_item_name,
-body.cforex-edd-checkout-page #edd_checkout_cart tbody .edd_checkout_cart_item_title{
-	color:#f0f5fa;
+body.cforex-edd-checkout-page #edd_checkout_cart tbody :where(.edd_cart_item_name,.edd_checkout_cart_item_title){
+	color:#f0f5fa!important;
 	font-weight:850;
 }
-body.cforex-edd-checkout-page #edd_checkout_cart tbody .edd_cart_amount,
-body.cforex-edd-checkout-page #edd_checkout_cart tbody .edd_cart_item_price{
-	color:var(--cf-lime);
+body.cforex-edd-checkout-page #edd_checkout_cart tbody :where(.edd_cart_amount,.edd_cart_item_price){
+	color:var(--cf-lime)!important;
 	font-weight:900;
+	font-variant-numeric:tabular-nums;
+	white-space:nowrap;
+	direction:ltr;
+	unicode-bidi:isolate;
 }
-body.cforex-edd-checkout-page #edd_checkout_cart tfoot th,
-body.cforex-edd-checkout-page #edd_checkout_cart tfoot td{
-	padding:16px 14px 5px;
-	border:0;
-	color:#cbd6e1;
+body.cforex-edd-checkout-page #edd_checkout_cart tfoot :where(th,td){
+	padding:16px 14px 5px!important;
+	border:0!important;
+	background:transparent!important;
+	color:#cbd6e1!important;
 	font-size:.86rem;
 	font-weight:800;
 }
-body.cforex-edd-checkout-page #edd_checkout_cart tfoot .edd_cart_total,
-body.cforex-edd-checkout-page #edd_checkout_cart tfoot .edd_cart_amount{
-	color:var(--cf-lime);
+body.cforex-edd-checkout-page #edd_checkout_cart tfoot :where(.edd_cart_total,.edd_cart_amount){
+	color:var(--cf-lime)!important;
 	font-size:1rem;
 	font-weight:900;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart :where(.edd_cart_remove_item_btn,.edd-remove-from-cart,.edd_cart_actions a){
-	padding:5px 8px;
-	border:1px solid rgba(255,155,155,.2);
+	min-height:0;
+	padding:5px 8px!important;
+	border:1px solid rgba(255,155,155,.2)!important;
 	border-radius:8px;
-	background:rgba(255,125,125,.055);
+	background:rgba(255,125,125,.055)!important;
 	color:#ffaaaa!important;
 	font-size:.72rem;
 	font-weight:800;
+	box-shadow:none!important;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart :where(.edd_cart_remove_item_btn,.edd-remove-from-cart,.edd_cart_actions a):hover{
-	background:rgba(255,125,125,.11);
+	transform:none;
+	background:rgba(255,125,125,.11)!important;
+	box-shadow:none!important;
+}
+/* The EDD block checkout uses its own table markup; keep it in the same visual system. */
+body.cforex-edd-page .edd-blocks__checkout :where(table,.edd-table){
+	width:100%;
+	border:0!important;
+	border-collapse:separate!important;
+	border-spacing:0 6px!important;
+	background:transparent!important;
+	color:var(--cf-commerce-text)!important;
+	box-shadow:none!important;
+}
+body.cforex-edd-page .edd-blocks__checkout :where(th,td){
+	padding:13px 14px!important;
+	border:0!important;
+	border-bottom:1px solid var(--cf-commerce-line)!important;
+	background:rgba(255,255,255,.025)!important;
+	color:#d8e2ec!important;
+	text-align:start;
+	vertical-align:middle;
+}
+body.cforex-edd-page .edd-blocks__checkout :where(thead th){
+	background:rgba(255,255,255,.045)!important;
+	color:#9eafc1!important;
+	font-size:.72rem;
+	font-weight:850;
+}
+body.cforex-edd-page .edd-blocks__checkout :where(tfoot th,tfoot td){
+	background:transparent!important;
+	color:var(--cf-lime)!important;
+	font-weight:850;
 }
 .cf-edd-confirmation{
 	box-sizing:border-box;
@@ -1377,4 +1428,35 @@ html[dir="rtl"] .cf-edd-confirmation__intro h2{letter-spacing:0}
 	body.cforex-edd-checkout-page #edd_checkout_cart_form{padding:16px 12px}
 	body.cforex-edd-checkout-page #edd_checkout_cart :where(th,td){padding:12px 10px}
 	.cf-edd-confirmation__intro{padding:20px 16px;border-radius:17px}
+}
+
+/* Confirmation and receipt details inherit the same dark CFOREX table treatment. */
+body.cforex-edd-page .cf-edd-confirmation__body :where(table,.edd-table){
+	width:100%;
+	border:0!important;
+	border-collapse:separate!important;
+	border-spacing:0 6px!important;
+	background:transparent!important;
+	color:var(--cf-commerce-text)!important;
+	box-shadow:none!important;
+}
+body.cforex-edd-page .cf-edd-confirmation__body :where(th,td){
+	padding:13px 14px!important;
+	border:0!important;
+	border-bottom:1px solid var(--cf-commerce-line)!important;
+	background:rgba(255,255,255,.025)!important;
+	color:#d8e2ec!important;
+	text-align:start;
+	vertical-align:middle;
+}
+body.cforex-edd-page .cf-edd-confirmation__body :where(thead th){
+	background:rgba(255,255,255,.045)!important;
+	color:#9eafc1!important;
+	font-size:.72rem;
+	font-weight:850;
+}
+body.cforex-edd-page .cf-edd-confirmation__body :where(tfoot th,tfoot td){
+	background:transparent!important;
+	color:var(--cf-lime)!important;
+	font-weight:850;
 }

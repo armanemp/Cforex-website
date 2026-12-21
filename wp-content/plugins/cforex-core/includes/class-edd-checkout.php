@@ -78,6 +78,7 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_edd_confirmation_block' ), 30, 2 );
 		add_filter( 'gettext', array( $this, 'translate_edd_confirmation_text' ), 20, 3 );
+		add_filter( 'gettext_with_context', array( $this, 'translate_edd_confirmation_text_with_context' ), 20, 4 );
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
 		add_filter( 'edd_add_to_cart_item', array( $this, 'enforce_single_bundle_cart_item' ), 20 );
 		add_filter( 'edd_cart_contents', array( $this, 'normalize_cart_contents' ), 99 );
@@ -297,26 +298,47 @@ class CFOREX_EDD_Checkout {
 	public function translate_edd_confirmation_text( $translated, $text, $domain ) {
 		if (
 			is_admin() ||
-			! in_array( $domain, array( 'easy-digital-downloads', 'edd' ), true )
+			( ! $this->is_current_edd_page( 'success_page' ) && ! $this->is_current_edd_page( 'confirmation_page' ) )
 		) {
 			return $translated;
 		}
 
+		/*
+		 * EDD blocks and legacy templates do not consistently use one text domain.
+		 * Scope by the actual localized receipt/confirmation page instead of domain.
+		 */
 		$strings = array(
 			'Thank you for your purchase!' => 'edd_thank_you',
 			'Thank you for your purchase.' => 'edd_thank_you',
 			'Your purchase is complete.' => 'edd_purchase_complete',
+			'Your purchase was successful.' => 'edd_purchase_complete',
 			'Your order is being processed.' => 'edd_order_processing',
+			'Your order has been received.' => 'edd_order_processing',
 			'Order Details' => 'edd_order_details',
 			'Order details' => 'edd_order_details',
+			'Purchase Details' => 'edd_order_details',
 			'Order ID' => 'edd_order_id',
+			'Order Number' => 'edd_order_id',
+			'Payment ID' => 'edd_order_id',
+			'Transaction ID' => 'edd_order_id',
 			'Payment Method' => 'edd_payment_method',
 			'Payment method' => 'edd_payment_method',
+			'Payment' => 'edd_payment_method',
 			'Date' => 'edd_date',
+			'Order Date' => 'edd_date',
+			'Purchase Date' => 'edd_date',
 			'Total' => 'edd_total',
+			'Grand Total' => 'edd_total',
+			'Payment Total' => 'edd_total',
 			'Status' => 'edd_status',
+			'Payment Status' => 'edd_status',
+			'Order Status' => 'edd_status',
 			'Complete' => 'edd_complete',
+			'Completed' => 'edd_complete',
 			'Pending' => 'edd_pending',
+			'Order Confirmation' => 'confirmation_title',
+			'Purchase Confirmation' => 'confirmation_title',
+			'Receipt' => 'receipt_title',
 		);
 
 		if ( ! isset( $strings[ $text ] ) ) {
@@ -325,6 +347,11 @@ class CFOREX_EDD_Checkout {
 
 		$localized = cforex_core_commerce_text( $strings[ $text ] );
 		return '' !== $localized ? $localized : $translated;
+	}
+
+	/** Keep contextual EDD strings localized on the same receipt and confirmation pages. */
+	public function translate_edd_confirmation_text_with_context( $translated, $text, $context, $domain ) {
+		return $this->translate_edd_confirmation_text( $translated, $text, $domain );
 	}
 
 	/** Require email and country only; EDD keeps its standard validation pipeline. */
