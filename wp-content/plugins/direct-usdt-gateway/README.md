@@ -35,7 +35,7 @@ No private keys, seed phrases, signing operations or wallet connections are used
 
 ## Configuration
 
-Settings are under Settings > Direct USDT Gateway. RPC endpoints must use HTTPS. Use reputable providers and monitor rate limits.
+Settings are under Settings > Direct USDT Gateway. Add one or more HTTPS RPC/API endpoints per network, one per line. EVM requests verify chain ID and try the next endpoint when a provider is unavailable or on the wrong chain; TRON requests also fall back between configured endpoints. Use independent providers and monitor rate limits.
 
 ## Release status
 
