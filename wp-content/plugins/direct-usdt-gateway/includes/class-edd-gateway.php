@@ -20,6 +20,7 @@ final class DUSDT_EDD_Gateway {
 		add_filter( 'the_content', array( __CLASS__, 'append_invoice' ), 99 );
 		add_action( 'admin_post_dusdt_submit_tx', array( __CLASS__, 'submit_transaction' ) );
 		add_action( 'admin_post_nopriv_dusdt_submit_tx', array( __CLASS__, 'submit_transaction' ) );
+		add_action( 'edd_view_order_details_payment_meta_after', array( __CLASS__, 'render_manual_review_meta' ), 10, 1 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ), 120 );
 	}
 
@@ -132,6 +133,35 @@ final class DUSDT_EDD_Gateway {
 			$html .= '<button type="submit">' . esc_html__( 'Verify payment', 'direct-usdt-gateway' ) . '</button></form>';
 		}
 		return $content . $html . '</section>';
+	}
+
+	private static function record_manual_review( $payment_id, $network, $txid, $reason, $message ) {
+		if ( ! $payment_id || '' === $txid ) return;
+		$records = edd_get_payment_meta( $payment_id, 'dusdt_manual_review', true );
+		if ( ! is_array( $records ) ) $records = array();
+		$records[] = array(
+			'network' => sanitize_key( $network ),
+			'transaction_id' => sanitize_text_field( $txid ),
+			'reason' => sanitize_key( $reason ),
+			'message' => sanitize_text_field( $message ),
+			'submitted_at' => current_time( 'mysql', true ),
+		);
+		edd_update_payment_meta( $payment_id, 'dusdt_manual_review', array_slice( $records, -10 ) );
+	}
+
+	public static function render_manual_review_meta( $payment_id ) {
+		if ( ! current_user_can( 'edit_shop_payments' ) && ! current_user_can( 'manage_options' ) ) return;
+		$records = edd_get_payment_meta( absint( $payment_id ), 'dusdt_manual_review', true );
+		if ( ! is_array( $records ) || empty( $records ) ) return;
+		echo '<div class="edd-admin-box dusdt-manual-review"><h3>' . esc_html__( 'Direct USDT — manual review required', 'direct-usdt-gateway' ) . '</h3><ul>';
+		foreach ( $records as $record ) {
+			$network = isset( $record['network'] ) ? sanitize_key( $record['network'] ) : '';
+			$label = DUSDT_Settings::network_label( $network );
+			echo '<li><strong>' . esc_html( $label ) . '</strong> — <code dir="ltr">' . esc_html( $record['transaction_id'] ?? '' ) . '</code>';
+			echo '<p>' . esc_html( $record['message'] ?? '' ) . '</p>';
+			echo '<small>' . esc_html( $record['submitted_at'] ?? '' ) . ' UTC · ' . esc_html( $record['reason'] ?? '' ) . '</small></li>';
+		}
+		echo '</ul></div>';
 	}
 
 	public static function submit_transaction() {
