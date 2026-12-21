@@ -13,6 +13,13 @@ class CFOREX_EDD_Checkout {
 
 	/** @var array<string,array<string,string>> */
 	private static $page_titles = array(
+		'cart_page' => array(
+			'fa' => 'سبد خرید', 'en' => 'Cart', 'de' => 'Warenkorb', 'es' => 'Carrito',
+			'fr' => 'Panier', 'pt' => 'Carrinho', 'ar' => 'سلة التسوق', 'ru' => 'Корзина',
+			'zh' => '购物车', 'ja' => 'カート', 'tr' => 'Sepet', 'it' => 'Carrello',
+			'hi' => 'कार्ट', 'id' => 'Keranjang', 'nl' => 'Winkelwagen', 'pl' => 'Koszyk',
+			'ko' => '장바구니', 'vi' => 'Giỏ hàng', 'th' => 'ตะกร้าสินค้า', 'ms' => 'Troli', 'uk' => 'Кошик',
+		),
 		'purchase_page' => array(
 			'fa' => 'پرداخت', 'en' => 'Checkout', 'de' => 'Kasse', 'es' => 'Pago',
 			'fr' => 'Paiement', 'pt' => 'Finalizar compra', 'ar' => 'الدفع', 'ru' => 'Оплата',
@@ -70,6 +77,7 @@ class CFOREX_EDD_Checkout {
 		add_action( 'edd_checkout_error_checks', array( $this, 'validate_checkout_username' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
+		add_filter( 'edd_add_to_cart_item', array( $this, 'enforce_single_bundle_cart_item' ), 20 );
 		add_filter( 'edd_auto_register_insert_user_args', array( $this, 'filter_auto_register_user' ), 20, 3 );
 		add_filter( 'edd_checkout_cart_columns', array( $this, 'checkout_cart_columns' ), 99 );
 		add_filter( 'edd_enabled_payment_gateways_before_sort', array( $this, 'restrict_cforex_payment_methods' ), 80 );
@@ -93,6 +101,7 @@ class CFOREX_EDD_Checkout {
 		$options = array(
 			'checkout_address_fields'       => array( 'country' => 1 ),
 			'checkout_address_fields_order' => 'country',
+			'redirect_to_checkout'         => false,
 			'logged_in_only'                => 'auto',
 			'show_register_form'            => 'none',
 			'item_quantities'               => false,
@@ -304,34 +313,87 @@ class CFOREX_EDD_Checkout {
 		return $user_args;
 	}
 
-	private function is_cforex_bundle_in_cart() {
-		if ( ! function_exists( 'edd_get_cart_contents' ) || ! function_exists( 'cforex_core_get_settings' ) ) {
-			return false;
+	/** Return the canonical product and every Polylang translation ID. */
+	private function get_bundle_download_ids() {
+		if ( ! function_exists( 'cforex_core_get_settings' ) ) {
+			return array();
 		}
 
 		$settings = cforex_core_get_settings();
 		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
 		if ( ! $bundle_id ) {
-			return false;
+			return array();
 		}
 
 		$allowed_ids = array( $bundle_id );
-		if ( function_exists( 'pll_current_language' ) && function_exists( 'pll_get_post' ) ) {
-			$language = pll_current_language( 'slug' );
-			$translated_id = $language ? absint( pll_get_post( $bundle_id, $language ) ) : 0;
-			if ( $translated_id ) {
-				$allowed_ids[] = $translated_id;
+		if ( function_exists( 'pll_languages_list' ) && function_exists( 'pll_get_post' ) ) {
+			foreach ( (array) pll_languages_list( array( 'fields' => 'slug' ) ) as $language ) {
+				$translated_id = absint( pll_get_post( $bundle_id, sanitize_key( $language ) ) );
+				if ( $translated_id ) {
+					$allowed_ids[] = $translated_id;
+				}
 			}
 		}
 
+		return array_values( array_unique( array_map( 'absint', $allowed_ids ) ) );
+	}
+
+	/** Check whether any requested download ID is already represented in the EDD cart. */
+	private function is_download_in_cart( $download_ids ) {
+		if ( ! function_exists( 'edd_get_cart_contents' ) || empty( $download_ids ) ) {
+			return false;
+		}
+
+		$download_ids = array_map( 'absint', (array) $download_ids );
 		foreach ( (array) edd_get_cart_contents() as $item ) {
 			$item_id = is_array( $item ) && isset( $item['id'] ) ? absint( $item['id'] ) : 0;
-			if ( $item_id && in_array( $item_id, $allowed_ids, true ) ) {
+			if ( $item_id && in_array( $item_id, $download_ids, true ) ) {
 				return true;
 			}
 		}
 
 		return false;
+	}
+
+	private function is_cforex_bundle_in_cart() {
+		return $this->is_download_in_cart( $this->get_bundle_download_ids() );
+	}
+
+	/**
+	 * This store sells one product only. Reject unrelated downloads and prevent
+	 * the same CFOREX release (including another language's translated post)
+	 * from being inserted as a second cart line. EDD applies this filter to
+	 * standard and AJAX add-to-cart requests.
+	 */
+	public function enforce_single_bundle_cart_item( $item ) {
+		if ( ! is_array( $item ) || empty( $item['id'] ) ) {
+			return $item;
+		}
+
+		$item_id = absint( $item['id'] );
+		$allowed_ids = $this->get_bundle_download_ids();
+		$is_preview = class_exists( 'CFOREX_Checkout_Preview' )
+			&& CFOREX_Checkout_Preview::is_preview_product( $item_id );
+
+		if ( ! $is_preview && ! in_array( $item_id, $allowed_ids, true ) ) {
+			if ( function_exists( 'edd_set_error' ) ) {
+				edd_set_error( 'cforex_invalid_cart_item', cforex_core_commerce_text( 'cart_invalid_item' ) );
+			}
+			return false;
+		}
+
+		$already_added = $is_preview
+			? $this->is_download_in_cart( array( $item_id ) )
+			: $this->is_cforex_bundle_in_cart();
+
+		if ( $already_added ) {
+			if ( function_exists( 'edd_set_error' ) ) {
+				edd_set_error( 'cforex_bundle_already_added', cforex_core_commerce_text( 'cart_already_added' ) );
+			}
+			return false;
+		}
+
+		return $item;
 	}
 
 	/** Do not expose unrelated EDD gateways beside the three CFOREX USDT rails. */
@@ -351,7 +413,7 @@ class CFOREX_EDD_Checkout {
 
 	/** The checkout is a single fixed-price product, so remove the action column. */
 	public function checkout_cart_columns( $columns ) {
-		return 2;
+		return $columns;
 	}
 
 	/** Replace an EDD system page with the current Polylang translation when available. */
@@ -441,7 +503,7 @@ class CFOREX_EDD_Checkout {
 			return $link;
 		}
 
-		foreach ( array( 'purchase_page', 'success_page', 'confirmation_page', 'purchase_history_page', 'failure_page' ) as $option_key ) {
+		foreach ( array( 'cart_page', 'purchase_page', 'success_page', 'confirmation_page', 'purchase_history_page', 'failure_page' ) as $option_key ) {
 			$base_id = absint( edd_get_option( $option_key, 0 ) );
 			if ( ! $base_id || absint( $page_id ) !== $base_id ) {
 				continue;
