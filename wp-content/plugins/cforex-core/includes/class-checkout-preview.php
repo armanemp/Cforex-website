@@ -452,16 +452,15 @@ class CFOREX_Checkout_Preview {
 		if ( function_exists( 'edd_empty_cart' ) ) {
 			edd_empty_cart();
 		}
-		$checkout_url = function_exists( 'cforex_core_get_checkout_url' ) ? cforex_core_get_checkout_url() : edd_get_checkout_uri();
-		$checkout_url = add_query_arg(
+		$cart_url = function_exists( 'cforex_core_get_cart_url' ) ? cforex_core_get_cart_url() : home_url( '/' );
+		$cart_url = add_query_arg(
 			array(
 				'edd_action' => 'add_to_cart',
 				'download_id' => absint( $product_id ),
-				'payment-mode' => $this->default_gateway_id(),
 			),
-			$checkout_url
+			$cart_url
 		);
-		wp_safe_redirect( $checkout_url );
+		wp_safe_redirect( $cart_url );
 		exit;
 	}
 
@@ -866,6 +865,17 @@ class CFOREX_Checkout_Preview {
 	 * The form starts the existing private preview session; EDD checkout then
 	 * exposes the three selected local USDT networks. Public visitors never see it.
 	 */
+	/** Identify the current administrator's disposable preview product for the cart guard. */
+	public static function is_preview_product( $download_id ) {
+		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) || ! self::is_safe_environment() ) {
+			return false;
+		}
+
+		$instance = self::instance();
+		$context = $instance->current_context();
+		return ! empty( $context['product_id'] ) && absint( $context['product_id'] ) === absint( $download_id );
+	}
+
 	public static function get_product_page_preview_html( $download_id ) {
 		if (
 			! is_user_logged_in() ||
@@ -884,7 +894,7 @@ class CFOREX_Checkout_Preview {
 		return '<form method="post" action="' . $form_action . '" class="cf-product-purchase__preview-form">' .
 			'<input type="hidden" name="action" value="cforex_start_checkout_preview">' . $nonce .
 			'<button type="submit" class="edd-submit button cf-product-purchase__button">' .
-			esc_html( cforex_core_commerce_text( 'buy_button' ) ) .
+			esc_html( cforex_core_commerce_text( 'cart_add_button' ) ) .
 			'</button></form>';
 	}
 
