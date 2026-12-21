@@ -15,6 +15,7 @@ Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
 * Per-order receiving addresses from merchant-managed address pools. Assigned addresses are never recycled.
 * Server-side verification of token contract, recipient, exact integer amount, successful transaction and chain confirmations.
 * Database uniqueness constraints prevent the same transaction hash from completing multiple orders.
+* Failed, duplicate and late submissions are recorded on the EDD order for manual review.
 * 30-minute invoice window and per-order verification-attempt throttling.
 * No hosted payment processor, wallet signing, private keys or seed phrases.
 
