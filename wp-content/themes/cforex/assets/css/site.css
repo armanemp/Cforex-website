@@ -5570,6 +5570,29 @@ body.cforex-site .cf-customer-account__logout{
 	white-space:nowrap;
 }
 body.cforex-site .cf-customer-account .edd-blocks__order-history{margin-top:22px}
+body.cforex-site .cf-customer-account__profile{
+	margin:30px 0 0;
+}
+body.cforex-site .cf-customer-account__profile-intro{
+	margin:0 0 14px;
+}
+body.cforex-site .cf-customer-account__profile-intro h2{
+	margin:0 0 7px;
+	color:#f5f8fb;
+	font-size:17px;
+	font-weight:850;
+	line-height:1.45;
+}
+body.cforex-site .cf-customer-account__profile-intro p{
+	max-width:720px;
+	margin:0;
+	color:#91a5b8;
+	font-size:12px;
+	line-height:1.8;
+}
+body.cforex-site .cf-customer-account__profile .edd-blocks__profile-editor{
+	margin:0;
+}
 @media(max-width:850px){
 	body.cforex-site .cf-customer-account__panels{grid-template-columns:minmax(0,1fr)}
 }
