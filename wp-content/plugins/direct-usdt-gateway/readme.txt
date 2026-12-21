@@ -1,29 +1,53 @@
 === Direct USDT Gateway ===
 Contributors: armanemp
-Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum, bnb
+Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum, bnb, non-custodial
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A self-hosted, non-custodial USDT transaction verification engine for WordPress.
+Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
 
-== Development status ==
+== Features ==
 
-Early development build. NOT a production payment gateway. It does not register checkout methods or mark EDD orders complete. Do not install on a live store to accept payments.
+* Separate TRON/TRC20, Ethereum/ERC20 and BNB Smart Chain/BEP20 checkout methods.
+* Per-order receiving addresses from merchant-managed address pools. Assigned addresses are never recycled.
+* Server-side verification of token contract, recipient, exact integer amount, successful transaction and chain confirmations.
+* Database uniqueness constraints prevent the same transaction hash from completing multiple orders.
+* 30-minute invoice window; expired transfers are not auto-credited and require manual review.
+* No hosted payment processor, wallet signing, private keys or seed phrases.
 
-The first milestone contains read-only verification primitives for TRON/TRC-20, Ethereum/ERC-20, and BNB Smart Chain/BEP-20. The common BNB Smart Chain asset is Binance-Peg BSC-USD (18 decimals), not native Tether-issued USDT.
+== Token identity ==
 
-No private keys, seed phrases, signing operations, or custody are involved.
+* TRON: Tether USD TRC20, 6 decimals.
+* Ethereum: Tether USD ERC20, 6 decimals.
+* BNB Smart Chain: Binance-Peg BSC-USD BEP20, 18 decimals. This is not a native Tether-issued deployment.
 
-== Planned ==
+== Requirements ==
 
-* Hardened merchant settings and per-network RPC configuration.
-* Easy Digital Downloads adapter and asynchronous order verification.
-* Transaction replay protection, idempotency, expiry, under/overpayment and manual review.
-* WP-Cron/system-cron compatible retry processing.
-* Automated fixtures, integration tests and WordPress.org packaging.
+* WordPress 6.4+, PHP 8.0+ and Easy Digital Downloads 3.3.9+.
+* HTTPS JSON-RPC endpoints for Ethereum and BNB Smart Chain, and a TRON HTTP API endpoint.
+* A pool of unique public receiving addresses for each enabled network.
 
-Never enter wallet seed phrases or private keys into WordPress.
+== Setup ==
+
+1. Open Settings > Direct USDT Gateway.
+2. Configure an HTTPS RPC endpoint for each network.
+3. Paste unused public receiving addresses, one per line.
+4. Enable each network and save.
+5. Enable the corresponding gateway methods in Downloads > Settings > Payments.
+6. Test a complete order on each network before accepting live payments.
+
+Create receiving addresses in a wallet you control. Keep private keys and seed phrases offline. The plugin stores only public receiving addresses.
+
+== Important limitations ==
+
+The customer submits the transaction hash after sending funds. A transaction is credited only after server-side chain verification. Exact amount and order-specific destination must match. Underpayments, overpayments, late payments and unsupported token transfers are not automatically credited.
+
+This is an early integration build and requires end-to-end testing with the exact EDD version, hosting provider, RPC provider and wallet workflow before production use.
+
+== Privacy ==
+
+The plugin stores public receiving addresses, order identifiers, transaction hashes and verification metadata. It does not collect wallet credentials.
