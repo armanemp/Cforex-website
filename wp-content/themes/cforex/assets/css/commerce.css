@@ -1037,7 +1037,7 @@ body.cforex-edd-cart-page .wp-block-post-content .edd-cart{
 	box-sizing:border-box;
 	display:block;
 	width:100%;
-	max-width:900px;
+	max-width:760px;
 	margin:0 auto;
 	padding:clamp(20px,3vw,32px);
 	list-style:none;
@@ -1069,6 +1069,10 @@ body.cforex-edd-cart-page .edd-cart .edd-cart-item{
 	gap:5px 18px;
 	padding:16px 0;
 	border-bottom:1px solid var(--cf-commerce-line);
+}
+body.cforex-edd-cart-page .edd-cart > .edd-cart-item{
+	position:relative;
+	width:100%;
 }
 body.cforex-edd-cart-page .edd-cart-item-title{
 	grid-column:1;
@@ -1239,8 +1243,8 @@ body.cforex-edd-cart-page .edd-cart :where(.edd_errors,.edd_error,.edd-alert){
 /* Classic EDD order summary: one consistent CFOREX table surface. */
 body.cforex-edd-checkout-page #edd_checkout_cart_form{
 	min-width:0;
-	overflow-x:auto;
-	overscroll-behavior-inline:contain;
+	overflow:visible;
+	overscroll-behavior-inline:auto;
 	background:var(--cf-commerce-panel)!important;
 	border:1px solid var(--cf-commerce-line)!important;
 	border-radius:22px;
@@ -1248,8 +1252,11 @@ body.cforex-edd-checkout-page #edd_checkout_cart_form{
 }
 body.cforex-edd-checkout-page #edd_checkout_cart{
 	box-sizing:border-box;
+	display:table;
 	width:100%;
-	min-width:520px;
+	min-width:0;
+	max-width:100%;
+	table-layout:fixed;
 	margin:0;
 	border:0!important;
 	border-collapse:separate!important;
@@ -1259,7 +1266,8 @@ body.cforex-edd-checkout-page #edd_checkout_cart{
 	box-shadow:none!important;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart :where(th,td){
-	padding:15px 14px!important;
+	min-width:0;
+	padding:13px 10px!important;
 	border:0!important;
 	background:transparent!important;
 	color:#d8e2ec!important;
@@ -1308,6 +1316,9 @@ body.cforex-edd-checkout-page #edd_checkout_cart tbody td:last-child{
 	border-end-end-radius:10px;
 }
 body.cforex-edd-checkout-page #edd_checkout_cart tbody :where(.edd_cart_item_name,.edd_checkout_cart_item_title){
+	display:inline-block;
+	max-width:100%;
+	overflow-wrap:anywhere;
 	color:#f0f5fa!important;
 	font-weight:850;
 }
@@ -1424,9 +1435,10 @@ html[dir="rtl"] .cf-edd-confirmation__intro h2{letter-spacing:0}
 	margin:0;
 }
 @media(max-width:680px){
-	body.cforex-edd-checkout-page #edd_checkout_cart{min-width:500px}
 	body.cforex-edd-checkout-page #edd_checkout_cart_form{padding:16px 12px}
-	body.cforex-edd-checkout-page #edd_checkout_cart :where(th,td){padding:12px 10px}
+	body.cforex-edd-checkout-page #edd_checkout_cart :where(th,td){padding:10px 6px!important;font-size:.74rem}
+	body.cforex-edd-checkout-page #edd_checkout_cart thead th{font-size:.64rem;letter-spacing:0}
+	body.cforex-edd-checkout-page #edd_checkout_cart :where(.edd_cart_actions,.edd_cart_actions a){white-space:normal}
 	.cf-edd-confirmation__intro{padding:20px 16px;border-radius:17px}
 }
 

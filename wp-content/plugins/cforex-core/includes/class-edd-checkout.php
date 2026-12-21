@@ -77,6 +77,7 @@ class CFOREX_EDD_Checkout {
 		add_action( 'edd_checkout_error_checks', array( $this, 'validate_checkout_username' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_edd_confirmation_block' ), 30, 2 );
+		add_filter( 'the_content', array( $this, 'render_edd_confirmation_content' ), 99 );
 		add_filter( 'gettext', array( $this, 'translate_edd_confirmation_text' ), 20, 3 );
 		add_filter( 'gettext_with_context', array( $this, 'translate_edd_confirmation_text_with_context' ), 20, 4 );
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
@@ -265,7 +266,7 @@ class CFOREX_EDD_Checkout {
 			'</section>';
 	}
 
-	/** Add a CFOREX-localized introduction to EDD's receipt and confirmation blocks. */
+	/** Add a localized CFOREX introduction to EDD receipt and confirmation blocks. */
 	public function render_edd_confirmation_block( $block_content, $block ) {
 		if (
 			is_admin() ||
@@ -276,11 +277,56 @@ class CFOREX_EDD_Checkout {
 			return $block_content;
 		}
 
-		$is_receipt = 'edd/receipt' === $block['blockName'] || $this->is_current_edd_page( 'success_page' );
-		if ( ! $is_receipt && ! $this->is_current_edd_page( 'confirmation_page' ) ) {
-			return $block_content;
+		$is_receipt = 'edd/receipt' === $block['blockName'];
+		return $this->wrap_edd_confirmation_content( $block_content, $is_receipt );
+	}
+
+	/** Also cover legacy [edd_receipt] pages after their shortcode has rendered. */
+	public function render_edd_confirmation_content( $content ) {
+		if (
+			is_admin() ||
+			! $this->is_edd_confirmation_context() ||
+			false !== strpos( $content, 'cf-edd-confirmation' ) ||
+			(
+				false === strpos( $content, 'edd_purchase_receipt' ) &&
+				false === strpos( $content, 'edd_purchase_receipt_products' ) &&
+				false === strpos( $content, 'edd_receipt' )
+			)
+		) {
+			return $content;
 		}
 
+		$is_receipt = $this->is_current_edd_page( 'success_page' ) || false !== strpos( $content, 'edd_purchase_receipt' );
+		return $this->wrap_edd_confirmation_content( $content, $is_receipt );
+	}
+
+	/** Keep the same page context for EDD's block, shortcode and gettext rendering paths. */
+	private function is_edd_confirmation_context() {
+		if (
+			is_admin() ||
+			$this->is_current_edd_page( 'success_page' ) ||
+			$this->is_current_edd_page( 'confirmation_page' )
+		) {
+			return ! is_admin();
+		}
+
+		if ( function_exists( 'edd_is_success_page' ) && edd_is_success_page() ) {
+			return true;
+		}
+
+		if ( ! is_page() ) {
+			return false;
+		}
+
+		$page_id = absint( get_queried_object_id() );
+		$content = $page_id ? (string) get_post_field( 'post_content', $page_id ) : '';
+		return false !== strpos( $content, 'edd/receipt' )
+			|| false !== strpos( $content, 'edd/confirmation' )
+			|| false !== strpos( $content, '[edd_receipt' );
+	}
+
+	/** Render the same translated heading and panel around either EDD output format. */
+	private function wrap_edd_confirmation_content( $content, $is_receipt ) {
 		$title_key = $is_receipt ? 'receipt_title' : 'confirmation_title';
 		$intro_key = $is_receipt ? 'receipt_intro' : 'confirmation_intro';
 
@@ -290,23 +336,16 @@ class CFOREX_EDD_Checkout {
 			'<h2>' . esc_html( cforex_core_commerce_text( $title_key ) ) . '</h2>' .
 			'<p>' . esc_html( cforex_core_commerce_text( $intro_key ) ) . '</p>' .
 			'</header>' .
-			'<div class="cf-edd-confirmation__body">' . $block_content . '</div>' .
+			'<div class="cf-edd-confirmation__body">' . $content . '</div>' .
 			'</section>';
 	}
 
-	/** EDD block strings use the plugin text domain; Polylang's page locale is not always the WP locale. */
+	/** Translate EDD's real receipt-template labels, independent of text domain. */
 	public function translate_edd_confirmation_text( $translated, $text, $domain ) {
-		if (
-			is_admin() ||
-			( ! $this->is_current_edd_page( 'success_page' ) && ! $this->is_current_edd_page( 'confirmation_page' ) )
-		) {
+		if ( ! $this->is_edd_confirmation_context() ) {
 			return $translated;
 		}
 
-		/*
-		 * EDD blocks and legacy templates do not consistently use one text domain.
-		 * Scope by the actual localized receipt/confirmation page instead of domain.
-		 */
 		$strings = array(
 			'Thank you for your purchase!' => 'edd_thank_you',
 			'Thank you for your purchase.' => 'edd_thank_you',
@@ -317,9 +356,11 @@ class CFOREX_EDD_Checkout {
 			'Order Details' => 'edd_order_details',
 			'Order details' => 'edd_order_details',
 			'Purchase Details' => 'edd_order_details',
+			'Order' => 'edd_order_id',
 			'Order ID' => 'edd_order_id',
 			'Order Number' => 'edd_order_id',
 			'Payment ID' => 'edd_order_id',
+			'Payment Key' => 'edd_order_id',
 			'Transaction ID' => 'edd_order_id',
 			'Payment Method' => 'edd_payment_method',
 			'Payment method' => 'edd_payment_method',
@@ -330,12 +371,28 @@ class CFOREX_EDD_Checkout {
 			'Total' => 'edd_total',
 			'Grand Total' => 'edd_total',
 			'Payment Total' => 'edd_total',
+			'Subtotal' => 'edd_subtotal',
 			'Status' => 'edd_status',
 			'Payment Status' => 'edd_status',
 			'Order Status' => 'edd_status',
 			'Complete' => 'edd_complete',
 			'Completed' => 'edd_complete',
 			'Pending' => 'edd_pending',
+			'Products' => 'edd_products',
+			'Name' => 'edd_name',
+			'Price' => 'edd_price',
+			'SKU' => 'edd_sku',
+			'Quantity' => 'edd_quantity',
+			'Discount' => 'edd_discount',
+			'Discounts' => 'edd_discount',
+			'Fee' => 'edd_fee',
+			'Fees' => 'edd_fee',
+			'Tax' => 'edd_tax',
+			'Credit' => 'edd_credit',
+			'Credits' => 'edd_credit',
+			'The specified receipt ID appears to be invalid.' => 'edd_invalid_receipt',
+			'No downloadable files found.' => 'edd_no_files',
+			'No downloadable files found for this bundled item.' => 'edd_no_files',
 			'Order Confirmation' => 'confirmation_title',
 			'Purchase Confirmation' => 'confirmation_title',
 			'Receipt' => 'receipt_title',
@@ -349,7 +406,7 @@ class CFOREX_EDD_Checkout {
 		return '' !== $localized ? $localized : $translated;
 	}
 
-	/** Keep contextual EDD strings localized on the same receipt and confirmation pages. */
+	/** Keep contextual EDD strings localized on receipt and confirmation pages. */
 	public function translate_edd_confirmation_text_with_context( $translated, $text, $context, $domain ) {
 		return $this->translate_edd_confirmation_text( $translated, $text, $domain );
 	}
