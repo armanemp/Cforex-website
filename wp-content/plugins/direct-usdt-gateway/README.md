@@ -28,6 +28,7 @@ The BSC asset is Binance-Peg BSC-USD, not a native Tether-issued deployment. EVM
 4. The customer submits the transaction hash.
 5. The server verifies successful execution, the canonical token contract, recipient, exact amount and confirmations.
 6. A database unique key claims the transaction hash before EDD is marked complete.
+7. Failed, duplicate and late transaction submissions are recorded on the EDD order and displayed in its admin details for manual review.
 
 Assigned addresses are never recycled, even after expiry, because late transfers can still arrive. The merchant must replenish each address pool. A shared wallet address is deliberately not used because it cannot reliably distinguish simultaneous orders of the same amount.
 
