@@ -273,6 +273,7 @@ class CFOREX_EDD_Checkout {
 		$address = function_exists( 'edd_get_customer_address' ) ? edd_get_customer_address( $user_id ) : array();
 		$country = is_array( $address ) && ! empty( $address['country'] ) ? $address['country'] : '';
 		$countries = function_exists( 'edd_get_country_list' ) ? edd_get_country_list() : array();
+		$countries = is_array( $countries ) ? $countries : array();
 		$account_url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : get_permalink();
 		$form_action = function_exists( 'edd_get_current_page_url' ) ? edd_get_current_page_url() : $account_url;
 		$nonce = wp_create_nonce( 'edd-profile-editor-nonce' );
