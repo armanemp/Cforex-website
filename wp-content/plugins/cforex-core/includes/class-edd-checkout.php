@@ -71,6 +71,7 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'edd_auto_register_insert_user_args', array( $this, 'filter_auto_register_user' ), 20, 3 );
 		add_filter( 'edd_checkout_cart_columns', array( $this, 'checkout_cart_columns' ), 99 );
 		add_filter( 'edd_enabled_payment_gateways_before_sort', array( $this, 'restrict_cforex_payment_methods' ), 80 );
+		add_filter( 'edd_enabled_payment_gateways', array( $this, 'restrict_cforex_payment_methods' ), 999 );
 		add_filter( 'edd_get_checkout_uri', array( $this, 'localize_checkout_uri' ), 20 );
 		add_filter( 'edd_get_success_page_uri', array( $this, 'localize_success_uri' ), 20 );
 		add_filter( 'edd_get_failed_transaction_uri', array( $this, 'localize_failure_uri' ), 20 );
