@@ -5626,16 +5626,7 @@ body.cforex-site .cf-customer-account__panel{
 	}
 }
 
-/* Remove the remaining outer table frame on EDD account and receipt blocks. */
-body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) :where(table,.edd-table){
-	border:0!important;
-	border-radius:0!important;
-	background:transparent!important;
-	box-shadow:none!important;
-}
-
-
-
+/* Retain rounded EDD account and receipt table surfaces; the former global reset was removed. */
 /* Canonical responsive header toggle; all duplicate legacy toggle rules were removed. */
 .cf-header-inner > .cf-mobile-menu-slot{
 	display:none!important;
@@ -5713,4 +5704,56 @@ body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blo
 	.cf-header-inner .cf-mobile-menu-toggle{
 		display:none!important;
 	}
+}
+
+
+/* Restore the designed EDD account-history table frame and rounded corners. */
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history :where(table,.edd-table),
+body.cforex-edd-account-page .cf-customer-account :where(#edd_purchase_history,.edd_purchase_history,.edd_downloads_list) {
+	width:100%!important;
+	border:1px solid rgba(143,166,193,.2)!important;
+	border-collapse:separate!important;
+	border-spacing:0!important;
+	border-radius:16px!important;
+	overflow:hidden;
+	background:rgba(8,18,29,.82)!important;
+	box-shadow:0 16px 38px rgba(0,0,0,.14)!important;
+}
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history :where(th,td),
+body.cforex-edd-account-page .cf-customer-account :where(#edd_purchase_history,.edd_purchase_history,.edd_downloads_list) :where(th,td) {
+	padding:15px 16px!important;
+	border:0!important;
+	border-bottom:1px solid rgba(143,166,193,.14)!important;
+	background:transparent!important;
+	color:#e7eef5!important;
+	text-align:start!important;
+	vertical-align:middle;
+}
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history thead th,
+body.cforex-edd-account-page .cf-customer-account #edd_purchase_history thead th {
+	background:rgba(255,255,255,.045)!important;
+	color:#aebfd0!important;
+	font-weight:800;
+}
+body.cforex-edd-account-page .cf-customer-account .edd-blocks__order-history tbody tr:last-child > *,
+body.cforex-edd-account-page .cf-customer-account #edd_purchase_history tbody tr:last-child > * {
+	border-bottom:0!important;
+}
+@media(max-width:680px){
+	body.cforex-edd-account-page .cf-customer-account :where(table,.edd-table){font-size:.78rem}
+	body.cforex-edd-account-page .cf-customer-account :where(th,td){padding:11px 9px!important}
+}
+
+/* Rounded methodology footnote must stay symmetrical in both writing directions. */
+.cf-method-footnote{
+	box-sizing:border-box;
+	max-width:880px;
+	margin:20px 0 0;
+	padding:17px 20px;
+	border:1px solid rgba(144,164,186,.16);
+	border-radius:16px!important;
+	background:linear-gradient(135deg,rgba(18,34,49,.78),rgba(9,20,31,.72));
+	color:#c5d2df;
+	line-height:1.95;
+	text-align:start;
 }

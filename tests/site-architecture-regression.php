@@ -74,7 +74,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.28' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.31' );" ), 'plugin version metadata must be synchronized' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
 	false !== strpos( $core, 'clip-path: inset(50%)' ) &&

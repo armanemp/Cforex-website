@@ -615,16 +615,16 @@ class CFOREX_Checkout_Preview {
 		?>
 		<section class="cf-local-invoice" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
 			<div class="cf-local-invoice__header">
-				<div><h1><?php echo 'complete' === $state ? esc_html__( 'Payment confirmed', 'cforex-core' ) : esc_html__( 'Complete your payment', 'cforex-core' ); ?></h1></div>
-				<span class="cf-local-invoice__status <?php echo 'complete' === $state ? 'is-paid' : 'is-pending'; ?>"><?php echo 'complete' === $state ? esc_html__( 'Paid', 'cforex-core' ) : esc_html__( 'Pending', 'cforex-core' ); ?></span>
+				<div><h1><?php echo 'complete' === $state ? esc_html( cforex_core_commerce_text( 'confirmation_title' ) ) : esc_html( cforex_core_commerce_text( 'receipt_title' ) ); ?></h1></div>
+				<span class="cf-local-invoice__status <?php echo 'complete' === $state ? 'is-paid' : 'is-pending'; ?>"><?php echo 'complete' === $state ? esc_html( cforex_core_commerce_text( 'edd_complete' ) ) : esc_html( cforex_core_commerce_text( 'edd_pending' ) ); ?></span>
 			</div>
 			<div class="cf-local-invoice__summary">
-				<div><span><?php echo esc_html__( 'Invoice reference', 'cforex-core' ); ?></span><strong><?php echo esc_html( $invoice_id ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Order', 'cforex-core' ); ?></span><strong>#<?php echo esc_html( $order_id ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Amount', 'cforex-core' ); ?></span><strong><?php echo esc_html( $amount ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Asset', 'cforex-core' ); ?></span><strong>USDT</strong></div>
-				<div><span><?php echo esc_html__( 'Network', 'cforex-core' ); ?></span><strong><?php echo esc_html( $network['chain'] . ' · ' . $network['network'] ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Status', 'cforex-core' ); ?></span><strong><?php echo 'complete' === $state ? esc_html__( 'Paid', 'cforex-core' ) : esc_html__( 'Pending', 'cforex-core' ); ?></strong></div>
+				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_order_id' ) ); ?></span><strong><?php echo esc_html( $invoice_id ); ?></strong></div>
+				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_order_id' ) ); ?></span><strong>#<?php echo esc_html( $order_id ); ?></strong></div>
+				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_total' ) ); ?></span><strong><?php echo esc_html( $amount ); ?></strong></div>
+				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_name' ) ); ?></span><strong>USDT</strong></div>
+				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_payment_method' ) ); ?></span><strong><?php echo esc_html( $network['chain'] . ' · ' . $network['network'] ); ?></strong></div>
+				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_status' ) ); ?></span><strong><?php echo 'complete' === $state ? esc_html( cforex_core_commerce_text( 'edd_complete' ) ) : esc_html( cforex_core_commerce_text( 'edd_pending' ) ); ?></strong></div>
 			</div>
 			<div class="cf-local-invoice__actions">
 				<?php if ( 'pending' === $state ) : ?>
@@ -636,8 +636,8 @@ class CFOREX_Checkout_Preview {
 					</form>
 					<a class="cf-local-invoice__link" href="<?php echo esc_url( $refresh_url ); ?>"><?php echo esc_html__( 'Refresh status', 'cforex-core' ); ?></a>
 				<?php else : ?>
-					<a class="cf-local-invoice__button" href="<?php echo esc_url( $receipt_url ); ?>"><?php echo esc_html__( 'View receipt', 'cforex-core' ); ?></a>
-					<a class="cf-local-invoice__link" href="<?php echo esc_url( $account_url ); ?>"><?php echo esc_html__( 'Customer account', 'cforex-core' ); ?></a>
+					<a class="cf-local-invoice__button" href="<?php echo esc_url( $receipt_url ); ?>"><?php echo esc_html( cforex_core_commerce_text( 'receipt_title' ) ); ?></a>
+					<a class="cf-local-invoice__link" href="<?php echo esc_url( $account_url ); ?>"><?php echo esc_html( cforex_core_commerce_text( 'account_nav_dashboard' ) ); ?></a>
 				<?php endif; ?>
 			</div>
 		</section>
