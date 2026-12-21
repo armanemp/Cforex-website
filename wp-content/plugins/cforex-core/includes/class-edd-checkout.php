@@ -279,7 +279,7 @@ class CFOREX_EDD_Checkout {
 		$nonce = wp_create_nonce( 'edd-profile-editor-nonce' );
 
 		$html  = '<section class="cf-customer-account cf-customer-account--profile" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">';
-		$html .= '<section class="cf-customer-account__profile cf-account-card">'
+		$html .= '<section class="cf-customer-account__profile cf-account-card">';
 		$html .= '<div class="cf-customer-account__profile-intro"><h2>' . esc_html( cforex_core_commerce_text( 'account_profile_heading' ) ) . '</h2>';
 		$html .= '<p>' . esc_html( cforex_core_commerce_text( 'account_profile_intro' ) ) . '</p></div>';
 		$html .= '<form id="edd_profile_editor_form" class="edd_form cf-account-profile-form" action="' . esc_url( $form_action ) . '" method="post">';
