@@ -25,6 +25,7 @@ $admin      = $read( 'wp-content/plugins/cforex-core/includes/class-admin.php' )
 $product_admin = $read( 'wp-content/plugins/cforex-core/includes/class-product-admin.php' );
 $checkout_preview = $read( 'wp-content/plugins/cforex-core/includes/class-checkout-preview.php' );
 $edd_checkout = $read( 'wp-content/plugins/cforex-core/includes/class-edd-checkout.php' );
+$edd_gateway = $read( 'wp-content/plugins/cforex-core/includes/class-nowpayments-gateway.php' );
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
@@ -71,7 +72,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.8' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.9' );" ), 'plugin version metadata must be synchronized' );
 $assert( 1 === substr_count( $core, "'migrate_atlas_suite_copy' ), 104" ), 'the Atlas suite migration must be registered exactly once' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_url' ), 'unused bundle URL helper must be removed' );
 $assert( false === strpos( $core, 'cforex_core_get_bundle_price_html' ), 'unused static-price helper must be removed' );
@@ -280,5 +281,20 @@ $assert( false !== strpos( $edd_checkout, "add_filter( 'edd_enabled_payment_gate
 $assert( false !== strpos( $styles, '#edd_checkout_wrap' ) && false !== strpos( $styles, '.cf-edd-checkout__contact' ) && false !== strpos( $styles, '#edd_payment_mode_select' ) && false !== strpos( $styles, '.cf-edd-result' ), 'legacy EDD checkout and the failure page must be styled by the CFOREX theme' );
 
 
+
+
+$assert( false !== strpos( $core, "add_shortcode( 'cforex_account_link', 'cforex_core_account_link_shortcode' )" ) && false !== strpos( $header, '[cforex_account_link]' ), 'the shared header must provide a localized customer account and sign-in link' );
+$assert( false !== strpos( $edd_checkout, "add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 )" ) && false !== strpos( $edd_checkout, "[edd_login redirect=" ) && false !== strpos( $edd_checkout, "[edd_register redirect=" ), 'the customer account page must provide login and registration forms to guests and order history to signed-in customers' );
+$assert( false !== strpos( $edd_checkout, 'checkout_account_note' ) && false !== strpos( $edd_checkout, 'checkout_login_prompt' ) && false !== strpos( $edd_checkout, 'get_account_redirect_url' ), 'checkout must explain automatic account creation and offer a return-safe sign-in route for existing customers' );
+$assert( false !== strpos( $edd_checkout, 'validate_checkout_username' ) && false !== strpos( $edd_checkout, 'cforex_invalid_username' ) && false !== strpos( $edd_checkout, 'cforex_username_taken' ), 'optional usernames must fail checkout with a clear validation message instead of silently falling back' );
+$assert( false !== strpos( $edd_gateway, 'edd_get_receipt_page_uri( $payment_id )' ) && false !== strpos( $edd_gateway, "add_query_arg( 'payment-id', absint( $payment_id )" ), 'NOWPayments success and cancellation URLs must resolve to the order-specific receipt and failure route' );
+$assert( false !== strpos( $edd_gateway, "'finished', 'failed', 'expired', 'refunded'" ) && false !== strpos( $edd_gateway, "edd_update_payment_status( $order_id, 'refunded' )" ) && false !== strpos( $edd_gateway, "edd_update_payment_status( $order_id, 'failed' )" ), 'signed terminal NOWPayments events must reconcile completed, failed, expired and refunded EDD orders' );
+$assert( false !== strpos( $edd_gateway, "api_request( 'GET', '/payment/'" ) && false !== strpos( $edd_gateway, 'canonical payment/order/network/amount verification' ), 'terminal IPN events must be rechecked against the provider API and matched to the EDD order, network and amount' );
+foreach ( array( 'account_nav_login', 'account_nav_dashboard', 'account_guest_intro', 'account_logged_in_intro', 'account_login_heading', 'account_register_heading', 'account_logout_label', 'checkout_account_note', 'checkout_login_prompt', 'checkout_username_invalid', 'checkout_username_taken' ) as $commerce_key ) {
+	foreach ( $commerce_copy as $locale => $copy ) {
+		$assert( isset( $copy[ $commerce_key ] ) && is_string( $copy[ $commerce_key ] ) && '' !== $copy[ $commerce_key ], 'commerce key ' . $commerce_key . ' must exist in locale ' . $locale );
+	}
+}
+$assert( false !== strpos( $styles, '.cf-customer-account__panels' ) && false !== strpos( $styles, '.cf-account-link' ) && false !== strpos( $styles, '.cf-edd-checkout__account-note' ), 'customer account, header sign-in and checkout guidance must use responsive CFOREX styling' );
 
 echo "CFOREX site architecture regression tests passed.\n";
