@@ -334,15 +334,14 @@ class CFOREX_EDD_Checkout {
 		$has_receipt_markup = false !== strpos( $content, 'edd_purchase_receipt' )
 			|| false !== strpos( $content, 'edd_purchase_receipt_products' )
 			|| false !== strpos( $content, 'edd_receipt' );
-		$has_confirmation_context = $this->is_edd_confirmation_context();
-		if ( ! $has_receipt_markup && ! $has_confirmation_context ) {
+
+		// Translate known EDD receipt labels in the final rendered page content.
+		// Do not rely on page IDs or EDD success-page detection: translated pages
+		// and custom confirmation templates may not be recognized by EDD itself.
+		$content = $this->localize_edd_confirmation_markup( $content );
+		if ( ! $has_receipt_markup && ! $this->is_edd_confirmation_context() ) {
 			return $content;
 		}
-
-		// Legacy shortcodes are expanded before this late the_content filter.
-		// Translate the rendered text itself so localization does not depend on
-		// EDD's page-ID detection or on gettext being called during rendering.
-		$content = $this->localize_edd_confirmation_markup( $content );
 		if ( ! $has_receipt_markup ) {
 			return $content;
 		}
@@ -408,15 +407,21 @@ class CFOREX_EDD_Checkout {
 			'Purchase Details' => 'edd_order_details', 'Order' => 'edd_order_id',
 			'Order ID' => 'edd_order_id', 'Order Number' => 'edd_order_id',
 			'Payment ID' => 'edd_order_id', 'Payment Key' => 'edd_order_id',
+			'Purchase Key' => 'edd_order_id',
+			'Order Number:' => 'edd_order_id',
 			'Transaction ID' => 'edd_order_id', 'Payment Method' => 'edd_payment_method',
+			'Gateway' => 'edd_payment_method',
 			'Payment method' => 'edd_payment_method', 'Date' => 'edd_date',
 			'Order Date' => 'edd_date', 'Purchase Date' => 'edd_date',
 			'Total' => 'edd_total', 'Grand Total' => 'edd_total',
 			'Payment Total' => 'edd_total', 'Total Price' => 'edd_total',
+			'Order Total' => 'edd_total',
 			'Subtotal' => 'edd_subtotal', 'Status' => 'edd_status',
-			'Payment Status' => 'edd_status', 'Order Status' => 'edd_status',
+			'Payment Status' => 'edd_status',
+			'Order Status:' => 'edd_status', 'Order Status' => 'edd_status',
 			'Complete' => 'edd_complete', 'Completed' => 'edd_complete',
 			'Pending' => 'edd_pending', 'Products' => 'edd_products',
+			'Product' => 'edd_products',
 			'Name' => 'edd_name', 'Price' => 'edd_price', 'SKU' => 'edd_sku',
 			'Quantity' => 'edd_quantity', 'Discount' => 'edd_discount',
 			'Discounts' => 'edd_discount', 'Discount(s)' => 'edd_discount',

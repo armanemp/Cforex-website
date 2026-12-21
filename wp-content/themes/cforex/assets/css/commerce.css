@@ -1824,3 +1824,97 @@ body.cforex-edd-account-page .cf-account-card button:hover {
   body.cforex-edd-confirmation-page :where(table,.edd-table),
   body.cforex-edd-account-page :where(table,.edd-table) { min-width: 520px; }
 }
+
+
+/* Final EDD table skin: target native output directly, not only CFOREX wrappers. */
+body.cforex-edd-page table.edd_purchase_receipt,
+body.cforex-edd-page table#edd_purchase_receipt,
+body.cforex-edd-page table.edd_purchase_receipt_products,
+body.cforex-edd-page table.edd-table,
+body.cforex-edd-page table[id*="edd"],
+body.cforex-edd-page .edd_purchase_receipt,
+body.cforex-edd-page .edd_purchase_receipt_products,
+body.cforex-edd-page .edd_receipt,
+body.cforex-edd-page .edd-blocks__receipt table,
+body.cforex-edd-page .edd-blocks__confirmation table,
+body.cforex-edd-page .edd-blocks__order-history table,
+body.cforex-edd-page .edd-blocks__downloads table {
+  width: 100% !important;
+  border: 1px solid rgba(143,166,193,.22) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  background: #0c1926 !important;
+  color: #e8f0f7 !important;
+  box-shadow: 0 15px 40px rgba(0,0,0,.17) !important;
+}
+body.cforex-edd-page table.edd_purchase_receipt th,
+body.cforex-edd-page table.edd_purchase_receipt td,
+body.cforex-edd-page table#edd_purchase_receipt th,
+body.cforex-edd-page table#edd_purchase_receipt td,
+body.cforex-edd-page table.edd_purchase_receipt_products th,
+body.cforex-edd-page table.edd_purchase_receipt_products td,
+body.cforex-edd-page table.edd-table th,
+body.cforex-edd-page table.edd-table td,
+body.cforex-edd-page table[id*="edd"] th,
+body.cforex-edd-page table[id*="edd"] td {
+  padding: 15px 18px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(143,166,193,.14) !important;
+  background: transparent !important;
+  color: #dce6ef !important;
+  text-align: start !important;
+  vertical-align: middle !important;
+}
+body.cforex-edd-page table.edd_purchase_receipt th,
+body.cforex-edd-page table#edd_purchase_receipt th,
+body.cforex-edd-page table.edd_purchase_receipt_products th,
+body.cforex-edd-page table.edd-table th,
+body.cforex-edd-page table[id*="edd"] th {
+  background: rgba(255,255,255,.055) !important;
+  color: #f3f7fb !important;
+  font-weight: 850 !important;
+}
+body.cforex-edd-account-page .cf-customer-account__panels :where(table, .edd-table),
+body.cforex-edd-account-page .cf-customer-account :where(table, .edd-table),
+body.cforex-edd-account-page :where(.edd-blocks__order-history, .edd-blocks__downloads) table,
+body.cforex-edd-account-page :where(#edd_purchase_history, .edd_purchase_history, .edd_downloads_list, .edd_download_history) {
+  display: table !important;
+  width: 100% !important;
+  border: 1px solid rgba(143,166,193,.22) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  background: #0c1926 !important;
+  color: #e8f0f7 !important;
+  box-shadow: 0 15px 40px rgba(0,0,0,.17) !important;
+}
+body.cforex-edd-account-page .cf-customer-account__panels :where(table, .edd-table) :where(th,td),
+body.cforex-edd-account-page .cf-customer-account :where(table, .edd-table) :where(th,td),
+body.cforex-edd-account-page :where(.edd-blocks__order-history, .edd-blocks__downloads) table :where(th,td),
+body.cforex-edd-account-page :where(#edd_purchase_history, .edd_purchase_history, .edd_downloads_list, .edd_download_history) :where(th,td) {
+  padding: 14px 16px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(143,166,193,.14) !important;
+  background: transparent !important;
+  color: #dce6ef !important;
+  text-align: start !important;
+  vertical-align: middle !important;
+}
+body.cforex-edd-account-page .cf-account-settings-table {
+  display: table !important;
+  width: 100% !important;
+  border: 1px solid rgba(143,166,193,.16) !important;
+  border-radius: 15px !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  overflow: hidden !important;
+  background: rgba(6,15,24,.24) !important;
+  box-shadow: none !important;
+}
+body.cforex-edd-account-page .cf-account-settings-table tr:first-child th { border-start-start-radius: 14px; }
+body.cforex-edd-account-page .cf-account-settings-table tr:first-child td { border-start-end-radius: 14px; }
+body.cforex-edd-account-page .cf-account-settings-table tr:last-child th { border-end-start-radius: 14px; }
+body.cforex-edd-account-page .cf-account-settings-table tr:last-child td { border-end-end-radius: 14px; }
