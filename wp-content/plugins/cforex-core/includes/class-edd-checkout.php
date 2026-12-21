@@ -76,6 +76,8 @@ class CFOREX_EDD_Checkout {
 		add_action( 'edd_purchase_form_after_user_info', array( $this, 'render_customer_fields' ), 1 );
 		add_action( 'edd_checkout_error_checks', array( $this, 'validate_checkout_username' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
+		add_filter( 'render_block', array( $this, 'render_edd_confirmation_block' ), 30, 2 );
+		add_filter( 'gettext', array( $this, 'translate_edd_confirmation_text' ), 20, 3 );
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
 		add_filter( 'edd_add_to_cart_item', array( $this, 'enforce_single_bundle_cart_item' ), 20 );
 		add_filter( 'edd_cart_contents', array( $this, 'normalize_cart_contents' ), 99 );
@@ -260,6 +262,69 @@ class CFOREX_EDD_Checkout {
 			'<a class="cf-customer-account__logout" href="' . esc_url( $logout_url ) . '">' . esc_html( cforex_core_commerce_text( 'account_logout_label' ) ) . '</a></div>' .
 			$block_content .
 			'</section>';
+	}
+
+	/** Add a CFOREX-localized introduction to EDD's receipt and confirmation blocks. */
+	public function render_edd_confirmation_block( $block_content, $block ) {
+		if (
+			is_admin() ||
+			! is_array( $block ) ||
+			empty( $block['blockName'] ) ||
+			! in_array( $block['blockName'], array( 'edd/confirmation', 'edd/receipt' ), true )
+		) {
+			return $block_content;
+		}
+
+		$is_receipt = 'edd/receipt' === $block['blockName'] || $this->is_current_edd_page( 'success_page' );
+		if ( ! $is_receipt && ! $this->is_current_edd_page( 'confirmation_page' ) ) {
+			return $block_content;
+		}
+
+		$title_key = $is_receipt ? 'receipt_title' : 'confirmation_title';
+		$intro_key = $is_receipt ? 'receipt_intro' : 'confirmation_intro';
+
+		return '<section class="cf-edd-confirmation" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
+			'<header class="cf-edd-confirmation__intro">' .
+			'<span class="cf-edd-confirmation__eyebrow">CFOREX ATLAS</span>' .
+			'<h2>' . esc_html( cforex_core_commerce_text( $title_key ) ) . '</h2>' .
+			'<p>' . esc_html( cforex_core_commerce_text( $intro_key ) ) . '</p>' .
+			'</header>' .
+			'<div class="cf-edd-confirmation__body">' . $block_content . '</div>' .
+			'</section>';
+	}
+
+	/** EDD block strings use the plugin text domain; Polylang's page locale is not always the WP locale. */
+	public function translate_edd_confirmation_text( $translated, $text, $domain ) {
+		if (
+			is_admin() ||
+			! in_array( $domain, array( 'easy-digital-downloads', 'edd' ), true )
+		) {
+			return $translated;
+		}
+
+		$strings = array(
+			'Thank you for your purchase!' => 'edd_thank_you',
+			'Thank you for your purchase.' => 'edd_thank_you',
+			'Your purchase is complete.' => 'edd_purchase_complete',
+			'Your order is being processed.' => 'edd_order_processing',
+			'Order Details' => 'edd_order_details',
+			'Order details' => 'edd_order_details',
+			'Order ID' => 'edd_order_id',
+			'Payment Method' => 'edd_payment_method',
+			'Payment method' => 'edd_payment_method',
+			'Date' => 'edd_date',
+			'Total' => 'edd_total',
+			'Status' => 'edd_status',
+			'Complete' => 'edd_complete',
+			'Pending' => 'edd_pending',
+		);
+
+		if ( ! isset( $strings[ $text ] ) ) {
+			return $translated;
+		}
+
+		$localized = cforex_core_commerce_text( $strings[ $text ] );
+		return '' !== $localized ? $localized : $translated;
 	}
 
 	/** Require email and country only; EDD keeps its standard validation pipeline. */
