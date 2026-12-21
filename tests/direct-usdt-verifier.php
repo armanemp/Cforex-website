@@ -9,6 +9,14 @@ function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\\-]/', '', st
 function __( $text, $domain = null ) { return $text; }
 function get_option( $name, $default = false ) { return $GLOBALS['dusdt_test_options'][ $name ] ?? $default; }
 $GLOBALS['dusdt_test_options'] = array();
+class DUSDT_Test_DB {
+	public $prefix = 'wp_';
+	public $missing = false;
+	public function esc_like( $value ) { return $value; }
+	public function prepare( $query, $value ) { return $value; }
+	public function get_var( $query ) { return $this->missing ? '' : $query; }
+}
+$GLOBALS['wpdb'] = new DUSDT_Test_DB();
 function wp_parse_url( $url ) { return parse_url( $url ); }
 function esc_url_raw( $url, $protocols = array() ) {
 	$parts = parse_url( $url );
@@ -39,6 +47,7 @@ function wp_safe_remote_post( $url, $args = array() ) {
 }
 function wp_remote_retrieve_response_code( $response ) { return $response['response']['code'] ?? 0; }
 function wp_remote_retrieve_body( $response ) { return $response['body'] ?? ''; }
+require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-installer.php';
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-settings.php';
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php';
 
@@ -79,6 +88,11 @@ $assert( 6 === DUSDT_Settings::decimals( 'ethereum' ), 'Ethereum token precision
 $assert( 18 === DUSDT_Settings::decimals( 'bsc' ), 'BSC token precision is eighteen decimals' );
 $assert( 1 === DUSDT_Settings::chain_id( 'ethereum' ), 'Ethereum chain ID is one' );
 $assert( 56 === DUSDT_Settings::chain_id( 'bsc' ), 'BSC chain ID is 56' );
+$assert( true === DUSDT_Installer::tables_ready(), 'installer recognizes both required gateway tables when present' );
+$GLOBALS['wpdb']->missing = true;
+$assert( false === DUSDT_Installer::tables_ready(), 'gateway remains unavailable when a required database table is missing' );
+$GLOBALS['wpdb']->missing = false;
+
 $default_settings = DUSDT_Settings::all();
 $assert( array( 'tron', 'ethereum', 'bsc' ) === array_keys( $default_settings ), 'settings expose all three supported networks without fatal configuration errors' );
 $GLOBALS['dusdt_test_options'][ DUSDT_Settings::OPTION ] = array(
