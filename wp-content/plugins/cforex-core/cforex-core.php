@@ -239,6 +239,8 @@ function cforex_core_gateway_readiness() {
 	if ( ! cforex_core_bundle_file_is_ready( absint( $settings['download_id'] ) ) ) return 'دقیقاً یک فایل ZIP نهایی به محصول متصل شود.';
 	$checkout_page = absint( edd_get_option( 'purchase_page', 0 ) );
 	if ( ! $checkout_page || 'publish' !== get_post_status( $checkout_page ) ) return 'صفحه Checkout فروشگاه ایجاد یا منتشر نشده است.';
+	$confirmation_page = absint( edd_get_option( 'success_page', 0 ) );
+	if ( ! $confirmation_page || 'publish' !== get_post_status( $confirmation_page ) ) return 'صفحه Confirmation فروشگاه ایجاد یا منتشر نشده است.';
 	if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return 'حالت آزمایشی EDD فعال است؛ پرداخت واقعی در این حالت غیرفعال می‌ماند.';
 	$scheme = wp_parse_url( home_url(), PHP_URL_SCHEME );
 	$host = wp_parse_url( home_url(), PHP_URL_HOST );
