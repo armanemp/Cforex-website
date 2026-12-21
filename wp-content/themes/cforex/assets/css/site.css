@@ -86,7 +86,9 @@ body {
 }
 html[lang^="fa"] body,
 body.cforex-lang-fa {
-  font-size: 15px;
+  --cf-font-current: var(--cf-font-rtl);
+  font-family:var(--cf-font-rtl);
+  font-size:clamp(16px,calc(15.5px + .22vw),17.5px);
   line-height: 1.95;
   letter-spacing: 0;
 }
@@ -2134,7 +2136,7 @@ html[dir] body.cforex-site :where(*) {
 }
 html[dir] body.cforex-site {
   --cf-font-current: var(--cf-font-latin);
-  font-size: 15px !important;
+  font-size:clamp(16px,calc(15.5px + .22vw),17.5px) !important;
   line-height: 1.8 !important;
   letter-spacing: 0 !important;
   text-align: start;
