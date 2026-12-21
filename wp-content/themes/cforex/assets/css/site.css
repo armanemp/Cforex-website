@@ -5766,3 +5766,11 @@ body.cforex-site .edd_download_cart :where(.edd_errors,.edd_error,.edd-alert){
 	body.cforex-site .edd_download_cart :where(th,td){padding:11px 7px;font-size:10px}
 }
 
+/* Remove the remaining outer table frame on EDD account and receipt blocks. */
+body.cforex-site :where(.edd-blocks__checkout,.edd-blocks__confirmation,.edd-blocks__receipt,.edd-blocks__order-history,.edd-blocks__profile-editor) :where(table,.edd-table){
+	border:0!important;
+	border-radius:0!important;
+	background:transparent!important;
+	box-shadow:none!important;
+}
+
