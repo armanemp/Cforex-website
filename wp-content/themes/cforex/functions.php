@@ -68,6 +68,16 @@ function cforex_theme_assets() {
 		$theme_dependencies,
 		$css_ver
 	);
+
+	$commerce_css_path = get_theme_file_path( 'assets/css/commerce.css' );
+	$commerce_css_version = file_exists( $commerce_css_path ) ? (string) filemtime( $commerce_css_path ) : $version;
+	wp_enqueue_style(
+		'cforex-commerce',
+		get_theme_file_uri( 'assets/css/commerce.css' ),
+		array( 'cforex-theme' ),
+		$commerce_css_version
+	);
+
 	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $js_ver, true );
 }
 add_action( 'wp_enqueue_scripts', 'cforex_theme_assets' );
@@ -199,11 +209,51 @@ function cforex_theme_body_classes( $classes ) {
 	$classes[] = 'cforex-lang-' . cforex_theme_language();
 
 	$queried_id = absint( get_queried_object_id() );
-	if ( $queried_id && 'home' === get_post_meta( $queried_id, '_cforex_core_page_key', true ) ) {
-		$classes[] = 'cforex-managed-home';
+	if ( $queried_id ) {
+		$page_key = (string) get_post_meta( $queried_id, '_cforex_core_page_key', true );
+		if ( 'home' === $page_key ) {
+			$classes[] = 'cforex-managed-home';
+		}
+		if ( 'product' === $page_key ) {
+			$classes[] = 'cforex-product-page';
+		}
 	}
 
-	return $classes;
+	// Give each EDD system page an explicit body class. This keeps the
+	// commerce design system scoped to store pages and away from editorial content.
+	if ( is_page() && function_exists( 'edd_get_option' ) ) {
+		$commerce_pages = array(
+			'cart_page'            => 'cforex-edd-cart-page',
+			'purchase_page'        => 'cforex-edd-checkout-page',
+			'confirmation_page'    => 'cforex-edd-confirmation-page',
+			'success_page'         => 'cforex-edd-receipt-page',
+			'purchase_history_page'=> 'cforex-edd-account-page',
+			'failure_page'         => 'cforex-edd-failed-page',
+		);
+
+		$current_language = cforex_theme_language();
+		foreach ( $commerce_pages as $option_key => $class_name ) {
+			$base_page_id = absint( edd_get_option( $option_key, 0 ) );
+			if ( ! $base_page_id ) {
+				continue;
+			}
+
+			$page_ids = array( $base_page_id );
+			if ( function_exists( 'pll_get_post' ) ) {
+				$translated_id = absint( pll_get_post( $base_page_id, $current_language ) );
+				if ( $translated_id ) {
+					$page_ids[] = $translated_id;
+				}
+			}
+
+			if ( in_array( $queried_id, array_unique( $page_ids ), true ) ) {
+				$classes[] = 'cforex-edd-page';
+				$classes[] = $class_name;
+			}
+		}
+	}
+
+	return array_values( array_unique( $classes ) );
 }
 add_filter( 'body_class', 'cforex_theme_body_classes' );
 
