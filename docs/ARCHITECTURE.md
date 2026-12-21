@@ -28,7 +28,7 @@ When the owner is ready to prepare sales, one EDD Download represents the comple
 
 ### EDD checkout and customer pages
 
-The EDD system pages use one canonical structure in every active Polylang language: a shortcode-based Checkout page, separate Confirmation and Receipt pages, an Order History-only Customer Account page, and a branded Payment Failed page. The checkout requests only an email address and billing country; an optional username can be supplied for the automatically created customer account. EDD's first/last-name fields, password form, card fields, discount entry, item quantities, cart saving and duplicate purchase-total row are removed. The three payment choices remain USDT on TRC20, ERC20 and BEP20. Country is the only billing-address field; tax totals remain available if store tax rules are enabled.
+The EDD system pages use one canonical structure in every active Polylang language: a shortcode-based Checkout page, separate Confirmation and Receipt pages, a Customer Account page that renders guest login/registration and signed-in order history, and a branded Payment Failed page. The checkout requests only an email address and billing country; an optional username can be supplied for the automatically created customer account. The shared header links to the localized account page. Guests see EDD login and registration forms there; signed-in customers see order history, secure receipt/download links and sign-out. Existing customers can sign in directly from checkout and are returned to the same checkout URL. EDD's first/last-name fields, password form, card fields, discount entry, item quantities, cart saving and duplicate purchase-total row are removed. The three payment choices remain USDT on TRC20, ERC20 and BEP20. Country is the only billing-address field; tax totals remain available if store tax rules are enabled.
 
 The product page is an information page, not a plan comparison page. It uses the English canonical block structure in all 21 languages, with six translated product sections and one translated purchase panel. The displayed price comes directly from the single EDD Download; labels and status messages come from the 21-locale commerce dictionary. EDD amount sanitization and formatting are configured for zero decimal places, and the CFOREX product editor accepts whole-dollar amounts only. No hard-coded price, monthly/annual/lifetime selector or secondary shop catalogue exists.
 
@@ -51,14 +51,14 @@ The local simulator never creates a wallet address or QR code, never calculates 
 ## Payment flow
 
 1. EDD creates a pending order for the single fixed-price CFOREX Atlas product using the customer's selected CFOREX gateway: TRC20, ERC20 or BSC.
-2. CFOREX creates a NOWPayments hosted invoice with the corresponding exact `pay_currency` and the EDD order ID.
+2. CFOREX creates a NOWPayments hosted invoice with the corresponding exact `pay_currency` and the EDD order ID. The success URL is the per-order EDD receipt URL with its receipt hash; the cancellation URL returns to the localized failure page with the EDD payment ID.
 3. The customer pays on the provider-hosted invoice page.
 4. NOWPayments sends an IPN to `/wp-json/cforex/v1/nowpayments/ipn`.
 5. CFOREX verifies the recursively key-sorted JSON using HMAC-SHA512 and the IPN secret, stores the minimal event data and schedules server-side verification.
-6. The queued job fetches the canonical payment from NOWPayments and verifies order ID, payment ID, status, token/network, currency and amount.
-7. Only a verified `finished` payment completes the EDD order and unlocks protected downloads. Duplicate callbacks are idempotent; transient API errors are retried by WP-Cron.
+6. The queued job fetches the canonical payment from NOWPayments and verifies order ID, payment ID, invoice ID, status, token/network, currency and amount.
+7. A verified `finished` payment completes the EDD order and unlocks protected downloads. Verified `failed` and `expired` states close the order without downloads; a verified `refunded` state updates the EDD order to refunded. In-progress and partially paid states never grant files. Duplicate callbacks are idempotent; transient API errors are retried by WP-Cron.
 
-`waiting`, `confirming`, `confirmed`, partial, failed and expired statuses do not release files. Manual reconciliation is required for partial/late/wrong-network deposits.
+`waiting`, `confirming`, `confirmed`, `sending` and `partially_paid` statuses do not release files. Failed and expired states close pending orders; refunds are recorded only after canonical API verification. Manual reconciliation is required for partial/late/wrong-network deposits.
 
 ## Security boundaries
 
