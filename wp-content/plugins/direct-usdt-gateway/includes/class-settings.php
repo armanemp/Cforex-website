@@ -14,6 +14,13 @@ final class DUSDT_Settings {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_dusdt_save_settings', array( __CLASS__, 'save' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'dependency_notice' ) );
+	}
+
+	public static function dependency_notice() {
+		if ( class_exists( '\\EDD\\Gateways\\Gateway' ) || ! current_user_can( 'manage_options' ) ) return;
+		if ( ! isset( $_GET['page'] ) || 'direct-usdt-gateway' !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) return;
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Direct USDT Gateway requires Easy Digital Downloads 3.3.9 or later. Checkout methods remain unavailable until a compatible EDD version is active.', 'direct-usdt-gateway' ) . '</p></div>';
 	}
 
 	public static function all() {
