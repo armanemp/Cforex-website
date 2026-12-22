@@ -82,6 +82,7 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_edd_confirmation_block' ), 30, 2 );
 		add_filter( 'the_content', array( $this, 'render_edd_confirmation_content' ), 99 );
+		add_filter( 'the_content', array( $this, 'move_dusdt_invoice_into_confirmation_body' ), 100 );
 		add_filter( 'gettext', array( $this, 'translate_edd_confirmation_text' ), 99, 3 );
 		add_filter( 'gettext', array( $this, 'translate_direct_usdt_gateway_label' ), 100, 3 );
 		add_filter( 'dusdt_invoice_text', array( $this, 'translate_direct_usdt_invoice_text' ), 10, 2 );
@@ -478,6 +479,33 @@ class CFOREX_EDD_Checkout {
 		$html .= '</section>';
 
 		return $html;
+	}
+
+	/** Keep the standalone gateway invoice inside the branded EDD receipt panel. */
+	public function move_dusdt_invoice_into_confirmation_body( $content ) {
+		if (
+			is_admin() ||
+			! is_string( $content ) ||
+			false === strpos( $content, 'cf-edd-confirmation__body' ) ||
+			false === strpos( $content, '<section class="dusdt-invoice"' )
+		) {
+			return $content;
+		}
+
+		$invoice_start = strpos( $content, '<section class="dusdt-invoice"' );
+		$invoice_close = false === $invoice_start ? false : strpos( $content, '</section>', $invoice_start );
+		$body_marker = '<div class="cf-edd-confirmation__body">';
+		if ( false === $invoice_start || false === $invoice_close || false === strpos( $content, $body_marker ) ) {
+			return $content;
+		}
+
+		$invoice_end = $invoice_close + strlen( '</section>' );
+		$invoice = substr( $content, $invoice_start, $invoice_end - $invoice_start );
+		$content = substr( $content, 0, $invoice_start ) . substr( $content, $invoice_end );
+		$body_start = strpos( $content, $body_marker );
+		$insert_at = $body_start + strlen( $body_marker );
+
+		return substr( $content, 0, $insert_at ) . $invoice . substr( $content, $insert_at );
 	}
 
 	/** Add a localized CFOREX introduction to EDD receipt and confirmation blocks. */
