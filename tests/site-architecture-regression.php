@@ -836,7 +836,7 @@ $assert(
 	false === strpos( $admin, 'stabilize_tab_scroll' ) &&
 	false === strpos( $admin, 'cforex_tab_nav' ) &&
 	false === strpos( $admin, 'data-cforex-admin-tab' ) &&
-	false !== strpos( $admin, "add_action( 'admin_head', array( $this, 'prevent_initial_menu_scroll' ), 0 );" ) &&
+	false !== strpos( $admin, 'add_action( \'admin_head\', array( $this, \'prevent_initial_menu_scroll\' ), 0 );' ) &&
 	false !== strpos( $admin, 'public function prevent_initial_menu_scroll' ) &&
 	false !== strpos( $admin, "window.history.scrollRestoration = 'manual'" ) &&
 	false !== strpos( $admin, "document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important')" ) &&
