@@ -61,7 +61,7 @@ No. It is a standalone WordPress plugin. Its checkout integration requires Easy 
 
 = Does it scan all receiving addresses automatically? =
 
-No. The customer submits the transaction hash after sending funds. The plugin verifies that hash and automatically retries eligible pending verifications for a bounded period. It does not continuously scan all address balances or discover transfers when no hash is submitted.
+No. The customer submits the transaction hash after sending funds. The plugin verifies that hash and automatically retries eligible pending verifications for a bounded period. It does not continuously scan all receiving addresses or discover transfers when no hash is submitted.
 
 = Are private keys or seed phrases stored on the server? =
 
