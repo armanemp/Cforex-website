@@ -430,3 +430,72 @@ body.wp-admin.plugins-php .subsubsub{display:flex;flex-wrap:wrap;gap:4px 10px;ma
 body.wp-admin.plugins-php .subsubsub li{margin:0}
 body.wp-admin.plugins-php .subsubsub a.current{color:var(--ca-lime)}
 @media(max-width:782px){body.wp-admin.plugins-php #wpbody-content>.wrap{margin-inline:10px}body.wp-admin.plugins-php .wp-filter{align-items:stretch;flex-direction:column}body.wp-admin.plugins-php .wp-filter .search-form{width:100%;margin:0}body.wp-admin.plugins-php .wp-filter .search-form input[type=search]{width:100%;min-width:0}body.wp-admin.plugins-php .wp-list-table.plugins{display:block;overflow-x:auto;max-width:100%}body.wp-admin.plugins-php .wp-list-table.plugins .plugin-title{min-width:180px}body.wp-admin.plugins-php .wp-list-table.plugins .plugin-description{min-width:260px}}
+
+
+/* CFOREX menu emblem: keep the mark aligned with native Dashicons. */
+body.wp-admin #adminmenu #toplevel_page_cforex-core .wp-menu-image img{display:block;width:18px!important;height:18px!important;max-width:18px;max-height:18px;margin:4px auto 0;padding:0;object-fit:contain;opacity:.92}
+body.wp-admin #adminmenu #toplevel_page_cforex-core:hover .wp-menu-image img,body.wp-admin #adminmenu #toplevel_page_cforex-core.current .wp-menu-image img{opacity:1}
+
+/* WordPress core Plugins screen: match the actual WP_Plugins_List_Table markup. */
+body.wp-admin.plugins-php #wpbody-content>.wrap{max-width:none;margin-inline:20px}
+body.wp-admin.plugins-php .wrap>h1{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-block:18px 10px}
+body.wp-admin.plugins-php .wrap>.wp-header-end{margin:12px 0 16px;border:0;border-top:1px solid var(--ca-line)}
+body.wp-admin.plugins-php .wrap>.search-form.search-plugins{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 12px}
+body.wp-admin.plugins-php .search-plugins label{display:flex;align-items:center;gap:8px;color:var(--ca-muted);font-size:11px}
+body.wp-admin.plugins-php .search-plugins input[type=search]{width:min(320px,40vw);min-height:36px;padding:6px 10px;border:1px solid var(--ca-line);border-radius:8px;background:#0b1521;color:#edf3fa}
+body.wp-admin.plugins-php .search-plugins input[type=submit]{min-height:36px}
+body.wp-admin.plugins-php .subsubsub{display:flex;flex-wrap:wrap;gap:5px 11px;margin:8px 0 12px;padding:0;color:var(--ca-muted)}
+body.wp-admin.plugins-php .subsubsub li{margin:0}
+body.wp-admin.plugins-php .subsubsub a{color:#a9c8e8;text-decoration:none}
+body.wp-admin.plugins-php .subsubsub a.current{color:var(--ca-lime);font-weight:800}
+body.wp-admin.plugins-php #bulk-action-form{clear:both}
+body.wp-admin.plugins-php .tablenav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;min-height:42px;padding:7px 0;color:var(--ca-muted)}
+body.wp-admin.plugins-php .tablenav .actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+body.wp-admin.plugins-php .tablenav .actions select,body.wp-admin.plugins-php .tablenav .actions .button{min-height:34px}
+body.wp-admin.plugins-php table.wp-list-table.plugins{width:100%;margin:0 0 14px;overflow:hidden;border:1px solid var(--ca-line);border-collapse:separate;border-spacing:0;border-radius:13px;background:#0f1a27;color:var(--ca-text);box-shadow:none}
+body.wp-admin.plugins-php table.wp-list-table.plugins thead th,body.wp-admin.plugins-php table.wp-list-table.plugins tfoot th{padding:10px 12px;border-color:var(--ca-line);background:#172638;color:#dce7f1;font-weight:750}
+body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr>th,body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr>td{padding:14px;border-color:rgba(151,177,205,.14);background:#101a27;color:#cbd7e3;vertical-align:top}
+body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.active>th,body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.active>td{background:rgba(199,243,107,.055)}
+body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.inactive>th,body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.inactive>td{background:#101a27}
+body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.update>th,body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.update>td{background:rgba(228,180,94,.065)}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title.column-primary{width:27%;min-width:190px;padding:15px 14px}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title strong{display:block;margin:0 0 5px;color:#f1f6fb;font-size:13px;font-weight:800;line-height:1.65}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:8px;color:#8195aa;font-size:10px;line-height:1.7}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions a{color:#9ecbff}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions .deactivate a,body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions .delete a{color:#f09a9a}
+body.wp-admin.plugins-php table.wp-list-table.plugins td.column-description.desc{padding:14px 16px}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-description{margin:0;color:#bdcbd9;font-size:11px;line-height:1.9}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-description p{margin:0 0 7px;color:inherit;font-size:inherit;line-height:inherit}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-version-author-uri{margin-top:7px;color:#879bb0;font-size:10px;line-height:1.8}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-version-author-uri a{color:#a9d0ff}
+body.wp-admin.plugins-php table.wp-list-table.plugins .check-column{width:34px;padding:15px 10px;vertical-align:top}
+body.wp-admin.plugins-php table.wp-list-table.plugins .check-column input{margin:2px 0;accent-color:var(--ca-lime)}
+body.wp-admin.plugins-php table.wp-list-table.plugins tr.plugin-update-tr>td.plugin-update{padding:10px 14px;border-color:var(--ca-line);background:#172638;color:#dce7f1}
+body.wp-admin.plugins-php table.wp-list-table.plugins tr.plugin-update-tr.update>td.plugin-update{border-inline-start:3px solid #e4b45e;background:#282315;color:#f0d7a1}
+body.wp-admin.plugins-php table.wp-list-table.plugins tr.plugin-update-tr>td.plugin-update .notice{margin:0;color:inherit}
+body.wp-admin.plugins-php table.wp-list-table.plugins tr.plugin-deleted-tr>td{background:#17251e;color:#bce6c2}
+body.wp-admin.plugins-php .notice,body.wp-admin.plugins-php .update-nag{margin-block:12px}
+body.wp-admin.plugin-install-php .wrap>.wp-header-end{margin:12px 0 16px;border:0;border-top:1px solid var(--ca-line)}
+body.wp-admin.plugin-install-php .wp-filter{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0;padding:11px 14px;border:1px solid var(--ca-line);border-radius:12px;background:#111d2b;color:var(--ca-text);box-shadow:none}
+body.wp-admin.plugin-install-php .wp-filter .search-form{display:flex;align-items:center;gap:7px;margin-inline-start:auto}
+body.wp-admin.plugin-install-php .wp-filter .search-form input[type=search]{min-width:min(280px,38vw);min-height:36px;border:1px solid var(--ca-line);border-radius:8px;background:#0b1521;color:#edf3fa}
+body.wp-admin.plugin-install-php .plugin-card{overflow:hidden;border:1px solid var(--ca-line);border-radius:13px;background:#111d2b;color:var(--ca-text);box-shadow:none}
+body.wp-admin.plugin-install-php .plugin-card .plugin-card-top,body.wp-admin.plugin-install-php .plugin-card .plugin-card-bottom{border-color:var(--ca-line);background:transparent}
+body.wp-admin.plugin-install-php .plugin-card .name,body.wp-admin.plugin-install-php .plugin-card .desc,body.wp-admin.plugin-install-php .plugin-card .authors{color:#dce7f1}
+body.wp-admin.plugin-install-php .plugin-card .name a{color:#edf4fb;font-weight:800}
+body.wp-admin.plugin-install-php .plugin-card .num-ratings,body.wp-admin.plugin-install-php .plugin-card .num-ratings a,body.wp-admin.plugin-install-php .plugin-card .rating-count{color:#9eb0c3}
+body.wp-admin.plugin-install-php .plugin-card .plugin-action-buttons{display:flex;flex-wrap:wrap;gap:7px}
+body.wp-admin.plugin-install-php .plugin-card .plugin-action-buttons li{margin:0}
+@media(max-width:782px){
+body.wp-admin.plugins-php #wpbody-content>.wrap{margin-inline:10px}
+body.wp-admin.plugins-php .wrap>.search-form.search-plugins{justify-content:stretch}
+body.wp-admin.plugins-php .search-plugins label{width:100%;flex-wrap:wrap}
+body.wp-admin.plugins-php .search-plugins input[type=search]{width:100%;min-width:0}
+body.wp-admin.plugins-php .tablenav .actions{width:100%}
+body.wp-admin.plugins-php table.wp-list-table.plugins{display:block;max-width:100%;overflow-x:auto}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title.column-primary{min-width:180px}
+body.wp-admin.plugins-php table.wp-list-table.plugins td.column-description.desc{min-width:280px}
+body.wp-admin.plugin-install-php .wp-filter{align-items:stretch;flex-direction:column}
+body.wp-admin.plugin-install-php .wp-filter .search-form{width:100%;margin:0}
+body.wp-admin.plugin-install-php .wp-filter .search-form input[type=search]{width:100%;min-width:0}
+}
