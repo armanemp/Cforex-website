@@ -249,17 +249,28 @@ class CFOREX_EDD_Checkout {
 				? do_shortcode( '[edd_register redirect="' . $redirect_attribute . '"]' )
 				: '';
 
-			return '<section class="cf-customer-account cf-customer-account--guest" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
-				'<div class="cf-customer-account__intro"><span class="cf-customer-account__eyebrow">CFOREX ATLAS</span><p>' . esc_html( cforex_core_commerce_text( 'account_guest_intro' ) ) . '</p></div>' .
-				'<div class="cf-customer-account__panels">' .
-				'<section class="cf-customer-account__panel cf-customer-account__panel--login"><h2>' . esc_html( cforex_core_commerce_text( 'account_login_heading' ) ) . '</h2>' . $login_form . '</section>' .
-				'<section class="cf-customer-account__panel cf-customer-account__panel--register"><h2>' . esc_html( cforex_core_commerce_text( 'account_register_heading' ) ) . '</h2>' . $register_form . '</section>' .
-				'</div></section>';
+			$intro = '<div class="cf-customer-account__intro"><p>' . esc_html( cforex_core_commerce_text( 'account_guest_intro' ) ) . '</p></div>';
+			$panels = '';
+			if ( '' !== trim( $register_form ) ) {
+				$tab_label = cforex_core_commerce_text( 'account_login_heading' ) . ' / ' . cforex_core_commerce_text( 'account_register_heading' );
+				$panels .= '<div class="cf-customer-account__tabs" role="tablist" aria-label="' . esc_attr( $tab_label ) . '">' .
+					'<button type="button" class="cf-customer-account__tab is-active" id="cf-account-tab-login" role="tab" aria-selected="true" aria-controls="cf-account-panel-login" tabindex="0" data-cf-account-tab="login">' . esc_html( cforex_core_commerce_text( 'account_login_heading' ) ) . '</button>' .
+					'<button type="button" class="cf-customer-account__tab" id="cf-account-tab-register" role="tab" aria-selected="false" aria-controls="cf-account-panel-register" tabindex="-1" data-cf-account-tab="register">' . esc_html( cforex_core_commerce_text( 'account_register_heading' ) ) . '</button>' .
+					'</div>';
+				$panels .= '<div class="cf-customer-account__panels" data-cf-account-tabs>' .
+					'<section class="cf-customer-account__panel cf-customer-account__panel--login" id="cf-account-panel-login" role="tabpanel" aria-labelledby="cf-account-tab-login" data-cf-account-panel="login">' . $login_form . '</section>' .
+					'<section class="cf-customer-account__panel cf-customer-account__panel--register" id="cf-account-panel-register" role="tabpanel" aria-labelledby="cf-account-tab-register" data-cf-account-panel="register" hidden>' . $register_form . '</section>' .
+					'</div>';
+			} else {
+				$panels .= '<div class="cf-customer-account__panels"><section class="cf-customer-account__panel cf-customer-account__panel--login">' . $login_form . '</section></div>';
+			}
+
+			return '<section class="cf-customer-account cf-customer-account--guest" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' . $intro . $panels . '</section>';
 		}
 
 		$logout_url = wp_logout_url( $account_url );
 		return '<section class="cf-customer-account cf-customer-account--signed-in" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
-			'<div class="cf-customer-account__intro"><div><span class="cf-customer-account__eyebrow">CFOREX ATLAS</span><p>' . esc_html( cforex_core_commerce_text( 'account_logged_in_intro' ) ) . '</p></div>' .
+			'<div class="cf-customer-account__intro"><div><p>' . esc_html( cforex_core_commerce_text( 'account_logged_in_intro' ) ) . '</p></div>' .
 			'<a class="cf-customer-account__logout" href="' . esc_url( $logout_url ) . '">' . esc_html( cforex_core_commerce_text( 'account_logout_label' ) ) . '</a></div>' .
 			$this->localize_edd_confirmation_markup( $block_content ) .
 			'</section>';
@@ -394,7 +405,6 @@ class CFOREX_EDD_Checkout {
 
 		return '<section class="cf-edd-confirmation" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
 			'<header class="cf-edd-confirmation__intro">' .
-			'<span class="cf-edd-confirmation__eyebrow">CFOREX ATLAS</span>' .
 			'<h2>' . esc_html( cforex_core_commerce_text( $title_key ) ) . '</h2>' .
 			'<p>' . esc_html( cforex_core_commerce_text( $intro_key ) ) . '</p>' .
 			'</header>' .
@@ -923,7 +933,6 @@ class CFOREX_EDD_Checkout {
 		$product_url = $product_page_id ? get_permalink( $product_page_id ) : home_url( '/' );
 
 		return '<section class="cf-edd-result cf-edd-result--failed" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' .
-			'<span class="cf-edd-result__eyebrow">CFOREX ATLAS</span>' .
 			'<h1>' . esc_html( cforex_core_commerce_text( 'payment_failed_title' ) ) . '</h1>' .
 			'<p>' . esc_html( cforex_core_commerce_text( 'payment_failed_text' ) ) . '</p>' .
 			'<a class="cf-edd-result__button" href="' . esc_url( $product_url ) . '">' . esc_html( cforex_core_commerce_text( 'payment_failed_button' ) ) . '</a>' .
