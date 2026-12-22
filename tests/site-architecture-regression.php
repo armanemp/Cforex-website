@@ -529,13 +529,18 @@ $assert(
 	'language switching must follow the selected page translation or its language homepage and geo preference must not override interior pages'
 );
 $assert(
-	false !== strpos( $setup, 'function visual_icon_svg' ) &&
+	false !== strpos( $setup, 'function visual_icon_markup' ) &&
 	false !== strpos( $setup, 'function visual_icon_paragraph' ) &&
 	false !== strpos( $setup, 'migrate_home_visual_icons' ) &&
+	false !== strpos( $setup, '<img class="cf-icon-svg"' ) &&
 	false === strpos( $setup, "sprintf( '%02d'" ) &&
 	false !== strpos( $core, "migrate_home_visual_icons' ), 105" ),
-	'homepage value, feature, product and methodology cards must use consistent SVG icons instead of numeric markers'
+	'homepage value, feature, product and methodology cards must use sanitizer-safe SVG images instead of numeric markers'
 );
+$icon_names = array( 'monitor', 'chart', 'layers', 'shield-check', 'timer', 'activity', 'sliders', 'brain', 'target' );
+foreach ( $icon_names as $icon_name ) {
+	$assert( is_file( $root . '/wp-content/themes/cforex/assets/icons/cf-' . $icon_name . '.svg' ), 'homepage SVG icon asset must exist: ' . $icon_name );
+}
 $assert(
 	false !== strpos( $core, "'brand_logo_id'        => 0" ) &&
 	false !== strpos( $admin, "admin_post_cforex_save_brand" ) &&
