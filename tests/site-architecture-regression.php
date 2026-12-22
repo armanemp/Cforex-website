@@ -75,6 +75,7 @@ $installation_data = $read_json_assignment( $setup, 'installation' );
 $draft_locale_pages_data = $read_json_assignment( $setup, 'draft_locale_pages' );
 $admin_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin.css' );
 $admin_global_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin-global.css' );
+$admin_native_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin-native.css' );
 $editor_styles = $read( 'wp-content/themes/cforex/assets/css/editor.css' );
 $site_script   = $read( 'wp-content/themes/cforex/assets/js/site.js' );
 $theme_json    = json_decode( $read( 'wp-content/themes/cforex/theme.json' ), true );
@@ -168,6 +169,12 @@ $assert(
 	false !== strpos( $admin, "get_theme_file_uri( 'assets/images/cforex-mark.svg' )" ) &&
 	false !== strpos( $admin, 'class="cforex-admin-mark"' ),
 	'the global CFOREX admin theme and official SVG mark must load from the central admin controller'
+);
+$assert(
+	false !== strpos( $admin_native_styles, 'body.toplevel_page_cforex-core' ) &&
+	false !== strpos( $admin_native_styles, '.cforex-admin-theme-choice.is-selected' ) &&
+	false !== strpos( $admin, "wp_enqueue_style( 'cforex-core-admin-native'" ),
+	'the native WordPress appearance must retain a light, native-style layout for the custom CFOREX control-center screen'
 );
 $assert(
 	false !== strpos( $admin_global_styles, 'body.wp-admin #wpadminbar' ) &&
