@@ -68,6 +68,10 @@ class CFOREX_Admin {
 			$admin_css_path = CFOREX_CORE_PATH . 'assets/css/admin.css';
 			$admin_css_version = file_exists( $admin_css_path ) ? (string) filemtime( $admin_css_path ) : CFOREX_CORE_VERSION;
 			wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array( 'cforex-core-admin-global' ), $admin_css_version );
+		} else {
+			$native_css_path = CFOREX_CORE_PATH . 'assets/css/admin-native.css';
+			$native_css_version = file_exists( $native_css_path ) ? (string) filemtime( $native_css_path ) : CFOREX_CORE_VERSION;
+			wp_enqueue_style( 'cforex-core-admin-native', CFOREX_CORE_URL . 'assets/css/admin-native.css', array(), $native_css_version );
 		}
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
 
