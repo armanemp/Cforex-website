@@ -3,7 +3,7 @@
  * Plugin Name: Direct USDT Gateway
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: Self-hosted, non-custodial USDT gateway for WordPress and Easy Digital Downloads.
- * Version: 0.3.4
+ * Version: 0.3.5
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Requires Plugins: easy-digital-downloads
@@ -17,7 +17,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'DUSDT_VERSION', '0.3.4' );
+define( 'DUSDT_VERSION', '0.3.5' );
 define( 'DUSDT_FILE', __FILE__ );
 define( 'DUSDT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DUSDT_URL', plugin_dir_url( __FILE__ ) );
