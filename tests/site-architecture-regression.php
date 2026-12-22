@@ -192,7 +192,7 @@ $assert(
 	false !== strpos( $admin_global_styles, 'body.wp-admin .postbox' ) &&
 	false !== strpos( $admin_global_styles, 'body.wp-admin .widefat' ) &&
 	false !== strpos( $admin_global_styles, 'body.wp-admin .button-primary' ) &&
-	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php .wp-list-table.plugins' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php table.wp-list-table.plugins' ) &&
 	false !== strpos( $admin_global_styles, 'tr.plugin-update-tr' ) &&
 	false !== strpos( $admin_global_styles, 'body.wp-admin.plugin-install-php .plugin-card' ) &&
 	false === strpos( $admin_global_styles, 'padding-inline-start:160px' ),
