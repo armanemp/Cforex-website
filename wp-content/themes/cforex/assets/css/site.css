@@ -2017,17 +2017,20 @@ textarea:focus {
 
 /* Phones — retain hierarchy while removing horizontal crowding. */
 @media (max-width: 760px) {
+  :root {
+    --cf-gutter: clamp(18px, 4.5vw, 24px);
+  }
   .cf-header-inner {
     width: calc(100% - 24px) !important;
     min-height: 64px;
-    gap: 7px;
+    gap: 5px;
   }
   .cf-brand-logo img {
-    width: clamp(108px, 27vw, 122px);
+    width: clamp(96px, 27vw, 122px);
     max-height: 36px;
   }
   .cf-mobile-header-controls {
-    gap: 5px;
+    gap: 9px;
   }
   .cf-mobile-header-controls :where(.cf-cart-link, .cf-account-link),
   .cf-mobile-header-controls .cforex-language-switcher,
@@ -2038,9 +2041,16 @@ textarea:focus {
     min-height: 38px;
     max-height: 38px;
   }
+  .cf-main > .wp-block-post-content > :not(.alignfull),
+  .cf-main > .wp-block-post-content > .alignfull:not(.cf-hero) > .alignwide {
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--cf-gutter)) !important;
+    max-width: var(--cf-wide) !important;
+    margin-inline: auto !important;
+  }
   
   .cf-hero {
-    padding: 42px 14px 45px;
+    padding: 42px var(--cf-gutter) 45px;
   }
   .cf-hero > .cf-hero-grid {
     width: 100% !important;
@@ -2063,9 +2073,9 @@ textarea:focus {
   .cf-hero-actions .wp-block-button__link { min-height: 43px; }
   .cf-hero-tags { margin-top: 13px; }
   .cf-value-strip {
-    width: calc(100% - 26px) !important;
+    width: min(calc(100% - 2 * var(--cf-gutter)), 1220px) !important;
     margin-top: 0 !important;
-    padding: 9px 11px;
+    padding: 11px 14px;
   }
   .cf-value-strip .wp-block-columns {
     grid-template-columns: 1fr;
@@ -2107,7 +2117,7 @@ textarea:focus {
   .cf-method-card { min-height: 0; padding: 14px; }
   .cf-method-card h3 { font-size: .88rem; }
   .cf-method-card p:last-child { font-size: .75rem; }
-  .cf-payment-section { padding: 48px 13px; }
+  .cf-payment-section { padding: 48px var(--cf-gutter); }
   .cf-payment-panel.wp-block-columns {
     width: 100%;
     gap: 19px;
@@ -2127,7 +2137,7 @@ textarea:focus {
   .cf-faq-section > .wp-block-columns { gap: 20px; }
   .cf-faq-section .wp-block-details { padding: 13px 14px; }
   .cf-cta-panel {
-    width: calc(100% - 26px);
+    width: calc(100% - 2 * var(--cf-gutter));
     max-width: none;
     align-items: stretch;
     flex-direction: column;
@@ -2146,7 +2156,7 @@ textarea:focus {
   .cf-cta-panel h2 { font-size: 1.45rem; line-height: 1.4; }
   .cf-page-shell,
   .cf-product-shell {
-    width: calc(100% - 28px);
+    width: calc(100% - 2 * var(--cf-gutter));
     padding-block: 38px;
   }
   .cf-post-grid { grid-template-columns: 1fr; gap: 10px; }
@@ -2162,13 +2172,19 @@ textarea:focus {
   .cf-chart-stage { height: 330px; }
   .cf-chart-statusbar { font-size: 7px; }
   .cf-chart-footer-note { font-size: 7px; }
-  .cf-footer-inner { width: calc(100% - 28px); padding-block: 22px 15px; }
+  .cf-footer-inner { width: calc(100% - 2 * var(--cf-gutter)); padding-block: 22px 15px; }
   .cf-footer-main { align-items: flex-start; flex-direction: column; gap: 15px; padding-bottom: 17px; }
   .cf-footer-actions { width: 100%; justify-content: space-between; gap: 12px; }
   .footer-links { gap: 7px; font-size: .66rem; }
   .cf-footer-social .cf-footer-social__youtube { width: 38px; height: 38px; }
 }
 @media (max-width: 440px) {
+  .cf-header-inner {
+    gap: 4px;
+  }
+  .cf-mobile-header-controls {
+    gap: 8px;
+  }
   .cf-hero-actions {
     align-items: stretch;
     flex-direction: column;
