@@ -29,6 +29,7 @@ $edd_gateway = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-edd
 $address_pool = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-address-pool.php' );
 $chain_verifier = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php' );
 $gateway_plugin = $read( 'wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' );
+$gateway_plugin_entry = $gateway_plugin;
 $gateway_readme = $read( 'wp-content/plugins/direct-usdt-gateway/readme.txt' );
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $header     = $read( 'wp-content/themes/cforex/parts/header.html' );
@@ -81,7 +82,8 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.40' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.41' );" ), 'plugin version metadata must be synchronized' );
+$assert( is_file( $root . '/wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' ) && false !== strpos( $gateway_plugin_entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ) && false !== strpos( $gateway_plugin_entry, 'Requires Plugins: easy-digital-downloads' ), 'the standalone USDT plugin must be installed as a discoverable top-level WordPress plugin in wp-content/plugins' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
 	false !== strpos( $core, 'clip-path: inset(50%)' ) &&
@@ -132,7 +134,8 @@ $assert( false !== strpos( $styles, 'Canonical multilingual visual parity: the E
 $admin_typography_start = strpos( $theme, 'function cforex_theme_admin_typography()' );
 $admin_typography_end = false === $admin_typography_start ? false : strpos( $theme, "add_action( 'admin_enqueue_scripts', 'cforex_theme_admin_typography', 20 );", $admin_typography_start );
 $admin_typography = false !== $admin_typography_end ? substr( $theme, $admin_typography_start, $admin_typography_end - $admin_typography_start ) : '';
-$assert( false !== strpos( $admin_typography, 'family=Estedad:wght@400;500;600;700;800;900&display=swap' ), 'the Persian dashboard must load Estedad as its only web font' );
+$assert( false !== strpos( $admin_typography, "get_option( 'cforex_admin_appearance', 'cforex' )" ) && false !== strpos( $admin_typography, "'wordpress' === get_option" ), 'native WordPress appearance must disable CFOREX admin typography' );
+$assert( false !== strpos( $admin_typography, 'family=Estedad:wght@400;500;600;700;800;900&display=swap' ), 'the Persian dashboard must load Estedad as its only web font when CFOREX appearance is selected' );
 $assert( false === strpos( $admin_typography, 'family=Inter:' ) && false === strpos( $admin_typography, 'Be+Vietnam+Pro' ) && false === strpos( $admin_typography, 'Noto+Sans' ), 'the Persian-only dashboard must not load unrelated language fonts' );
 $assert( false !== strpos( $admin_typography, 'body.wp-admin :where(*:not(code)' ) && false !== strpos( $admin_typography, 'font-family: "Estedad"' ), 'Estedad must apply to the whole WordPress administration interface' );
 $assert( false !== strpos( $admin_typography, ':not(code):not(pre):not(kbd):not(samp)' ) && false !== strpos( $admin_typography, 'font-family: ui-monospace' ), 'code samples must keep their monospaced technical typeface' );
@@ -155,6 +158,12 @@ $assert( false === strpos( $admin_styles, 'Vazirmatn' ), 'the CFOREX admin style
 $assert( false !== strpos( $admin, 'filemtime( $admin_css_path )' ), 'the CFOREX admin stylesheet must receive a cache-busting version' );
 $assert(
 	false !== strpos( $admin, "admin-global.css" ) &&
+	false !== strpos( $admin, "get_option( 'cforex_admin_appearance', 'cforex' )" ) &&
+	false !== strpos( $admin, "'wordpress' === $appearance" ) &&
+	false !== strpos( $admin, "admin_post_cforex_save_admin_appearance" ) &&
+	false !== strpos( $admin, "'appearance' => 'پوسته پیشخوان'" ) &&
+	false !== strpos( $admin, "cforex_save_admin_appearance" ) &&
+	false !== strpos( $admin, "'cforex_admin_appearance'" ) &&
 	false !== strpos( $admin, "wp_enqueue_style( 'cforex-core-admin-global'" ) &&
 	false !== strpos( $admin, "get_theme_file_uri( 'assets/images/cforex-mark.svg' )" ) &&
 	false !== strpos( $admin, 'class="cforex-admin-mark"' ),
@@ -166,6 +175,9 @@ $assert(
 	false !== strpos( $admin_global_styles, 'body.wp-admin .postbox' ) &&
 	false !== strpos( $admin_global_styles, 'body.wp-admin .widefat' ) &&
 	false !== strpos( $admin_global_styles, 'body.wp-admin .button-primary' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php .wp-list-table.plugins' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php .plugin-update-tr' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin.plugin-install-php .plugin-card' ) &&
 	false === strpos( $admin_global_styles, 'padding-inline-start:160px' ),
 	'the entire WordPress admin chrome must share CFOREX surfaces without breaking native sidebar spacing'
 );
@@ -733,6 +745,13 @@ $assert(
 );
 
 $assert(
+	false !== strpos( $admin_styles, '.cforex-admin-theme-grid' ) &&
+	false !== strpos( $admin_styles, '.cforex-admin-theme-choice.is-selected' ) &&
+	false !== strpos( $admin, 'function render_admin_appearance' ) &&
+	false !== strpos( $admin, 'function activate_direct_usdt_gateway' ) &&
+	false !== strpos( $admin, 'function direct_usdt_plugin_info' ) &&
+	false !== strpos( $admin, 'get_plugins()' ) &&
+	false !== strpos( $admin, "'direct-usdt-gateway/direct-usdt-gateway.php'" ) &&
 	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 48px;width:48px;height:48px' ) &&
 	false !== strpos( $admin_styles, 'box-shadow:none' ),
 	'the CFOREX admin emblem must use the same balanced 48px box at desktop and mobile, without an oversized shadow'
