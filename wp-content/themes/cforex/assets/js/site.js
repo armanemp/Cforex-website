@@ -116,7 +116,58 @@
     });
   }
 
-      // CFOREX Atlas XAUUSD sample chart. The feed is illustrative, not connected to a broker.
+      // Customer account: expose one EDD form at a time through accessible tabs.
+  document.querySelectorAll('[data-cf-account-tabs]').forEach((panels) => {
+    const account = panels.closest('.cf-customer-account--guest');
+    const tablist = account ? account.querySelector('.cf-customer-account__tabs[role="tablist"]') : null;
+    if (!tablist) return;
+
+    const tabs = Array.from(tablist.querySelectorAll('[data-cf-account-tab][role="tab"]'));
+    const panelsByName = new Map(
+      Array.from(panels.querySelectorAll('[data-cf-account-panel][role="tabpanel"]'))
+        .map((panel) => [panel.dataset.cfAccountPanel, panel])
+    );
+    if (!tabs.length || !panelsByName.size) return;
+
+    const activate = (name, moveFocus = false) => {
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.cfAccountTab === name;
+        tab.classList.toggle('is-active', selected);
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected && moveFocus) tab.focus();
+      });
+      panelsByName.forEach((panel, panelName) => {
+        panel.hidden = panelName !== name;
+      });
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => activate(tab.dataset.cfAccountTab));
+      tab.addEventListener('keydown', (event) => {
+        const currentIndex = tabs.indexOf(tab);
+        const rtl = document.documentElement.dir === 'rtl';
+        let nextIndex = currentIndex;
+        if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          const forward = event.key === 'ArrowRight' ? !rtl : rtl;
+          nextIndex = (currentIndex + (forward ? 1 : -1) + tabs.length) % tabs.length;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        activate(tabs[nextIndex].dataset.cfAccountTab, true);
+      });
+    });
+
+    const registerPanel = panelsByName.get('register');
+    const hasRegistrationErrors = registerPanel &&
+      registerPanel.querySelector('.edd_errors, .edd_error, .edd-alert, [aria-invalid="true"]');
+    activate(hasRegistrationErrors ? 'register' : 'login');
+  });
+
+  // CFOREX Atlas XAUUSD sample chart. The feed is illustrative, not connected to a broker.
   document.querySelectorAll('[data-cforex-chart-widget]').forEach((root) => {
     const canvas = root.querySelector('[data-cf-price-chart]');
     if (!canvas || canvas.dataset.initialized === 'true') return;
