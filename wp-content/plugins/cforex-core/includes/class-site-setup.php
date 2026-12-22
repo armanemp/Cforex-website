@@ -453,7 +453,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		$copy = array(
 			'fa' => array(
 				'eyebrow' => 'رویکرد هوشمندانه به بازار',
-				'title' => 'دانش بازار، ابزار درست و تصمیم هوشمندانه',
+				'title' => 'دانش بازار؛ تصمیم بهتر',
 				'lead' => 'ابزار مناسب می‌تواند تحلیل را شفاف‌تر و فرایند معامله‌گری را قابل‌مدیریت‌تر کند؛ اما کیفیت تصمیم به شناخت عرضه و تقاضا، صبر برای واکنش قیمت و مدیریت ریسک وابسته است.',
 				'cards' => array(
 					array( 'title' => 'شناخت عرضه و تقاضا', 'text' => 'ناحیه‌های مهم را در بستر ساختار بازار بررسی کنید؛ یک سطح به‌تنهایی دلیل ورود نیست.' ),
@@ -465,7 +465,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			),
 			'en' => array(
 				'eyebrow' => 'A SMARTER APPROACH TO THE MARKET',
-				'title' => 'Smarter decisions start with market knowledge',
+				'title' => 'Market Insight. Better Decisions.',
 				'lead' => 'The right tools can make analysis clearer and the workflow easier to manage. Sound decisions still depend on supply-and-demand knowledge, waiting for price confirmation and disciplined risk control.',
 				'cards' => array(
 					array( 'title' => 'Understand supply and demand', 'text' => 'Read important zones in the context of market structure; a level alone is not an entry signal.' ),
@@ -477,7 +477,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			),
 			'de' => array(
 				'eyebrow' => 'EIN INTELLIGENTERER MARKTANSATZ',
-				'title' => 'Fundiertes Marktwissen führt zu besseren Entscheidungen',
+				'title' => 'Marktwissen. Besser entscheiden.',
 				'lead' => 'Die richtigen Werkzeuge machen Analysen klarer und den Ablauf leichter steuerbar. Gute Entscheidungen erfordern weiterhin Wissen über Angebot und Nachfrage, bestätigte Preisreaktionen und konsequentes Risikomanagement.',
 				'cards' => array(
 					array( 'title' => 'Angebot und Nachfrage verstehen', 'text' => 'Bewerten Sie wichtige Zonen im Kontext der Marktstruktur; ein Kursniveau allein ist kein Einstiegssignal.' ),
@@ -522,7 +522,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 	/** One-time, page-safe copy and education-section migration for managed sales pages. */
 	public static function migrate_smart_trading_content() {
-		$version = '2.4.5';
+		$version = '2.4.6';
 		if ( get_option( 'cforex_core_smart_trading_content_version' ) === $version ) return;
 		$map = self::get_page_map();
 		if ( ! is_array( $map ) || empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) return;
@@ -599,19 +599,42 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				if ( ! $post instanceof WP_Post || 'page' !== $post->post_type || ! get_post_meta( $post->ID, '_cforex_core_managed', true ) ) continue;
 				$replace = 'home' === $key ? $home : ( 'about' === $key ? $about : $product );
 				$content = strtr( $post->post_content, $replace );
-				if ( 'home' === $key && false === strpos( $content, 'cf-method-section' ) ) {
+				if ( 'home' === $key ) {
 					$blocks = parse_blocks( $content );
 					$method = parse_blocks( self::smart_method_section( $language ) );
-					$faq = null;
-					$cta = null;
-					foreach ( $blocks as $index => $block ) {
-						$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
-						if ( false !== strpos( $class, 'cf-faq-section' ) ) { $faq = $index; break; }
-						if ( null === $cta && false !== strpos( $class, 'cf-cta-panel' ) ) $cta = $index;
+					$updated_blocks = array();
+					$method_replaced = false;
+
+					// Refresh an existing section as well as inserting it on older pages.
+					// This keeps previously generated Polylang pages in sync with authored copy.
+					foreach ( $blocks as $block ) {
+						$class = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+						if ( false !== strpos( $class, 'cf-method-section' ) ) {
+							if ( ! $method_replaced ) {
+								$updated_blocks = array_merge( $updated_blocks, $method );
+								$method_replaced = true;
+							}
+							continue;
+						}
+						$updated_blocks[] = $block;
 					}
-					$insert = null !== $faq ? $faq : ( null !== $cta ? $cta : count( $blocks ) );
-					array_splice( $blocks, $insert, 0, $method );
-					$content = serialize_blocks( $blocks );
+
+					if ( ! $method_replaced ) {
+						$faq = null;
+						$cta = null;
+						foreach ( $updated_blocks as $index => $block ) {
+							$class = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+							if ( false !== strpos( $class, 'cf-faq-section' ) ) { $faq = $index; break; }
+							if ( null === $cta && false !== strpos( $class, 'cf-cta-panel' ) ) $cta = $index;
+						}
+						$insert = null !== $faq ? $faq : ( null !== $cta ? $cta : count( $updated_blocks ) );
+						array_splice( $updated_blocks, $insert, 0, $method );
+					}
+
+					$updated_content = serialize_blocks( $updated_blocks );
+					if ( $updated_content !== $content ) {
+						$content = $updated_content;
+					}
 				}
 				if ( $content !== $post->post_content ) {
 					$result = wp_update_post( array( 'ID' => $post->ID, 'post_content' => $content ), true );
