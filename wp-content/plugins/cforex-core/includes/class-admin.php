@@ -64,13 +64,12 @@ class CFOREX_Admin {
 		(function () {
 			'use strict';
 			try {
-				if ('manual' !== window.history.scrollRestoration) {
-					window.history.scrollRestoration = 'manual';
-				}
+				window.history.scrollRestoration = 'manual';
 			} catch (error) {}
+			document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important');
 			var resetCforexScroll = function () {
 				if (window.pageYOffset !== 0 || window.scrollY !== 0) {
-					window.scrollTo(0, 0);
+					window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 				}
 			};
 			resetCforexScroll();
