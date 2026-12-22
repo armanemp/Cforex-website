@@ -488,7 +488,7 @@ $assert(
 );
 $assert(
 	false !== strpos( $chain_verifier, "'timeout' => 8" ) &&
-	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.4.0'" ) &&
+	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.4.1' ) &&
 	false !== strpos( $gateway_readme, 'once per minute' ) &&
 	false !== strpos( $gateway_readme, 'does not continuously scan all receiving addresses' ),
 	'the gateway release must keep RPC calls bounded and document its scheduled-recheck and customer-hash limitations'

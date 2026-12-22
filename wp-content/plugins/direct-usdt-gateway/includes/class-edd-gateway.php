@@ -28,8 +28,7 @@ final class DUSDT_EDD_Gateway {
 
 	public static function enqueue_assets() {
 		if ( empty( $_GET['dusdt_payment_id'] ) ) return;
-		$dependencies = wp_style_is( 'cforex-commerce', 'registered' ) ? array( 'cforex-commerce' ) : array();
-		wp_enqueue_style( 'dusdt-invoice', DUSDT_URL . 'assets/css/invoice.css', $dependencies, DUSDT_VERSION );
+		wp_enqueue_style( 'dusdt-invoice', DUSDT_URL . 'assets/css/invoice.css', array(), DUSDT_VERSION );
 	}
 
 	public static function register_gateways( $gateways ) {

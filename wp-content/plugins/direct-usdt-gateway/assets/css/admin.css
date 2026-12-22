@@ -1,4 +1,4 @@
-/* Direct USDT merchant settings — aligned with CFOREX admin. */
+/* Direct USDT merchant settings — standalone dark merchant interface. */
 .dusdt-admin{--dusdt-line:rgba(151,177,205,.18);--dusdt-text:#edf3fa;--dusdt-lime:#c7f36b;max-width:1500px;margin:0 auto;padding:24px;color:var(--dusdt-text);font-family:Estedad,Inter,Arial,Tahoma,sans-serif}
 .dusdt-admin *{box-sizing:border-box}
 .dusdt-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 18px;padding:25px 28px;border:1px solid var(--dusdt-line);border-radius:18px;background:radial-gradient(circle at 5% 0,rgba(199,243,107,.1),transparent 38%),linear-gradient(135deg,#132133,#0c1521)}

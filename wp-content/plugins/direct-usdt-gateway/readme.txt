@@ -1,71 +1,91 @@
-=== Direct USDT Gateway ===
+=== Direct USDT Gateway for Easy Digital Downloads ===
 Contributors: armanemp
-Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum, bnb, non-custodial
-Requires at least: 6.4
+Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum
+Requires at least: 6.5
 Requires PHP: 8.0
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
+Self-hosted, non-custodial USDT payment methods for Easy Digital Downloads. Customers pay directly to merchant-managed receiving addresses; the server verifies transfers on-chain before an order is completed.
+
+== Description ==
+
+The plugin adds TRC20, ERC20 and BEP20-style payment methods to Easy Digital Downloads. It does not collect wallet credentials, sign transactions, hold customer funds or forward payments through a hosted payment processor. Each order receives a unique public receiving address. The server verifies the token contract, destination, exact amount, successful transaction status and required finality before completing the order.
 
 == Features ==
 
-* Separate TRON/TRC20, Ethereum/ERC20 and BNB Smart Chain/BEP20 checkout methods.
-* Per-order receiving addresses from merchant-managed address pools. Assigned addresses are never recycled.
-* Server-side verification of token contract, recipient, exact integer amount, successful transaction and chain confirmations.
-* Database uniqueness constraints prevent the same transaction hash from completing multiple orders.
-* Failed, duplicate and late submissions are recorded on the EDD order for manual review.
-* Store managers can recheck a recorded transaction hash from the EDD order details screen; this never bypasses server-side blockchain verification.
-* 30-minute invoice window and per-order verification-attempt throttling.
-* Automatically rechecks a submitted transaction hash every minute while waiting for mining, TRON solidification, confirmations or temporary RPC recovery; retries stop after two hours or an irreversible verification failure.
-* No hosted payment processor, wallet signing, private keys or seed phrases.
+* Separate TRON / TRC20, Ethereum / ERC20 and BNB Smart Chain / BEP20 methods.
+* Per-order public receiving addresses from merchant-managed address pools.
+* Up to three HTTPS RPC or API endpoints per network, with endpoint failover.
+* Server-side token contract, recipient, exact integer amount, execution status and confirmation checks.
+* Database uniqueness constraints to prevent transaction reuse across orders.
+* Bounded automatic rechecks for submitted transactions awaiting mining, confirmations, TRON solidification or temporary RPC recovery.
+* Order-level records for failed, duplicate, underpaid, overpaid and late submissions.
+* Protected administrator recheck for a transaction hash already recorded on an order.
+* No private keys, seed phrases, wallet signing, custody or hosted payment processor.
 
-== Token identity ==
+== Supported assets ==
 
-* TRON: Tether USD TRC20, 6 decimals.
-* Ethereum: Tether USD ERC20, 6 decimals.
-* BNB Smart Chain: Binance-Peg BSC-USD BEP20, 18 decimals. This is not a native Tether-issued deployment.
+* TRON: Tether USD (TRC20), 6 decimals.
+* Ethereum: Tether USD (ERC20), 6 decimals.
+* BNB Smart Chain: Binance-Peg BSC-USD (BEP20), 18 decimals. This is not a native Tether-issued deployment.
 
 == Requirements ==
 
-* WordPress 6.4+, PHP 8.0+ and Easy Digital Downloads 3.3.9+.
-* Up to three HTTPS JSON-RPC endpoints for Ethereum and BNB Smart Chain, and up to three HTTPS TRON HTTP API endpoints.
-* A pool of unique public receiving addresses for each enabled network.
+* WordPress 6.5 or later and PHP 8.0 or later.
+* Easy Digital Downloads 3.3.9 or later, using its class-based gateway API.
+* Public HTTPS domain, USD store currency and published EDD Cart, Checkout, Confirmation and Receipt pages.
+* Up to three HTTPS provider endpoints and unused public receiving addresses for each enabled network.
 
-== Setup ==
+== Installation ==
 
-1. Open Settings > Direct USDT Gateway.
-2. Configure up to three HTTPS RPC endpoints per network, one per line. Add fallback endpoints from independent providers.
-3. Paste unused public receiving addresses, one per line.
-4. Enable each network and save.
-5. Enable the corresponding gateway methods in Downloads > Settings > Payments.
-6. Test a complete order on each network before accepting live payments.
+1. Install and activate Easy Digital Downloads 3.3.9 or later.
+2. Upload this ZIP through Plugins > Add New > Upload Plugin, or copy the `direct-usdt-gateway` folder into `wp-content/plugins/`.
+3. Activate Direct USDT Gateway for Easy Digital Downloads.
+4. Open Settings > Direct USDT Gateway and review the readiness checklist.
+5. For each network, enter up to three independent HTTPS RPC/API endpoints and a reserve of unused public receiving addresses, one per line.
+6. Enable the required networks and save.
+7. Open Downloads > Settings > Payments and enable the corresponding payment methods.
+8. Confirm the EDD store currency is USD, the four EDD commerce pages are published and EDD test mode is off before live payments.
+9. Keep WP-Cron running. On low-traffic shared hosting, configure cPanel cron to request `https://YOUR-DOMAIN/wp-cron.php?doing_wp_cron` once per minute.
+10. Complete a low-value real payment and on-chain verification on every enabled network before launch.
 
-Create receiving addresses in a wallet you control. Keep private keys and seed phrases offline. The plugin stores only public receiving addresses.
+Create receiving addresses in a wallet you control. Enter public receiving addresses only. Never enter private keys or seed phrases into WordPress.
 
-WordPress scheduled events (WP-Cron) must be allowed to run for automatic rechecks. On low-traffic stores, configure the hosting scheduler to request `https://YOUR-DOMAIN/wp-cron.php?doing_wp_cron` once per minute. Replace `YOUR-DOMAIN` with the store's actual host. Do not disable WP-Cron unless a working system cron has been configured.
+== Frequently Asked Questions ==
 
-== Setup and activation ==
+= Does this plugin require a specific theme? =
 
-1. Confirm WordPress is served from a public HTTPS domain, install Easy Digital Downloads 3.3.9 or later, and set the EDD store currency to USD. Turn off EDD test mode for live settlement.
-2. Activate Direct USDT Gateway from Plugins. Its two database tables are installed automatically.
-3. Open Settings > Direct USDT Gateway. Review the Store readiness checklist and fix any blocked prerequisite.
-4. For every network you intend to offer, enter up to three independent HTTPS RPC/API endpoints and a reserve of public receiving addresses, one per line. Enable the network and save. Never enter wallet private keys or seed phrases.
-5. Open Downloads > Settings > Payments and enable the methods that have become available. On a CFOREX storefront, enable all three supported methods.
-6. In CFOREX > Sales & Payments, finish the product record: fixed USD price, exactly one final ZIP file, published product, and published EDD system pages. Resolve the readiness message and then enable storefront sales.
-7. Keep WordPress scheduled events running. On low-traffic shared hosting, add a cPanel cron job that runs once per minute:
-   wget -q -O - "https://YOUR-DOMAIN/wp-cron.php?doing_wp_cron" >/dev/null 2>&1
-8. Before public launch, complete a low-value real payment and on-chain verification on each enabled network.
+No. It is a standalone WordPress plugin. Its checkout integration requires Easy Digital Downloads; it does not require a particular theme or another site-specific plugin.
 
-Each order uses one unique receiving address. Used addresses are permanently assigned and must be replenished; they are not reused after an invoice expires.
+= Does it scan all receiving addresses automatically? =
 
-== Important limitations ==
+No. The customer submits the transaction hash after sending funds. The plugin verifies that hash and automatically retries eligible pending verifications for a bounded period. It does not continuously scan all address balances or discover transfers when no hash is submitted.
 
-The customer still submits the transaction hash after sending funds; the gateway does not continuously scan all receiving addresses or discover incoming transactions without a submitted hash. Store managers can request a fresh on-chain check of a hash already recorded on the order; this is also fully verified and cannot manually approve a payment. After a retryable first verification result, the saved hash is rechecked automatically once per minute for up to two hours. A transaction is credited only after server-side chain verification. Exact amount and order-specific destination must match. Underpayments, overpayments, late payments, unsupported token transfers, invalid hashes and wrong-chain submissions are not automatically credited and require manual review.
+= Are private keys or seed phrases stored on the server? =
 
-This is an early integration build and requires end-to-end testing with the exact EDD version, hosting provider, RPC provider and wallet workflow before production use.
+No. The plugin stores public receiving addresses, order identifiers, transaction hashes and verification metadata only.
+
+= Are late transfers automatically credited? =
+
+No. Invoices expire after 30 minutes. Transfers submitted after expiry, or transfers that do not exactly match the invoice, are recorded for manual review and are not automatically credited.
+
+= Is the BNB Smart Chain asset native Tether USDT? =
+
+No. The current BEP20 method verifies Binance-Peg BSC-USD, not a native Tether-issued deployment.
 
 == Privacy ==
 
-The plugin stores public receiving addresses, order identifiers, transaction hashes and verification metadata. It does not collect wallet credentials.
+The plugin stores the public receiving address assigned to an order, the EDD order identifier, a customer-submitted transaction hash and verification metadata. It does not collect wallet private keys, seed phrases or wallet connection credentials.
+
+== Changelog ==
+
+= 0.4.1 =
+* Remove theme-specific styling and navigation dependencies.
+* Improve standalone extension metadata and installation documentation.
+* Add standalone-package validation and ZIP build workflow.
+
+= 0.4.0 =
+* Add the merchant readiness dashboard, per-network status and gateway configuration interface.
+* Require public HTTPS, compatible EDD API, USD store currency and published store pages before a network is ready.

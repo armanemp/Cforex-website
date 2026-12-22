@@ -1,0 +1,44 @@
+name: Direct USDT Gateway package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wp-content/plugins/direct-usdt-gateway/**'
+      - 'tests/direct-usdt-package.php'
+      - '.github/workflows/direct-usdt-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Validate and package standalone EDD extension
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: none
+      - name: Validate standalone package
+        run: |
+          set -euo pipefail
+          php tests/direct-usdt-package.php
+          find wp-content/plugins/direct-usdt-gateway -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+      - name: Build installable ZIP
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp -R wp-content/plugins/direct-usdt-gateway dist/direct-usdt-gateway
+          ( cd dist && zip -qr direct-usdt-gateway-0.4.1.zip direct-usdt-gateway )
+      - name: Upload WordPress plugin ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: direct-usdt-gateway-0.4.1
+          path: dist/direct-usdt-gateway-0.4.1.zip
+          if-no-files-found: error
+          retention-days: 30
