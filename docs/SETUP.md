@@ -61,7 +61,7 @@ cd C:\xampp\dev\Cforex-website
 git pull --ff-only origin main
 ```
 
-The theme, CFOREX Core and Direct USDT Gateway junctions point to this repository, so a single pull updates all three. Do not run Git commands inside the WordPress junction directories.
+When all three components use Junctions, one pull updates the theme, CFOREX Core and Direct USDT Gateway directly. If Direct USDT Gateway was previously installed with the CFOREX copy/install button, use the new **همگام‌سازی نسخهٔ جدید درگاه** button in CFOREX → Setup after pulling; it updates plugin files without touching settings or payment tables. Do not run Git commands inside the WordPress junction directories.
 
 
 ## Editing the complete site
