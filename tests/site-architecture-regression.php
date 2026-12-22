@@ -83,7 +83,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.41' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.42' );" ), 'plugin version metadata must be synchronized' );
 $assert( is_file( $root . '/wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' ) && false !== strpos( $gateway_plugin_entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ) && false !== strpos( $gateway_plugin_entry, 'Requires Plugins: easy-digital-downloads' ), 'the standalone USDT plugin must be installed as a discoverable top-level WordPress plugin in wp-content/plugins' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
@@ -144,7 +144,7 @@ $assert( false !== strpos( $admin_typography, 'body.wp-admin .CodeMirror' ) && f
 $assert( false !== strpos( $admin_typography, '.dashicons:before' ) && false !== strpos( $admin_typography, 'font-family: dashicons' ), 'WordPress icons must retain the Dashicons font' );
 $assert( false !== strpos( $admin_styles, 'font-family:"Estedad"' ) && false !== strpos( $admin_styles, 'body.wp-admin .cforex-admin-wrap' ), 'the dedicated CFOREX admin screen must also use Estedad' );
 $assert(
-	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 48px;width:48px;height:48px;aspect-ratio:1;object-fit:contain;' ) &&
+	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 36px;width:36px;height:36px;aspect-ratio:1;object-fit:contain;' ) &&
 	false !== strpos( $admin, '<img class="cforex-admin-mark"' ),
 	'the management center must render its official mark as a fixed-size contained image rather than a text glyph'
 );
@@ -171,10 +171,20 @@ $assert(
 	'the global CFOREX admin theme and official SVG mark must load from the central admin controller'
 );
 $assert(
+	false !== strpos( $admin_native_styles, 'body.wp-admin :where(*:not(code)' ) &&
+	false !== strpos( $admin_native_styles, 'font-family:dashicons!important' ) &&
+	false !== strpos( $admin_native_styles, '.CodeMirror' ) &&
 	false !== strpos( $admin_native_styles, 'body.toplevel_page_cforex-core' ) &&
-	false !== strpos( $admin_native_styles, '.cforex-admin-theme-choice.is-selected' ) &&
 	false !== strpos( $admin, "wp_enqueue_style( 'cforex-core-admin-native'" ),
-	'the native WordPress appearance must retain a light, native-style layout for the custom CFOREX control-center screen'
+	'the native WordPress mode must restore core typography and icon fonts across all admin screens while retaining the CFOREX center layout'
+);
+$assert(
+	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php .search-form.search-plugins' ) &&
+	false !== strpos( $admin_global_styles, 'td.column-description.desc' ) &&
+	false !== strpos( $admin_global_styles, 'tr.plugin-update-tr>td.plugin-update' ) &&
+	false !== strpos( $admin_global_styles, '.plugin-version-author-uri' ) &&
+	false !== strpos( $admin_global_styles, '#toplevel_page_cforex-core .wp-menu-image img' ),
+	'the installed plugins list must style the actual WordPress list-table markup and keep the CFOREX menu icon compact'
 );
 $assert(
 	false !== strpos( $admin_global_styles, 'body.wp-admin #wpadminbar' ) &&
@@ -396,7 +406,7 @@ $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url
 $assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v3'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.41" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.42" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array( 'country' => 1 )" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => 'auto'" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD must retain only country billing and automatically create customer accounts without a register form' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'edd_register_fields_before' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'name="cforex_username"' ), 'checkout must replace EDD first/last-name fields with email and optional username only' );
@@ -755,21 +765,23 @@ $assert(
 	false !== strpos( $admin_styles, '.cforex-admin-theme-grid' ) &&
 	false !== strpos( $admin_styles, '.cforex-admin-theme-choice.is-selected' ) &&
 	false !== strpos( $admin, 'function render_admin_appearance' ) &&
-	false !== strpos( $admin, 'function activate_direct_usdt_gateway' ) &&
+	false !== strpos( $admin, 'function install_direct_usdt_gateway' ) &&
+	false !== strpos( $admin, 'function direct_usdt_source_dir' ) &&
+	false !== strpos( $admin, 'copy_dir( $source_dir, $target_dir )' ) &&
 	false !== strpos( $admin, 'function direct_usdt_plugin_info' ) &&
 	false !== strpos( $admin, 'get_plugins()' ) &&
 	false !== strpos( $admin, "'direct-usdt-gateway/direct-usdt-gateway.php'" ) &&
-	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 48px;width:48px;height:48px' ) &&
+	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 36px;width:36px;height:36px' ) &&
 	false !== strpos( $admin_styles, 'box-shadow:none' ),
-	'the CFOREX admin emblem must use the same balanced 48px box at desktop and mobile, without an oversized shadow'
+	'the CFOREX admin emblem must use a compact balanced 36px box at desktop and mobile, without an oversized shadow'
 );
 $assert(
-	false !== strpos( $admin, "admin_head-toplevel_page_cforex-core" ) &&
-	false !== strpos( $admin, "'cforex_tab_nav' => '1'" ) &&
-	false !== strpos( $admin, 'data-cforex-admin-tab="1"' ) &&
-	false !== strpos( $admin_js, "window.history.scrollRestoration = 'manual'" ) &&
-	false !== strpos( $admin, 'window.scrollTo(0, 0)' ),
-	'CFOREX admin tab navigation must explicitly disable scroll restoration and keep page switches at the top'
+	false === strpos( $admin, 'stabilize_tab_scroll' ) &&
+	false === strpos( $admin, 'cforex_tab_nav' ) &&
+	false === strpos( $admin, 'data-cforex-admin-tab' ) &&
+	false === strpos( $admin_js, 'window.scrollTo' ) &&
+	false === strpos( $admin_js, 'scrollRestoration' ),
+	'CFOREX admin tab links must use native navigation without forced scroll resets or page-load jumps'
 );
 $assert(
 	false !== strpos( $admin_global_styles, '#screen-options-wrap' ) &&
