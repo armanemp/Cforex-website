@@ -479,7 +479,7 @@ $assert(
 );
 $assert(
 	false !== strpos( $chain_verifier, "'timeout' => 8" ) &&
-	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.3.5'" ) &&
+	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.3.6'" ) &&
 	false !== strpos( $gateway_readme, 'once per minute' ) &&
 	false !== strpos( $gateway_readme, 'does not continuously scan all receiving addresses' ),
 	'the gateway release must keep RPC calls bounded and document its scheduled-recheck and customer-hash limitations'
@@ -489,6 +489,11 @@ $assert(
 	false !== strpos( $edd_gateway, "add_action( 'dusdt_recheck_pending_payment'" ) &&
 	false !== strpos( $edd_gateway, 'wp_schedule_single_event' ) &&
 	false !== strpos( $edd_gateway, 'public static function recheck_pending_payment' ) &&
+	false !== strpos( $edd_gateway, "add_action( 'admin_post_dusdt_admin_recheck_tx'" ) &&
+	false !== strpos( $edd_gateway, 'public static function admin_recheck_transaction' ) &&
+	false !== strpos( $edd_gateway, 'check_admin_referer( \'dusdt_admin_recheck_tx_\' . $payment_id )' ) &&
+	false !== strpos( $edd_gateway, 'array_unique( $submitted_hashes )' ) &&
+	false !== strpos( $edd_gateway, 'complete_verified_transaction( $payment_id, $payment, $network, $txid, $result )' ) &&
 	false !== strpos( $edd_gateway, 'awaiting_confirmations' ) &&
 	false !== strpos( $edd_gateway, 'attempts >= 120' ) &&
 	false !== strpos( $edd_gateway, '->delete_meta(' ) &&
