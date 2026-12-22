@@ -204,7 +204,7 @@ final class DUSDT_Chain_Verifier {
 
 	private static function rpc( $url, $method, $params ) {
 		$res = wp_safe_remote_post( esc_url_raw( $url ), array(
-			'timeout' => 15, 'redirection' => 0,
+			'timeout' => 8, 'redirection' => 0,
 			'headers' => array( 'Content-Type' => 'application/json', 'Accept' => 'application/json' ),
 			'body' => wp_json_encode( array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => $params ) ),
 		) );
