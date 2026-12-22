@@ -3,7 +3,7 @@ Contributors: armanemp
 Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum
 Requires at least: 6.5
 Requires PHP: 8.0
-Stable tag: 0.4.2
+Stable tag: 0.4.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ No. The current BEP20 method verifies Binance-Peg BSC-USD, not a native Tether-i
 The plugin stores the public receiving address assigned to an order, the EDD order identifier, a customer-submitted transaction hash and verification metadata. It does not collect wallet private keys, seed phrases or wallet connection credentials.
 
 == Changelog ==
+
+= 0.4.3 =
+* Rebuild payment invoices for the CFOREX receipt design and localized checkout labels.
+* Expose stable invoice text filters so multilingual storefronts can supply their own translations.
+* Improve invoice structure, status announcements and transaction-hash form accessibility.
 
 = 0.4.2 =
 * Load the bundled Persian catalog directly for the active WordPress admin locale.
