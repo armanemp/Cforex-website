@@ -159,7 +159,7 @@ $assert( false !== strpos( $admin, 'filemtime( $admin_css_path )' ), 'the CFOREX
 $assert(
 	false !== strpos( $admin, "admin-global.css" ) &&
 	false !== strpos( $admin, "get_option( 'cforex_admin_appearance', 'cforex' )" ) &&
-	false !== strpos( $admin, "'cforex' === \\$appearance" ) &&
+	false !== strpos( $admin, "'cforex' === \$appearance" ) &&
 	false !== strpos( $admin, "admin_post_cforex_save_admin_appearance" ) &&
 	false !== strpos( $admin, "'appearance' => 'پوسته پیشخوان'" ) &&
 	false !== strpos( $admin, "cforex_save_admin_appearance" ) &&
