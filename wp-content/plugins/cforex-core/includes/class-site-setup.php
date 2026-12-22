@@ -1335,13 +1335,13 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					if ( 'home' === $key ) {
 						$replacements = array(
 							'CFOREX ATLAS ·' => 'CFOREX ·',
-						'CFOREX ATLAS WORKSPACE' => 'MT5 WORKSPACE',
-						'CFOREX Atlas Workspace' => 'MT5 Workspace',
-						'CFOREX <b>ATLAS</b>' => 'CFOREX',
-						'Meet CFOREX Atlas' => 'Explore the MT5 toolkit',
-						'Lernen Sie CFOREX Atlas kennen' => 'Entdecken Sie das MT5-Toolkit',
-						'با CFOREX Atlas آشنا شوید' => 'آشنایی با ابزارهای MT5',
-					);
+							'CFOREX ATLAS WORKSPACE' => 'MT5 WORKSPACE',
+							'CFOREX Atlas Workspace' => 'MT5 Workspace',
+							'CFOREX <b>ATLAS</b>' => 'CFOREX',
+							'Meet CFOREX Atlas' => 'Explore the MT5 toolkit',
+							'Lernen Sie CFOREX Atlas kennen' => 'Entdecken Sie das MT5-Toolkit',
+							'با CFOREX Atlas آشنا شوید' => 'آشنایی با ابزارهای MT5',
+						);
 						$content = str_replace( array_keys( $replacements ), array_values( $replacements ), $post->post_content );
 						if ( $content !== $post->post_content ) {
 							$args['post_content'] = $content;
