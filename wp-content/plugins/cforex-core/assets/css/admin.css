@@ -274,3 +274,34 @@ body.wp-admin .cforex-admin-wrap :where(code,pre,kbd,samp) {
 .cforex-payment-toggle-form{max-width:none;padding-top:16px;border-top:1px solid #26364a}
 .cforex-payment-toggle-form .cforex-switch-row{margin:0 0 12px}
 @media(max-width:1000px){.cforex-payment-network-grid{grid-template-columns:1fr}}
+
+
+/* WordPress admin appearance selector. */
+.cforex-admin-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cforex-admin-theme-choice{display:flex;flex-direction:column;gap:15px;padding:18px;border:1px solid #2a3b50;border-radius:16px;background:#0d1723}
+.cforex-admin-theme-choice.is-selected{border-color:rgba(199,243,107,.58);box-shadow:0 0 0 1px rgba(199,243,107,.15),0 12px 30px rgba(0,0,0,.12)}
+.cforex-admin-theme-preview{position:relative;display:grid;grid-template-columns:28% 1fr;grid-template-rows:16px 1fr;gap:7px;height:112px;padding:9px;border:1px solid #cfd7df;border-radius:10px;background:#f5f7fa;overflow:hidden}
+.cforex-admin-theme-preview:before{content:"";grid-column:1/-1;border-radius:4px;background:#fff;border:1px solid #e1e5ea}
+.cforex-admin-theme-preview span{grid-row:2;border-radius:4px;background:#e6eaf0}
+.cforex-admin-theme-preview i{grid-column:2;grid-row:2;border-radius:5px;background:linear-gradient(180deg,#fff 0 22%,#e8edf3 22% 25%,#fff 25% 100%);border:1px solid #e0e5eb}
+.cforex-admin-theme-preview b{position:absolute;inset:auto 18px 22px 40%;height:13px;border-radius:3px;background:#dfe5ec}
+.cforex-admin-theme-preview small{position:absolute;inset:auto 18px 43px 40%;height:7px;border-radius:3px;background:#e9edf2}
+.cforex-admin-theme-preview--cforex{border-color:#26364a;background:#0a121d}
+.cforex-admin-theme-preview--cforex:before{background:#111d2b;border-color:#26364a}
+.cforex-admin-theme-preview--cforex span{background:#0d1723;border:1px solid #27384a}
+.cforex-admin-theme-preview--cforex i{border-color:#27384a;background:linear-gradient(180deg,#172638 0 22%,#27384a 22% 25%,#101a27 25% 100%)}
+.cforex-admin-theme-preview--cforex b{background:#c7f36b}
+.cforex-admin-theme-preview--cforex small{background:#34475b}
+.cforex-admin-theme-choice__copy{flex:1}
+.cforex-admin-theme-choice__copy h3{margin:5px 0;color:#f0f5fb;font-size:15px;font-weight:800}
+.cforex-admin-theme-choice__copy p{margin:0;color:#91a4b9;font-size:11px;line-height:1.9}
+.cforex-theme-eyebrow{color:#9fb0c2;font:800 9px/1.5 Inter,Arial,sans-serif;letter-spacing:1.2px;direction:ltr}
+.cforex-admin-theme-choice form{margin-top:auto}
+.cforex-admin-theme-choice form .button{min-height:38px;padding-inline:15px}
+.cforex-admin-appearance-note{margin:16px 0 0;padding:12px 14px;border:1px solid #2a3b50;border-radius:10px;background:#0d1723;color:#98aabd;font-size:11px;line-height:1.9}
+.cforex-plugin-row--gateway{align-items:center;flex-wrap:wrap}
+.cforex-plugin-row--gateway>div{flex:1 1 270px}
+.cforex-plugin-row--gateway form{margin:0}
+.cforex-plugin-path{flex:1 0 100%;overflow-wrap:anywhere;color:#d9b879;font-size:10px;line-height:1.7}
+.cforex-state--warning{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid rgba(226,168,77,.28);border-radius:999px;background:rgba(226,168,77,.08);color:#e7c583;font-size:10px;font-weight:800}
+@media(max-width:782px){.cforex-admin-theme-grid{grid-template-columns:1fr}.cforex-admin-theme-choice{padding:14px}}
