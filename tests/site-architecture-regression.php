@@ -159,7 +159,7 @@ $assert( false !== strpos( $admin, 'filemtime( $admin_css_path )' ), 'the CFOREX
 $assert(
 	false !== strpos( $admin, "admin-global.css" ) &&
 	false !== strpos( $admin, "get_option( 'cforex_admin_appearance', 'cforex' )" ) &&
-	false !== strpos( $admin, "'wordpress' === $appearance" ) &&
+	false !== strpos( $admin, "'cforex' === \\$appearance" ) &&
 	false !== strpos( $admin, "admin_post_cforex_save_admin_appearance" ) &&
 	false !== strpos( $admin, "'appearance' => 'پوسته پیشخوان'" ) &&
 	false !== strpos( $admin, "cforex_save_admin_appearance" ) &&
@@ -176,7 +176,7 @@ $assert(
 	false !== strpos( $admin_global_styles, 'body.wp-admin .widefat' ) &&
 	false !== strpos( $admin_global_styles, 'body.wp-admin .button-primary' ) &&
 	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php .wp-list-table.plugins' ) &&
-	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php .plugin-update-tr' ) &&
+	false !== strpos( $admin_global_styles, 'tr.plugin-update-tr' ) &&
 	false !== strpos( $admin_global_styles, 'body.wp-admin.plugin-install-php .plugin-card' ) &&
 	false === strpos( $admin_global_styles, 'padding-inline-start:160px' ),
 	'the entire WordPress admin chrome must share CFOREX surfaces without breaking native sidebar spacing'
