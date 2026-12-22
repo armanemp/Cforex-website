@@ -75,6 +75,12 @@ foreach ( $cases as $case ) {
 }
 
 $assert( '1000' === DUSDT_Chain_Verifier::decimal_add( '999', '1' ), 'exact decimal integer addition with carry' );
+$assert( DUSDT_EDD_Gateway::valid_transaction_hash( 'tron', str_repeat( 'a', 64 ) ), 'TRON accepts a 64-character hexadecimal transaction ID' );
+$assert( ! DUSDT_EDD_Gateway::valid_transaction_hash( 'tron', '0x' . str_repeat( 'a', 64 ) ), 'TRON rejects an EVM-prefixed transaction hash' );
+$assert( DUSDT_EDD_Gateway::valid_transaction_hash( 'ethereum', '0x' . str_repeat( 'a', 64 ) ), 'Ethereum accepts a 0x-prefixed 32-byte transaction hash' );
+$assert( DUSDT_EDD_Gateway::valid_transaction_hash( 'bsc', '0x' . str_repeat( 'b', 64 ) ), 'BNB Smart Chain accepts a 0x-prefixed 32-byte transaction hash' );
+$assert( ! DUSDT_EDD_Gateway::valid_transaction_hash( 'ethereum', str_repeat( 'a', 64 ) ), 'Ethereum rejects a transaction hash without its 0x prefix' );
+$assert( ! DUSDT_EDD_Gateway::valid_transaction_hash( 'polygon', '0x' . str_repeat( 'a', 64 ) ), 'the gateway rejects transaction hashes for unsupported networks' );
 $assert( DUSDT_EDD_Gateway::is_retryable_verification_error( 'dusdt_not_mined' ), 'an unmined transaction is eligible for automatic rechecking' );
 $assert( DUSDT_EDD_Gateway::is_retryable_verification_error( new WP_Error( 'dusdt_confirmations_pending', 'waiting' ) ), 'pending confirmations are eligible for automatic rechecking' );
 $assert( DUSDT_EDD_Gateway::is_retryable_verification_error( 'dusdt_rpc_unavailable' ), 'temporary RPC outages are eligible for automatic rechecking' );
