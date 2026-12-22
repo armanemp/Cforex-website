@@ -134,8 +134,11 @@ $assert( false !== strpos( $admin_typography, '.dashicons:before' ) && false !==
 $assert( false !== strpos( $admin_styles, 'font-family:"Estedad"' ) && false !== strpos( $admin_styles, 'body.wp-admin .cforex-admin-wrap' ), 'the dedicated CFOREX admin screen must also use Estedad' );
 $assert( false === strpos( $admin_styles, 'Vazirmatn' ), 'the CFOREX admin stylesheet must not retain the old Persian font stack' );
 $assert( false !== strpos( $admin, 'filemtime( $admin_css_path )' ), 'the CFOREX admin stylesheet must receive a cache-busting version' );
-$assert( false !== strpos( $styles, 'html[dir] body.cforex-site :where(*)' ), 'all locales must share the same component typography scale' );
-$assert( false !== strpos( $styles, '--cf-font-current' ) && false !== strpos( $styles, 'var(--cf-font-current, var(--cf-font-latin)) !important' ), 'the shared CSS baseline must not override the active script font' );
+$assert( false !== strpos( $styles, '--cf-font-current: var(--cf-font-latin);' ), 'the Latin font must be defined as the inherited storefront default' );
+$assert( false !== strpos( $styles, 'html[lang^="fa"] body.cforex-site' ) && false !== strpos( $styles, 'html[lang^="ar"] body.cforex-site' ) && false !== strpos( $styles, 'html[lang^="hi"] body.cforex-site' ), 'script-specific locales must override the default font on the body' );
+$assert( false === strpos( $styles, 'html[dir] body.cforex-site :where(*)' ), 'a universal important font rule must not override chart, icon or component typography' );
+$assert( false !== strpos( $styles, 'html[dir] body.cforex-site {\n  font-family: var(--cf-font-current, var(--cf-font-latin)) !important;' ), 'the active script font must be applied at the storefront root' );
+$assert( false !== strpos( $styles, 'html[dir] body.cforex-site :where(button, input, select, textarea)' ), 'form controls must inherit the active language font without overriding unrelated components' );
 $assert( false !== strpos( $styles, '--cf-font-cyrillic: "Noto Sans"' ), 'Russian and Ukrainian must use a Cyrillic-aware Noto Sans family' );
 $assert( false !== strpos( $styles, 'Estedad' ), 'Persian storefront typography must use Estedad' );
 $assert( false !== strpos( $theme, "'fa' => 'Estedad:wght@400;500;600;700;800;900'" ), 'the Persian front end must load Estedad for the active locale' );
