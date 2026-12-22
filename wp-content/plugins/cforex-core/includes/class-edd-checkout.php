@@ -212,7 +212,7 @@ class CFOREX_EDD_Checkout {
 		echo '<p id="cforex-registration-country-wrap" class="cf-edd-checkout__field cf-edd-registration-country">';
 		echo '<label for="cforex-registration-country" class="edd-label">' . esc_html( cforex_core_commerce_text( 'account_country' ) ) . ' <span class="edd-required-indicator">*</span></label>';
 		echo '<select name="cforex_registration_country" id="cforex-registration-country" class="edd-input required" autocomplete="country" required aria-required="true">';
-		echo '<option value="">' . esc_html__( '— Select —', 'direct-usdt-gateway' ) . '</option>';
+		echo '<option value="">—</option>';
 		foreach ( $countries as $country_code => $country_name ) {
 			$country_code = strtoupper( sanitize_key( $country_code ) );
 			if ( '' === $country_code ) {
@@ -237,7 +237,7 @@ class CFOREX_EDD_Checkout {
 		if ( ! is_array( $countries ) || '' === $country || ! isset( $countries[ $country ] ) ) {
 			edd_set_error(
 				'cforex_registration_country_required',
-				__( 'Please select a valid country.', 'easy-digital-downloads' )
+				cforex_core_commerce_text( 'account_country_required' )
 			);
 		}
 	}
