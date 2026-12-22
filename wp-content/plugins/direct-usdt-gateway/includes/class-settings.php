@@ -36,7 +36,7 @@ final class DUSDT_Settings {
 			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Direct USDT Gateway requires Easy Digital Downloads 3.3.9 or later. Checkout methods remain unavailable until a compatible EDD version is active.', 'direct-usdt-gateway' ) . '</p></div>';
 			return;
 		}
-		if ( ! function_exists( 'is_ssl' ) || ! is_ssl() ) {
+		if ( ! self::is_public_https_site() ) {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'HTTPS is required before Direct USDT checkout can be enabled.', 'direct-usdt-gateway' ) . '</p></div>';
 		}
 		if ( ! DUSDT_Installer::tables_ready() ) {
@@ -115,13 +115,18 @@ final class DUSDT_Settings {
 
 	public static function global_checks() {
 		$edd_installed = function_exists( 'edd_get_currency' );
+		$cart_id = $edd_installed && function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'cart_page', 0 ) ) : 0;
 		$checkout_id = $edd_installed && function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'purchase_page', 0 ) ) : 0;
-		$confirmation_id = $edd_installed && function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'confirmation_page', edd_get_option( 'success_page', 0 ) ) ) : 0;
+		$receipt_id = $edd_installed && function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'success_page', 0 ) ) : 0;
+		$confirmation_id = $edd_installed && function_exists( 'edd_get_option' ) ? absint( edd_get_option( 'confirmation_page', 0 ) ) : 0;
+		$cart_ok = $cart_id && 'publish' === get_post_status( $cart_id );
 		$checkout_ok = $checkout_id && 'publish' === get_post_status( $checkout_id );
+		$receipt_ok = $receipt_id && 'publish' === get_post_status( $receipt_id );
 		$confirmation_ok = $confirmation_id && 'publish' === get_post_status( $confirmation_id );
 		$currency_ok = $edd_installed && 'USD' === strtoupper( (string) edd_get_currency() );
 		$live_mode = ! function_exists( 'edd_is_test_mode' ) || ! edd_is_test_mode();
 		$cron_ok = ! ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON );
+
 		return array(
 			'edd' => array( 'label' => __( 'Easy Digital Downloads', 'direct-usdt-gateway' ), 'ok' => $edd_installed, 'detail' => $edd_installed ? ( defined( 'EDD_VERSION' ) ? 'EDD ' . EDD_VERSION : __( 'Installed and active', 'direct-usdt-gateway' ) ) : __( 'Install and activate EDD first.', 'direct-usdt-gateway' ), 'url' => admin_url( 'plugin-install.php?s=easy+digital+downloads&tab=search&type=term' ) ),
 			'compatibility' => array( 'label' => __( 'EDD gateway API', 'direct-usdt-gateway' ), 'ok' => self::edd_compatible(), 'detail' => self::edd_compatible() ? __( 'Compatible gateway API detected.', 'direct-usdt-gateway' ) : __( 'EDD 3.3.9 or later with the gateway class API is required.', 'direct-usdt-gateway' ), 'url' => admin_url( 'plugins.php' ) ),
@@ -129,8 +134,10 @@ final class DUSDT_Settings {
 			'database' => array( 'label' => __( 'Gateway database tables', 'direct-usdt-gateway' ), 'ok' => DUSDT_Installer::tables_ready(), 'detail' => DUSDT_Installer::tables_ready() ? __( 'Address pool and transaction protection tables are available.', 'direct-usdt-gateway' ) : __( 'Required database tables are missing; reactivate the plugin after checking database permissions.', 'direct-usdt-gateway' ), 'url' => admin_url( 'plugins.php' ) ),
 			'currency' => array( 'label' => __( 'Store currency', 'direct-usdt-gateway' ), 'ok' => $currency_ok, 'detail' => $currency_ok ? __( 'USD', 'direct-usdt-gateway' ) : __( 'Set the EDD store currency to USD.', 'direct-usdt-gateway' ), 'url' => admin_url( 'edit.php?post_type=download&page=edd-settings&tab=general' ) ),
 			'live' => array( 'label' => __( 'Live payment mode', 'direct-usdt-gateway' ), 'ok' => $live_mode, 'detail' => $live_mode ? __( 'EDD test mode is off.', 'direct-usdt-gateway' ) : __( 'Turn off EDD test mode before enabling real transfers.', 'direct-usdt-gateway' ), 'url' => admin_url( 'edit.php?post_type=download&page=edd-settings&tab=general' ) ),
+			'cart' => array( 'label' => __( 'Cart page', 'direct-usdt-gateway' ), 'ok' => (bool) $cart_ok, 'detail' => $cart_ok ? get_the_title( $cart_id ) : __( 'Assign and publish the EDD Cart page.', 'direct-usdt-gateway' ), 'url' => $cart_id ? get_edit_post_link( $cart_id, 'raw' ) : admin_url( 'edit.php?post_type=page' ) ),
 			'checkout' => array( 'label' => __( 'Checkout page', 'direct-usdt-gateway' ), 'ok' => (bool) $checkout_ok, 'detail' => $checkout_ok ? get_the_title( $checkout_id ) : __( 'Assign and publish the EDD Checkout page.', 'direct-usdt-gateway' ), 'url' => $checkout_id ? get_edit_post_link( $checkout_id, 'raw' ) : admin_url( 'edit.php?post_type=page' ) ),
-			'confirmation' => array( 'label' => __( 'Confirmation / receipt page', 'direct-usdt-gateway' ), 'ok' => (bool) $confirmation_ok, 'detail' => $confirmation_ok ? get_the_title( $confirmation_id ) : __( 'Assign and publish the EDD Confirmation and Receipt pages.', 'direct-usdt-gateway' ), 'url' => $confirmation_id ? get_edit_post_link( $confirmation_id, 'raw' ) : admin_url( 'edit.php?post_type=page' ) ),
+			'confirmation' => array( 'label' => __( 'Confirmation page', 'direct-usdt-gateway' ), 'ok' => (bool) $confirmation_ok, 'detail' => $confirmation_ok ? get_the_title( $confirmation_id ) : __( 'Assign and publish the EDD Confirmation page.', 'direct-usdt-gateway' ), 'url' => $confirmation_id ? get_edit_post_link( $confirmation_id, 'raw' ) : admin_url( 'edit.php?post_type=page' ) ),
+			'receipt' => array( 'label' => __( 'Order receipt page', 'direct-usdt-gateway' ), 'ok' => (bool) $receipt_ok, 'detail' => $receipt_ok ? get_the_title( $receipt_id ) : __( 'Assign and publish the EDD Order Receipt page.', 'direct-usdt-gateway' ), 'url' => $receipt_id ? get_edit_post_link( $receipt_id, 'raw' ) : admin_url( 'edit.php?post_type=page' ) ),
 			'cron' => array( 'label' => __( 'Scheduled verification retries', 'direct-usdt-gateway' ), 'ok' => $cron_ok, 'warning' => ! $cron_ok, 'detail' => $cron_ok ? __( 'WP-Cron is enabled. Keep scheduled events running on this host.', 'direct-usdt-gateway' ) : __( 'DISABLE_WP_CRON is set. Configure a working cPanel/system cron once per minute.', 'direct-usdt-gateway' ), 'url' => admin_url( 'options-general.php' ) ),
 		);
 	}
@@ -152,14 +159,15 @@ final class DUSDT_Settings {
 		if ( ! function_exists( 'edd_get_currency' ) || 'USD' !== strtoupper( (string) edd_get_currency() ) ) return false;
 		if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return false;
 		if ( ! function_exists( 'edd_get_option' ) ) return false;
-		$checkout_page = absint( edd_get_option( 'purchase_page', 0 ) );
-		$confirmation_page = absint( edd_get_option( 'confirmation_page', edd_get_option( 'success_page', 0 ) ) );
-		if ( ! $checkout_page || 'publish' !== get_post_status( $checkout_page ) || ! $confirmation_page || 'publish' !== get_post_status( $confirmation_page ) ) return false;
+		$page_options = array( 'cart_page', 'purchase_page', 'success_page', 'confirmation_page' );
+		foreach ( $page_options as $option ) {
+			$page_id = absint( edd_get_option( $option, 0 ) );
+			if ( ! $page_id || 'publish' !== get_post_status( $page_id ) ) return false;
+		}
 		$config = self::network( $network );
 		if ( empty( $config['enabled'] ) || empty( self::rpc_urls( $config ) ) ) return false;
 		return DUSDT_Address_Pool::available_count( $network ) > 0;
 	}
-
 	public static function all_networks_ready() {
 		foreach ( self::NETWORKS as $network ) {
 			if ( ! self::is_network_ready( $network ) ) return false;

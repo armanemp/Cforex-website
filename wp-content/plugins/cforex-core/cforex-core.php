@@ -248,20 +248,17 @@ function cforex_core_gateway_readiness() {
 	if ( ! class_exists( '\\EDD\\Gateways\\Gateway' ) ) return 'نسخه EDD باید با درگاه‌های کلاس‌محور سازگار باشد.';
 	if ( 'USD' !== strtoupper( (string) edd_get_currency() ) ) return 'واحد پول فروشگاه EDD باید USD باشد.';
 	if ( ! class_exists( 'DUSDT_Settings' ) ) return 'افزونه مستقل Direct USDT Gateway نصب و فعال نیست.';
-	if ( ! DUSDT_Settings::all_networks_ready() ) return 'سه شبکه پرداخت باید فعال باشند و برای هر شبکه RPC امن و آدرس دریافت استفاده‌نشده تنظیم شود.';
+	$checks = DUSDT_Settings::global_checks();
+	foreach ( array( 'https', 'database', 'live', 'cart', 'checkout', 'confirmation', 'receipt' ) as $key ) {
+		if ( empty( $checks[ $key ]['ok'] ) ) {
+			return 'پیش‌نیاز ' . $checks[ $key ]['label'] . ' کامل نیست: ' . $checks[ $key ]['detail'];
+		}
+	}
+	if ( ! DUSDT_Settings::all_networks_ready() ) return 'برای هر سه شبکه، گزینه فعال‌سازی، RPC امن و حداقل یک آدرس دریافت استفاده‌نشده را تنظیم کن.';
 	if ( ! cforex_core_edd_gateways_enabled() ) return 'هر سه روش پرداخت TRC20، ERC20 و BEP20 را در تنظیمات Payments افزونه EDD فعال کن.';
 	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
 	if ( ! cforex_core_bundle_price_is_ready( absint( $settings['download_id'] ) ) ) return 'برای محصول یک قیمت ثابت مثبت ثبت و Variable Pricing در EDD غیرفعال شود.';
 	if ( ! cforex_core_bundle_file_is_ready( absint( $settings['download_id'] ) ) ) return 'دقیقاً یک فایل ZIP نهایی به محصول متصل شود.';
-	$checkout_page = absint( edd_get_option( 'purchase_page', 0 ) );
-	if ( ! $checkout_page || 'publish' !== get_post_status( $checkout_page ) ) return 'صفحه Checkout فروشگاه ایجاد یا منتشر نشده است.';
-	$confirmation_page = absint( edd_get_option( 'confirmation_page', edd_get_option( 'success_page', 0 ) ) );
-	if ( ! $confirmation_page || 'publish' !== get_post_status( $confirmation_page ) ) return 'صفحه Confirmation فروشگاه ایجاد یا منتشر نشده است.';
-	if ( function_exists( 'edd_is_test_mode' ) && edd_is_test_mode() ) return 'حالت آزمایشی EDD فعال است؛ پرداخت واقعی در این حالت غیرفعال می‌ماند.';
-	$scheme = wp_parse_url( home_url(), PHP_URL_SCHEME );
-	$host = wp_parse_url( home_url(), PHP_URL_HOST );
-	$local_hosts = array( 'localhost', '127.0.0.1', '::1' );
-	if ( 'https' !== strtolower( (string) $scheme ) || in_array( strtolower( (string) $host ), $local_hosts, true ) || ( $host && ( false !== strpos( $host, '.local' ) || false !== strpos( $host, '.test' ) ) ) ) return 'برای پرداخت واقعی، سایت باید روی دامنه عمومی و HTTPS در دسترس باشد.';
 	return '';
 }
 

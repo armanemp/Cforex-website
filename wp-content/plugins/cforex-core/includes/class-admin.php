@@ -756,7 +756,7 @@ class CFOREX_Admin {
 		?>
 		<div class="cforex-admin-columns">
 			<section class="cforex-admin-panel">
-				<?php $this->section_heading( 'وابستگی‌های ضروری', 'افزونه‌های فروشگاه', 'قالب به‌تنهایی اجرا می‌شود؛ برای فروش فایل و مدیریت زبان‌ها فقط دو افزونه بیرونی لازم هستند.' ); ?>
+				<?php $this->section_heading( 'وابستگی‌های ضروری', 'افزونه‌های فروشگاه', 'برای مدیریت زبان‌ها و فروش فایل EDD و Polylang لازم‌اند؛ برای پذیرش مستقیم USDT، افزونه مستقل درگاه هم باید فعال و تنظیم شود.' ); ?>
 				<div class="cforex-plugin-row"><div><b>Easy Digital Downloads</b><small>محصول دیجیتال، سبد خرید، Checkout، سفارش‌ها، رسید و تحویل فایل.</small></div><?php if ( $edd ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>Polylang</b><small>زبان‌های مستقل برای وب‌سایت و صفحه‌های ترجمه‌شده؛ زبان پیشخوان حساب کاربری جدا می‌ماند.</small></div><?php if ( $polylang ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'polylang' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>CFOREX Core</b><small>افزونه اختصاصی پروژه، داخل همین مخزن و پوشه wp-content/plugins قرار دارد.</small></div><span class="cforex-state cforex-state--publish">در حال اجرا</span></div>

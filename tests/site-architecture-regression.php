@@ -724,4 +724,12 @@ $assert(
 	'the CFOREX payment screen must explain blockers, report each network and expose accessible active admin tabs'
 );
 
+$assert(
+	false !== strpos( $dusdt_settings, "'cart_page', 'purchase_page', 'success_page', 'confirmation_page'" ) &&
+	false !== strpos( $dusdt_settings, "'cart' => array(" ) &&
+	false !== strpos( $dusdt_settings, "'receipt' => array(" ) &&
+	false !== strpos( $core, "DUSDT_Settings::global_checks()" ),
+	'the gateway must require and diagnose the EDD cart, checkout, confirmation and receipt pages before enabling a network'
+);
+
 echo "CFOREX site architecture regression tests passed.\n";
