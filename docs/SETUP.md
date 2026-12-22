@@ -29,9 +29,10 @@ $wp = 'C:\xampp\htdocs\cforex\wp-content'
 
 New-Item -ItemType Junction -Path (Join-Path $wp 'themes\cforex') -Target (Join-Path $repo 'wp-content\themes\cforex')
 New-Item -ItemType Junction -Path (Join-Path $wp 'plugins\cforex-core') -Target (Join-Path $repo 'wp-content\plugins\cforex-core')
+New-Item -ItemType Junction -Path (Join-Path $wp 'plugins\direct-usdt-gateway') -Target (Join-Path $repo 'wp-content\plugins\direct-usdt-gateway')
 ```
 
-Activate **CFOREX** under Appearance → Themes and **CFOREX Core** under Plugins. Install EDD and Polylang separately from Plugins → Add New (or their official plugin pages). Do not install WooCommerce or a page builder for this project.
+Activate **CFOREX** under Appearance → Themes and **CFOREX Core** plus **Direct USDT Gateway for Easy Digital Downloads** under Plugins. The third Junction above is required: without it, the gateway source exists in the repository but does not appear in the active WordPress installation's plugin list. Install EDD and Polylang separately from Plugins → Add New. Do not install WooCommerce or a page builder.
 
 ## Initial WordPress configuration
 
@@ -45,9 +46,9 @@ CFOREX Core manages the 11 marketing, product, support and legal page types. The
 6. Only after the four MT5 tools and the final archive are ready, edit the EDD draft. Set one positive amount in the standard product price field, keep **Variable Pricing disabled**, and attach exactly one final ZIP file in **Download Files** with **Price Assignment = All**. Do not create monthly, annual or lifetime price options, separate product builds or additional plan files. The CFOREX checkout guard accepts only a positive fixed price and exactly one unrestricted file.
 7. The translated CFOREX product pages all use the same English page structure and show the full product explanation followed by one purchase panel. The purchase button adds the product to a dedicated EDD Cart page before checkout. The cart shows the one product, includes an explicit remove action and proceeds to the separate Checkout page. A server-side EDD filter prevents another copy of CFOREX Atlas and blocks unrelated downloads, including AJAX add-to-cart attempts. The EDD Checkout asks only for an email address, country and optional username. First/last name, password, card details, coupon entry, quantity controls and cart saving are removed; the cart remains a separate step rather than redirecting straight to checkout. EDD creates and signs in a new customer account when it builds the pending order, before the hosted invoice is opened; a custom username is accepted only when valid and available. Existing customers can use the sign-in link on checkout and return to the same checkout with their cart preserved. The Customer Account page supports both sign-in and registration, then shows order history, secure receipt/download links and sign-out. Only a provider-verified finished payment grants the protected ZIP. The amount is read from the single EDD product; there is no separate shop page or plan selector.
 8. Configure the EDD store currency in Downloads → Settings. Do not enable live payments on a local XAMPP or localhost site.
-9. Prepare the NOWPayments account for USDT TRC20, USDT ERC20 and USDT BSC. Add the corresponding receiving wallets. Keep production API credentials and IPN secrets out of Git and do not enable live payments during local development.
-10. Do not deploy the site to public hosting yet. First finish the local product build, translations, legal copy, security review and end-to-end checkout checks. Only after those gates pass should a private HTTPS staging environment be prepared. Register its IPN callback using the URL displayed in the CFOREX dashboard: `https://YOUR-DOMAIN/wp-json/cforex/v1/nowpayments/ipn`.
-11. On staging, ensure EDD test mode is configured intentionally, then enable only the three CFOREX USDT methods (TRC20, ERC20 and BSC). Configure a reliable system cron for WordPress scheduled events and run one low-value end-to-end test per network. Keep the gateway disabled until IPN verification, order completion and protected file delivery all pass. Production launch is a separate, explicit decision after staging sign-off.
+9. Open **Settings → Direct USDT Gateway**. Configure TRON/TRC20, Ethereum/ERC20 and BNB Smart Chain/BEP20. Add HTTPS RPC/API endpoints, public receiving addresses and required confirmation counts. Never enter private keys or seed phrases. BEP20 currently uses Binance-Peg BSC-USD, not a native Tether-issued token.
+10. Activate `dusdt_tron`, `dusdt_ethereum` and `dusdt_bsc` under **Downloads → Settings → Payments**. Keep the store in test mode and do not enable live payments on localhost. A working WP-Cron or cPanel/system cron is required for bounded transaction rechecks.
+11. Do not open sales on public hosting yet. First prepare private HTTPS staging, complete legal and product reviews, and run a low-value end-to-end test per network. The customer submits a transaction hash; the gateway verifies the transfer server-side and does not continuously scan all receiving addresses. Keep sales disabled until all three network tests, order completion and protected ZIP delivery are confirmed.
 
 
 
@@ -60,7 +61,7 @@ cd C:\xampp\dev\Cforex-website
 git pull --ff-only origin main
 ```
 
-Theme and plugin junctions point to this repository, so a single pull updates both. Do not run Git commands inside the WordPress junction directories.
+The theme, CFOREX Core and Direct USDT Gateway junctions point to this repository, so a single pull updates all three. Do not run Git commands inside the WordPress junction directories.
 
 
 ## Editing the complete site
@@ -69,7 +70,7 @@ CFOREX is a native WordPress block theme. Page bodies are ordinary Gutenberg blo
 
 The custom **CFOREX Core** plugin is part of this repository and should be activated under Plugins. It assigns the EDD Cart, Checkout, Confirmation, Receipt, Customer Account and Payment Failed pages and creates their Polylang translations. The customer account provides login and registration forms to guests, and order history with secure receipt/download links plus sign-out to signed-in customers.
 
-Install and activate only the external plugins needed for the planned store: **Easy Digital Downloads** and **Polylang**. Do not install WooCommerce, a page builder or a separate NOWPayments addon. Keep the WordPress user profile language set to Persian; Polylang controls the public website language separately.
+Install and activate the external plugins needed for the planned store: **Easy Digital Downloads** and **Polylang**. Direct USDT Gateway is included in this repository and must be visible in the active WordPress plugin list through its Junction; do not install a separate payment processor addon. Keep the WordPress user profile language set to Persian; Polylang controls the public website language separately.
 
 Legal, refund, contact and seller-identification pages are generated as drafts until actual business details and jurisdiction-specific legal text have been completed. Do not publish placeholder legal information. Have the privacy policy, consumer withdrawal/digital-content consent and terms reviewed for the seller's actual jurisdiction before opening sales.
 
