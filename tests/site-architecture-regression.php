@@ -782,8 +782,14 @@ $assert(
 	false === strpos( $admin, 'cforex_tab_nav' ) &&
 	false === strpos( $admin, 'data-cforex-admin-tab' ) &&
 	false === strpos( $admin_js, 'window.scrollTo' ) &&
-	false === strpos( $admin_js, 'scrollRestoration' ),
-	'CFOREX admin tab links must use native navigation without forced scroll resets or page-load jumps'
+	false === strpos( $admin_js, 'scrollRestoration' ) &&
+	false !== strpos( $admin, 'class="cforex-admin-content" aria-live="polite"' ) &&
+	false !== strpos( $admin, 'wp_enqueue_media();' ) &&
+	false !== strpos( $admin_js, "'.cforex-admin-content'" ) &&
+	false !== strpos( $admin_js, 'history.pushState' ) &&
+	false !== strpos( $admin_js, "window.addEventListener('popstate'" ) &&
+	false !== strpos( $admin_js, "credentials: 'same-origin'" ),
+	'CFOREX admin tabs must swap only their content in place, keep media assets available, preserve the current scroll position and support browser history'
 );
 $assert(
 	false !== strpos( $admin_global_styles, '#screen-options-wrap' ) &&

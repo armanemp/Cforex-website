@@ -123,4 +123,128 @@
       button.textContent = 'کپی انجام نشد';
     }
   });
+
+  // Load CFOREX tabs in place instead of reloading the full WordPress admin page.
+  // This keeps the tab bar mounted and prevents browser scroll restoration from jumping.
+  const adminTabSelector = '.cforex-admin-tabs a[href]';
+  let adminTabController = null;
+  let adminTabRequestId = 0;
+
+  const getAdminTabSlug = (value) => {
+    const url = new URL(value, window.location.href);
+    if (url.origin !== window.location.origin || url.searchParams.get('page') !== 'cforex-core') {
+      return null;
+    }
+    return url.searchParams.get('tab') || 'overview';
+  };
+
+  const setActiveAdminTab = (slug) => {
+    document.querySelectorAll(adminTabSelector).forEach((link) => {
+      const active = getAdminTabSlug(link.href) === slug;
+      link.classList.toggle('is-active', active);
+      if (active) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  const loadAdminTab = async (url, updateHistory = true) => {
+    const slug = getAdminTabSlug(url.href);
+    if (!slug || !document.querySelector('.cforex-admin-content')) return false;
+
+    const requestId = ++adminTabRequestId;
+    if (adminTabController) adminTabController.abort();
+    const controller = new AbortController();
+    adminTabController = controller;
+
+    const content = document.querySelector('.cforex-admin-content');
+    content.setAttribute('aria-busy', 'true');
+
+    try {
+      const response = await fetch(url.href, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        signal: controller.signal
+      });
+      if (!response.ok || response.redirected) {
+        throw new Error('The CFOREX tab request did not return the admin page.');
+      }
+
+      const responseUrl = new URL(response.url || url.href, window.location.href);
+      if (responseUrl.origin !== window.location.origin || responseUrl.pathname !== window.location.pathname) {
+        throw new Error('The CFOREX tab request left the current admin screen.');
+      }
+
+      const html = await response.text();
+      const parsedPage = new DOMParser().parseFromString(html, 'text/html');
+      const nextContent = parsedPage.querySelector('.cforex-admin-content');
+      if (!nextContent || requestId !== adminTabRequestId) {
+        if (!nextContent) throw new Error('The CFOREX tab content was not present in the response.');
+        return false;
+      }
+
+      const currentContent = document.querySelector('.cforex-admin-content');
+      if (!currentContent) return false;
+      currentContent.replaceWith(nextContent);
+      setActiveAdminTab(slug);
+
+      if (updateHistory) {
+        window.history.pushState({ cforexAdminTab: slug }, '', url.href);
+      }
+      return true;
+    } catch (error) {
+      if (error && error.name === 'AbortError') return false;
+      window.location.assign(url.href);
+      return false;
+    } finally {
+      if (requestId === adminTabRequestId) {
+        const currentContent = document.querySelector('.cforex-admin-content');
+        if (currentContent) currentContent.removeAttribute('aria-busy');
+        adminTabController = null;
+      }
+    }
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+    const link = target && target.closest(adminTabSelector);
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      (link.target && link.target !== '_self')
+    ) {
+      return;
+    }
+
+    const url = new URL(link.href, window.location.href);
+    if (
+      url.origin !== window.location.origin ||
+      url.pathname !== window.location.pathname ||
+      getAdminTabSlug(url.href) === null
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    const nextSlug = getAdminTabSlug(url.href);
+    const currentSlug = new URL(window.location.href).searchParams.get('tab') || 'overview';
+    if (nextSlug !== currentSlug) loadAdminTab(url, true);
+  });
+
+  window.addEventListener('popstate', () => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('page') === 'cforex-core') {
+      loadAdminTab(url, false);
+    }
+  });
+
 })();

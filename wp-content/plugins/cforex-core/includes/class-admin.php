@@ -74,9 +74,8 @@ class CFOREX_Admin {
 		}
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
 
-		if ( isset( $_GET['tab'] ) && in_array( sanitize_key( wp_unslash( $_GET['tab'] ) ), array( 'hero', 'brand', 'payments' ), true ) ) {
-			wp_enqueue_media();
-		}
+		// Tab content is fetched in-place, so keep the media frame and its templates available for every tab.
+		wp_enqueue_media();
 	}
 
 	private function redirect( $tab, $notice ) {
@@ -986,6 +985,7 @@ class CFOREX_Admin {
 			</header>
 			<?php $this->notice(); ?>
 			<?php $this->tabs( $tab ); ?>
+			<div class="cforex-admin-content" aria-live="polite">
 			<?php
 			switch ( $tab ) {
 				case 'content':
@@ -1018,6 +1018,7 @@ class CFOREX_Admin {
 					break;
 			}
 			?>
+			</div>
 			<footer class="cforex-admin-footer"><span>CFOREX CONTROL CENTER</span><span>مدیریت مستقل وب‌سایت و زبان پیشخوان · فروش نرم‌افزارهای MetaTrader 5</span></footer>
 		</div>
 		<?php
