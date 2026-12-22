@@ -17,7 +17,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'DUSDT_VERSION', '0.3.5' );
+define( 'DUSDT_VERSION', '0.3.6' );
 define( 'DUSDT_FILE', __FILE__ );
 define( 'DUSDT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DUSDT_URL', plugin_dir_url( __FILE__ ) );
