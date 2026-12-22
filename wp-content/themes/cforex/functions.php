@@ -435,7 +435,7 @@ function cforex_theme_navigation() {
 	$youtube_url = cforex_theme_youtube_url();
 	$youtube_labels = array( 'fa' => 'CFOREX در یوتیوب', 'en' => 'CFOREX on YouTube', 'de' => 'CFOREX auf YouTube', 'es' => 'CFOREX en YouTube', 'fr' => 'CFOREX sur YouTube', 'pt' => 'CFOREX no YouTube', 'ar' => 'CFOREX على YouTube', 'ru' => 'CFOREX на YouTube', 'zh' => 'YouTube 上的 CFOREX', 'ja' => 'YouTube の CFOREX', 'tr' => 'YouTube\'da CFOREX', 'it' => 'CFOREX su YouTube', 'hi' => 'YouTube पर CFOREX', 'id' => 'CFOREX di YouTube', 'nl' => 'CFOREX op YouTube', 'pl' => 'CFOREX w YouTube', 'ko' => 'YouTube의 CFOREX', 'vi' => 'CFOREX trên YouTube', 'th' => 'CFOREX บน YouTube', 'ms' => 'CFOREX di YouTube', 'uk' => 'CFOREX на YouTube' );
 	$youtube_label = isset( $youtube_labels[ $language ] ) ? $youtube_labels[ $language ] : $youtube_labels['en'];
-	$html .= '<li class="cforex-nav-youtube"><a href="' . esc_url( $youtube_url ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $youtube_label ) . '" title="' . esc_attr( $youtube_label ) . '">' . cforex_theme_youtube_icon_svg() . '</a></li>';
+	$html .= '<li class="cforex-nav-youtube"><a href="' . esc_url( $youtube_url ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $youtube_label ) . '" title="' . esc_attr( $youtube_label ) . '">' . cforex_theme_youtube_icon_svg() . '<span class="cf-youtube-label">YouTube</span></a></li>';
 	$html .= '<li class="cforex-nav-cta"><a href="' . esc_url( $product ) . '">' . esc_html( isset( $buy_labels[ $language ] ) ? $buy_labels[ $language ] : $buy_labels['en'] ) . '<span aria-hidden="true">↗</span></a></li>';
 	$language_menu = cforex_theme_language_switcher();
 	if ( $language_menu ) {
