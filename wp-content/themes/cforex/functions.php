@@ -104,6 +104,9 @@ add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
 /** Use Estedad throughout the Persian-only WordPress administration interface. */
 function cforex_theme_admin_typography() {
+	if ( 'wordpress' === get_option( 'cforex_admin_appearance', 'cforex' ) ) {
+		return;
+	}
 	$font_url = 'https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap';
 	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '3.0.0' );
 
