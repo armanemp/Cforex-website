@@ -187,10 +187,33 @@ jobs:
           grep -q "'raw'.*=> true" wp-content/themes/cforex/functions.php
           grep -q 'cf-language-options' wp-content/themes/cforex/functions.php
           grep -Fq 'pll_the_languages(' wp-content/themes/cforex/functions.php
-          grep -Fq "'hide_if_empty'          => true" wp-content/themes/cforex/functions.php
+          grep -Fq "'hide_if_empty'          => false" wp-content/themes/cforex/functions.php
           grep -Fq "'show_labels'            => 'names'" wp-content/themes/cforex/functions.php
           grep -Fq "'hide_if_no_translation' => false" wp-content/themes/cforex/functions.php
           grep -Fq "['url']" wp-content/themes/cforex/functions.php
+          grep -q 'pll_get_post( $current_post_id, $slug )' wp-content/themes/cforex/functions.php
+          grep -q 'pll_home_url( $slug )' wp-content/themes/cforex/functions.php
+          grep -q 'is_front_page() && ! is_home()' wp-content/plugins/cforex-core/cforex-core.php || grep -q '! is_front_page() && ! is_home()' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'migrate_home_visual_icons' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'visual_icon_svg' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          ! grep -Fq "sprintf( '%02d'" wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'prevent_account_page_cache' wp-content/plugins/cforex-core/includes/class-edd-checkout.php
+          grep -q 'Cache-Control: no-store, private' wp-content/plugins/cforex-core/includes/class-edd-checkout.php
+          grep -q 'brand_logo_id' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'admin_post_cforex_save_brand' wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q 'data-cforex-select-brand-image' wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q 'data-cforex-select-brand-image' wp-content/plugins/cforex-core/assets/js/admin.js
+          grep -q 'update_option( \'site_icon\', $logo_id' wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -q 'cf-brand-mark' wp-content/themes/cforex/functions.php
+          grep -q 'cf-brand-wordmark' wp-content/themes/cforex/functions.php
+          grep -q 'cf-language-globe' wp-content/themes/cforex/functions.php
+          grep -q 'position: sticky !important' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'left: 50%' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'border-radius: 999px' wp-content/themes/cforex/assets/css/commerce.css
+          grep -q 'width: 44px' wp-content/themes/cforex/assets/css/commerce.css
+          grep -q 'cf-legal-callout' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'margin: 28px auto 40px' wp-content/themes/cforex/assets/css/site.css
+          grep -q 'theme mark and favicon use the same setting' wp-content/plugins/cforex-core/includes/class-admin.php || grep -q 'همان فایل' wp-content/plugins/cforex-core/includes/class-admin.php
           grep -Fq "pll_default_language( 'slug' )" wp-content/themes/cforex/functions.php
           ! grep -q 'ordered_languages' wp-content/themes/cforex/functions.php
           ! grep -q 'cforex_theme_language_home_id' wp-content/themes/cforex/functions.php
@@ -298,7 +321,7 @@ jobs:
           grep -q 'Version: 2.8.3' wp-content/themes/cforex/style.css
           grep -q 'جریان معاملاتی خود را هوشمندتر کنید' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q "\$version = '2.4.6'" wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'Version: 2.8.39' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q 'Version: 2.8.40' wp-content/plugins/cforex-core/cforex-core.php
           grep -q "'2.4.3'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'replace_legacy_hero_visual_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'cforex_theme_frontpage_hero_chart_fallback' wp-content/themes/cforex/functions.php
