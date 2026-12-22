@@ -23,6 +23,8 @@ class CFOREX_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_head-toplevel_page_cforex-core', array( $this, 'stabilize_tab_scroll' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
+		add_action( 'admin_post_cforex_save_admin_appearance', array( $this, 'save_admin_appearance' ) );
+		add_action( 'admin_post_cforex_activate_direct_usdt_gateway', array( $this, 'activate_direct_usdt_gateway' ) );
 		add_action( 'admin_post_cforex_save_hero', array( $this, 'save_hero' ) );
 		add_action( 'admin_post_cforex_save_brand', array( $this, 'save_brand' ) );
 		add_action( 'admin_post_cforex_save_payments', array( $this, 'save_payments' ) );
@@ -48,18 +50,25 @@ class CFOREX_Admin {
 	}
 
 	public function enqueue_assets( $hook ) {
-		// Apply the CFOREX admin design system consistently across core screens and plugins.
-		$global_css_path = CFOREX_CORE_PATH . 'assets/css/admin-global.css';
-		$global_css_version = file_exists( $global_css_path ) ? (string) filemtime( $global_css_path ) : CFOREX_CORE_VERSION;
-		wp_enqueue_style( 'cforex-core-admin-global', CFOREX_CORE_URL . 'assets/css/admin-global.css', array(), $global_css_version );
+		$appearance = get_option( 'cforex_admin_appearance', 'cforex' );
+		$use_cforex_theme = ! in_array( $appearance, array( 'wordpress', 'cforex' ), true ) || 'cforex' === $appearance;
+
+		// The native option leaves WordPress core and plugin screens completely untouched.
+		if ( $use_cforex_theme ) {
+			$global_css_path = CFOREX_CORE_PATH . 'assets/css/admin-global.css';
+			$global_css_version = file_exists( $global_css_path ) ? (string) filemtime( $global_css_path ) : CFOREX_CORE_VERSION;
+			wp_enqueue_style( 'cforex-core-admin-global', CFOREX_CORE_URL . 'assets/css/admin-global.css', array(), $global_css_version );
+		}
 
 		if ( 'toplevel_page_cforex-core' !== $hook ) {
 			return;
 		}
 
-		$admin_css_path = CFOREX_CORE_PATH . 'assets/css/admin.css';
-		$admin_css_version = file_exists( $admin_css_path ) ? (string) filemtime( $admin_css_path ) : CFOREX_CORE_VERSION;
-		wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array( 'cforex-core-admin-global' ), $admin_css_version );
+		if ( $use_cforex_theme ) {
+			$admin_css_path = CFOREX_CORE_PATH . 'assets/css/admin.css';
+			$admin_css_version = file_exists( $admin_css_path ) ? (string) filemtime( $admin_css_path ) : CFOREX_CORE_VERSION;
+			wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array( 'cforex-core-admin-global' ), $admin_css_version );
+		}
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
 
 		if ( isset( $_GET['tab'] ) && in_array( sanitize_key( wp_unslash( $_GET['tab'] ) ), array( 'hero', 'brand', 'payments' ), true ) ) {
@@ -185,6 +194,50 @@ class CFOREX_Admin {
 		$settings['vat_number']          = isset( $_POST['vat_number'] ) ? sanitize_text_field( wp_unslash( $_POST['vat_number'] ) ) : '';
 		update_option( 'cforex_core_settings', $settings, false );
 		$this->redirect( 'business', 'business-saved' );
+	}
+
+	/** Persist the selected WordPress administration appearance globally. */
+	public function save_admin_appearance() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
+		}
+		check_admin_referer( 'cforex_save_admin_appearance' );
+		$appearance = isset( $_POST['admin_appearance'] ) ? sanitize_key( wp_unslash( $_POST['admin_appearance'] ) ) : 'cforex';
+		if ( ! in_array( $appearance, array( 'wordpress', 'cforex' ), true ) ) {
+			$appearance = 'cforex';
+		}
+		update_option( 'cforex_admin_appearance', $appearance, false );
+		$this->redirect( 'appearance', 'admin-appearance-saved' );
+	}
+
+	/** Activate the bundled standalone gateway from the real WordPress plugin directory. */
+	public function activate_direct_usdt_gateway() {
+		if ( ! current_user_can( 'activate_plugins' ) || ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to activate plugins.', 'cforex-core' ) );
+		}
+		check_admin_referer( 'cforex_activate_direct_usdt_gateway' );
+		$plugin_file = 'direct-usdt-gateway/direct-usdt-gateway.php';
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$plugin_path = trailingslashit( WP_PLUGIN_DIR ) . $plugin_file;
+		if ( ! is_file( $plugin_path ) ) {
+			$this->redirect( 'setup', 'gateway-plugin-missing' );
+		}
+		if ( ! function_exists( 'edd_get_currency' ) ) {
+			$this->redirect( 'setup', 'gateway-edd-required' );
+		}
+		wp_clean_plugins_cache( true );
+		$plugins = get_plugins();
+		if ( ! isset( $plugins[ $plugin_file ] ) ) {
+			$this->redirect( 'setup', 'gateway-plugin-unrecognized' );
+		}
+		$activation = activate_plugin( $plugin_file );
+		if ( is_wp_error( $activation ) ) {
+			set_transient( 'cforex_gateway_activation_error', $activation->get_error_message(), MINUTE_IN_SECONDS );
+			$this->redirect( 'setup', 'gateway-activation-failed' );
+		}
+		$this->redirect( 'setup', 'gateway-activated' );
 	}
 
 	/** Save the homepage hero visual mode and optional image from the WordPress Media Library. */
@@ -340,12 +393,25 @@ class CFOREX_Admin {
 			'languages-api-unavailable' => 'برای افزودن خودکار زبان‌ها، نسخه Polylang 3.7 یا بالاتر لازم است.',
 			'languages-polylang-missing'=> 'ابتدا Polylang را نصب و فعال کن.',
 			'pages-no-localized-default' => 'زبان پیش‌فرض Polylang هنوز متن ترجمه‌شدهٔ آماده در CFOREX ندارد. زبان پیش‌فرض را روی fa، en یا de بگذار یا ابتدا محتوای واقعی آن زبان را اضافه کن.',
+			'admin-appearance-saved' => 'پوستهٔ پیشخوان ذخیره شد و از این پس در تمام صفحات مدیریت اعمال می‌شود.',
+			'gateway-activated' => 'افزونه Direct USDT Gateway با موفقیت فعال شد. برای پیکربندی شبکه‌ها وارد تنظیمات همان افزونه شو.',
+			'gateway-activation-failed' => 'فعال‌سازی Direct USDT Gateway ناموفق بود.',
+			'gateway-plugin-missing' => 'فایل اصلی افزونه در پوشهٔ افزونه‌های همین نصب وردپرس پیدا نشد. مخزن کد با مسیر نصب وردپرس یکسان نیست یا فایل‌ها هنوز به محل نصب کپی نشده‌اند.',
+			'gateway-plugin-unrecognized' => 'فایل افزونه وجود دارد، اما اسکن‌گر رسمی وردپرس آن را به‌عنوان افزونه شناسایی نکرد. کش افزونه‌ها را بررسی و پوشه را با ساختار صحیح دوباره همگام کن.',
+			'gateway-edd-required' => 'ابتدا Easy Digital Downloads را نصب و فعال کن؛ افزونه درگاه به EDD وابسته است.' ,
 		);
 		if ( ! isset( $messages[ $notice ] ) ) {
 			return;
 		}
+		if ( 'gateway-activation-failed' === $notice ) {
+			$activation_error = get_transient( 'cforex_gateway_activation_error' );
+			if ( $activation_error ) {
+				$messages[ $notice ] .= ' جزئیات: ' . sanitize_text_field( wp_strip_all_tags( $activation_error ) );
+				delete_transient( 'cforex_gateway_activation_error' );
+			}
+		}
 
-		$notice_type = in_array( $notice, array( 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
+		$notice_type = in_array( $notice, array( 'gateway-activation-failed', 'gateway-plugin-missing', 'gateway-plugin-unrecognized', 'gateway-edd-required', 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
 		if ( 'translations-rebuilt' === $notice || 'translations-rebuild-failed' === $notice ) {
 			$stats = get_transient( 'cforex_translation_rebuild_stats' );
 			if ( is_array( $stats ) ) {
@@ -438,6 +504,7 @@ class CFOREX_Admin {
 			'languages'=> 'زبان‌ها',
 			'business' => 'اطلاعات کسب‌وکار',
 			'payments' => 'فروش و پرداخت',
+			'appearance' => 'پوسته پیشخوان',
 			'setup'    => 'راهنمای راه‌اندازی',
 		);
 		echo '<nav class="cforex-admin-tabs" aria-label="بخش‌های مدیریت CFOREX">';
@@ -770,8 +837,56 @@ class CFOREX_Admin {
 		<?php
 	}
 
+	private function direct_usdt_plugin_info() {
+		$plugin_file = 'direct-usdt-gateway/direct-usdt-gateway.php';
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$plugin_path = trailingslashit( WP_PLUGIN_DIR ) . $plugin_file;
+		$file_exists = is_file( $plugin_path );
+		$plugins = get_plugins();
+		if ( $file_exists && ! isset( $plugins[ $plugin_file ] ) ) {
+			wp_clean_plugins_cache( true );
+			$plugins = get_plugins();
+		}
+		$recognized = isset( $plugins[ $plugin_file ] );
+		$active = function_exists( 'is_plugin_active' ) && is_plugin_active( $plugin_file );
+		return array(
+			'file' => $plugin_file,
+			'path' => $plugin_path,
+			'exists' => $file_exists,
+			'recognized' => $recognized,
+			'active' => $active,
+			'name' => $recognized && ! empty( $plugins[ $plugin_file ]['Name'] ) ? $plugins[ $plugin_file ]['Name'] : 'Direct USDT Gateway',
+		);
+	}
+
+	private function render_admin_appearance() {
+		$current = get_option( 'cforex_admin_appearance', 'cforex' );
+		if ( ! in_array( $current, array( 'wordpress', 'cforex' ), true ) ) $current = 'cforex';
+		?>
+		<section class="cforex-admin-panel cforex-admin-appearance-panel">
+			<?php $this->section_heading( 'ADMINISTRATION APPEARANCE', 'انتخاب پوستهٔ پیشخوان', 'این انتخاب برای همهٔ صفحات مدیریت وردپرس، از جمله فهرست افزونه‌ها، تنظیمات، رسانه و سفارش‌های EDD اعمال می‌شود.' ); ?>
+			<div class="cforex-admin-theme-grid">
+				<article class="cforex-admin-theme-choice <?php echo 'wordpress' === $current ? 'is-selected' : ''; ?>">
+					<div class="cforex-admin-theme-preview cforex-admin-theme-preview--wordpress"><span></span><i></i><b></b><small></small></div>
+					<div class="cforex-admin-theme-choice__copy"><span class="cforex-theme-eyebrow">WORDPRESS CORE</span><h3>پوستهٔ اصلی وردپرس</h3><p>ظاهر استاندارد و دست‌نخوردهٔ وردپرس؛ بدون رنگ‌بندی، فونت و استایل اختصاصی CFOREX.</p></div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="cforex_save_admin_appearance"><input type="hidden" name="admin_appearance" value="wordpress"><?php wp_nonce_field( 'cforex_save_admin_appearance' ); ?><button type="submit" class="button <?php echo 'wordpress' === $current ? 'button-primary' : 'button-secondary'; ?>"><?php echo 'wordpress' === $current ? 'پوستهٔ فعال' : 'انتخاب پوستهٔ وردپرس'; ?></button></form>
+				</article>
+				<article class="cforex-admin-theme-choice <?php echo 'cforex' === $current ? 'is-selected' : ''; ?>">
+					<div class="cforex-admin-theme-preview cforex-admin-theme-preview--cforex"><span></span><i></i><b></b><small></small></div>
+					<div class="cforex-admin-theme-choice__copy"><span class="cforex-theme-eyebrow">CFOREX DESIGN SYSTEM</span><h3>پوستهٔ اختصاصی CFOREX</h3><p>تم تیره، رنگ‌های برند، فونت Estedad و هماهنگی رابط کاربری وردپرس، افزونه‌ها و EDD.</p></div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="cforex_save_admin_appearance"><input type="hidden" name="admin_appearance" value="cforex"><?php wp_nonce_field( 'cforex_save_admin_appearance' ); ?><button type="submit" class="button <?php echo 'cforex' === $current ? 'button-primary' : 'button-secondary'; ?>"><?php echo 'cforex' === $current ? 'پوستهٔ فعال' : 'انتخاب پوستهٔ CFOREX'; ?></button></form>
+				</article>
+			</div>
+			<p class="cforex-admin-appearance-note">پس از انتخاب، صفحهٔ مدیریت دوباره بارگذاری می‌شود. در حالت وردپرس، استایل و فونت سفارشی CFOREX کاملاً از پیشخوان حذف می‌شوند؛ ظاهر خود وب‌سایت تغییری نمی‌کند.</p>
+		</section>
+		<?php
+	}
+
 	private function render_setup() {
 		$edd = function_exists( 'edd_get_currency' );
+		$gateway_plugin = $this->direct_usdt_plugin_info();
 		$polylang = function_exists( 'pll_the_languages' );
 		?>
 		<div class="cforex-admin-columns">
@@ -780,7 +895,20 @@ class CFOREX_Admin {
 				<div class="cforex-plugin-row"><div><b>Easy Digital Downloads</b><small>محصول دیجیتال، سبد خرید، Checkout، سفارش‌ها، رسید و تحویل فایل.</small></div><?php if ( $edd ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>Polylang</b><small>زبان‌های مستقل برای وب‌سایت و صفحه‌های ترجمه‌شده؛ زبان پیشخوان حساب کاربری جدا می‌ماند.</small></div><?php if ( $polylang ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'polylang' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>CFOREX Core</b><small>افزونه اختصاصی پروژه، داخل همین مخزن و پوشه wp-content/plugins قرار دارد.</small></div><span class="cforex-state cforex-state--publish">در حال اجرا</span></div>
-				<div class="cforex-plugin-row"><div><b>Direct USDT Gateway</b><small>درگاه مستقل و خودمیزبان؛ برای پذیرش USDT در سه شبکه، تنظیم RPC، آدرس‌های دریافت و روش‌های EDD لازم است.</small></div><?php if ( class_exists( 'DUSDT_Settings' ) ) : ?><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=direct-usdt-gateway' ) ); ?>">تنظیمات و وضعیت</a><?php else : ?><a class="button button-primary" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>">فعال‌سازی افزونه</a><?php endif; ?></div>
+				<div class="cforex-plugin-row cforex-plugin-row--gateway">
+					<div><b><?php echo esc_html( $gateway_plugin['name'] ); ?></b><small>درگاه مستقل و خودمیزبان؛ برای پذیرش USDT در سه شبکه، تنظیم RPC، آدرس‌های دریافت و روش‌های EDD لازم است.</small></div>
+					<?php if ( $gateway_plugin['active'] && class_exists( 'DUSDT_Settings' ) ) : ?>
+						<span class="cforex-state cforex-state--publish">فعال و بارگذاری‌شده</span><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=direct-usdt-gateway' ) ); ?>">تنظیمات و وضعیت</a>
+					<?php elseif ( $gateway_plugin['recognized'] && $edd ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="cforex_activate_direct_usdt_gateway"><?php wp_nonce_field( 'cforex_activate_direct_usdt_gateway' ); ?><button type="submit" class="button button-primary">فعال‌سازی افزونه</button></form>
+					<?php elseif ( ! $gateway_plugin['exists'] ) : ?>
+						<span class="cforex-state cforex-state--warning">در این نصب پیدا نشد</span><small class="cforex-plugin-path" dir="ltr">Expected: <?php echo esc_html( WP_PLUGIN_DIR . '/' . $gateway_plugin['file'] ); ?></small>
+					<?php elseif ( ! $edd ) : ?>
+						<span class="cforex-state cforex-state--warning">وابسته به EDD</span><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب EDD</a>
+					<?php else : ?>
+						<span class="cforex-state cforex-state--warning">وردپرس فایل را نمی‌شناسد</span><small class="cforex-plugin-path" dir="ltr">File exists: <?php echo esc_html( $gateway_plugin['path'] ); ?></small><a class="button" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>">بررسی فهرست افزونه‌ها</a>
+					<?php endif; ?>
+				</div>
 				<div class="cforex-notice cforex-notice--warning">درگاه Direct USDT Gateway یک افزونه مستقل است؛ تنظیمات شبکه و آدرس‌های دریافت را فقط از صفحه تنظیمات همان افزونه مدیریت کن.</div>
 			</section>
 			<aside class="cforex-admin-panel">
@@ -803,7 +931,7 @@ class CFOREX_Admin {
 		$settings = cforex_core_get_settings();
 		$pages = CFOREX_Site_Setup::get_page_status();
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
-		$allowed_tabs = array( 'overview', 'content', 'hero', 'brand', 'languages', 'business', 'payments', 'setup' );
+		$allowed_tabs = array( 'overview', 'content', 'hero', 'brand', 'languages', 'business', 'payments', 'appearance', 'setup' );
 		if ( ! in_array( $tab, $allowed_tabs, true ) ) {
 			$tab = 'overview';
 		}
@@ -834,6 +962,9 @@ class CFOREX_Admin {
 					break;
 				case 'payments':
 					$this->render_payments( $settings );
+					break;
+				case 'appearance':
+					$this->render_admin_appearance();
 					break;
 				case 'setup':
 					$this->render_setup();
