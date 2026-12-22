@@ -42,7 +42,7 @@ final class DUSDT_Installer {
 			UNIQUE KEY network_tx (network,tx_hash),
 			UNIQUE KEY payment_id (payment_id)
 		) {$charset};" );
-		if ( self::tables_ready() ) update_option( 'dusdt_db_version', DUSDT_VERSION, false );
+		if ( self::tables_ready() ) update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false );
 	}
 
 	public static function tables_ready() {
