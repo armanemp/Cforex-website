@@ -24,8 +24,10 @@ function esc_url_raw( $url, $protocols = array() ) {
 	return $url;
 }
 class WP_Error {
+	private $code;
 	private $message;
-	public function __construct( $code = '', $message = '' ) { $this->message = $message; }
+	public function __construct( $code = '', $message = '' ) { $this->code = $code; $this->message = $message; }
+	public function get_error_code() { return $this->code; }
 	public function get_error_message() { return $this->message; }
 }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
@@ -50,6 +52,7 @@ function wp_remote_retrieve_body( $response ) { return $response['body'] ?? ''; 
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-installer.php';
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-settings.php';
 require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php';
+require_once __DIR__ . '/../wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php';
 
 $failed = 0;
 $assert = static function( $condition, $name ) use ( &$failed ) {
@@ -72,6 +75,12 @@ foreach ( $cases as $case ) {
 }
 
 $assert( '1000' === DUSDT_Chain_Verifier::decimal_add( '999', '1' ), 'exact decimal integer addition with carry' );
+$assert( DUSDT_EDD_Gateway::is_retryable_verification_error( 'dusdt_not_mined' ), 'an unmined transaction is eligible for automatic rechecking' );
+$assert( DUSDT_EDD_Gateway::is_retryable_verification_error( new WP_Error( 'dusdt_confirmations_pending', 'waiting' ) ), 'pending confirmations are eligible for automatic rechecking' );
+$assert( DUSDT_EDD_Gateway::is_retryable_verification_error( 'dusdt_rpc_unavailable' ), 'temporary RPC outages are eligible for automatic rechecking' );
+$assert( DUSDT_EDD_Gateway::is_retryable_verification_error( 'dusdt_not_solidified' ), 'not-yet-solidified TRON transactions are eligible for automatic rechecking' );
+$assert( ! DUSDT_EDD_Gateway::is_retryable_verification_error( 'dusdt_txid_invalid' ), 'invalid transaction hashes are not retried automatically' );
+$assert( ! DUSDT_EDD_Gateway::is_retryable_verification_error( 'dusdt_wrong_chain' ), 'wrong-chain responses require manual correction rather than automatic retry' );
 $assert( '115792089237316195423570985008687907853269984665640564039457584007913129639935' === DUSDT_Chain_Verifier::decimal_add( '115792089237316195423570985008687907853269984665640564039457584007913129639934', '1' ), 'uint256-scale decimal integer addition' );
 
 $hex_cases = array(
