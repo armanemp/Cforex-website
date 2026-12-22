@@ -139,6 +139,13 @@ $assert( false !== strpos( $admin_typography, ':not(code):not(pre):not(kbd):not(
 $assert( false !== strpos( $admin_typography, 'body.wp-admin .CodeMirror' ) && false !== strpos( $admin_typography, 'body.wp-admin .ace_editor' ), 'embedded code editors must retain a monospaced interface' );
 $assert( false !== strpos( $admin_typography, '.dashicons:before' ) && false !== strpos( $admin_typography, 'font-family: dashicons' ), 'WordPress icons must retain the Dashicons font' );
 $assert( false !== strpos( $admin_styles, 'font-family:"Estedad"' ) && false !== strpos( $admin_styles, 'body.wp-admin .cforex-admin-wrap' ), 'the dedicated CFOREX admin screen must also use Estedad' );
+$assert(
+	false !== strpos( $admin_styles, '.cforex-admin-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr)' ) &&
+	false !== strpos( $admin_styles, '.cforex-admin-wrap .cforex-admin-columns{grid-template-columns:minmax(0,1fr)}' ) &&
+	false !== strpos( $admin_styles, '.cforex-admin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' ) &&
+	false !== strpos( $admin_styles, 'flex-wrap: wrap;' ),
+	'the management center must use a real desktop two-column layout and collapse its navigation and panels cleanly at smaller widths'
+);
 $assert( false === strpos( $admin_styles, 'Vazirmatn' ), 'the CFOREX admin stylesheet must not retain the old Persian font stack' );
 $assert( false !== strpos( $admin, 'filemtime( $admin_css_path )' ), 'the CFOREX admin stylesheet must receive a cache-busting version' );
 $assert(
