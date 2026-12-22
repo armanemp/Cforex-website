@@ -90,3 +90,34 @@
 .dusdt-admin[dir="rtl"] .dusdt-version{direction:ltr}
 .dusdt-admin[dir="rtl"] .dusdt-contract code,
 .dusdt-admin[dir="rtl"] .dusdt-contract-note code{text-align:left}
+
+
+/* Readable merchant dashboard type scale; inherit the active WordPress admin font. */
+.dusdt-admin{font-family:inherit;font-size:14px}
+.dusdt-admin .dusdt-eyebrow{font-size:11px}
+.dusdt-admin .dusdt-hero h1{font-size:28px}
+.dusdt-admin .dusdt-hero p:not(.dusdt-eyebrow){font-size:14px}
+.dusdt-admin .dusdt-version{font-size:12px}
+.dusdt-admin .dusdt-summary-card>span{font-size:13px}
+.dusdt-admin .dusdt-summary-card strong{font-size:26px}
+.dusdt-admin .dusdt-summary-card small{font-size:12px}
+.dusdt-admin .dusdt-section-heading h2,.dusdt-admin .dusdt-warning-panel h2{font-size:20px}
+.dusdt-admin .dusdt-section-heading p:not(.dusdt-eyebrow){font-size:13px;line-height:2}
+.dusdt-admin .dusdt-readiness,.dusdt-admin .dusdt-state{font-size:12px}
+.dusdt-admin .dusdt-check-item strong{font-size:13px}
+.dusdt-admin .dusdt-check-item small{font-size:12px}
+.dusdt-admin .dusdt-check-item>a{font-size:12px}
+.dusdt-admin .dusdt-help{font-size:12px}
+.dusdt-admin .dusdt-network-card h3,.dusdt-admin .dusdt-network-settings__heading h3{font-size:15px}
+.dusdt-admin .dusdt-network-metrics>span{font-size:12px}
+.dusdt-admin .dusdt-network-metrics b{font-size:14px}
+.dusdt-admin .dusdt-contract code,.dusdt-admin .dusdt-contract-note code{font-size:11px}
+.dusdt-admin .dusdt-switch{font-size:13px}
+.dusdt-admin .dusdt-network-settings__heading small{font-size:12px}
+.dusdt-admin .dusdt-field label{font-size:13px}
+.dusdt-admin .dusdt-field input,.dusdt-admin .dusdt-field textarea{font-family:inherit;font-size:14px}
+.dusdt-admin .dusdt-field small{font-size:12px}
+.dusdt-admin .dusdt-form-footer .button-primary{font-size:14px}
+.dusdt-admin .dusdt-form-footer>span{font-size:12px}
+.dusdt-admin .dusdt-warning-panel ul{font-size:13px}
+.dusdt-admin .dusdt-warning-panel>p{font-size:12px}
