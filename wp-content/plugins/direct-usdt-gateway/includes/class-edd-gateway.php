@@ -102,6 +102,19 @@ final class DUSDT_EDD_Gateway {
 		return is_object( $payment ) && isset( $payment->key ) ? (string) $payment->key : '';
 	}
 
+	/** Validate the transaction-hash format for the invoice's actual network. */
+	public static function valid_transaction_hash( $network, $txid ) {
+		$network = sanitize_key( $network );
+		$txid = strtolower( trim( (string) $txid ) );
+
+		if ( 'tron' === $network ) {
+			return 1 === preg_match( '/^[a-f0-9]{64}$/', $txid );
+		}
+
+		return in_array( $network, array( 'ethereum', 'bsc' ), true )
+			&& 1 === preg_match( '/^0x[a-f0-9]{64}$/', $txid );
+	}
+
 	/** Identify verifier failures that are expected to clear after propagation or provider recovery. */
 	public static function is_retryable_verification_error( $error ) {
 		$code = is_wp_error( $error )
@@ -351,7 +364,7 @@ final class DUSDT_EDD_Gateway {
 			echo '<li><strong>' . esc_html( $label ) . '</strong> — <code dir="ltr">' . esc_html( $txid ) . '</code>';
 			echo '<p>' . esc_html( $record['message'] ?? '' ) . '</p>';
 			echo '<small>' . esc_html( $record['submitted_at'] ?? '' ) . ' UTC · ' . esc_html( $record['reason'] ?? '' ) . '</small>';
-			if ( $can_recheck && 'awaiting_confirmations' !== $invoice_status && preg_match( '/^[a-f0-9]{64}$/', $txid ) ) {
+			if ( $can_recheck && 'awaiting_confirmations' !== $invoice_status && self::valid_transaction_hash( $network, $txid ) ) {
 				$recheck_url = add_query_arg(
 					array(
 						'action' => 'dusdt_admin_recheck_tx',
@@ -380,7 +393,7 @@ final class DUSDT_EDD_Gateway {
 
 		$result_code = 'failed';
 		$payment = function_exists( 'edd_get_payment' ) ? edd_get_payment( $payment_id ) : false;
-		if ( ! $payment || ! is_object( $payment ) || 'pending' !== self::payment_status( $payment ) || ! preg_match( '/^[a-f0-9]{64}$/', $txid ) ) {
+		if ( ! $payment || ! is_object( $payment ) || 'pending' !== self::payment_status( $payment ) || '' === $txid ) {
 			self::redirect_admin_recheck( $payment_id, $result_code );
 		}
 
@@ -391,24 +404,6 @@ final class DUSDT_EDD_Gateway {
 		}
 		set_transient( $attempt_key, $attempts + 1, MINUTE_IN_SECONDS );
 
-		$submitted_hashes = array();
-		$pending_hash = strtolower( (string) edd_get_payment_meta( $payment_id, 'dusdt_pending_tx_hash', true ) );
-		if ( '' !== $pending_hash ) {
-			$submitted_hashes[] = $pending_hash;
-		}
-		$review_records = edd_get_payment_meta( $payment_id, 'dusdt_manual_review', true );
-		if ( is_array( $review_records ) ) {
-			foreach ( $review_records as $record ) {
-				$record_hash = strtolower( sanitize_text_field( $record['transaction_id'] ?? '' ) );
-				if ( preg_match( '/^[a-f0-9]{64}$/', $record_hash ) ) {
-					$submitted_hashes[] = $record_hash;
-				}
-			}
-		}
-		if ( ! in_array( $txid, array_unique( $submitted_hashes ), true ) ) {
-			self::redirect_admin_recheck( $payment_id, 'failed' );
-		}
-
 		$invoice = edd_get_payment_meta( $payment_id, 'dusdt_invoice', true );
 		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) || empty( $invoice['address'] ) || empty( $invoice['amount'] ) ) {
 			self::mark_manual_review( $payment_id, '', $txid, 'invoice_data_invalid', __( 'The invoice data is unavailable or incomplete. Manual investigation is required.', 'direct-usdt-gateway' ) );
@@ -418,6 +413,28 @@ final class DUSDT_EDD_Gateway {
 		$network = sanitize_key( $invoice['network'] );
 		if ( ! in_array( $network, DUSDT_Settings::NETWORKS, true ) || ! DUSDT_Settings::valid_wallet_address( $network, $invoice['address'] ) ) {
 			self::mark_manual_review( $payment_id, $network, $txid, 'invoice_network_invalid', __( 'The invoice network or receiving address is invalid. Manual investigation is required.', 'direct-usdt-gateway' ) );
+			self::redirect_admin_recheck( $payment_id, 'failed' );
+		}
+		if ( ! self::valid_transaction_hash( $network, $txid ) ) {
+			self::redirect_admin_recheck( $payment_id, 'failed' );
+		}
+
+		$submitted_hashes = array();
+		$pending_hash = strtolower( (string) edd_get_payment_meta( $payment_id, 'dusdt_pending_tx_hash', true ) );
+		if ( self::valid_transaction_hash( $network, $pending_hash ) ) {
+			$submitted_hashes[] = $pending_hash;
+		}
+		$review_records = edd_get_payment_meta( $payment_id, 'dusdt_manual_review', true );
+		if ( is_array( $review_records ) ) {
+			foreach ( $review_records as $record ) {
+				$record_network = sanitize_key( $record['network'] ?? '' );
+				$record_hash = strtolower( sanitize_text_field( $record['transaction_id'] ?? '' ) );
+				if ( $network === $record_network && self::valid_transaction_hash( $network, $record_hash ) ) {
+					$submitted_hashes[] = $record_hash;
+				}
+			}
+		}
+		if ( ! in_array( $txid, array_unique( $submitted_hashes ), true ) ) {
 			self::redirect_admin_recheck( $payment_id, 'failed' );
 		}
 
