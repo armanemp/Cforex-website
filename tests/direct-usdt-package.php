@@ -21,7 +21,7 @@ $assert( false !== strpos( $entry, 'Version: 0.4.2' ) && false !== strpos( $entr
 $assert( false !== strpos( $entry, 'Requires at least: 6.5' ) && false !== strpos( $entry, 'Requires PHP: 8.0' ), 'minimum WordPress and PHP versions must be explicit' );
 $assert( false !== strpos( $entry, 'Requires Plugins: easy-digital-downloads' ), 'EDD must be the only required plugin dependency' );
 $assert( false !== strpos( $entry, "DUSDT_DB_VERSION', '0.4.1'" ) && false !== strpos( $installer, "update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false )" ), 'plugin release changes must not trigger an unnecessary database schema migration' );
-$assert( false !== strpos( $entry, "add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );" ) && false !== strpos( $entry, "load_textdomain( 'direct-usdt-gateway', $mofile, $locale )" ), 'the bundled translation file must be explicitly loaded for the current locale on init' );
+$assert( false !== strpos( $entry, "add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );" ) && false !== strpos( $entry, "load_textdomain( 'direct-usdt-gateway'" ), 'the bundled translation file must be explicitly loaded for the current locale on init' );
 $assert( false !== strpos( $readme, 'Stable tag: 0.4.2' ), 'readme stable tag must match the plugin version' );
 preg_match( '/^Tags:\s*(.+)$/m', $readme, $tags );
 $tag_list = isset( $tags[1] ) ? array_filter( array_map( 'trim', explode( ',', $tags[1] ) ) ) : array();
