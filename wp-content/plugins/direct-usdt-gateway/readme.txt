@@ -82,7 +82,7 @@ The plugin stores the public receiving address assigned to an order, the EDD ord
 == Changelog ==
 
 = 0.4.3 =
-* Rebuild payment invoices for the CFOREX receipt design and localized checkout labels.
+* Improve invoice presentation and accessibility; keep checkout strings compatible with WordPress localization.
 * Expose stable invoice text filters so multilingual storefronts can supply their own translations.
 * Improve invoice structure, status announcements and transaction-hash form accessibility.
 
