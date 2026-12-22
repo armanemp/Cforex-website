@@ -1,71 +1,72 @@
 (() => {
   'use strict';
+  const imagePickers = [
+    {
+      select: '[data-cforex-select-hero-image]',
+      reset: '[data-cforex-reset-hero-image]',
+      inputId: 'cforex-hero-image-id',
+      previewId: 'cforex-hero-image-preview',
+      title: 'انتخاب تصویر بخش هرو',
+      button: 'استفاده از این تصویر'
+    },
+    {
+      select: '[data-cforex-select-brand-image]',
+      reset: '[data-cforex-reset-brand-image]',
+      inputId: 'cforex-brand-image-id',
+      previewId: 'cforex-brand-image-preview',
+      title: 'انتخاب نشان مربعی CFOREX',
+      button: 'استفاده از این نشان',
+      validate: (attachment) => {
+        const width = Number(attachment.width || 0);
+        const height = Number(attachment.height || 0);
+        return width >= 512 && height >= 512 && Math.abs(width - height) <= 8;
+      }
+    }
+  ];
+
   document.addEventListener('click', (event) => {
-    const selectImage = event.target.closest('[data-cforex-select-hero-image]');
-    const resetImage = event.target.closest('[data-cforex-reset-hero-image]');
-    const imageInput = document.getElementById('cforex-hero-image-id');
-    const imagePreview = document.getElementById('cforex-hero-image-preview');
-    if (selectImage) {
-      event.preventDefault();
-      if (!window.wp || !wp.media || !imageInput || !imagePreview) return;
-      const frame = wp.media({
-        title: 'انتخاب تصویر بخش هرو',
-        button: { text: 'استفاده از این تصویر' },
-        library: { type: 'image' },
-        multiple: false
-      });
-      frame.on('select', () => {
-        const attachment = frame.state().get('selection').first().toJSON();
-        if (!attachment || !attachment.id || !attachment.url) return;
-        imageInput.value = String(attachment.id);
-        imagePreview.src = attachment.sizes && attachment.sizes.large ? attachment.sizes.large.url : attachment.url;
-      });
-      frame.open();
-      return;
-    }
-    if (resetImage) {
-      event.preventDefault();
-      if (!imageInput || !imagePreview) return;
-      imageInput.value = '0';
-      imagePreview.src = imagePreview.getAttribute('data-cforex-default-src') || '';
-      return;
-    }
-  });
+    const target = event.target instanceof Element ? event.target : event.target.parentElement;
+    if (!target) return;
 
-  // The selected square brand image is shared by the public wordmark and favicon.
-  document.addEventListener('click', (event) => {
-    const selectBrand = event.target.closest('[data-cforex-select-brand-image]');
-    const resetBrand = event.target.closest('[data-cforex-reset-brand-image]');
-    const brandInput = document.getElementById('cforex-brand-image-id');
-    const brandPreview = document.getElementById('cforex-brand-image-preview');
+    for (const picker of imagePickers) {
+      const selectButton = target.closest(picker.select);
+      const resetButton = target.closest(picker.reset);
+      const input = document.getElementById(picker.inputId);
+      const preview = document.getElementById(picker.previewId);
 
-    if (selectBrand) {
-      event.preventDefault();
-      if (!window.wp || !wp.media || !brandInput || !brandPreview) return;
+      if (selectButton) {
+        event.preventDefault();
+        if (!window.wp || !wp.media || !input || !preview) return;
 
-      const frame = wp.media({
-        title: 'انتخاب نشان مربعی CFOREX',
-        button: { text: 'استفاده از این نشان' },
-        library: { type: 'image' },
-        multiple: false
-      });
-      frame.on('select', () => {
-        const attachment = frame.state().get('selection').first().toJSON();
-        if (!attachment || !attachment.id || !attachment.url) return;
-        brandInput.value = String(attachment.id);
-        brandPreview.src = attachment.sizes && attachment.sizes.large
-          ? attachment.sizes.large.url
-          : attachment.url;
-      });
-      frame.open();
-      return;
-    }
+        const frame = wp.media({
+          title: picker.title,
+          button: { text: picker.button },
+          library: { type: 'image' },
+          multiple: false
+        });
+        frame.on('select', () => {
+          const attachment = frame.state().get('selection').first().toJSON();
+          if (!attachment || !attachment.id || !attachment.url) return;
+          if (typeof picker.validate === 'function' && !picker.validate(attachment)) {
+            window.alert('تصویر نشان باید مربعی و حداقل ۵۱۲×۵۱۲ پیکسل باشد.');
+            return;
+          }
+          input.value = String(attachment.id);
+          preview.src = attachment.sizes && attachment.sizes.large
+            ? attachment.sizes.large.url
+            : attachment.url;
+        });
+        frame.open();
+        return;
+      }
 
-    if (resetBrand) {
-      event.preventDefault();
-      if (!brandInput || !brandPreview) return;
-      brandInput.value = '0';
-      brandPreview.src = brandPreview.getAttribute('data-cforex-default-src') || '';
+      if (resetButton) {
+        event.preventDefault();
+        if (!input || !preview) return;
+        input.value = '0';
+        preview.src = preview.getAttribute('data-cforex-default-src') || '';
+        return;
+      }
     }
   });
 
