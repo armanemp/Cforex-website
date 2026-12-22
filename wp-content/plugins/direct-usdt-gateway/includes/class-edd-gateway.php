@@ -272,6 +272,17 @@ final class DUSDT_EDD_Gateway {
 		}
 	}
 
+	private static function invoice_text( $key, $fallback ) {
+		$translated = apply_filters( 'dusdt_invoice_text', $fallback, sanitize_key( $key ) );
+		return is_string( $translated ) && '' !== $translated ? $translated : $fallback;
+	}
+
+	private static function invoice_network_label( $network ) {
+		$fallback = DUSDT_Settings::network_label( $network );
+		$translated = apply_filters( 'dusdt_network_label', $fallback, sanitize_key( $network ) );
+		return is_string( $translated ) && '' !== $translated ? $translated : $fallback;
+	}
+
 	public static function append_invoice( $content ) {
 		if ( is_admin() || ! is_main_query() || ! in_the_loop() || empty( $_GET['dusdt_payment_id'] ) ) return $content;
 		$id = absint( wp_unslash( $_GET['dusdt_payment_id'] ) );
@@ -281,34 +292,50 @@ final class DUSDT_EDD_Gateway {
 		$invoice = edd_get_payment_meta( $id, 'dusdt_invoice', true );
 		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) ) return $content;
 
+		$network = sanitize_key( $invoice['network'] );
+		$dir = is_rtl() ? 'rtl' : 'ltr';
+		$heading_id = 'dusdt-invoice-title-' . $id;
+		$network_label = self::invoice_network_label( $network );
+		$amount = isset( $invoice['amount'] ) ? (string) $invoice['amount'] : '';
+		$asset = DUSDT_Settings::asset_symbol( $network );
+
 		if ( self::is_complete( $payment ) ) {
-			return $content . '<section class="dusdt-invoice"><h2>' . esc_html__( 'Payment confirmed', 'direct-usdt-gateway' ) . '</h2><p>' . esc_html__( 'Your payment has been verified on the blockchain. Your order is complete.', 'direct-usdt-gateway' ) . '</p></section>';
+			$html  = '<section class="dusdt-invoice" dir="' . esc_attr( $dir ) . '" aria-labelledby="' . esc_attr( $heading_id ) . '" role="status">';
+			$html .= '<header class="dusdt-invoice__header"><span class="dusdt-invoice__eyebrow">' . esc_html( $network_label ) . '</span>';
+			$html .= '<h2 id="' . esc_attr( $heading_id ) . '">' . esc_html( self::invoice_text( 'confirmed_title', __( 'Payment confirmed', 'direct-usdt-gateway' ) ) ) . '</h2></header>';
+			$html .= '<p class="dusdt-invoice__success">' . esc_html( self::invoice_text( 'confirmed_text', __( 'Your payment has been verified on the blockchain. Your order is complete.', 'direct-usdt-gateway' ) ) ) . '</p>';
+			$html .= '</section>';
+			return $content . $html;
 		}
 		if ( 'pending' !== self::payment_status( $payment ) ) return $content;
 
-		$network = sanitize_key( $invoice['network'] );
-		$expired = time() > absint( $invoice['expires_at'] );
-		$error = 'awaiting_confirmations' === (string) edd_get_payment_meta( $id, 'dusdt_invoice_status', true ) ? '' : edd_get_payment_meta( $id, 'dusdt_last_error', true );
-		$html = '<section class="dusdt-invoice"><h2>' . esc_html__( 'Complete your payment', 'direct-usdt-gateway' ) . '</h2>';
-		if ( $error ) $html .= '<div class="dusdt-invoice__error">' . esc_html( $error ) . '</div>';
-		$html .= '<p class="dusdt-invoice__network">' . esc_html( DUSDT_Settings::network_label( $network ) ) . '</p>';
-		$html .= '<p class="dusdt-invoice__amount">' . esc_html( $invoice['amount'] ) . ' ' . esc_html( DUSDT_Settings::asset_symbol( $network ) ) . '</p>';
-		$html .= '<p class="dusdt-invoice__address"><code dir="ltr">' . esc_html( $invoice['address'] ) . '</code></p>';
-		$html .= '<p>' . esc_html__( 'Send the exact amount. Network fees are paid separately; do not send native TRX, ETH or BNB.', 'direct-usdt-gateway' ) . '</p>';
-		$pending_txid = (string) edd_get_payment_meta( $id, 'dusdt_pending_tx_hash', true );
+		$expired = time() > absint( $invoice['expires_at'] ?? 0 );
 		$invoice_status = (string) edd_get_payment_meta( $id, 'dusdt_invoice_status', true );
+		$error = 'awaiting_confirmations' === $invoice_status ? '' : (string) edd_get_payment_meta( $id, 'dusdt_last_error', true );
+		$html  = '<section class="dusdt-invoice" dir="' . esc_attr( $dir ) . '" aria-labelledby="' . esc_attr( $heading_id ) . '">';
+		$html .= '<header class="dusdt-invoice__header"><span class="dusdt-invoice__eyebrow">' . esc_html( self::invoice_text( 'invoice_eyebrow', __( 'DIRECT USDT PAYMENT', 'direct-usdt-gateway' ) ) ) . '</span>';
+		$html .= '<h2 id="' . esc_attr( $heading_id ) . '">' . esc_html( self::invoice_text( 'title', __( 'Complete your payment', 'direct-usdt-gateway' ) ) ) . '</h2>';
+		$html .= '<p>' . esc_html( self::invoice_text( 'intro', __( 'Send the exact amount below to the receiving address on the selected network.', 'direct-usdt-gateway' ) ) ) . '</p></header>';
+		if ( '' !== $error ) $html .= '<div class="dusdt-invoice__error" role="alert">' . esc_html( $error ) . '</div>';
+		$html .= '<div class="dusdt-invoice__summary">';
+		$html .= '<div class="dusdt-invoice__summary-item"><span>' . esc_html( self::invoice_text( 'network_label', __( 'Network', 'direct-usdt-gateway' ) ) ) . '</span><strong>' . esc_html( $network_label ) . '</strong></div>';
+		$html .= '<div class="dusdt-invoice__summary-item"><span>' . esc_html( self::invoice_text( 'amount_label', __( 'Amount due', 'direct-usdt-gateway' ) ) ) . '</span><strong class="dusdt-invoice__amount">' . esc_html( $amount ) . ' ' . esc_html( $asset ) . '</strong></div>';
+		$html .= '<div class="dusdt-invoice__summary-item dusdt-invoice__summary-item--address"><span>' . esc_html( self::invoice_text( 'address_label', __( 'Receiving address', 'direct-usdt-gateway' ) ) ) . '</span><code dir="ltr">' . esc_html( (string) ( $invoice['address'] ?? '' ) ) . '</code></div>';
+		$html .= '</div>';
+		$html .= '<p class="dusdt-invoice__transfer-note">' . esc_html( self::invoice_text( 'transfer_note', __( 'Send only the specified token on this network. Network fees are paid separately; do not send native TRX, ETH or BNB.', 'direct-usdt-gateway' ) ) ) . '</p>';
+		$pending_txid = (string) edd_get_payment_meta( $id, 'dusdt_pending_tx_hash', true );
 		if ( 'awaiting_confirmations' === $invoice_status && '' !== $pending_txid ) {
-			$html .= '<div class="dusdt-invoice__waiting"><strong>' . esc_html__( 'Transaction received — verification in progress', 'direct-usdt-gateway' ) . '</strong><p>' . esc_html__( 'The transaction hash has been saved. The gateway will recheck it automatically while the transaction is being confirmed. Do not submit the same hash again.', 'direct-usdt-gateway' ) . '</p><code dir="ltr">' . esc_html( $pending_txid ) . '</code></div>';
+			$html .= '<div class="dusdt-invoice__waiting" role="status"><strong>' . esc_html( self::invoice_text( 'waiting_title', __( 'Transaction received — verification in progress', 'direct-usdt-gateway' ) ) ) . '</strong><p>' . esc_html( self::invoice_text( 'waiting_text', __( 'Your transaction hash was saved. The gateway will recheck it automatically while confirmations are pending. Do not submit the same hash again.', 'direct-usdt-gateway' ) ) ) . '</p><code dir="ltr">' . esc_html( $pending_txid ) . '</code></div>';
 			$refresh_url = add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), get_permalink() );
-			$html .= '<a class="dusdt-invoice__refresh" href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Refresh payment status', 'direct-usdt-gateway' ) . '</a>';
+			$html .= '<a class="dusdt-invoice__refresh" href="' . esc_url( $refresh_url ) . '">' . esc_html( self::invoice_text( 'refresh_button', __( 'Refresh payment status', 'direct-usdt-gateway' ) ) ) . '</a>';
 		} elseif ( $expired ) {
-			$html .= '<p class="dusdt-invoice__expired">' . esc_html__( 'This invoice has expired. Do not send funds to this address. If you already paid, contact the store for manual review.', 'direct-usdt-gateway' ) . '</p>';
+			$html .= '<p class="dusdt-invoice__expired" role="alert">' . esc_html( self::invoice_text( 'expired_text', __( 'This invoice has expired. Do not send funds to this address. If you already paid, contact the store for manual review.', 'direct-usdt-gateway' ) ) ) . '</p>';
 		} else {
-			$html .= '<p>' . esc_html__( 'After sending, submit the transaction hash. The order remains pending until the server verifies the transfer on-chain.', 'direct-usdt-gateway' ) . '</p>';
+			$html .= '<p class="dusdt-invoice__tx-help">' . esc_html( self::invoice_text( 'tx_help', __( 'After sending, submit the blockchain transaction hash. The order remains pending until the server verifies the transfer on-chain.', 'direct-usdt-gateway' ) ) ) . '</p>';
 			$html .= '<form class="dusdt-invoice__form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dusdt_submit_tx"><input type="hidden" name="payment_id" value="' . esc_attr( $id ) . '"><input type="hidden" name="payment_key" value="' . esc_attr( $key ) . '">';
 			$html .= wp_nonce_field( 'dusdt_submit_tx_' . $id, '_wpnonce', true, false );
-			$html .= '<label for="dusdt-tx-hash">' . esc_html__( 'Blockchain transaction hash', 'direct-usdt-gateway' ) . '</label><input id="dusdt-tx-hash" name="tx_hash" type="text" required autocomplete="off" dir="ltr">';
-			$html .= '<button type="submit">' . esc_html__( 'Verify payment', 'direct-usdt-gateway' ) . '</button></form>';
+			$html .= '<label for="dusdt-tx-hash">' . esc_html( self::invoice_text( 'tx_label', __( 'Blockchain transaction hash', 'direct-usdt-gateway' ) ) ) . '</label><input id="dusdt-tx-hash" name="tx_hash" type="text" required autocomplete="off" spellcheck="false" dir="ltr">';
+			$html .= '<button type="submit">' . esc_html( self::invoice_text( 'verify_button', __( 'Verify payment', 'direct-usdt-gateway' ) ) ) . '</button></form>';
 		}
 		return $content . $html . '</section>';
 	}
