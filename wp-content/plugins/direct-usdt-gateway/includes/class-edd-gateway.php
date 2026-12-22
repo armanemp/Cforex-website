@@ -313,8 +313,7 @@ final class DUSDT_EDD_Gateway {
 		$invoice_status = (string) edd_get_payment_meta( $id, 'dusdt_invoice_status', true );
 		$error = 'awaiting_confirmations' === $invoice_status ? '' : (string) edd_get_payment_meta( $id, 'dusdt_last_error', true );
 		$html  = '<section class="dusdt-invoice" dir="' . esc_attr( $dir ) . '" aria-labelledby="' . esc_attr( $heading_id ) . '">';
-		$html .= '<header class="dusdt-invoice__header"><span class="dusdt-invoice__eyebrow">' . esc_html( self::invoice_text( 'invoice_eyebrow', __( 'DIRECT USDT PAYMENT', 'direct-usdt-gateway' ) ) ) . '</span>';
-		$html .= '<h2 id="' . esc_attr( $heading_id ) . '">' . esc_html( self::invoice_text( 'title', __( 'Complete your payment', 'direct-usdt-gateway' ) ) ) . '</h2>';
+		$html .= '<header class="dusdt-invoice__header"><h2 id="' . esc_attr( $heading_id ) . '">' . esc_html( self::invoice_text( 'title', __( 'Complete your payment', 'direct-usdt-gateway' ) ) ) . '</h2>';
 		$html .= '<p>' . esc_html( self::invoice_text( 'intro', __( 'Send the exact amount below to the receiving address on the selected network.', 'direct-usdt-gateway' ) ) ) . '</p></header>';
 		if ( '' !== $error ) $html .= '<div class="dusdt-invoice__error" role="alert">' . esc_html( $error ) . '</div>';
 		$html .= '<div class="dusdt-invoice__summary">';
