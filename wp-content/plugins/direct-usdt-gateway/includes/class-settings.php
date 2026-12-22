@@ -161,6 +161,7 @@ final class DUSDT_Settings {
 			<p><?php esc_html_e( 'Self-hosted verification. The plugin never asks for or stores wallet private keys or seed phrases.', 'direct-usdt-gateway' ); ?></p>
 			<?php if ( isset( $_GET['settings-updated'] ) ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'direct-usdt-gateway' ); ?></p></div><?php endif; ?>
 			<div class="notice notice-warning"><p><strong><?php esc_html_e( 'Important:', 'direct-usdt-gateway' ); ?></strong> <?php esc_html_e( 'Each order permanently consumes one receiving address. Assigned addresses are never recycled, including after invoice expiry.', 'direct-usdt-gateway' ); ?></p></div>
+			<div class="notice notice-info"><p><?php esc_html_e( 'Submitted transaction hashes are rechecked every minute for up to two hours while waiting for mining or confirmations. WP-Cron must run for this feature. On low-traffic stores, configure the hosting scheduler to request wp-cron.php once per minute.', 'direct-usdt-gateway' ); ?></p></div>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="dusdt_save_settings"><?php wp_nonce_field( 'dusdt_save_settings' ); ?>
 				<?php foreach ( array( 'tron', 'ethereum', 'bsc' ) as $network ) : $config = $settings[ $network ]; ?>
