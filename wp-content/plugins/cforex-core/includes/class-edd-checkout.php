@@ -83,6 +83,9 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'render_block', array( $this, 'render_edd_confirmation_block' ), 30, 2 );
 		add_filter( 'the_content', array( $this, 'render_edd_confirmation_content' ), 99 );
 		add_filter( 'gettext', array( $this, 'translate_edd_confirmation_text' ), 99, 3 );
+		add_filter( 'gettext', array( $this, 'translate_direct_usdt_gateway_label' ), 100, 3 );
+		add_filter( 'dusdt_invoice_text', array( $this, 'translate_direct_usdt_invoice_text' ), 10, 2 );
+		add_filter( 'dusdt_network_label', array( $this, 'translate_direct_usdt_network_label' ), 10, 2 );
 		add_filter( 'gettext_with_context', array( $this, 'translate_edd_confirmation_text_with_context' ), 99, 4 );
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
 		add_filter( 'edd_add_to_cart_item', array( $this, 'enforce_single_bundle_cart_item' ), 20 );
@@ -99,6 +102,63 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'page_link', array( $this, 'localize_edd_page_link' ), 20, 2 );
 		add_action( 'template_redirect', array( $this, 'redirect_download_routes' ), 20 );
 		add_shortcode( 'cforex_edd_payment_failed', array( $this, 'render_payment_failed_page' ) );
+	}
+
+	/** Localize the standalone USDT gateway invoice through the shared 21-locale commerce dictionary. */
+	public function translate_direct_usdt_invoice_text( $fallback, $key ) {
+		$keys = array(
+			'title' => 'gateway_invoice_title',
+			'intro' => 'gateway_invoice_intro',
+			'network_label' => 'gateway_invoice_network_label',
+			'amount_label' => 'gateway_invoice_amount_label',
+			'address_label' => 'gateway_invoice_address_label',
+			'transfer_note' => 'gateway_invoice_transfer_note',
+			'tx_help' => 'gateway_invoice_tx_help',
+			'tx_label' => 'gateway_invoice_tx_label',
+			'verify_button' => 'gateway_invoice_verify_button',
+			'refresh_button' => 'gateway_invoice_refresh_button',
+			'expired_text' => 'gateway_invoice_expired',
+			'waiting_title' => 'gateway_invoice_waiting_title',
+			'waiting_text' => 'gateway_invoice_waiting_text',
+			'confirmed_title' => 'gateway_invoice_confirmed_title',
+			'confirmed_text' => 'gateway_invoice_confirmed_text',
+		);
+		if ( ! isset( $keys[ $key ] ) ) {
+			return $fallback;
+		}
+		$localized = cforex_core_commerce_text( $keys[ $key ] );
+		return '' !== $localized ? $localized : $fallback;
+	}
+
+	/** Keep chain names and the BSC asset description consistent across every storefront locale. */
+	public function translate_direct_usdt_network_label( $fallback, $network ) {
+		$keys = array(
+			'tron' => 'gateway_network_tron',
+			'ethereum' => 'gateway_network_ethereum',
+			'bsc' => 'gateway_network_bsc',
+		);
+		if ( ! isset( $keys[ $network ] ) ) {
+			return $fallback;
+		}
+		$localized = cforex_core_commerce_text( $keys[ $network ] );
+		return '' !== $localized ? $localized : $fallback;
+	}
+
+	/** Translate Direct USDT gateway labels in EDD checkout without changing other gateway strings. */
+	public function translate_direct_usdt_gateway_label( $translated, $text, $domain ) {
+		if ( 'direct-usdt-gateway' !== $domain ) {
+			return $translated;
+		}
+		$keys = array(
+			'USDT — TRON / TRC20' => 'gateway_checkout_tron',
+			'USDT — Ethereum / ERC20' => 'gateway_checkout_ethereum',
+			'Binance-Peg BSC-USD — BEP20' => 'gateway_checkout_bsc',
+		);
+		if ( ! isset( $keys[ $text ] ) ) {
+			return $translated;
+		}
+		$localized = cforex_core_commerce_text( $keys[ $text ] );
+		return '' !== $localized ? $localized : $translated;
 	}
 
 	/**
