@@ -510,7 +510,10 @@ function cforex_core_account_link_shortcode() {
 	if ( '' === $label ) {
 		$label = is_user_logged_in() ? 'My account' : 'Sign in';
 	}
-	return '<a class="cf-account-link" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
+	return '<a class="cf-account-link" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $label ) . '">' .
+		'<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>' .
+		'<span class="cf-account-link__label">' . esc_html( $label ) . '</span>' .
+		'</a>';
 }
 
 /** Render a compact, accessible cart link with the current EDD line-item count. */
