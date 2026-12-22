@@ -184,7 +184,7 @@ $assert(
 	false !== strpos( $admin_global_styles, 'tr.plugin-update-tr>td.plugin-update' ) &&
 	false !== strpos( $admin_global_styles, '.plugin-version-author-uri' ) &&
 	false !== strpos( $admin_global_styles, '#toplevel_page_cforex-core .wp-menu-image img' ),
-	'the installed plugins list must style WordPress's real search form and list-table markup and keep the CFOREX menu icon compact'
+	'the installed plugins list must style the native WordPress search form and list-table markup and keep the CFOREX menu icon compact'
 );
 $assert(
 	false !== strpos( $admin_global_styles, 'body.wp-admin #wpadminbar' ) &&
