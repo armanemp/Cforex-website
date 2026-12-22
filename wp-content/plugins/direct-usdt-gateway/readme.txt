@@ -3,7 +3,7 @@ Contributors: armanemp
 Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum, bnb, non-custodial
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.3.4
+Stable tag: 0.3.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,6 +17,7 @@ Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
 * Database uniqueness constraints prevent the same transaction hash from completing multiple orders.
 * Failed, duplicate and late submissions are recorded on the EDD order for manual review.
 * 30-minute invoice window and per-order verification-attempt throttling.
+* Automatically rechecks a submitted transaction hash every minute while waiting for mining, TRON solidification, confirmations or temporary RPC recovery; retries stop after two hours or an irreversible verification failure.
 * No hosted payment processor, wallet signing, private keys or seed phrases.
 
 == Token identity ==
@@ -42,9 +43,11 @@ Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
 
 Create receiving addresses in a wallet you control. Keep private keys and seed phrases offline. The plugin stores only public receiving addresses.
 
+WordPress scheduled events (WP-Cron) must be allowed to run for automatic rechecks. On low-traffic stores, configure the hosting scheduler to request `https://YOUR-DOMAIN/wp-cron.php?doing_wp_cron` once per minute. Replace `YOUR-DOMAIN` with the store's actual host. Do not disable WP-Cron unless a working system cron has been configured.
+
 == Important limitations ==
 
-The customer submits the transaction hash after sending funds. A transaction is credited only after server-side chain verification. Exact amount and order-specific destination must match. Underpayments, overpayments, late payments and unsupported token transfers are not automatically credited.
+The customer still submits the transaction hash after sending funds; the gateway does not continuously scan all receiving addresses or discover incoming transactions without a submitted hash. After a retryable first verification result, the saved hash is rechecked automatically once per minute for up to two hours. A transaction is credited only after server-side chain verification. Exact amount and order-specific destination must match. Underpayments, overpayments, late payments, unsupported token transfers, invalid hashes and wrong-chain submissions are not automatically credited and require manual review.
 
 This is an early integration build and requires end-to-end testing with the exact EDD version, hosting provider, RPC provider and wallet workflow before production use.
 
