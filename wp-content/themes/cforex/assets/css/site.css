@@ -2363,12 +2363,6 @@ body.cforex-lang-fa .cf-chart-quote {
   height: 20px;
   flex: 0 0 auto;
 }
-.cf-value-number,
-.cf-card-index,
-.cf-feature-symbol,
-.cf-method-number {
-  box-sizing: border-box;
-}
 .cf-value-number .cf-icon-svg,
 .cf-card-index .cf-icon-svg,
 .cf-feature-symbol .cf-icon-svg,
@@ -2382,6 +2376,7 @@ body.cforex-lang-fa .cf-chart-quote {
 .cf-card-index,
 .cf-feature-symbol,
 .cf-method-number {
+  box-sizing: border-box;
   font-size: 0;
   line-height: 0;
 }
