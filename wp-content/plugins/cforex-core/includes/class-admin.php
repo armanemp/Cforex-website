@@ -23,6 +23,7 @@ class CFOREX_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
 		add_action( 'admin_post_cforex_save_hero', array( $this, 'save_hero' ) );
+		add_action( 'admin_post_cforex_save_brand', array( $this, 'save_brand' ) );
 		add_action( 'admin_post_cforex_save_payments', array( $this, 'save_payments' ) );
 		add_action( 'admin_post_cforex_create_bundle_product', array( $this, 'create_bundle_product' ) );
 		add_action( 'admin_post_cforex_create_pages', array( $this, 'create_pages' ) );
@@ -51,7 +52,7 @@ class CFOREX_Admin {
 		$admin_css_version = file_exists( $admin_css_path ) ? (string) filemtime( $admin_css_path ) : CFOREX_CORE_VERSION;
 		wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array(), $admin_css_version );
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
-		if ( isset( $_GET['tab'] ) && in_array( sanitize_key( wp_unslash( $_GET['tab'] ) ), array( 'hero', 'payments' ), true ) ) {
+		if ( isset( $_GET['tab'] ) && in_array( sanitize_key( wp_unslash( $_GET['tab'] ) ), array( 'hero', 'brand', 'payments' ), true ) ) {
 			wp_enqueue_media();
 		}
 	}
@@ -252,6 +253,35 @@ class CFOREX_Admin {
 		$this->redirect( 'payments', 'bundle-created' );
 	}
 
+	/** Save one square brand mark and synchronize the WordPress site-icon setting. */
+	public function save_brand() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
+		}
+		check_admin_referer( 'cforex_save_brand' );
+
+		$logo_id = isset( $_POST['brand_logo_id'] ) ? absint( wp_unslash( $_POST['brand_logo_id'] ) ) : 0;
+		if ( $logo_id ) {
+			if ( ! wp_attachment_is_image( $logo_id ) ) {
+				$this->redirect( 'brand', 'brand-invalid' );
+			}
+			$metadata = wp_get_attachment_metadata( $logo_id );
+			$width = is_array( $metadata ) && isset( $metadata['width'] ) ? absint( $metadata['width'] ) : 0;
+			$height = is_array( $metadata ) && isset( $metadata['height'] ) ? absint( $metadata['height'] ) : 0;
+			if ( $width < 512 || $height < 512 || abs( $width - $height ) > 8 ) {
+				$this->redirect( 'brand', 'brand-invalid' );
+			}
+		}
+
+		$settings = cforex_core_get_settings();
+		$settings['brand_logo_id'] = $logo_id;
+		update_option( 'cforex_core_settings', $settings, false );
+		update_option( 'site_icon', $logo_id, false );
+		wp_cache_delete( 'site_icon', 'options' );
+
+		$this->redirect( 'brand', 'brand-saved' );
+	}
+
 	public function save_payments() {
 		if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'You are not allowed to manage CFOREX settings.', 'cforex-core' ) );
 		check_admin_referer( 'cforex_save_payments' );
@@ -291,6 +321,8 @@ class CFOREX_Admin {
 			'edd-missing'               => 'ابتدا Easy Digital Downloads را نصب و فعال کن.',
 			'business-saved'            => 'اطلاعات کسب‌وکار ذخیره شد.',
 			'hero-saved'                => 'تنظیمات نمای هرو ذخیره شد.',
+			'brand-saved'               => 'نشان برند ذخیره شد؛ همان تصویر در لوگوی سایت و آیکن مرورگر استفاده می‌شود.',
+			'brand-invalid'             => 'تصویر معتبر نیست. یک تصویر مربعی با حداقل ابعاد ۵۱۲ در ۵۱۲ پیکسل انتخاب کن.',
 			'payments-saved'            => 'تنظیمات فروش و پرداخت ذخیره شد. وضعیت درگاه را در همین صفحه بررسی کنید.',
 			'payment-blocked'           => 'تنظیمات ذخیره شد، اما درگاه به دلیل تکمیل‌نبودن پیش‌نیازهای فنی فعال نشد.',
 			'languages-created'         => 'زبان‌های پیشنهادی در Polylang ثبت شدند؛ صفحه فقط برای زبان‌هایی ساخته می‌شود که متن ترجمه‌شدهٔ واقعی در CFOREX دارند.',
@@ -373,6 +405,7 @@ class CFOREX_Admin {
 			'overview' => 'نمای کلی',
 			'content'  => 'صفحه‌های سایت',
 			'hero'     => 'نمای هرو',
+			'brand'    => 'هویت بصری',
 			'languages'=> 'زبان‌ها',
 			'business' => 'اطلاعات کسب‌وکار',
 			'payments' => 'فروش و پرداخت',
@@ -610,6 +643,35 @@ class CFOREX_Admin {
 		<?php
 	}
 
+	/** Configure the single square mark shared by the public logo and favicon. */
+	private function render_brand( $settings ) {
+		$logo_id = isset( $settings['brand_logo_id'] ) ? absint( $settings['brand_logo_id'] ) : 0;
+		$default_logo = get_theme_file_uri( 'assets/images/cforex-mark.svg' );
+		$preview = $logo_id && wp_attachment_is_image( $logo_id ) ? wp_get_attachment_image_url( $logo_id, 'large' ) : '';
+		$preview = $preview ? $preview : $default_logo;
+		?>
+		<section class="cforex-admin-panel cforex-brand-settings">
+			<?php $this->section_heading( 'هویت بصری سایت', 'لوگو و فاویکن یکپارچه', 'یک نشان مربعی انتخاب کن؛ همان فایل هم در کنار نام CFOREX در هدر و هم به‌عنوان آیکن مرورگر استفاده می‌شود.' ); ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form">
+				<input type="hidden" name="action" value="cforex_save_brand">
+				<?php wp_nonce_field( 'cforex_save_brand' ); ?>
+				<div class="cforex-hero-image-picker cforex-brand-image-picker">
+					<div class="cforex-hero-image-picker__preview">
+						<img id="cforex-brand-image-preview" src="<?php echo esc_url( $preview ); ?>" data-cforex-default-src="<?php echo esc_url( $default_logo ); ?>" alt="پیش‌نمایش نشان برند CFOREX">
+					</div>
+					<input type="hidden" id="cforex-brand-image-id" name="brand_logo_id" value="<?php echo esc_attr( $logo_id ); ?>">
+					<div class="cforex-hero-image-picker__actions">
+						<button type="button" class="button button-primary" data-cforex-select-brand-image>انتخاب یا بارگذاری نشان</button>
+						<button type="button" class="button" data-cforex-reset-brand-image>بازگشت به نشان پیش‌فرض</button>
+					</div>
+					<p class="description">تصویر باید مربعی و حداقل ۵۱۲×۵۱۲ پیکسل باشد. بهتر است فقط نماد برند و بدون نوشته باشد تا در اندازهٔ کوچک فاویکن واضح بماند. برای ذخیره، همین فایل به‌صورت هم‌زمان در هر دو جایگاه ثبت می‌شود.</p>
+				</div>
+				<div class="cforex-form-footer"><button type="submit" class="button button-primary">ذخیره لوگو و فاویکن</button><span>پس از ذخیره، کش مرورگر ممکن است برای نمایش آیکن جدید نیاز به تازه‌سازی داشته باشد.</span></div>
+			</form>
+		</section>
+		<?php
+	}
+
 	private function render_business( $settings ) {
 		?>
 		<section class="cforex-admin-panel">
@@ -723,7 +785,7 @@ class CFOREX_Admin {
 		$settings = cforex_core_get_settings();
 		$pages = CFOREX_Site_Setup::get_page_status();
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
-		$allowed_tabs = array( 'overview', 'content', 'hero', 'languages', 'business', 'payments', 'setup' );
+		$allowed_tabs = array( 'overview', 'content', 'hero', 'brand', 'languages', 'business', 'payments', 'setup' );
 		if ( ! in_array( $tab, $allowed_tabs, true ) ) {
 			$tab = 'overview';
 		}
@@ -742,6 +804,9 @@ class CFOREX_Admin {
 					break;
 				case 'hero':
 					$this->render_hero( $settings );
+					break;
+				case 'brand':
+					$this->render_brand( $settings );
 					break;
 				case 'languages':
 					$this->render_languages();
