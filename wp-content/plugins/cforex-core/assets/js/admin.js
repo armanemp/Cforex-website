@@ -1,5 +1,19 @@
 (() => {
   'use strict';
+
+  // WordPress can restore focus to the clicked sidebar item after a full
+  // admin.php navigation. Release that stale focus on the CFOREX screen so
+  // the browser does not try to scroll the restored menu target into view.
+  const clearRestoredCforexMenuFocus = () => {
+    const active = document.activeElement;
+    if (active && active.matches('#adminmenu #toplevel_page_cforex-core > a')) {
+      active.blur();
+    }
+  };
+
+  clearRestoredCforexMenuFocus();
+  document.addEventListener('DOMContentLoaded', clearRestoredCforexMenuFocus, { once: true });
+  window.addEventListener('pageshow', clearRestoredCforexMenuFocus);
   const imagePickers = [
     {
       select: '[data-cforex-select-hero-image]',
