@@ -148,7 +148,7 @@ class CFOREX_Checkout_Preview {
 				'currency' => 'usdttrc20',
 				'label' => 'Tether (USDT) — TRON / TRC20',
 				'label_key' => 'gateway_network_tron',
-				'test_address' => 'T1111111111111111111111111111111111',
+				'test_address' => 'T111111111111111111111111111111111',
 				'setting' => 'trc20',
 			),
 			self::GATEWAY_ETHEREUM => array(
