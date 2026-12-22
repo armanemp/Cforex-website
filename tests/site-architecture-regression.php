@@ -429,4 +429,33 @@ $assert( false !== strpos( $commerce_styles, 'html[dir="rtl"]' ) && false !== st
 $assert( false !== strpos( $commerce_styles, 'body.cforex-product-page .cf-product-buy-panel' ) && false !== strpos( $commerce_styles, 'body.cforex-site .cf-header-menu' ), 'the product purchase panel and shared header cart/account links must match the storefront design' );
 $assert( false !== strpos( $header, 'cf-mobile-menu-slot' ) && false !== strpos( $theme, 'cf-mobile-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>' ) && false !== strpos( $styles, '.cf-header-inner .cf-mobile-menu-toggle' ) && false !== strpos( $styles, '@media(max-width:900px)' ) && false !== strpos( $styles, '@media(min-width:901px)' ), 'the mobile menu must use explicit icon bars and be forcibly hidden on desktop' );
 
+$mobile_controls_position = strpos( $header, 'cf-mobile-header-controls' );
+$mobile_toggle_position = strpos( $header, 'cf-mobile-menu-slot' );
+$brand_position = strpos( $header, 'cf-brand' );
+$assert(
+	false !== $brand_position &&
+	false !== $mobile_controls_position &&
+	false !== $mobile_toggle_position &&
+	$brand_position < $mobile_controls_position &&
+	$mobile_controls_position < $mobile_toggle_position &&
+	false !== strpos( $header, '[cforex_language_switcher]' ) &&
+	false !== strpos( $header, '[cforex_cart_link]' ) &&
+	false !== strpos( $header, '[cforex_account_link]' ),
+	'the mobile header must place language, cart and account controls between the logo and menu toggle'
+);
+$assert(
+	false !== strpos( $core, 'cf-account-link__label' ) &&
+	false !== strpos( $styles, '.cf-mobile-header-controls :where(.cf-cart-link, .cf-account-link)' ) &&
+	false !== strpos( $styles, 'width: 40px;' ) &&
+	false !== strpos( $styles, 'height: 40px;' ) &&
+	false !== strpos( $styles, '.cf-mobile-header-controls .cf-language-options' ),
+	'the mobile language, account and cart controls must use compact square accessible buttons'
+);
+$assert(
+	false !== strpos( $styles, '.cforex-primary-nav .cforex-nav-cta' ) &&
+	false !== strpos( $styles, 'grid-column: 1 / -1;' ) &&
+	false !== strpos( $styles, 'width: 100%;' ),
+	'the mobile package-purchase CTA must span the full navigation menu width'
+);
+
 echo "CFOREX site architecture regression tests passed.\n";
