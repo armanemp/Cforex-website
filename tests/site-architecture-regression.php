@@ -240,7 +240,7 @@ foreach ( $non_base_languages as $locale ) {
 	$assert(
 		is_array( $translation ) && 5 === count( $translation ) &&
 		! empty( $translation[0] ) && ! empty( $translation[1] ) && ! empty( $translation[2] ) && ! empty( $translation[4] ) &&
-		false === strpos( $translation[1], "\\n" ),
+		false === strpos( $translation[1], "\n" ),
 		'method heading and supporting copy must be localized for ' . $locale
 	);
 	$method_cards = isset( $translation[3] ) && is_array( $translation[3] ) ? $translation[3] : array();
@@ -253,8 +253,8 @@ foreach ( $non_base_languages as $locale ) {
 	}
 }
 $assert(
-	false !== strpos( $setup, "$version = '2.4.6';" ) &&
-	false !== strpos( $setup, "strpos( $class, 'cf-method-section' )" ) &&
+	false !== strpos( $setup, '$version = \'2.4.6\';' ) &&
+	false !== strpos( $setup, 'strpos( $class, \'cf-method-section\' )' ) &&
 	false !== strpos( $setup, '$method_replaced = true;' ),
 	'the versioned migration must refresh existing localized method sections, not only insert missing sections'
 );
