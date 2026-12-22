@@ -39,19 +39,28 @@ class CFOREX_Admin {
 			'manage_options',
 			'cforex-core',
 			array( $this, 'render_page' ),
-			'dashicons-chart-area',
+			function_exists( 'get_theme_file_path' ) && file_exists( get_theme_file_path( 'assets/images/cforex-mark.svg' ) )
+				? get_theme_file_uri( 'assets/images/cforex-mark.svg' )
+				: 'dashicons-chart-area',
 			3
 		);
 	}
 
 	public function enqueue_assets( $hook ) {
+		// Apply the CFOREX admin design system consistently across core screens and plugins.
+		$global_css_path = CFOREX_CORE_PATH . 'assets/css/admin-global.css';
+		$global_css_version = file_exists( $global_css_path ) ? (string) filemtime( $global_css_path ) : CFOREX_CORE_VERSION;
+		wp_enqueue_style( 'cforex-core-admin-global', CFOREX_CORE_URL . 'assets/css/admin-global.css', array(), $global_css_version );
+
 		if ( 'toplevel_page_cforex-core' !== $hook ) {
 			return;
 		}
+
 		$admin_css_path = CFOREX_CORE_PATH . 'assets/css/admin.css';
 		$admin_css_version = file_exists( $admin_css_path ) ? (string) filemtime( $admin_css_path ) : CFOREX_CORE_VERSION;
-		wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array(), $admin_css_version );
+		wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array( 'cforex-core-admin-global' ), $admin_css_version );
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
+
 		if ( isset( $_GET['tab'] ) && in_array( sanitize_key( wp_unslash( $_GET['tab'] ) ), array( 'hero', 'brand', 'payments' ), true ) ) {
 			wp_enqueue_media();
 		}
@@ -792,7 +801,7 @@ class CFOREX_Admin {
 		?>
 		<div class="wrap cforex-admin-wrap" dir="rtl" lang="fa">
 			<header class="cforex-admin-hero">
-				<div class="cforex-admin-brand"><span class="cforex-admin-mark">✳</span><div><p class="cforex-admin-kicker">CFOREX CONTROL CENTER</p><h1>مرکز مدیریت CFOREX</h1><p>مدیریت محتوای سایت، زبان‌ها، اطلاعات کسب‌وکار و فروش بسته متاتریدر ۵</p></div></div>
+				<div class="cforex-admin-brand"><img class="cforex-admin-mark" src="<?php echo esc_url( function_exists( 'get_theme_file_uri' ) ? get_theme_file_uri( 'assets/images/cforex-mark.svg' ) : '' ); ?>" alt="CFOREX"><div><p class="cforex-admin-kicker">CFOREX CONTROL CENTER</p><h1>مرکز مدیریت CFOREX</h1><p>مدیریت محتوای سایت، زبان‌ها، اطلاعات کسب‌وکار و فروش بسته متاتریدر ۵</p></div></div>
 				<div class="cforex-admin-version"><span class="cforex-live-dot"></span> نسخه <?php echo esc_html( CFOREX_CORE_VERSION ); ?></div>
 			</header>
 			<?php $this->notice(); ?>
