@@ -6,7 +6,7 @@ body.wp-admin .dashicons,body.wp-admin .dashicons:before,body.wp-admin #adminmen
 body.wp-admin .mce-ico{font-family:tinymce,Arial,sans-serif!important}
 body.wp-admin .material-icons{font-family:"Material Icons"!important}
 body.wp-admin code,body.wp-admin pre,body.wp-admin kbd,body.wp-admin samp,body.wp-admin .CodeMirror,body.wp-admin .CodeMirror *,body.wp-admin .ace_editor,body.wp-admin .ace_editor *{font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;font-kerning:auto;font-feature-settings:normal;direction:ltr}
-body.toplevel_page_cforex-core{background:#f0f0f1!important;color:#1d2327;overflow-anchor:none;scroll-behavior:auto!important}
+body.toplevel_page_cforex-core{background:#f0f0f1!important;color:#1d2327;}
 body.toplevel_page_cforex-core #wpcontent{padding-inline-start:0;background:#f0f0f1}
 body.toplevel_page_cforex-core #wpbody-content{padding-bottom:28px}
 .cforex-admin-wrap{max-width:1440px;margin:0 auto;padding:24px 28px 30px;color:#1d2327;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;font-size:13px;line-height:1.6}
