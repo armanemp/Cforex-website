@@ -2633,6 +2633,20 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
   }
 }
 
+/* The author-level grid must never override the native closed state of <details>. */
+.cforex-primary-nav .cforex-language-switcher:not([open]) > .cf-language-options,
+.cf-mobile-header-controls .cforex-language-switcher:not([open]) > .cf-language-options {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.cforex-primary-nav .cforex-language-switcher[open] > .cf-language-options,
+.cf-mobile-header-controls .cforex-language-switcher[open] > .cf-language-options {
+  display: grid !important;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 
 /* Canonical multilingual visual parity: the English storefront is the sole visual baseline. */
 /* Set the correct script font once; the shared component scale stays identical. */
