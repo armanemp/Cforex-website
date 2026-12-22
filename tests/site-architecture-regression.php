@@ -401,6 +401,21 @@ $assert(
 	'the full market-knowledge heading must remain on one line at desktop sizes'
 );
 $assert(
+	false !== strpos( $styles, 'font-size: clamp(1.35rem, 2.2vw, 1.75rem) !important;' ) &&
+	false !== strpos( $styles, 'font-size: clamp(1.05rem, 3.8vw, 1.4rem) !important;' ) &&
+	false !== strpos( $styles, 'text-align: center !important;' ),
+	'the full market-knowledge heading must retain a readable font size and centered alignment at every breakpoint'
+);
+$assert(
+	false !== strpos( $styles, 'grid-auto-rows: minmax(48px, auto)' ) &&
+	false !== strpos( $styles, 'height: 48px;' ) &&
+	false !== strpos( $styles, 'border-radius: 9px;' ) &&
+	false !== strpos( $commerce_styles, 'height: 48px;' ) &&
+	false !== strpos( $commerce_styles, 'min-height: 48px;' ) &&
+	false === strpos( $commerce_styles, 'min-height: 36px;' ),
+	'all mobile navigation, YouTube, language, account and cart controls must use the same 48px geometry without the old 36px override'
+);
+$assert(
 	false !== strpos( $styles, 'overflow-x: clip;' ) &&
 	false !== strpos( $styles, 'max-width: 100%;' ),
 	'the storefront root must prevent horizontal page scrolling'
