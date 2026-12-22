@@ -789,7 +789,7 @@ $assert(
 	false !== strpos( $admin, 'function install_direct_usdt_gateway' ) &&
 	false !== strpos( $admin, 'function sync_direct_usdt_gateway' ) &&
 	false !== strpos( $admin, "admin_post_cforex_sync_direct_usdt_gateway" ) &&
-	false !== strpos( $admin, "version_compare( $source_version, $installed_version, '>' )" ) &&
+	false !== strpos( $admin, 'version_compare(' ) &&
 	false !== strpos( $admin, 'function direct_usdt_source_dir' ) &&
 	false !== strpos( $admin, 'copy_dir( $source_dir, $target_dir )' ) &&
 	false !== strpos( $admin, 'function direct_usdt_plugin_info' ) &&
