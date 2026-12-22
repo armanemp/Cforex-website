@@ -1151,7 +1151,6 @@ html[lang^="fa"] .cf-product-purchase__price,body.cforex-lang-fa .cf-product-pur
 @media(max-width:560px) { .cf-product-purchase__card { padding:20px; border-radius:18px; } .cf-product-purchase__action { padding:16px 0 0; } .cf-product-purchase__price { font-size:1.55rem; } }
 
 /* Checkout, USDT payment methods and product catalogue. */
-/* Checkout, USDT payment methods and product catalogue. */
 .cf-payment-section {
   position: relative;
   padding: clamp(62px, 7vw, 92px) var(--cf-gutter);
