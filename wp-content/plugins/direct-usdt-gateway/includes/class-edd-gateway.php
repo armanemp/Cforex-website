@@ -20,6 +20,7 @@ final class DUSDT_EDD_Gateway {
 		add_filter( 'the_content', array( __CLASS__, 'append_invoice' ), 99 );
 		add_action( 'admin_post_dusdt_submit_tx', array( __CLASS__, 'submit_transaction' ) );
 		add_action( 'admin_post_nopriv_dusdt_submit_tx', array( __CLASS__, 'submit_transaction' ) );
+		add_action( 'dusdt_recheck_pending_payment', array( __CLASS__, 'recheck_pending_payment' ), 10, 1 );
 		add_action( 'edd_view_order_details_payment_meta_after', array( __CLASS__, 'render_manual_review_meta' ), 10, 1 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ), 120 );
 	}
@@ -100,6 +101,156 @@ final class DUSDT_EDD_Gateway {
 		return is_object( $payment ) && isset( $payment->key ) ? (string) $payment->key : '';
 	}
 
+	/** Identify verifier failures that are expected to clear after propagation or provider recovery. */
+	public static function is_retryable_verification_error( $error ) {
+		$code = is_wp_error( $error )
+			? (string) $error->get_error_code()
+			: sanitize_key( (string) $error );
+
+		return in_array(
+			$code,
+			array(
+				'dusdt_not_mined',
+				'dusdt_confirmations_pending',
+				'dusdt_not_solidified',
+				'dusdt_chain_unavailable',
+				'dusdt_rpc_unavailable',
+				'dusdt_rpc_error',
+				'dusdt_rpc_invalid',
+			),
+			true
+		);
+	}
+
+	/** Queue one bounded, one-minute retry without creating a permanent cron loop. */
+	private static function schedule_pending_recheck( $payment_id ) {
+		$payment_id = absint( $payment_id );
+		if ( ! $payment_id || ! function_exists( 'wp_schedule_single_event' ) ) {
+			return false;
+		}
+
+		$args = array( $payment_id );
+		if ( wp_next_scheduled( 'dusdt_recheck_pending_payment', $args ) ) {
+			return true;
+		}
+
+		return false !== wp_schedule_single_event( time() + 60, 'dusdt_recheck_pending_payment', $args );
+	}
+
+	/** Move an order to a visible manual-review state and stop its retry queue. */
+	private static function mark_manual_review( $payment_id, $network, $txid, $reason, $message ) {
+		$payment_id = absint( $payment_id );
+		if ( ! $payment_id ) {
+			return;
+		}
+
+		edd_update_payment_meta( $payment_id, 'dusdt_invoice_status', 'manual_review' );
+		edd_update_payment_meta( $payment_id, 'dusdt_last_error', sanitize_text_field( $message ) );
+		if ( '' !== (string) $txid ) {
+			edd_update_payment_meta( $payment_id, 'dusdt_last_attempted_tx_hash', sanitize_text_field( $txid ) );
+			self::record_manual_review( $payment_id, $network, $txid, $reason, $message );
+		}
+		delete_transient( 'dusdt_recheck_attempts_' . $payment_id );
+		edd_delete_payment_meta( $payment_id, 'dusdt_pending_tx_hash' );
+		edd_delete_payment_meta( $payment_id, 'dusdt_pending_tx_submitted_at' );
+		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+			wp_clear_scheduled_hook( 'dusdt_recheck_pending_payment', array( $payment_id ) );
+		}
+	}
+
+	/** Finalize a verified transfer exactly once and only after EDD confirms completion. */
+	private static function complete_verified_transaction( $payment_id, $payment, $network, $txid, $result ) {
+		if ( ! DUSDT_Address_Pool::claim_transaction( $network, $txid, $payment_id, $result['amount_units'] ) ) {
+			$message = __( 'This transaction hash was already claimed by another order. Manual investigation is required.', 'direct-usdt-gateway' );
+			self::mark_manual_review( $payment_id, $network, $txid, 'duplicate_transaction', $message );
+			return new WP_Error( 'dusdt_duplicate_transaction', $message );
+		}
+
+		edd_update_payment_meta( $payment_id, 'dusdt_transaction', $result );
+		edd_update_payment_meta( $payment_id, 'dusdt_invoice_status', 'verified' );
+		edd_update_payment_meta( $payment_id, 'dusdt_last_error', '' );
+		if ( method_exists( $payment, 'save' ) ) {
+			$payment->transaction_id = $txid;
+			$payment->save();
+		}
+		edd_update_payment_status( $payment_id, 'complete' );
+		$updated = function_exists( 'edd_get_payment' ) ? edd_get_payment( $payment_id ) : false;
+		if ( ! $updated || ! is_object( $updated ) || ! self::is_complete( $updated ) ) {
+			$message = __( 'The chain transfer was verified, but EDD did not complete the order. Manual reconciliation is required.', 'direct-usdt-gateway' );
+			DUSDT_Address_Pool::release_transaction_claim( $network, $txid, $payment_id );
+			self::mark_manual_review( $payment_id, $network, $txid, 'order_completion_failed', $message );
+			return new WP_Error( 'dusdt_order_completion_failed', $message );
+		}
+
+		edd_delete_payment_meta( $payment_id, 'dusdt_pending_tx_hash' );
+		edd_delete_payment_meta( $payment_id, 'dusdt_pending_tx_submitted_at' );
+		delete_transient( 'dusdt_recheck_attempts_' . $payment_id );
+		delete_transient( 'dusdt_attempts_' . $payment_id );
+		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+			wp_clear_scheduled_hook( 'dusdt_recheck_pending_payment', array( absint( $payment_id ) ) );
+		}
+		return true;
+	}
+
+	/** Recheck a submitted hash after propagation and confirmation delays. */
+	public static function recheck_pending_payment( $payment_id ) {
+		$payment_id = absint( $payment_id );
+		if ( ! $payment_id || ! function_exists( 'edd_get_payment' ) ) {
+			return;
+		}
+
+		$payment = edd_get_payment( $payment_id );
+		if ( ! $payment || ! is_object( $payment ) || 'pending' !== self::payment_status( $payment ) ) {
+			return;
+		}
+
+		$invoice = edd_get_payment_meta( $payment_id, 'dusdt_invoice', true );
+		$txid = (string) edd_get_payment_meta( $payment_id, 'dusdt_pending_tx_hash', true );
+		$invoice_status = (string) edd_get_payment_meta( $payment_id, 'dusdt_invoice_status', true );
+		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) || '' === $txid || 'awaiting_confirmations' !== $invoice_status ) {
+			return;
+		}
+
+		$network = sanitize_key( $invoice['network'] );
+		$attempts = absint( get_transient( 'dusdt_recheck_attempts_' . $payment_id ) ) + 1;
+		set_transient( 'dusdt_recheck_attempts_' . $payment_id, $attempts, 3 * HOUR_IN_SECONDS );
+		if ( $attempts > 120 ) {
+			self::mark_manual_review(
+				$payment_id,
+				$network,
+				$txid,
+				'automatic_verification_timeout',
+				__( 'Automatic verification did not reach the required finality within two hours. Please review this transaction manually.', 'direct-usdt-gateway' )
+			);
+			return;
+		}
+
+		$config = DUSDT_Settings::network( $network );
+		$config['token_contract'] = DUSDT_Settings::token_contract( $network );
+		$config['receiver'] = $invoice['address'];
+		$config['decimals'] = DUSDT_Settings::decimals( $network );
+		$config['chain_id'] = DUSDT_Settings::chain_id( $network );
+		$result = DUSDT_Chain_Verifier::verify( $network, $txid, $invoice['amount'], $config );
+
+		if ( is_wp_error( $result ) ) {
+			if ( self::is_retryable_verification_error( $result ) && $attempts <= 120 && self::schedule_pending_recheck( $payment_id ) ) {
+				edd_update_payment_meta( $payment_id, 'dusdt_last_error', sanitize_text_field( $result->get_error_message() ) );
+				return;
+			}
+
+			$message = self::is_retryable_verification_error( $result )
+				? __( 'Automatic verification could not be scheduled or did not finish in time. Manual review is required.', 'direct-usdt-gateway' )
+				: $result->get_error_message();
+			self::mark_manual_review( $payment_id, $network, $txid, $result->get_error_code(), $message );
+			return;
+		}
+
+		$completed = self::complete_verified_transaction( $payment_id, $payment, $network, $txid, $result );
+		if ( is_wp_error( $completed ) ) {
+			edd_update_payment_meta( $payment_id, 'dusdt_last_error', sanitize_text_field( $completed->get_error_message() ) );
+		}
+	}
+
 	public static function append_invoice( $content ) {
 		if ( is_admin() || ! is_main_query() || ! in_the_loop() || empty( $_GET['dusdt_payment_id'] ) ) return $content;
 		$id = absint( wp_unslash( $_GET['dusdt_payment_id'] ) );
@@ -123,7 +274,13 @@ final class DUSDT_EDD_Gateway {
 		$html .= '<p class="dusdt-invoice__amount">' . esc_html( $invoice['amount'] ) . ' ' . esc_html( DUSDT_Settings::asset_symbol( $network ) ) . '</p>';
 		$html .= '<p class="dusdt-invoice__address"><code dir="ltr">' . esc_html( $invoice['address'] ) . '</code></p>';
 		$html .= '<p>' . esc_html__( 'Send the exact amount. Network fees are paid separately; do not send native TRX, ETH or BNB.', 'direct-usdt-gateway' ) . '</p>';
-		if ( $expired ) {
+		$pending_txid = (string) edd_get_payment_meta( $id, 'dusdt_pending_tx_hash', true );
+		$invoice_status = (string) edd_get_payment_meta( $id, 'dusdt_invoice_status', true );
+		if ( 'awaiting_confirmations' === $invoice_status && '' !== $pending_txid ) {
+			$html .= '<div class="dusdt-invoice__waiting"><strong>' . esc_html__( 'Transaction received — verification in progress', 'direct-usdt-gateway' ) . '</strong><p>' . esc_html__( 'The transaction hash has been saved. The gateway will recheck it automatically while the transaction is being confirmed. Do not submit the same hash again.', 'direct-usdt-gateway' ) . '</p><code dir="ltr">' . esc_html( $pending_txid ) . '</code></div>';
+			$refresh_url = add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), get_permalink() );
+			$html .= '<a class="dusdt-invoice__refresh" href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Refresh payment status', 'direct-usdt-gateway' ) . '</a>';
+		} elseif ( $expired ) {
 			$html .= '<p class="dusdt-invoice__expired">' . esc_html__( 'This invoice has expired. Do not send funds to this address. If you already paid, contact the store for manual review.', 'direct-usdt-gateway' ) . '</p>';
 		} else {
 			$html .= '<p>' . esc_html__( 'After sending, submit the transaction hash. The order remains pending until the server verifies the transfer on-chain.', 'direct-usdt-gateway' ) . '</p>';
@@ -169,14 +326,31 @@ final class DUSDT_EDD_Gateway {
 		$key = isset( $_POST['payment_key'] ) ? sanitize_text_field( wp_unslash( $_POST['payment_key'] ) ) : '';
 		$txid = isset( $_POST['tx_hash'] ) ? substr( strtolower( sanitize_text_field( wp_unslash( $_POST['tx_hash'] ) ) ), 0, 128 ) : '';
 		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
-		if ( ! $id || ! wp_verify_nonce( $nonce, 'dusdt_submit_tx_' . $id ) ) wp_die( esc_html__( 'The verification request could not be validated.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
+		if ( ! $id || ! wp_verify_nonce( $nonce, 'dusdt_submit_tx_' . $id ) ) {
+			wp_die( esc_html__( 'The verification request could not be validated.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
+		}
+
 		$payment = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
-		if ( ! $payment || ! is_object( $payment ) || ! hash_equals( (string) $payment->key, $key ) || 'pending' !== self::payment_status( $payment ) ) wp_die( esc_html__( 'This order is not available for verification.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
+		if ( ! $payment || ! is_object( $payment ) || ! hash_equals( (string) $payment->key, $key ) || 'pending' !== self::payment_status( $payment ) ) {
+			wp_die( esc_html__( 'This order is not available for verification.', 'direct-usdt-gateway' ), '', array( 'response' => 403 ) );
+		}
+
 		$invoice = edd_get_payment_meta( $id, 'dusdt_invoice', true );
-		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) ) self::redirect_error( $id, $key, __( 'The invoice data is unavailable. Contact the store.', 'direct-usdt-gateway' ) );
+		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) ) {
+			self::redirect_error( $id, $key, __( 'The invoice data is unavailable. Contact the store.', 'direct-usdt-gateway' ) );
+		}
+
+		$existing_txid = (string) edd_get_payment_meta( $id, 'dusdt_pending_tx_hash', true );
+		$invoice_status = (string) edd_get_payment_meta( $id, 'dusdt_invoice_status', true );
+		if ( 'awaiting_confirmations' === $invoice_status && '' !== $existing_txid ) {
+			self::redirect_error( $id, $key, __( 'A transaction hash is already being checked. Please refresh the payment status instead of submitting it again.', 'direct-usdt-gateway' ) );
+		}
+
 		$attempt_key = 'dusdt_attempts_' . $id;
 		$attempts = absint( get_transient( $attempt_key ) );
-		if ( $attempts >= 5 ) self::redirect_error( $id, $key, __( 'Too many verification attempts. Please wait one minute and try again.', 'direct-usdt-gateway' ) );
+		if ( $attempts >= 5 ) {
+			self::redirect_error( $id, $key, __( 'Too many verification attempts. Please wait one minute and try again.', 'direct-usdt-gateway' ) );
+		}
 		set_transient( $attempt_key, $attempts + 1, MINUTE_IN_SECONDS );
 
 		if ( time() > absint( $invoice['expires_at'] ) ) {
@@ -192,22 +366,33 @@ final class DUSDT_EDD_Gateway {
 		$config['decimals'] = DUSDT_Settings::decimals( $network );
 		$config['chain_id'] = DUSDT_Settings::chain_id( $network );
 		$result = DUSDT_Chain_Verifier::verify( $network, $txid, $invoice['amount'], $config );
-		if ( is_wp_error( $result ) ) { edd_update_payment_meta( $id, 'dusdt_invoice_status', 'manual_review' ); self::record_manual_review( $id, $network, $txid, $result->get_error_code(), $result->get_error_message() ); self::redirect_error( $id, $key, $result->get_error_message() ); }
-		if ( ! DUSDT_Address_Pool::claim_transaction( $network, $txid, $id, $result['amount_units'] ) ) { edd_update_payment_meta( $id, 'dusdt_invoice_status', 'manual_review' ); self::record_manual_review( $id, $network, $txid, 'duplicate_transaction', __( 'This transaction hash was already claimed by another order. Manual investigation is required.', 'direct-usdt-gateway' ) ); self::redirect_error( $id, $key, __( 'This transaction hash has already been used.', 'direct-usdt-gateway' ) ); }
 
-		edd_update_payment_meta( $id, 'dusdt_transaction', $result );
-		edd_update_payment_meta( $id, 'dusdt_invoice_status', 'verified' );
-		edd_update_payment_meta( $id, 'dusdt_last_error', '' );
-		if ( method_exists( $payment, 'save' ) ) { $payment->transaction_id = $txid; $payment->save(); }
-		edd_update_payment_status( $id, 'complete' );
-		$updated = function_exists( 'edd_get_payment' ) ? edd_get_payment( $id ) : false;
-		if ( ! $updated || ! is_object( $updated ) || ! self::is_complete( $updated ) ) {
-			edd_update_payment_meta( $id, 'dusdt_invoice_status', 'manual_review' );
-			self::record_manual_review( $id, $network, $txid, 'order_completion_failed', __( 'The chain transfer was verified, but EDD did not complete the order. Manual reconciliation is required.', 'direct-usdt-gateway' ) );
-			DUSDT_Address_Pool::release_transaction_claim( $network, $txid, $id );
-			self::redirect_error( $id, $key, __( 'The transfer was verified, but the store could not finalize the order. Contact support.', 'direct-usdt-gateway' ) );
+		if ( is_wp_error( $result ) ) {
+			if ( self::is_retryable_verification_error( $result ) ) {
+				edd_update_payment_meta( $id, 'dusdt_pending_tx_hash', $txid );
+				edd_update_payment_meta( $id, 'dusdt_pending_tx_submitted_at', time() );
+				edd_update_payment_meta( $id, 'dusdt_last_error', sanitize_text_field( $result->get_error_message() ) );
+				edd_update_payment_meta( $id, 'dusdt_invoice_status', 'awaiting_confirmations' );
+				set_transient( 'dusdt_recheck_attempts_' . $id, 0, 3 * HOUR_IN_SECONDS );
+
+				if ( self::schedule_pending_recheck( $id ) ) {
+					self::redirect_error( $id, $key, $result->get_error_message() );
+				}
+
+				$message = __( 'The transaction is not confirmed yet and the automatic recheck could not be scheduled. Please contact the store for manual review.', 'direct-usdt-gateway' );
+				self::mark_manual_review( $id, $network, $txid, 'recheck_schedule_failed', $message );
+				self::redirect_error( $id, $key, $message );
+			}
+
+			self::mark_manual_review( $id, $network, $txid, $result->get_error_code(), $result->get_error_message() );
+			self::redirect_error( $id, $key, $result->get_error_message() );
 		}
-		delete_transient( $attempt_key );
+
+		$completed = self::complete_verified_transaction( $id, $payment, $network, $txid, $result );
+		if ( is_wp_error( $completed ) ) {
+			self::redirect_error( $id, $key, $completed->get_error_message() );
+		}
+
 		$url = self::receipt_url();
 		wp_safe_redirect( add_query_arg( array( 'dusdt_payment_id' => $id, 'payment_key' => $key ), $url ) );
 		exit;
