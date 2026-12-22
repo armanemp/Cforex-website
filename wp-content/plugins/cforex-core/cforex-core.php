@@ -563,6 +563,7 @@ function cforex_core_init() {
 		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_repair_numbered_copy' ), 106 );
 		add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_lifetime_copy' ), 108 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_product_name_scope' ), 109 );
 
 	if ( function_exists( 'edd_get_option' ) ) {
 		require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php';
