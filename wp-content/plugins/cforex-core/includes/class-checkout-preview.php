@@ -147,6 +147,8 @@ class CFOREX_Checkout_Preview {
 				'network' => 'TRC20',
 				'currency' => 'usdttrc20',
 				'label' => 'Tether (USDT) — TRON / TRC20',
+				'label_key' => 'gateway_network_tron',
+				'test_address' => 'T1111111111111111111111111111111111',
 				'setting' => 'trc20',
 			),
 			self::GATEWAY_ETHEREUM => array(
@@ -155,6 +157,8 @@ class CFOREX_Checkout_Preview {
 				'network' => 'ERC20',
 				'currency' => 'usdterc20',
 				'label' => 'Tether (USDT) — Ethereum / ERC20',
+				'label_key' => 'gateway_network_ethereum',
+				'test_address' => '0x1111111111111111111111111111111111111111',
 				'setting' => 'erc20',
 			),
 			self::GATEWAY_BSC => array(
@@ -163,6 +167,8 @@ class CFOREX_Checkout_Preview {
 				'network' => 'BEP20',
 				'currency' => 'usdtbsc',
 				'label' => 'Tether (USDT) — BNB Smart Chain / BEP20',
+				'label_key' => 'gateway_network_bsc',
+				'test_address' => '0x2222222222222222222222222222222222222222',
 				'setting' => 'bep20',
 			),
 		);
@@ -623,18 +629,25 @@ class CFOREX_Checkout_Preview {
 				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_order_id' ) ); ?></span><strong>#<?php echo esc_html( $order_id ); ?></strong></div>
 				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_total' ) ); ?></span><strong><?php echo esc_html( $amount ); ?></strong></div>
 				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_name' ) ); ?></span><strong>USDT</strong></div>
-				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_payment_method' ) ); ?></span><strong><?php echo esc_html( $network['chain'] . ' · ' . $network['network'] ); ?></strong></div>
+				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_payment_method' ) ); ?></span><strong><?php echo esc_html( cforex_core_commerce_text( $network['label_key'] ) ?: ( $network['chain'] . ' · ' . $network['network'] ) ); ?></strong></div>
 				<div><span><?php echo esc_html( cforex_core_commerce_text( 'edd_status' ) ); ?></span><strong><?php echo 'complete' === $state ? esc_html( cforex_core_commerce_text( 'edd_complete' ) ) : esc_html( cforex_core_commerce_text( 'edd_pending' ) ); ?></strong></div>
 			</div>
+			<?php if ( 'pending' === $state && ! empty( $network['test_address'] ) ) : ?>
+				<div class="cf-local-invoice__test-address">
+					<span><?php echo esc_html( cforex_core_commerce_text( 'test_invoice_address_label' ) ); ?></span>
+					<code dir="ltr"><?php echo esc_html( $network['test_address'] ); ?></code>
+				</div>
+				<p class="cf-local-invoice__test-warning" role="note"><?php echo esc_html( cforex_core_commerce_text( 'test_invoice_warning' ) ); ?></p>
+			<?php endif; ?>
 			<div class="cf-local-invoice__actions">
 				<?php if ( 'pending' === $state ) : ?>
 					<form method="post" action="<?php echo $action_url; ?>">
 						<input type="hidden" name="action" value="cforex_confirm_local_payment">
 						<input type="hidden" name="order_id" value="<?php echo esc_attr( $order_id ); ?>">
 						<?php wp_nonce_field( 'cforex_confirm_local_payment_' . $order_id ); ?>
-						<button type="submit" class="cf-local-invoice__button"><?php echo esc_html__( 'Confirm payment', 'cforex-core' ); ?></button>
+						<button type="submit" class="cf-local-invoice__button"><?php echo esc_html( cforex_core_commerce_text( 'test_invoice_confirm_button' ) ); ?></button>
 					</form>
-					<a class="cf-local-invoice__link" href="<?php echo esc_url( $refresh_url ); ?>"><?php echo esc_html__( 'Refresh status', 'cforex-core' ); ?></a>
+					<a class="cf-local-invoice__link" href="<?php echo esc_url( $refresh_url ); ?>"><?php echo esc_html( cforex_core_commerce_text( 'test_invoice_refresh_button' ) ); ?></a>
 				<?php else : ?>
 					<a class="cf-local-invoice__button" href="<?php echo esc_url( $receipt_url ); ?>"><?php echo esc_html( cforex_core_commerce_text( 'receipt_title' ) ); ?></a>
 					<a class="cf-local-invoice__link" href="<?php echo esc_url( $account_url ); ?>"><?php echo esc_html( cforex_core_commerce_text( 'account_nav_dashboard' ) ); ?></a>
