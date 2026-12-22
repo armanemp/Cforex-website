@@ -744,8 +744,8 @@ function cforex_theme_language_switcher() {
 	);
 
 	$html = '<details class="cforex-language-switcher">';
-	$html .= '<summary aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '"><svg class="cf-language-globe" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></summary>';
-	$html .= '<ul class="cf-language-options">' . $items_html . '</ul>';
+	$html .= '<summary aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '"><svg class="cf-language-globe" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="cf-language-current"><span class="cf-language-current-code">' . esc_html( strtoupper( $current_slug ) ) . '</span><span class="cf-language-current-name">' . esc_html( $current_name ) . '</span></span><svg class="cf-language-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4"/></svg></summary>';
+	$html .= '<ul class="cf-language-options" aria-label="' . esc_attr__( 'Available languages', 'cforex' ) . '">' . $items_html . '</ul>';
 	$html .= '</details>';
 
 	return $html;
