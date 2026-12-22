@@ -26,6 +26,10 @@ $product_admin = $read( 'wp-content/plugins/cforex-core/includes/class-product-a
 $checkout_preview = $read( 'wp-content/plugins/cforex-core/includes/class-checkout-preview.php' );
 $edd_checkout = $read( 'wp-content/plugins/cforex-core/includes/class-edd-checkout.php' );
 $edd_gateway = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php' );
+$address_pool = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-address-pool.php' );
+$chain_verifier = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php' );
+$gateway_plugin = $read( 'wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' );
+$gateway_readme = $read( 'wp-content/plugins/direct-usdt-gateway/readme.txt' );
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $header     = $read( 'wp-content/themes/cforex/parts/header.html' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
@@ -427,6 +431,19 @@ $assert( false !== strpos( $edd_gateway, 'edd_insert_payment' ) && false !== str
 $assert( false !== strpos( $edd_gateway, 'edd_get_success_page_uri()' ) && false === strpos( $edd_gateway, 'edd_get_success_page_uri( $payment_id )' ), 'EDD 3 confirmation URLs must use the current confirmation-page helper without treating an order ID as a URL suffix' );
 $assert( false !== strpos( $edd_gateway, '$url = self::receipt_url();' ) && false === strpos( $edd_gateway, 'receipt_url( $payment_id )' ), 'all invoice redirects must use the zero-argument confirmation URL helper without undefined variables' );
 $assert( false !== strpos( $edd_gateway, 'record_manual_review' ) && false !== strpos( $edd_gateway, 'edd_view_order_details_payment_meta_after' ), 'failed and late transfers must be visible to store managers for manual reconciliation' );
+$assert(
+	false !== strpos( $address_pool, '$wpdb->get_row' ) &&
+	false !== strpos( $address_pool, 'absint( $existing[\'payment_id\'] ?? 0 ) === $payment_id' ) &&
+	false !== strpos( $address_pool, '(string) ( $existing[\'amount_units\'] ?? \'\' ) === $amount_units' ),
+	'transaction claims must be idempotent for the same order and exact amount while remaining exclusive across orders'
+);
+$assert(
+	false !== strpos( $chain_verifier, "'timeout' => 8" ) &&
+	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.3.5'" ) &&
+	false !== strpos( $gateway_readme, 'once per minute' ) &&
+	false !== strpos( $gateway_readme, 'does not continuously scan all receiving addresses' ),
+	'the gateway release must keep RPC calls bounded and document its scheduled-recheck and customer-hash limitations'
+);
 $assert( false !== strpos( $edd_gateway, 'DUSDT_Address_Pool::claim_transaction' ) && false !== strpos( $edd_gateway, 'DUSDT_Chain_Verifier::verify' ) && false !== strpos( $edd_gateway, 'expires_at' ), 'the invoice flow must verify chain transactions, prevent replay and enforce invoice expiry' );
 $assert(
 	false !== strpos( $edd_gateway, "add_action( 'dusdt_recheck_pending_payment'" ) &&
