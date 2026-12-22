@@ -137,6 +137,14 @@ final class DUSDT_EDD_Gateway {
 		return false !== wp_schedule_single_event( time() + 60, 'dusdt_recheck_pending_payment', $args );
 	}
 
+	/** Remove order metadata through the EDD 3.x payment object API. */
+	private static function delete_payment_meta( $payment_id, $meta_key ) {
+		$payment = function_exists( 'edd_get_payment' ) ? edd_get_payment( absint( $payment_id ) ) : false;
+		if ( $payment && is_object( $payment ) && method_exists( $payment, 'delete_meta' ) ) {
+			$payment->delete_meta( sanitize_key( $meta_key ) );
+		}
+	}
+
 	/** Move an order to a visible manual-review state and stop its retry queue. */
 	private static function mark_manual_review( $payment_id, $network, $txid, $reason, $message ) {
 		$payment_id = absint( $payment_id );
@@ -151,8 +159,8 @@ final class DUSDT_EDD_Gateway {
 			self::record_manual_review( $payment_id, $network, $txid, $reason, $message );
 		}
 		delete_transient( 'dusdt_recheck_attempts_' . $payment_id );
-		edd_delete_payment_meta( $payment_id, 'dusdt_pending_tx_hash' );
-		edd_delete_payment_meta( $payment_id, 'dusdt_pending_tx_submitted_at' );
+		self::delete_payment_meta( $payment_id, 'dusdt_pending_tx_hash' );
+		self::delete_payment_meta( $payment_id, 'dusdt_pending_tx_submitted_at' );
 		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 			wp_clear_scheduled_hook( 'dusdt_recheck_pending_payment', array( $payment_id ) );
 		}
@@ -182,8 +190,8 @@ final class DUSDT_EDD_Gateway {
 			return new WP_Error( 'dusdt_order_completion_failed', $message );
 		}
 
-		edd_delete_payment_meta( $payment_id, 'dusdt_pending_tx_hash' );
-		edd_delete_payment_meta( $payment_id, 'dusdt_pending_tx_submitted_at' );
+		self::delete_payment_meta( $payment_id, 'dusdt_pending_tx_hash' );
+		self::delete_payment_meta( $payment_id, 'dusdt_pending_tx_submitted_at' );
 		delete_transient( 'dusdt_recheck_attempts_' . $payment_id );
 		delete_transient( 'dusdt_attempts_' . $payment_id );
 		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
@@ -214,7 +222,7 @@ final class DUSDT_EDD_Gateway {
 		$network = sanitize_key( $invoice['network'] );
 		$attempts = absint( get_transient( 'dusdt_recheck_attempts_' . $payment_id ) ) + 1;
 		set_transient( 'dusdt_recheck_attempts_' . $payment_id, $attempts, 3 * HOUR_IN_SECONDS );
-		if ( $attempts > 120 ) {
+		if ( $attempts >= 120 ) {
 			self::mark_manual_review(
 				$payment_id,
 				$network,
@@ -233,7 +241,7 @@ final class DUSDT_EDD_Gateway {
 		$result = DUSDT_Chain_Verifier::verify( $network, $txid, $invoice['amount'], $config );
 
 		if ( is_wp_error( $result ) ) {
-			if ( self::is_retryable_verification_error( $result ) && $attempts <= 120 && self::schedule_pending_recheck( $payment_id ) ) {
+			if ( self::is_retryable_verification_error( $result ) && $attempts < 120 && self::schedule_pending_recheck( $payment_id ) ) {
 				edd_update_payment_meta( $payment_id, 'dusdt_last_error', sanitize_text_field( $result->get_error_message() ) );
 				return;
 			}
