@@ -1874,6 +1874,18 @@ html[lang^="ar"] .cf-hero,
 body.cforex-lang-ar .cf-hero {
   text-align: start;
 }
+
+/* Avoid Latin-style tracking on Arabic-script headings while preserving the Latin design scale. */
+html[lang^="ar"] .cf-display-title,
+body.cforex-lang-ar .cf-display-title,
+html[lang^="ar"] .cf-section-heading h2,
+body.cforex-lang-ar .cf-section-heading h2,
+html[lang^="ar"] .cf-page-title,
+body.cforex-lang-ar .cf-page-title,
+html[lang^="ar"] .cf-eyebrow,
+body.cforex-lang-ar .cf-eyebrow {
+  letter-spacing: 0;
+}
 html[lang^="fa"] .cf-hero .cf-eyebrow,
 body.cforex-lang-fa .cf-hero .cf-eyebrow {
   letter-spacing: 0;
@@ -2145,10 +2157,6 @@ html[dir="rtl"] body.cforex-site { direction: rtl !important; }
 html[dir="ltr"] body.cforex-site { direction: ltr !important; }
 
 /* These fixed component metrics apply to every locale, desktop and mobile. */
-html[dir] body.cforex-site :where(h1, h2, h3, h4, h5, h6, p, li, a, button, label, summary) {
-  letter-spacing: 0 !important;
-}
-
 html[dir] body.cforex-site .cf-section-heading h2,
 html[dir] body.cforex-site .cf-page-title,
 html[dir] body.cforex-site .cf-cta-panel h2 {
