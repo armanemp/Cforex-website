@@ -314,6 +314,29 @@ class CFOREX_Site_Setup {
 		return '<!-- wp:paragraph' . ( $class ? ' {"className":"' . esc_attr( $class ) . '"}' : '' ) . ' --><p' . $class_attr . '>' . esc_html( $text ) . '</p><!-- /wp:paragraph -->';
 	}
 
+	/** Return a small consistent line icon used by homepage feature and process cards. */
+	private static function visual_icon_svg( $name ) {
+		$paths = array(
+			'monitor' => '<rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+			'chart' => '<path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/>',
+			'layers' => '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+			'shield-check' => '<path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
+			'timer' => '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/>',
+			'activity' => '<path d="M3 12h4l2.2-6 4.3 12 2.2-6H21"/>',
+			'sliders' => '<path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+			'brain' => '<path d="M9 5a3 3 0 0 0-5 2 3.5 3.5 0 0 0 0 6 3.2 3.2 0 0 0 3 5c.8 2 3.5 2 5 1V5c-1.1-1.4-2-1.8-3-1Z"/><path d="M15 5a3 3 0 0 1 5 2 3.5 3.5 0 0 1 0 6 3.2 3.2 0 0 1-3 5c-.8 2-3.5 2-5 1V5c1.1-1.4 2-1.8 3-1Z"/><path d="M8 9h4M12 14H8m8-5h-4m0 5h4"/>',
+			'target' => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+		);
+		$paths = isset( $paths[ $name ] ) ? $paths[ $name ] : $paths['activity'];
+		return '<svg class="cf-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths . '</svg>';
+	}
+
+	/** Keep the SVG inside an editable native paragraph block. */
+	private static function visual_icon_paragraph( $class, $icon ) {
+		$class = sanitize_html_class( $class );
+		return '<!-- wp:paragraph {"className":"' . esc_attr( $class ) . '"} --><p class="' . esc_attr( $class ) . '">' . self::visual_icon_svg( $icon ) . '</p><!-- /wp:paragraph -->';
+	}
+
 	/** Build a complete homepage from native, individually editable Gutenberg blocks. */
 	private static function home_content( $copy, $language ) {
 		$ui = array(
@@ -415,23 +438,26 @@ class CFOREX_Site_Setup {
 		$blocks[] = '<!-- wp:column {"verticalAlignment":"center","width":"58%"} --><div class="wp-block-column is-vertically-aligned-center" style="flex-basis:58%"><!-- wp:group {"className":"cf-visual-panel cf-chart-panel","layout":{"type":"constrained"}} --><div class="wp-block-group cf-visual-panel cf-chart-panel"><!-- wp:shortcode -->[cforex_hero_chart]<!-- /wp:shortcode --></div><!-- /wp:group --></div><!-- /wp:column --></div><!-- /wp:columns --></div><!-- /wp:group -->';
 $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-value-strip"><!-- wp:columns --><div class="wp-block-columns">';
 		$value_labels = array( $u['value_1'], $u['value_2'], $u['value_3'] );
+		$value_icons = array( 'monitor', 'chart', 'layers' );
 		foreach ( $value_labels as $index => $value_label ) {
-			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:paragraph {"className":"cf-value-number"} --><p class="cf-value-number">' . esc_html( sprintf( '%02d', $index + 1 ) ) . '</p><!-- /wp:paragraph -->' . self::heading( $value_label, 4 ) . '</div><!-- /wp:column -->';
+			$blocks[] = '<!-- wp:column --><div class="wp-block-column">' . self::visual_icon_paragraph( 'cf-value-number', $value_icons[ $index ] ) . self::heading( $value_label, 4 ) . '</div><!-- /wp:column -->';
 		}
 		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
 
 		$blocks[] = '<!-- wp:group {"align":"wide","className":"cf-section cf-product-overview","layout":{"type":"constrained"}} --><div id="bundle" class="wp-block-group alignwide cf-section cf-product-overview"><!-- wp:group {"className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group cf-section-heading">' . self::paragraph( 'fa' === $language ? 'CFOREX Atlas برای MetaTrader 5' : ( 'de' === $language ? 'CFOREX ATLAS · MT5-TOOLKIT' : ( 'en' === $language ? 'CFOREX ATLAS · MT5 TOOLKIT' : $copy['eyebrow'] ) ), 'cf-eyebrow' ) . self::heading( 'fa' === $language ? 'تحلیل و مدیریت پوزیشن برای MetaTrader 5' : ( 'de' === $language ? 'CFOREX Atlas für MetaTrader 5' : ( 'en' === $language ? 'CFOREX Atlas for MetaTrader 5' : $copy['sections'][0]['title'] ) ), 2 ) . self::paragraph( $sections[0]['text'], 'cf-lead' ) . '</div><!-- /wp:group --><!-- wp:columns {"className":"cf-card-grid"} --><div class="wp-block-columns cf-card-grid">';
+		$overview_icons = array( 1 => 'chart', 2 => 'layers', 3 => 'timer' );
 		for ( $index = 1; $index <= 3; $index++ ) {
 			if ( empty( $sections[ $index ] ) ) {
 				continue;
 			}
-			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-card","layout":{"type":"constrained"}} --><div class="wp-block-group cf-card"><!-- wp:paragraph {"className":"cf-card-index"} --><p class="cf-card-index">' . esc_html( sprintf( '%02d', $index ) ) . '</p><!-- /wp:paragraph -->' . self::heading( $sections[ $index ]['title'], 3 ) . self::paragraph( $sections[ $index ]['text'] ) . '</div><!-- /wp:group --></div><!-- /wp:column -->';
+			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-card","layout":{"type":"constrained"}} --><div class="wp-block-group cf-card">' . self::visual_icon_paragraph( 'cf-card-index', $overview_icons[ $index ] ) . self::heading( $sections[ $index ]['title'], 3 ) . self::paragraph( $sections[ $index ]['text'] ) . '</div><!-- /wp:group --></div><!-- /wp:column -->';
 		}
 		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
 
 		$blocks[] = '<!-- wp:group {"align":"full","className":"cf-section cf-feature-section","layout":{"type":"constrained"}} --><div id="features" class="wp-block-group alignfull cf-section cf-feature-section"><!-- wp:group {"align":"wide","className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group alignwide cf-section-heading">' . self::paragraph( $u['features_eye'], 'cf-eyebrow' ) . self::heading( $u['features_title'], 2 ) . '</div><!-- /wp:group --><!-- wp:columns {"align":"wide","className":"cf-feature-grid"} --><div class="wp-block-columns alignwide cf-feature-grid">';
+		$feature_icons = array( 1 => 'activity', 2 => 'sliders', 3 => 'brain' );
 		for ( $index = 1; $index <= 3; $index++ ) {
-			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-feature-item","layout":{"type":"constrained"}} --><div class="wp-block-group cf-feature-item">' . self::paragraph( sprintf( '%02d', $index ), 'cf-feature-symbol' ) . self::heading( $u[ 'feature_' . $index ], 3 ) . self::paragraph( $u[ 'feature_' . $index . '_text' ] ) . '</div><!-- /wp:group --></div><!-- /wp:column -->';
+			$blocks[] = '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-feature-item","layout":{"type":"constrained"}} --><div class="wp-block-group cf-feature-item">' . self::visual_icon_paragraph( 'cf-feature-symbol', $feature_icons[ $index ] ) . self::heading( $u[ 'feature_' . $index ], 3 ) . self::paragraph( $u[ 'feature_' . $index . '_text' ] ) . '</div><!-- /wp:group --></div><!-- /wp:column -->';
 		}
 		$blocks[] = '</div><!-- /wp:columns --></div><!-- /wp:group -->';
 
@@ -510,14 +536,105 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		$markup .= '<!-- wp:group {"className":"cf-section-heading","layout":{"type":"constrained"}} --><div class="wp-block-group cf-section-heading">';
 		$markup .= self::paragraph( $u['eyebrow'], 'cf-eyebrow' ) . self::heading( $u['title'], 2 ) . self::paragraph( $u['lead'], 'cf-lead' );
 		$markup .= '</div><!-- /wp:group --><!-- wp:columns {"className":"cf-method-grid"} --><div class="wp-block-columns cf-method-grid">';
+		$method_icons = array( 'layers', 'activity', 'target', 'shield-check' );
 		foreach ( $u['cards'] as $index => $card ) {
 			$markup .= '<!-- wp:column --><div class="wp-block-column"><!-- wp:group {"className":"cf-method-card","layout":{"type":"constrained"}} --><div class="wp-block-group cf-method-card">';
-			$markup .= self::paragraph( sprintf( '%02d', $index + 1 ), 'cf-method-number' );
+			$markup .= self::visual_icon_paragraph( 'cf-method-number', isset( $method_icons[ $index ] ) ? $method_icons[ $index ] : 'shield-check' );
 			$markup .= self::heading( $card['title'], 3 ) . self::paragraph( $card['text'] );
 			$markup .= '</div><!-- /wp:group --></div><!-- /wp:column -->';
 		}
 		$markup .= '</div><!-- /wp:columns -->' . self::paragraph( $u['footnote'], 'cf-method-footnote' ) . '</div><!-- /wp:group -->';
 		return $markup;
+	}
+
+	/**
+	 * Replace legacy numeric markers with the shared SVG icon system on every
+	 * managed homepage translation. Only these known presentation blocks change.
+	 */
+	public static function migrate_home_visual_icons() {
+		$version = '1.0.0';
+		if ( get_option( 'cforex_core_home_visual_icons_version' ) === $version ) {
+			return;
+		}
+
+		$home_ids = get_posts(
+			array(
+				'post_type'        => 'page',
+				'post_status'      => array( 'publish', 'draft', 'private', 'future' ),
+				'posts_per_page'   => -1,
+				'fields'           => 'ids',
+				'suppress_filters' => true,
+				'meta_query'       => array(
+					'relation' => 'AND',
+					array( 'key' => '_cforex_core_managed', 'value' => '1' ),
+					array( 'key' => '_cforex_core_page_key', 'value' => 'home' ),
+				),
+			)
+		);
+		if ( empty( $home_ids ) ) {
+			return;
+		}
+
+		$icon_map = array(
+			'cf-value-number'   => array( 'monitor', 'chart', 'layers' ),
+			'cf-card-index'     => array( 'chart', 'layers', 'timer' ),
+			'cf-feature-symbol' => array( 'activity', 'sliders', 'brain' ),
+			'cf-method-number'  => array( 'layers', 'activity', 'target', 'shield-check' ),
+		);
+		$pattern = '/<!-- wp:paragraph \{"className":"(cf-value-number|cf-card-index|cf-feature-symbol|cf-method-number)"\} --><p class="\\1">([0-9]{2})<\\/p><!-- \\/wp:paragraph -->/';
+		$all_updated = true;
+
+		foreach ( $home_ids as $home_id ) {
+			$content = (string) get_post_field( 'post_content', $home_id );
+			if ( '' === $content ) {
+				continue;
+			}
+
+			$updated_content = preg_replace_callback(
+				$pattern,
+				static function ( $matches ) use ( $icon_map ) {
+					$class = $matches[1];
+					$index = max( 0, absint( $matches[2] ) - 1 );
+					$icons = $icon_map[ $class ];
+					$icon = isset( $icons[ $index ] ) ? $icons[ $index ] : $icons[0];
+					$paths = array(
+						'monitor' => '<rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+						'chart' => '<path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/>',
+						'layers' => '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+						'timer' => '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/>',
+						'activity' => '<path d="M3 12h4l2.2-6 4.3 12 2.2-6H21"/>',
+						'sliders' => '<path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+						'brain' => '<path d="M9 5a3 3 0 0 0-5 2 3.5 3.5 0 0 0 0 6 3.2 3.2 0 0 0 3 5c.8 2 3.5 2 5 1V5c-1.1-1.4-2-1.8-3-1Z"/><path d="M15 5a3 3 0 0 1 5 2 3.5 3.5 0 0 1 0 6 3.2 3.2 0 0 1-3 5c-.8 2-3.5 2-5 1V5c1.1-1.4 2-1.8 3-1Z"/><path d="M8 9h4M12 14H8m8-5h-4m0 5h4"/>',
+						'target' => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+						'shield-check' => '<path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
+					);
+					$svg = '<svg class="cf-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $icon ] . '</svg>';
+					return '<!-- wp:paragraph {"className":"' . esc_attr( $class ) . '"} --><p class="' . esc_attr( $class ) . '">' . $svg . '</p><!-- /wp:paragraph -->';
+				},
+				$content
+			);
+
+			if ( null === $updated_content ) {
+				$all_updated = false;
+				continue;
+			}
+			if ( $updated_content !== $content ) {
+				$result = wp_update_post(
+					array(
+						'ID'           => absint( $home_id ),
+						'post_content' => $updated_content,
+					),
+				true
+				);
+				if ( is_wp_error( $result ) ) {
+					$all_updated = false;
+				}
+			}
+		}
+
+		if ( $all_updated ) {
+			update_option( 'cforex_core_home_visual_icons_version', $version, false );
+		}
 	}
 
 	/** One-time, page-safe copy and education-section migration for managed sales pages. */
