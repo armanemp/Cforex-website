@@ -391,6 +391,24 @@ final class DUSDT_EDD_Gateway {
 		}
 		set_transient( $attempt_key, $attempts + 1, MINUTE_IN_SECONDS );
 
+		$submitted_hashes = array();
+		$pending_hash = strtolower( (string) edd_get_payment_meta( $payment_id, 'dusdt_pending_tx_hash', true ) );
+		if ( '' !== $pending_hash ) {
+			$submitted_hashes[] = $pending_hash;
+		}
+		$review_records = edd_get_payment_meta( $payment_id, 'dusdt_manual_review', true );
+		if ( is_array( $review_records ) ) {
+			foreach ( $review_records as $record ) {
+				$record_hash = strtolower( sanitize_text_field( $record['transaction_id'] ?? '' ) );
+				if ( preg_match( '/^[a-f0-9]{64}$/', $record_hash ) ) {
+					$submitted_hashes[] = $record_hash;
+				}
+			}
+		}
+		if ( ! in_array( $txid, array_unique( $submitted_hashes ), true ) ) {
+			self::redirect_admin_recheck( $payment_id, 'failed' );
+		}
+
 		$invoice = edd_get_payment_meta( $payment_id, 'dusdt_invoice', true );
 		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) || empty( $invoice['address'] ) || empty( $invoice['amount'] ) ) {
 			self::mark_manual_review( $payment_id, '', $txid, 'invoice_data_invalid', __( 'The invoice data is unavailable or incomplete. Manual investigation is required.', 'direct-usdt-gateway' ) );
