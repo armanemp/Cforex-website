@@ -453,7 +453,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		$copy = array(
 			'fa' => array(
 				'eyebrow' => 'رویکرد هوشمندانه به بازار',
-				'title' => 'دانش بازار؛ تصمیم بهتر',
+				'title' => 'دانش بازار، ابزار درست و تصمیم هوشمندانه',
 				'lead' => 'ابزار مناسب می‌تواند تحلیل را شفاف‌تر و فرایند معامله‌گری را قابل‌مدیریت‌تر کند؛ اما کیفیت تصمیم به شناخت عرضه و تقاضا، صبر برای واکنش قیمت و مدیریت ریسک وابسته است.',
 				'cards' => array(
 					array( 'title' => 'شناخت عرضه و تقاضا', 'text' => 'ناحیه‌های مهم را در بستر ساختار بازار بررسی کنید؛ یک سطح به‌تنهایی دلیل ورود نیست.' ),
@@ -465,7 +465,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			),
 			'en' => array(
 				'eyebrow' => 'A SMARTER APPROACH TO THE MARKET',
-				'title' => 'Market Insight. Better Decisions.',
+				'title' => 'Smarter decisions start with market knowledge',
 				'lead' => 'The right tools can make analysis clearer and the workflow easier to manage. Sound decisions still depend on supply-and-demand knowledge, waiting for price confirmation and disciplined risk control.',
 				'cards' => array(
 					array( 'title' => 'Understand supply and demand', 'text' => 'Read important zones in the context of market structure; a level alone is not an entry signal.' ),
@@ -477,7 +477,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			),
 			'de' => array(
 				'eyebrow' => 'EIN INTELLIGENTERER MARKTANSATZ',
-				'title' => 'Marktwissen. Besser entscheiden.',
+				'title' => 'Fundiertes Marktwissen führt zu besseren Entscheidungen',
 				'lead' => 'Die richtigen Werkzeuge machen Analysen klarer und den Ablauf leichter steuerbar. Gute Entscheidungen erfordern weiterhin Wissen über Angebot und Nachfrage, bestätigte Preisreaktionen und konsequentes Risikomanagement.',
 				'cards' => array(
 					array( 'title' => 'Angebot und Nachfrage verstehen', 'text' => 'Bewerten Sie wichtige Zonen im Kontext der Marktstruktur; ein Kursniveau allein ist kein Einstiegssignal.' ),
@@ -522,7 +522,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 	/** One-time, page-safe copy and education-section migration for managed sales pages. */
 	public static function migrate_smart_trading_content() {
-		$version = '2.4.6';
+		$version = '2.4.7';
 		if ( get_option( 'cforex_core_smart_trading_content_version' ) === $version ) return;
 		$map = self::get_page_map();
 		if ( ! is_array( $map ) || empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) return;
