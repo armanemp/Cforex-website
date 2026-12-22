@@ -914,6 +914,18 @@ html[dir="rtl"] .cf-local-invoice__header h1 {
 	body.cforex-product-page .cf-product-buy-panel .cf-product-purchase__card {
 		grid-template-columns: minmax(0, 1fr);
 	}
+	/* Match navigation, YouTube, language, account and cart controls in the mobile menu. */
+	body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link) {
+		box-sizing: border-box;
+		width: 100%;
+		height: 48px;
+		min-height: 48px;
+		max-height: 48px;
+		padding-inline: 8px;
+		border-radius: 9px;
+		font-size: .78rem;
+		line-height: 1.2;
+	}
 }
 
 @media (max-width: 680px) {
@@ -961,11 +973,6 @@ html[dir="rtl"] .cf-local-invoice__header h1 {
 	body.cforex-edd-page .cf-edd-result {
 		padding: 24px 18px;
 		border-radius: 19px;
-	}
-	body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link) {
-		min-height: 36px;
-		padding-inline: 9px;
-		font-size: .68rem;
 	}
 	.cf-local-invoice {
 		width: calc(100% - 28px);
