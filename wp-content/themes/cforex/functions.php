@@ -381,27 +381,27 @@ add_action( 'template_redirect', 'cforex_theme_redirect_legacy_shop_page', 1 );
 function cforex_theme_navigation() {
 	$language = cforex_theme_language();
 	$labels = array(
-		'fa' => array( 'خانه', 'محصول', 'ویژگی‌ها', 'سؤالات', 'درباره ما' ),
-		'en' => array( 'Home', 'Product', 'Features', 'FAQ', 'About' ),
-		'de' => array( 'Startseite', 'Produkt', 'Funktionen', 'FAQ', 'Über uns' ),
-		'es' => array( 'Inicio', 'Producto', 'Funciones', 'Preguntas', 'Nosotros' ),
-		'fr' => array( 'Accueil', 'Produit', 'Fonctionnalités', 'FAQ', 'À propos' ),
-		'pt' => array( 'Início', 'Produto', 'Recursos', 'FAQ', 'Sobre' ),
-		'ar' => array( 'الرئيسية', 'المنتج', 'المميزات', 'الأسئلة', 'من نحن' ),
-		'ru' => array( 'Главная', 'Продукт', 'Возможности', 'Вопросы', 'О CFOREX' ),
-		'zh' => array( '首页', '产品', '功能', '常见问题', '关于我们' ),
-		'ja' => array( 'ホーム', '製品', '機能', 'FAQ', '会社概要' ),
-		'tr' => array( 'Ana sayfa', 'Ürün', 'Özellikler', 'SSS', 'Hakkımızda' ),
-		'it' => array( 'Home', 'Prodotto', 'Funzionalità', 'FAQ', 'Chi siamo' ),
-		'hi' => array( 'होम', 'उत्पाद', 'विशेषताएँ', 'सामान्य प्रश्न', 'हमारे बारे में' ),
-		'id' => array( 'Beranda', 'Produk', 'Fitur', 'FAQ', 'Tentang' ),
-		'nl' => array( 'Home', 'Product', 'Functies', 'FAQ', 'Over ons' ),
-		'pl' => array( 'Strona główna', 'Produkt', 'Funkcje', 'FAQ', 'O nas' ),
-		'ko' => array( '홈', '제품', '기능', '자주 묻는 질문', '소개' ),
-		'vi' => array( 'Trang chủ', 'Sản phẩm', 'Tính năng', 'Câu hỏi', 'Giới thiệu' ),
-		'th' => array( 'หน้าแรก', 'ผลิตภัณฑ์', 'คุณสมบัติ', 'คำถามที่พบบ่อย', 'เกี่ยวกับเรา' ),
-		'ms' => array( 'Laman utama', 'Produk', 'Ciri-ciri', 'Soalan Lazim', 'Tentang kami' ),
-		'uk' => array( 'Головна', 'Продукт', 'Можливості', 'Питання', 'Про нас' ),
+		'fa' => array( 'خانه', 'محصول', 'سؤالات', 'درباره ما' ),
+		'en' => array( 'Home', 'Product', 'FAQ', 'About' ),
+		'de' => array( 'Startseite', 'Produkt', 'FAQ', 'Über uns' ),
+		'es' => array( 'Inicio', 'Producto', 'Preguntas', 'Nosotros' ),
+		'fr' => array( 'Accueil', 'Produit', 'FAQ', 'À propos' ),
+		'pt' => array( 'Início', 'Produto', 'FAQ', 'Sobre' ),
+		'ar' => array( 'الرئيسية', 'المنتج', 'الأسئلة', 'من نحن' ),
+		'ru' => array( 'Главная', 'Продукт', 'Вопросы', 'О CFOREX' ),
+		'zh' => array( '首页', '产品', '常见问题', '关于我们' ),
+		'ja' => array( 'ホーム', '製品', 'FAQ', '会社概要' ),
+		'tr' => array( 'Ana sayfa', 'Ürün', 'SSS', 'Hakkımızda' ),
+		'it' => array( 'Home', 'Prodotto', 'FAQ', 'Chi siamo' ),
+		'hi' => array( 'होम', 'उत्पाद', 'सामान्य प्रश्न', 'हमारे बारे में' ),
+		'id' => array( 'Beranda', 'Produk', 'FAQ', 'Tentang' ),
+		'nl' => array( 'Home', 'Product', 'FAQ', 'Over ons' ),
+		'pl' => array( 'Strona główna', 'Produkt', 'FAQ', 'O nas' ),
+		'ko' => array( '홈', '제품', '자주 묻는 질문', '소개' ),
+		'vi' => array( 'Trang chủ', 'Sản phẩm', 'Câu hỏi', 'Giới thiệu' ),
+		'th' => array( 'หน้าแรก', 'ผลิตภัณฑ์', 'คำถามที่พบบ่อย', 'เกี่ยวกับเรา' ),
+		'ms' => array( 'Laman utama', 'Produk', 'Soalan Lazim', 'Tentang kami' ),
+		'uk' => array( 'Головна', 'Продукт', 'Питання', 'Про нас' ),
 	);
 	$labels = isset( $labels[ $language ] ) ? $labels[ $language ] : $labels['en'];
 
@@ -422,9 +422,8 @@ function cforex_theme_navigation() {
 	$links   = array(
 		array( $home, $labels[0] ),
 		array( $product, $labels[1] ),
-		array( $home . '#features', $labels[2] ),
-		array( $faq, $labels[3] ),
-		array( $about, $labels[4] ),
+		array( $faq, $labels[2] ),
+		array( $about, $labels[3] ),
 	);
 
 	$nav_aria = array( 'fa' => 'ناوبری اصلی', 'en' => 'Primary navigation', 'de' => 'Hauptnavigation', 'es' => 'Navegación principal', 'fr' => 'Navigation principale', 'pt' => 'Navegação principal', 'ar' => 'التنقل الرئيسي', 'ru' => 'Основная навигация', 'zh' => '主导航', 'ja' => 'メインナビゲーション', 'tr' => 'Ana gezinme', 'it' => 'Navigazione principale', 'hi' => 'मुख्य नेविगेशन', 'id' => 'Navigasi utama', 'nl' => 'Hoofdnavigatie', 'pl' => 'Nawigacja główna', 'ko' => '기본 탐색', 'vi' => 'Điều hướng chính', 'th' => 'เมนูหลัก', 'ms' => 'Navigasi utama', 'uk' => 'Основна навігація' );
