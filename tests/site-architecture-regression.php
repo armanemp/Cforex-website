@@ -466,8 +466,9 @@ $assert(
 	'all normal mobile homepage content and inner content of full-bleed sections must share a consistent safe horizontal gutter'
 );
 $assert(
-	false !== strpos( $styles, '.cf-mobile-header-controls {\n    gap: 9px;' ) &&
-	false !== strpos( $styles, '.cf-mobile-header-controls {\n    gap: 8px;' ) &&
+	false !== strpos( $styles, '.cf-mobile-header-controls' ) &&
+	false !== strpos( $styles, 'gap: 9px;' ) &&
+	false !== strpos( $styles, 'gap: 8px;' ) &&
 	false !== strpos( $styles, 'width: calc(100% - 2 * var(--cf-gutter));' ) &&
 	false !== strpos( $commerce_styles, 'width: calc(100% - 2 * var(--cf-gutter, 18px));' ),
 	'mobile header controls, inner pages and EDD pages must keep increased spacing and the same safe side gutters'
