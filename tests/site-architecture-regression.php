@@ -139,6 +139,9 @@ $assert( false !== strpos( $styles, 'html[lang^="fa"] body.cforex-site' ) && fal
 $assert( false === strpos( $styles, 'html[dir] body.cforex-site :where(*)' ), 'a universal important font rule must not override chart, icon or component typography' );
 $assert( false !== strpos( $styles, 'html[dir] body.cforex-site {' ) && false !== strpos( $styles, 'font-family: var(--cf-font-current, var(--cf-font-latin)) !important;' ), 'the active script font must be applied at the storefront root' );
 $assert( false !== strpos( $styles, 'html[dir] body.cforex-site :where(button, input, select, textarea)' ), 'form controls must inherit the active language font without overriding unrelated components' );
+$assert( false === strpos( $styles, 'html[dir] body.cforex-site :where(h1, h2, h3, h4, h5, h6, p, li, a, button, label, summary)' ), 'a global zero-letter-spacing rule must not flatten the English typography design' );
+$assert( false !== strpos( $styles, 'letter-spacing: -.065em;' ), 'the original display-title tracking must remain intact' );
+$assert( false !== strpos( $styles, 'html[lang^="ar"] .cf-display-title' ) && false !== strpos( $styles, 'body.cforex-lang-ar .cf-eyebrow' ), 'Arabic headings and labels must use script-appropriate letter spacing' );
 $assert( false !== strpos( $styles, '--cf-font-cyrillic: "Noto Sans"' ), 'Russian and Ukrainian must use a Cyrillic-aware Noto Sans family' );
 $assert( false !== strpos( $styles, 'Estedad' ), 'Persian storefront typography must use Estedad' );
 $assert( false !== strpos( $theme, "'fa' => 'Estedad:wght@400;500;600;700;800;900'" ), 'the Persian front end must load Estedad for the active locale' );
