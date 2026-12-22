@@ -236,11 +236,37 @@ $assert( false !== strpos( $setup, "post_status' => isset" ) && false !== strpos
 
 $assert( false !== strpos( $localized_method_copy, '"es":' ) && false !== strpos( $localized_method_copy, '"uk":' ), 'method-section copy must be translated for the full starter locale set' );
 $assert(
-	false !== strpos( $setup, "'title' => 'دانش بازار؛ تصمیم بهتر'" ) &&
-	false !== strpos( $setup, "'title' => 'Market Insight. Better Decisions.'" ) &&
-	false !== strpos( $setup, "'title' => 'Marktwissen. Besser entscheiden.'" ),
-	'Persian, English and German method headings must use concise one-line copy'
+	false !== strpos( $setup, "'title' => 'دانش بازار، ابزار درست و تصمیم هوشمندانه'" ) &&
+	false !== strpos( $setup, "'title' => 'Smarter decisions start with market knowledge'" ) &&
+	false !== strpos( $setup, "'title' => 'Fundiertes Marktwissen führt zu besseren Entscheidungen'" ),
+	'Persian, English and German method headings must retain their complete original wording'
 );
+$expected_method_titles = array(
+	'es' => 'Las decisiones mejoran cuando entiendes el mercado',
+	'fr' => 'De meilleures décisions commencent par la connaissance du marché',
+	'pt' => 'Decisões melhores começam com conhecimento do mercado',
+	'ar' => 'تبدأ القرارات الأفضل بفهم السوق',
+	'ru' => 'Знание рынка помогает принимать более взвешенные решения',
+	'zh' => '更好的决策始于对市场的理解',
+	'ja' => '市場を理解することが、より良い判断につながる',
+	'tr' => 'Daha iyi kararlar piyasa bilgisiyle başlar',
+	'it' => 'Le decisioni migliori partono dalla conoscenza del mercato',
+	'hi' => 'बेहतर निर्णय बाज़ार के ज्ञान से शुरू होते हैं',
+	'id' => 'Keputusan yang lebih baik dimulai dari pemahaman pasar',
+	'nl' => 'Betere beslissingen beginnen met marktkennis',
+	'pl' => 'Lepsze decyzje zaczynają się od znajomości rynku',
+	'ko' => '더 나은 결정은 시장 이해에서 시작됩니다',
+	'vi' => 'Quyết định tốt hơn bắt đầu từ hiểu biết về thị trường',
+	'th' => 'การตัดสินใจที่ดีเริ่มจากความเข้าใจตลาด',
+	'ms' => 'Keputusan yang lebih baik bermula dengan pengetahuan pasaran',
+	'uk' => 'Кращі рішення починаються зі знання ринку',
+);
+foreach ( $expected_method_titles as $locale => $expected_title ) {
+	$assert(
+		isset( $method_copy_data[ $locale ][1] ) && $expected_title === $method_copy_data[ $locale ][1],
+		'the full original localized method heading must remain in ' . $locale
+	);
+}
 foreach ( $non_base_languages as $locale ) {
 	$translation = isset( $method_copy_data[ $locale ] ) ? $method_copy_data[ $locale ] : array();
 	$assert(
@@ -259,7 +285,7 @@ foreach ( $non_base_languages as $locale ) {
 	}
 }
 $assert(
-	false !== strpos( $setup, '$version = \'2.4.6\';' ) &&
+	false !== strpos( $setup, '$version = \'2.4.7\';' ) &&
 	false !== strpos( $setup, 'strpos( $class, \'cf-method-section\' )' ) &&
 	false !== strpos( $setup, '$method_replaced = true;' ),
 	'the versioned migration must refresh existing localized method sections, not only insert missing sections'
@@ -355,6 +381,30 @@ foreach ( array( 'account_nav_login', 'account_nav_dashboard', 'account_guest_in
 	}
 }
 $assert( false !== strpos( $styles, '.cf-customer-account__profile-intro' ) && false !== strpos( $styles, '.cf-customer-account__panels' ) && false !== strpos( $styles, '.cf-account-link' ) && false !== strpos( $styles, '.cf-edd-checkout__account-note' ), 'customer account, header sign-in and checkout guidance must use responsive CFOREX styling' );
+$assert(
+	false !== strpos( $header, 'cf-header-actions' ) &&
+	false !== strpos( $theme, '<span class="cf-youtube-label">YouTube</span>' ) &&
+	false !== strpos( $styles, '.cforex-primary-nav .cforex-nav-youtube .cf-youtube-label' ) &&
+	false !== strpos( $styles, '.cf-header-actions .cf-account-link' ) &&
+	false !== strpos( $styles, '.cf-header-actions .cf-cart-link' ),
+	'the mobile menu must show a full YouTube button and group cart/account actions as matching controls'
+);
+$assert(
+	false !== strpos( $styles, 'width: min(calc(100% - 2 * var(--cf-gutter)), var(--cf-wide))' ) &&
+	false !== strpos( $styles, 'html[dir] body.cforex-site .cf-cta-panel h2' ) &&
+	false !== strpos( $styles, '.cf-cta-panel > .wp-block-buttons' ),
+	'the homepage closing CTA panel must keep balanced content, button and container dimensions'
+);
+$assert(
+	false !== strpos( $styles, 'html[dir] body.cforex-site .cf-method-section > .cf-section-heading h2' ) &&
+	false !== strpos( $styles, 'white-space: nowrap;' ),
+	'the full market-knowledge heading must remain on one line at desktop sizes'
+);
+$assert(
+	false !== strpos( $styles, 'overflow-x: clip;' ) &&
+	false !== strpos( $styles, 'max-width: 100%;' ),
+	'the storefront root must prevent horizontal page scrolling'
+);
 $assert( false !== strpos( $theme, "assets/css/commerce.css" ) && false !== strpos( $theme, "'cforex-commerce'" ) && false !== strpos( $theme, "array( 'cforex-theme' )" ), 'the dedicated commerce stylesheet must load after the main CFOREX design system' );
 $assert( false !== strpos( $theme, "get_post_meta( \$queried_id, '_cforex_edd_page', true )" ) && false !== strpos( $theme, 'cforex-edd-cart-page' ) && false !== strpos( $theme, 'cforex-edd-checkout-page' ) && false !== strpos( $theme, 'cforex-edd-account-page' ) && false !== strpos( $theme, 'cforex-edd-receipt-page' ) && false !== strpos( $theme, 'cforex-edd-confirmation-page' ) && false !== strpos( $theme, 'cforex-edd-failed-page' ) && false !== strpos( $theme, 'cforex-product-page' ), 'every product and EDD system page must receive an explicit scoped body class' );
 $assert( false !== strpos( $edd_checkout, "cforex_core_commerce_text( 'account_update_password' )" ) && false !== strpos( $edd_checkout, 'cf-account-card' ) && isset( $commerce_copy['fa']['account_password_heading'] ), 'profile and password labels must use localized commerce copy and render in styled account cards' );
