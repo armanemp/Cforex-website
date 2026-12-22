@@ -823,7 +823,7 @@ body.cforex-lang-fa .cf-chart-quote strong {
   border: 1px solid rgba(196, 238, 131, .22);
   border-radius: 13px;
   background: linear-gradient(145deg, rgba(196, 238, 131, .12), rgba(196, 238, 131, .035));
-  color: #d0efa0;
+  color: #c7e89a;
 }
 .cf-value-strip h4 {
   margin: 0;
@@ -954,10 +954,10 @@ body.cforex-lang-fa .cf-eyebrow {
   box-sizing: border-box;
   margin: 0 0 19px;
   padding: 0;
-  border: 1px solid rgba(131, 191, 255, .2);
+  border: 1px solid rgba(196, 238, 131, .22);
   border-radius: 13px;
-  background: linear-gradient(145deg, rgba(131, 191, 255, .11), rgba(131, 191, 255, .035));
-  color: #9fcaff;
+  background: linear-gradient(145deg, rgba(196, 238, 131, .12), rgba(196, 238, 131, .035));
+  color: #c7e89a;
 }
 .cf-card h3 {
   margin: 0 0 9px;
@@ -1015,10 +1015,10 @@ body.cforex-lang-fa .cf-eyebrow {
   box-sizing: border-box;
   margin: 0 0 20px;
   padding: 0;
-  border: 1px solid rgba(85, 213, 189, .22);
+  border: 1px solid rgba(196, 238, 131, .22);
   border-radius: 13px;
-  background: linear-gradient(145deg, rgba(85, 213, 189, .12), rgba(85, 213, 189, .035));
-  color: #84dfcc;
+  background: linear-gradient(145deg, rgba(196, 238, 131, .12), rgba(196, 238, 131, .035));
+  color: #c7e89a;
 }
 .cf-feature-item h3 {
   margin: 0 0 9px;
