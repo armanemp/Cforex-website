@@ -314,27 +314,21 @@ class CFOREX_Site_Setup {
 		return '<!-- wp:paragraph' . ( $class ? ' {"className":"' . esc_attr( $class ) . '"}' : '' ) . ' --><p' . $class_attr . '>' . esc_html( $text ) . '</p><!-- /wp:paragraph -->';
 	}
 
-	/** Return a small consistent line icon used by homepage feature and process cards. */
-	private static function visual_icon_svg( $name ) {
-		$paths = array(
-			'monitor' => '<rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-			'chart' => '<path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/>',
-			'layers' => '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
-			'shield-check' => '<path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
-			'timer' => '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/>',
-			'activity' => '<path d="M3 12h4l2.2-6 4.3 12 2.2-6H21"/>',
-			'sliders' => '<path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
-			'brain' => '<path d="M9 5a3 3 0 0 0-5 2 3.5 3.5 0 0 0 0 6 3.2 3.2 0 0 0 3 5c.8 2 3.5 2 5 1V5c-1.1-1.4-2-1.8-3-1Z"/><path d="M15 5a3 3 0 0 1 5 2 3.5 3.5 0 0 1 0 6 3.2 3.2 0 0 1-3 5c-.8 2-3.5 2-5 1V5c1.1-1.4 2-1.8 3-1Z"/><path d="M8 9h4M12 14H8m8-5h-4m0 5h4"/>',
-			'target' => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-		);
-		$paths = isset( $paths[ $name ] ) ? $paths[ $name ] : $paths['activity'];
-		return '<svg class="cf-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths . '</svg>';
+	/** Return a safe external SVG image for a homepage feature or process card. */
+	private static function visual_icon_markup( $name ) {
+		$icons = array( 'monitor', 'chart', 'layers', 'shield-check', 'timer', 'activity', 'sliders', 'brain', 'target' );
+		$name = in_array( $name, $icons, true ) ? $name : 'activity';
+		$icon_url = get_theme_file_uri( 'assets/icons/cf-' . $name . '.svg' );
+
+		// Use an image element rather than inline SVG so WordPress content sanitizers
+		// cannot strip the icon markup while saving translated homepage content.
+		return '<img class="cf-icon-svg" src="' . esc_url( $icon_url ) . '" width="24" height="24" alt="" aria-hidden="true" decoding="async">';
 	}
 
-	/** Keep the SVG inside an editable native paragraph block. */
+	/** Keep the icon image inside an editable native paragraph block. */
 	private static function visual_icon_paragraph( $class, $icon ) {
 		$class = sanitize_html_class( $class );
-		return '<!-- wp:paragraph {"className":"' . esc_attr( $class ) . '"} --><p class="' . esc_attr( $class ) . '">' . self::visual_icon_svg( $icon ) . '</p><!-- /wp:paragraph -->';
+		return '<!-- wp:paragraph {"className":"' . esc_attr( $class ) . '"} --><p class="' . esc_attr( $class ) . '">' . self::visual_icon_markup( $icon ) . '</p><!-- /wp:paragraph -->';
 	}
 
 	/** Build a complete homepage from native, individually editable Gutenberg blocks. */
@@ -552,7 +546,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	 * managed homepage translation. Only these known presentation blocks change.
 	 */
 	public static function migrate_home_visual_icons() {
-		$version = '1.0.0';
+		$version = '1.0.1';
 		if ( get_option( 'cforex_core_home_visual_icons_version' ) === $version ) {
 			return;
 		}
@@ -581,7 +575,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			'cf-feature-symbol' => array( 'activity', 'sliders', 'brain' ),
 			'cf-method-number'  => array( 'layers', 'activity', 'target', 'shield-check' ),
 		);
-		$pattern = '/<!-- wp:paragraph \{"className":"(cf-value-number|cf-card-index|cf-feature-symbol|cf-method-number)"\} --><p class="\\1">([0-9]{2})<\\/p><!-- \\/wp:paragraph -->/';
+		$pattern = '/<!-- wp:paragraph \{"className":"(cf-value-number|cf-card-index|cf-feature-symbol|cf-method-number)"\} --><p class="\\1">(?:([0-9]{2})|<svg\b[^>]*>.*?<\/svg>)?<\/p><!-- \\/wp:paragraph -->/s';
 		$all_updated = true;
 
 		foreach ( $home_ids as $home_id ) {
@@ -590,26 +584,22 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				continue;
 			}
 
+			$icon_sequences = array();
 			$updated_content = preg_replace_callback(
 				$pattern,
-				static function ( $matches ) use ( $icon_map ) {
+				static function ( $matches ) use ( $icon_map, &$icon_sequences ) {
 					$class = $matches[1];
-					$index = max( 0, absint( $matches[2] ) - 1 );
+					if ( ! empty( $matches[2] ) ) {
+						$index = max( 0, absint( $matches[2] ) - 1 );
+						$icon_sequences[ $class ] = max( isset( $icon_sequences[ $class ] ) ? $icon_sequences[ $class ] : 0, $index + 1 );
+					} else {
+						$index = isset( $icon_sequences[ $class ] ) ? $icon_sequences[ $class ] : 0;
+						$icon_sequences[ $class ] = $index + 1;
+					}
 					$icons = $icon_map[ $class ];
 					$icon = isset( $icons[ $index ] ) ? $icons[ $index ] : $icons[0];
-					$paths = array(
-						'monitor' => '<rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-						'chart' => '<path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/>',
-						'layers' => '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
-						'timer' => '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/>',
-						'activity' => '<path d="M3 12h4l2.2-6 4.3 12 2.2-6H21"/>',
-						'sliders' => '<path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
-						'brain' => '<path d="M9 5a3 3 0 0 0-5 2 3.5 3.5 0 0 0 0 6 3.2 3.2 0 0 0 3 5c.8 2 3.5 2 5 1V5c-1.1-1.4-2-1.8-3-1Z"/><path d="M15 5a3 3 0 0 1 5 2 3.5 3.5 0 0 1 0 6 3.2 3.2 0 0 1-3 5c-.8 2-3.5 2-5 1V5c1.1-1.4 2-1.8 3-1Z"/><path d="M8 9h4M12 14H8m8-5h-4m0 5h4"/>',
-						'target' => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-						'shield-check' => '<path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
-					);
-					$svg = '<svg class="cf-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $icon ] . '</svg>';
-					return '<!-- wp:paragraph {"className":"' . esc_attr( $class ) . '"} --><p class="' . esc_attr( $class ) . '">' . $svg . '</p><!-- /wp:paragraph -->';
+					$icon_markup = self::visual_icon_markup( $icon );
+					return '<!-- wp:paragraph {"className":"' . esc_attr( $class ) . '"} --><p class="' . esc_attr( $class ) . '">' . $icon_markup . '</p><!-- /wp:paragraph -->';
 				},
 				$content
 			);
