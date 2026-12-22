@@ -3,7 +3,7 @@ Contributors: armanemp
 Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum, bnb, non-custodial
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.3.5
+Stable tag: 0.3.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
 * Server-side verification of token contract, recipient, exact integer amount, successful transaction and chain confirmations.
 * Database uniqueness constraints prevent the same transaction hash from completing multiple orders.
 * Failed, duplicate and late submissions are recorded on the EDD order for manual review.
+* Store managers can recheck a recorded transaction hash from the EDD order details screen; this never bypasses server-side blockchain verification.
 * 30-minute invoice window and per-order verification-attempt throttling.
 * Automatically rechecks a submitted transaction hash every minute while waiting for mining, TRON solidification, confirmations or temporary RPC recovery; retries stop after two hours or an irreversible verification failure.
 * No hosted payment processor, wallet signing, private keys or seed phrases.
@@ -47,7 +48,7 @@ WordPress scheduled events (WP-Cron) must be allowed to run for automatic rechec
 
 == Important limitations ==
 
-The customer still submits the transaction hash after sending funds; the gateway does not continuously scan all receiving addresses or discover incoming transactions without a submitted hash. After a retryable first verification result, the saved hash is rechecked automatically once per minute for up to two hours. A transaction is credited only after server-side chain verification. Exact amount and order-specific destination must match. Underpayments, overpayments, late payments, unsupported token transfers, invalid hashes and wrong-chain submissions are not automatically credited and require manual review.
+The customer still submits the transaction hash after sending funds; the gateway does not continuously scan all receiving addresses or discover incoming transactions without a submitted hash. Store managers can request a fresh on-chain check of a hash already recorded on the order; this is also fully verified and cannot manually approve a payment. After a retryable first verification result, the saved hash is rechecked automatically once per minute for up to two hours. A transaction is credited only after server-side chain verification. Exact amount and order-specific destination must match. Underpayments, overpayments, late payments, unsupported token transfers, invalid hashes and wrong-chain submissions are not automatically credited and require manual review.
 
 This is an early integration build and requires end-to-end testing with the exact EDD version, hosting provider, RPC provider and wallet workflow before production use.
 
