@@ -978,9 +978,6 @@ html[dir="rtl"] .cf-local-invoice__header h1 {
 	body.cforex-edd-checkout-page #edd_checkout_form_wrap {
 		order: 1;
 	}
-	body.cforex-product-page .cf-product-buy-panel .cf-product-purchase__card {
-		grid-template-columns: minmax(0, 1fr);
-	}
 	/* Match navigation, YouTube, language, account and cart controls in the mobile menu. */
 	body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link) {
 		box-sizing: border-box;
