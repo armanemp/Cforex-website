@@ -470,6 +470,10 @@ $assert(
 	false === strpos( $theme, '$home . \'#features\'' ),
 	'the purchase navigation CTA must have balanced sizing and the redundant Features navigation item must be absent'
 );
+$assert(
+	1 === preg_match( '/\\.cforex-primary-nav \\.cforex-nav-cta a \\{(?:(?!\\}).)*width: 100%;(?:(?!\\}).)*border-radius: 999px;/s', $styles ),
+	'the mobile purchase CTA must retain the same pill shape as the desktop button'
+);
 foreach ( array( 'account_nav_login', 'account_nav_dashboard', 'account_guest_intro', 'account_logged_in_intro', 'account_login_heading', 'account_register_heading', 'account_logout_label', 'account_profile_heading', 'account_profile_intro', 'account_country', 'account_country_required', 'checkout_account_note', 'checkout_login_prompt', 'checkout_username_invalid', 'checkout_username_taken', 'cart_nav_label', 'cart_add_button', 'cart_view_button', 'cart_already_added', 'cart_invalid_item' ) as $commerce_key ) {
 	foreach ( $commerce_copy as $locale => $copy ) {
 		$assert( isset( $copy[ $commerce_key ] ) && is_string( $copy[ $commerce_key ] ) && '' !== $copy[ $commerce_key ], 'commerce key ' . $commerce_key . ' must exist in locale ' . $locale );
