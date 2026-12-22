@@ -683,7 +683,7 @@ foreach ( $icon_names as $icon_name ) {
 $assert(
 	false !== strpos( $core, "'brand_logo_id'        => 0" ) &&
 	false !== strpos( $admin, "admin_post_cforex_save_brand" ) &&
-	false !== strpos( $admin, "update_option( 'site_icon', $logo_id" ) &&
+	false !== strpos( $admin, "update_option( 'site_icon', \$logo_id" ) &&
 	false !== strpos( $admin, 'data-cforex-select-brand-image' ) &&
 	false !== strpos( $admin_js, 'data-cforex-select-brand-image' ) &&
 	false !== strpos( $theme, 'brand_logo_id' ) &&
