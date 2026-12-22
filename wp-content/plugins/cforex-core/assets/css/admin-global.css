@@ -89,7 +89,9 @@ body.wp-admin .components-notice{border-color:var(--ca-line);background:#172638;
 body.wp-admin .components-notice.is-success{border-inline-start:3px solid var(--ca-lime)}
 body.wp-admin .components-notice.is-warning{border-inline-start:3px solid #e4b45e}
 body.wp-admin .components-notice.is-error{border-inline-start:3px solid #e48787}
-body.wp-admin .edd-admin,body.wp-admin .edd-admin *:not(.dashicons):not(.ab-icon){color:inherit}
+body.wp-admin .edd-admin{color:var(--ca-text)}
+body.wp-admin .edd-admin a:not(.button){color:#9ecbff}
+body.wp-admin .edd-admin a:not(.button):hover{color:var(--ca-lime)}
 body.wp-admin .edd-admin .card,body.wp-admin .edd-admin .postbox,body.wp-admin .edd-admin .edd-dashboard-widget,body.wp-admin .edd-admin .edd-stats__wrapper{border-color:var(--ca-line);border-radius:13px;background:#111d2b;box-shadow:none}
 body.wp-admin .edd-admin .edd-page-title,body.wp-admin .edd-admin h1,body.wp-admin .edd-admin h2,body.wp-admin .edd-admin h3{color:#f2f6fb}
 body.wp-admin .edd-admin .edd-table,body.wp-admin .edd-admin table{border-color:var(--ca-line);background:#0f1a27}
