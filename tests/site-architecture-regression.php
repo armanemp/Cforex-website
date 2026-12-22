@@ -30,6 +30,7 @@ $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $header     = $read( 'wp-content/themes/cforex/parts/header.html' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
 $site_js    = $read( 'wp-content/themes/cforex/assets/js/site.js' );
+$admin_js   = $read( 'wp-content/plugins/cforex-core/assets/js/admin.js' );
 $commerce_styles = $read( 'wp-content/themes/cforex/assets/css/commerce.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
 $localized_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-page-copy.php' );
@@ -343,7 +344,7 @@ $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url
 $assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v3'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.39" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.40" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array( 'country' => 1 )" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => 'auto'" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD must retain only country billing and automatically create customer accounts without a register form' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'edd_register_fields_before' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'name="cforex_username"' ), 'checkout must replace EDD first/last-name fields with email and optional username only' );
@@ -378,6 +379,12 @@ $assert(
 	'guest account login and registration must be rendered as one active form at a time with accessible tabs'
 );
 $assert(
+	false !== strpos( $edd_checkout, 'prevent_account_page_cache' ) &&
+	false !== strpos( $edd_checkout, 'DONOTCACHEPAGE' ) &&
+	false !== strpos( $edd_checkout, 'Cache-Control: no-store, private' ),
+	'customer account state must never be replayed from a public page cache'
+);
+$assert(
 	false !== strpos( $site_js, "querySelectorAll('[data-cf-account-tabs]')" ) &&
 	false !== strpos( $site_js, "setAttribute('aria-selected'" ) &&
 	false !== strpos( $site_js, 'panel.hidden = panelName !== name' ) &&
@@ -385,6 +392,12 @@ $assert(
 	false !== strpos( $commerce_styles, '.cf-customer-account__tabs' ) &&
 	false !== strpos( $commerce_styles, '.cf-customer-account__tab[aria-selected="true"]' ),
 	'account tabs must switch forms, expose their selected state, support keyboard navigation and use dedicated styling'
+);
+$assert(
+	false !== strpos( $commerce_styles, 'margin: 0 auto 20px' ) &&
+	false !== strpos( $commerce_styles, 'border-radius: 999px' ) &&
+	false !== strpos( $commerce_styles, 'box-sizing: border-box;' ),
+	'login and registration tabs must be centered and account forms must use a consistent mobile box model'
 );
 $assert(
 	false !== strpos( $setup, 'migrate_product_name_scope' ) &&
@@ -475,8 +488,8 @@ $assert(
 $assert(
 	false !== strpos( $core, 'cf-account-link__label' ) &&
 	false !== strpos( $styles, '.cf-mobile-header-controls :where(.cf-cart-link, .cf-account-link)' ) &&
-	false !== strpos( $styles, 'width: 40px;' ) &&
-	false !== strpos( $styles, 'height: 40px;' ) &&
+	false !== strpos( $styles, 'width: 44px;' ) &&
+	false !== strpos( $styles, 'height: 44px;' ) &&
 	false !== strpos( $styles, '.cf-mobile-header-controls .cf-language-options' ),
 	'the mobile language, account and cart controls must use compact square accessible buttons'
 );
@@ -507,6 +520,48 @@ $assert(
 	false !== strpos( $styles, 'width:calc(100% - 2 * var(--cf-gutter));margin:28px auto' ) &&
 	false !== strpos( $commerce_styles, 'overflow-x: auto;' ),
 	'mobile invoices and customer account panels must stay inset while long EDD tables retain internal scrolling'
+);
+
+$assert(
+	false !== strpos( $theme, 'pll_get_post( $current_post_id, $slug )' ) &&
+	false !== strpos( $theme, 'pll_home_url( $slug )' ) &&
+	false !== strpos( $core, '! is_front_page() && ! is_home()' ),
+	'language switching must follow the selected page translation or its language homepage and geo preference must not override interior pages'
+);
+$assert(
+	false !== strpos( $setup, 'function visual_icon_svg' ) &&
+	false !== strpos( $setup, 'function visual_icon_paragraph' ) &&
+	false !== strpos( $setup, 'migrate_home_visual_icons' ) &&
+	false === strpos( $setup, "sprintf( '%02d'" ) &&
+	false !== strpos( $core, "migrate_home_visual_icons' ), 105" ),
+	'homepage value, feature, product and methodology cards must use consistent SVG icons instead of numeric markers'
+);
+$assert(
+	false !== strpos( $core, "'brand_logo_id'        => 0" ) &&
+	false !== strpos( $admin, "admin_post_cforex_save_brand" ) &&
+	false !== strpos( $admin, "update_option( 'site_icon', $logo_id" ) &&
+	false !== strpos( $admin, 'data-cforex-select-brand-image' ) &&
+	false !== strpos( $admin_js, 'data-cforex-select-brand-image' ) &&
+	false !== strpos( $theme, 'brand_logo_id' ) &&
+	false !== strpos( $theme, "add_action( 'wp_head', 'cforex_theme_brand_favicon', 1 )" ) &&
+	false !== strpos( $theme, 'cf-brand-mark' ) &&
+	false !== strpos( $theme, 'cf-language-globe' ),
+	'the same configurable brand image must power the header identity and browser icon, with a working media-library selector'
+);
+$assert(
+	false !== strpos( $styles, 'position: sticky !important' ) &&
+	false !== strpos( $styles, 'body.admin-bar .cf-site-header' ) &&
+	false !== strpos( $styles, 'left: 50%' ) &&
+	false !== strpos( $styles, 'margin: 28px auto 40px' ) &&
+	false !== strpos( $styles, 'width: min(calc(100% - 2 * var(--cf-gutter)), 1160px)' ),
+	'the header must remain sticky, the mobile language menu centered and risk/legal copy inset from the viewport edges'
+);
+$assert(
+	false !== strpos( $commerce_styles, 'body.cforex-site .cf-mobile-header-controls :where(.cf-cart-link, .cf-account-link)' ) &&
+	false !== strpos( $commerce_styles, 'width: 44px' ) &&
+	false !== strpos( $commerce_styles, 'display: none !important' ) &&
+	false !== strpos( $styles, '.cf-language-globe' ),
+	'header account, cart and language controls must be consistent square icon-only controls across desktop and mobile'
 );
 
 echo "CFOREX site architecture regression tests passed.\n";
