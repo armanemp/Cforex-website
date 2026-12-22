@@ -275,7 +275,7 @@ final class DUSDT_EDD_Gateway {
 
 		$network = sanitize_key( $invoice['network'] );
 		$expired = time() > absint( $invoice['expires_at'] );
-		$error = edd_get_payment_meta( $id, 'dusdt_last_error', true );
+		$error = 'awaiting_confirmations' === (string) edd_get_payment_meta( $id, 'dusdt_invoice_status', true ) ? '' : edd_get_payment_meta( $id, 'dusdt_last_error', true );
 		$html = '<section class="dusdt-invoice"><h2>' . esc_html__( 'Complete your payment', 'direct-usdt-gateway' ) . '</h2>';
 		if ( $error ) $html .= '<div class="dusdt-invoice__error">' . esc_html( $error ) . '</div>';
 		$html .= '<p class="dusdt-invoice__network">' . esc_html( DUSDT_Settings::network_label( $network ) ) . '</p>';
