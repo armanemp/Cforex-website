@@ -94,9 +94,9 @@ final class DUSDT_Settings {
 	public static function chain_id( $network ) { return 'ethereum' === $network ? 1 : ( 'bsc' === $network ? 56 : 0 ); }
 	public static function network_label( $network ) {
 		$labels = array(
-			'tron' => 'TRON — USDT / TRC20',
-			'ethereum' => 'Ethereum — USDT / ERC20',
-			'bsc' => 'BNB Smart Chain — Binance-Peg BSC-USD / BEP20',
+			'tron' => __( 'TRON — USDT / TRC20', 'direct-usdt-gateway' ),
+			'ethereum' => __( 'Ethereum — USDT / ERC20', 'direct-usdt-gateway' ),
+			'bsc' => __( 'BNB Smart Chain — Binance-Peg BSC-USD / BEP20', 'direct-usdt-gateway' ),
 		);
 		return $labels[ $network ] ?? $network;
 	}
@@ -219,8 +219,8 @@ final class DUSDT_Settings {
 		$all_ready = self::all_networks_ready();
 		$edd_payments_url = admin_url( 'edit.php?post_type=download&page=edd-settings&tab=payments' );
 		?>
-		<div class="wrap dusdt-admin" dir="auto">
-			<header class="dusdt-hero"><div class="dusdt-hero__brand"><span class="dusdt-hero__mark" aria-hidden="true">₮</span><div><p class="dusdt-eyebrow">SELF-HOSTED PAYMENT GATEWAY</p><h1><?php esc_html_e( 'Direct USDT Gateway', 'direct-usdt-gateway' ); ?></h1><p><?php esc_html_e( 'Direct wallet settlement with server-side on-chain verification. No wallet custody, private keys or seed phrases.', 'direct-usdt-gateway' ); ?></p></div></div><span class="dusdt-version">v<?php echo esc_html( DUSDT_VERSION ); ?></span></header>
+		<div class="wrap dusdt-admin" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>" lang="<?php echo esc_attr( determine_locale() ); ?>">
+			<header class="dusdt-hero"><div class="dusdt-hero__brand"><span class="dusdt-hero__mark" aria-hidden="true">₮</span><div><p class="dusdt-eyebrow"><?php esc_html_e( 'SELF-HOSTED PAYMENT GATEWAY', 'direct-usdt-gateway' ); ?></p><h1><?php esc_html_e( 'Direct USDT Gateway', 'direct-usdt-gateway' ); ?></h1><p><?php esc_html_e( 'Direct wallet settlement with server-side on-chain verification. No wallet custody, private keys or seed phrases.', 'direct-usdt-gateway' ); ?></p></div></div><span class="dusdt-version">v<?php echo esc_html( DUSDT_VERSION ); ?></span></header>
 			<?php if ( isset( $_GET['settings-updated'] ) ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Gateway settings were saved. Review the readiness status below before enabling checkout.', 'direct-usdt-gateway' ); ?></p></div><?php endif; ?>
 			<section class="dusdt-summary-grid" aria-label="<?php esc_attr_e( 'Gateway status', 'direct-usdt-gateway' ); ?>">
 				<article class="dusdt-summary-card"><span><?php esc_html_e( 'Network configuration', 'direct-usdt-gateway' ); ?></span><strong><?php echo esc_html( count( array_filter( $networks, static function( $item ) { return $item['ready']; } ) ) . ' / 3' ); ?></strong><small><?php esc_html_e( 'Networks ready for EDD checkout', 'direct-usdt-gateway' ); ?></small></article>

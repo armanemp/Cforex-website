@@ -735,6 +735,18 @@ $assert(
 );
 $dusdt_admin_css = $read( 'wp-content/plugins/direct-usdt-gateway/assets/css/admin.css' );
 $dusdt_settings = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-settings.php' );
+$dusdt_fa_po = $read( 'wp-content/plugins/direct-usdt-gateway/languages/direct-usdt-gateway-fa_IR.po' );
+$dusdt_fa_mo_path = $root . '/wp-content/plugins/direct-usdt-gateway/languages/direct-usdt-gateway-fa_IR.mo';
+$dusdt_fa_mo = is_file( $dusdt_fa_mo_path ) ? file_get_contents( $dusdt_fa_mo_path ) : '';
+$assert(
+	false !== strpos( $dusdt_settings, "is_rtl() ? 'rtl' : 'ltr'" ) &&
+	false !== strpos( $dusdt_settings, "__(" . " 'TRON — USDT / TRC20'" ) &&
+	false !== strpos( $dusdt_settings, "esc_html_e( 'SELF-HOSTED PAYMENT GATEWAY'" ) &&
+	false !== strpos( $dusdt_fa_po, 'Language: fa_IR' ) &&
+	false !== strpos( $dusdt_fa_po, 'msgstr "درگاه مستقیم USDT"' ) &&
+	"\xDE\x12\x04\x95" === substr( $dusdt_fa_mo, 0, 4 ),
+	'the Direct USDT Gateway must ship a valid Persian translation catalog and render its admin screen in RTL'
+);
 $assert(
 	false !== strpos( $dusdt_settings, 'enqueue_admin_assets' ) &&
 	false !== strpos( $dusdt_settings, 'global_checks' ) &&

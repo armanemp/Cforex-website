@@ -75,3 +75,18 @@
 .dusdt-warning-panel a:hover{color:#fff;text-decoration:underline}
 @media(max-width:1200px){.dusdt-network-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:782px){.dusdt-admin{padding:14px 8px 28px}.dusdt-hero{align-items:flex-start;flex-direction:column;padding:19px}.dusdt-hero__mark{flex-basis:46px;width:46px;height:46px}.dusdt-hero h1{font-size:21px}.dusdt-summary-grid{grid-template-columns:1fr;gap:8px}.dusdt-panel{padding:15px}.dusdt-section-heading{align-items:flex-start;flex-direction:column}.dusdt-check-grid,.dusdt-network-grid,.dusdt-form-grid{grid-template-columns:1fr}.dusdt-field--full{grid-column:auto}.dusdt-network-settings__heading{align-items:flex-start;flex-direction:column}}
+
+/* Persian admin direction and typography. Address/URL/code fields remain explicitly LTR. */
+.dusdt-admin[dir="rtl"]{font-family:Estedad,Inter,Arial,Tahoma,sans-serif;text-align:right}
+.dusdt-admin[dir="rtl"] .dusdt-hero__brand,
+.dusdt-admin[dir="rtl"] .dusdt-check-item,
+.dusdt-admin[dir="rtl"] .dusdt-network-card__top,
+.dusdt-admin[dir="rtl"] .dusdt-network-settings__heading{direction:rtl}
+.dusdt-admin[dir="rtl"] .dusdt-contract code,
+.dusdt-admin[dir="rtl"] .dusdt-contract-note code,
+.dusdt-admin[dir="rtl"] .dusdt-field textarea.code,
+.dusdt-admin[dir="rtl"] .dusdt-field input[type="password"],
+.dusdt-admin[dir="rtl"] .dusdt-network-code,
+.dusdt-admin[dir="rtl"] .dusdt-version{direction:ltr}
+.dusdt-admin[dir="rtl"] .dusdt-contract code,
+.dusdt-admin[dir="rtl"] .dusdt-contract-note code{text-align:left}

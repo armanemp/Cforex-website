@@ -1,0 +1,464 @@
+msgid ""
+msgstr "Project-Id-Version: Direct USDT Gateway 0.4.1\\nReport-Msgid-Bugs-To: \\nLanguage: fa_IR\\nMIME-Version: 1.0\\nContent-Type: text/plain; charset=UTF-8\\nContent-Transfer-Encoding: 8bit\\nPlural-Forms: nplurals=1; plural=0;\\nX-Generator: CFOREX translation catalog\\n"
+
+msgid "A submitted hash is rechecked once per minute for up to two hours while confirmation or provider errors remain retryable."
+msgstr "تا زمانی که تأییدیه‌ها یا خطاهای ارائه‌دهنده امکان تلاش مجدد داشته باشند، شناسهٔ ارسال‌شده حداکثر تا دو ساعت، هر دقیقه یک‌بار بررسی می‌شود."
+
+msgid "A transaction hash is already being checked. Please refresh the payment status instead of submitting it again."
+msgstr "یک شناسهٔ تراکنش هم‌اکنون در حال بررسی است. به‌جای ارسال دوبارهٔ آن، وضعیت پرداخت را به‌روزرسانی کنید."
+
+msgid "A transaction hash was submitted after the invoice expiry. Verify the transfer and arrange manual settlement if funds arrived."
+msgstr "شناسهٔ تراکنش پس از انقضای صورتحساب ارسال شده است. انتقال را بررسی و در صورت دریافت وجه، تسویه را به‌صورت دستی انجام دهید."
+
+msgid "Address pool and transaction protection tables are available."
+msgstr "جدول‌های مخزن نشانی‌ها و محافظت از تراکنش‌ها در دسترس هستند."
+
+msgid "Addresses available across all networks"
+msgstr "نشانی‌های موجود در تمام شبکه‌ها"
+
+msgid "After sending, submit the transaction hash. The order remains pending until the server verifies the transfer on-chain."
+msgstr "پس از ارسال وجه، شناسهٔ تراکنش را ثبت کنید. سفارش تا زمان تأیید انتقال روی بلاک‌چین توسط سرور، در وضعیت انتظار باقی می‌ماند."
+
+msgid "All networks configured"
+msgstr "همهٔ شبکه‌ها پیکربندی شده‌اند"
+
+msgid "All reachable EVM RPC endpoints are connected to the wrong blockchain."
+msgstr "تمام نقاط پایانی RPC قابل دسترس EVM به بلاک‌چین اشتباهی متصل هستند."
+
+msgid "Assign and publish the EDD Cart page."
+msgstr "صفحهٔ سبد خرید EDD را تعیین و منتشر کنید."
+
+msgid "Assign and publish the EDD Checkout page."
+msgstr "صفحهٔ تسویه‌حساب EDD را تعیین و منتشر کنید."
+
+msgid "Assign and publish the EDD Confirmation page."
+msgstr "صفحهٔ تأیید سفارش EDD را تعیین و منتشر کنید."
+
+msgid "Assign and publish the EDD Order Receipt page."
+msgstr "صفحهٔ رسید سفارش EDD را تعیین و منتشر کنید."
+
+msgid "Assigned addresses"
+msgstr "نشانی‌های تخصیص‌یافته"
+
+msgid "At least one valid HTTPS RPC endpoint is required."
+msgstr "حداقل یک نقطهٔ پایانی معتبر HTTPS برای RPC الزامی است."
+
+msgid "Automatic verification could not be scheduled or did not finish in time. Manual review is required."
+msgstr "تأیید خودکار زمان‌بندی نشد یا در زمان مقرر به پایان نرسید. بررسی دستی لازم است."
+
+msgid "Automatic verification did not reach the required finality within two hours. Please review this transaction manually."
+msgstr "تأیید خودکار طی دو ساعت به قطعیت موردنیاز نرسید. لطفاً این تراکنش را به‌صورت دستی بررسی کنید."
+
+msgid "Automatic verification is already in progress for this order."
+msgstr "تأیید خودکار این سفارش در حال انجام است."
+
+msgid "Available: %1$d · Assigned permanently: %2$d. Assigned addresses are never recycled, even after expiry."
+msgstr "موجود: %1$d · تخصیص‌یافتهٔ دائمی: %2$d. نشانی‌های تخصیص‌یافته حتی پس از انقضا هرگز دوباره استفاده نمی‌شوند."
+
+msgid "BEFORE ACCEPTING PAYMENTS"
+msgstr "پیش از پذیرش پرداخت"
+
+msgid "BEP20 currently uses Binance-Peg BSC-USD, not a native Tether-issued token."
+msgstr "در شبکهٔ BEP20 در حال حاضر از Binance-Peg BSC-USD استفاده می‌شود، نه توکن بومی صادرشده توسط Tether."
+
+msgid "BNB Smart Chain — Binance-Peg BSC-USD / BEP20"
+msgstr "زنجیره هوشمند BNB — Binance-Peg BSC-USD / BEP20"
+
+msgid "Binance-Peg BSC-USD — BEP20"
+msgstr "Binance-Peg BSC-USD — BEP20"
+
+msgid "Blockchain RPC request failed."
+msgstr "درخواست RPC بلاک‌چین ناموفق بود."
+
+msgid "Blockchain RPC returned an invalid response."
+msgstr "RPC بلاک‌چین پاسخ نامعتبری برگرداند."
+
+msgid "Blockchain transaction hash"
+msgstr "شناسهٔ تراکنش بلاک‌چین"
+
+msgid "Cart page"
+msgstr "صفحهٔ سبد خرید"
+
+msgid "Checkout page"
+msgstr "صفحهٔ تسویه‌حساب"
+
+msgid "Compatible gateway API detected."
+msgstr "رابط سازگار درگاه پرداخت شناسایی شد."
+
+msgid "Complete your payment"
+msgstr "پرداخت خود را تکمیل کنید"
+
+msgid "Confirmation page"
+msgstr "صفحهٔ تأیید سفارش"
+
+msgid "Could not read the latest block."
+msgstr "خواندن آخرین بلاک ممکن نشد."
+
+msgid "Customers submit their transaction hash. The gateway does not continuously scan all address balances or discover transfers without a submitted hash."
+msgstr "مشتری شناسهٔ تراکنش را ارسال می‌کند. درگاه موجودی تمام نشانی‌ها را به‌طور پیوسته اسکن نمی‌کند و بدون دریافت شناسهٔ تراکنش، انتقال‌ها را شناسایی نخواهد کرد."
+
+msgid "DISABLE_WP_CRON is set. Configure a working cPanel/system cron once per minute."
+msgstr "گزینهٔ DISABLE_WP_CRON فعال است. یک Cron معتبر در cPanel یا سیستم‌عامل تنظیم کنید تا هر یک دقیقه اجرا شود."
+
+msgid "Direct USDT Gateway"
+msgstr "درگاه مستقیم USDT"
+
+msgid "Direct USDT Gateway requires Easy Digital Downloads 3.3.9 or later. Checkout methods remain unavailable until a compatible EDD version is active."
+msgstr "درگاه مستقیم USDT به Easy Digital Downloads نسخهٔ 3.3.9 یا جدیدتر نیاز دارد. تا زمان فعال‌شدن نسخهٔ سازگار EDD، روش‌های پرداخت در دسترس نخواهند بود."
+
+msgid "Direct USDT payments are not fully configured for this network."
+msgstr "پرداخت مستقیم USDT برای این شبکه به‌طور کامل پیکربندی نشده است."
+
+msgid "Direct USDT — manual review required"
+msgstr "درگاه مستقیم USDT — نیازمند بررسی دستی"
+
+msgid "Direct wallet settlement with server-side on-chain verification. No wallet custody, private keys or seed phrases."
+msgstr "تسویهٔ مستقیم به کیف پول همراه با تأیید تراکنش روی بلاک‌چین در سمت سرور؛ بدون نگهداری امانی دارایی، کلید خصوصی یا عبارت بازیابی."
+
+msgid "Disabled"
+msgstr "غیرفعال"
+
+msgid "EDD 3.3.9 or later with the gateway class API is required."
+msgstr "نسخهٔ 3.3.9 یا جدیدتر EDD با رابط Gateway Class موردنیاز است."
+
+msgid "EDD gateway API"
+msgstr "رابط درگاه پرداخت EDD"
+
+msgid "EDD method"
+msgstr "روش پرداخت EDD"
+
+msgid "EDD payment methods"
+msgstr "روش‌های پرداخت EDD"
+
+msgid "EDD test mode is off."
+msgstr "حالت آزمایشی EDD خاموش است."
+
+msgid "Each order permanently consumes one address. Keep a reserve of unused addresses on every enabled chain."
+msgstr "هر سفارش یک نشانی را به‌صورت دائمی مصرف می‌کند. در هر شبکهٔ فعال، تعدادی نشانی استفاده‌نشده به‌عنوان ذخیره نگه دارید."
+
+msgid "Easy Digital Downloads"
+msgstr "Easy Digital Downloads"
+
+msgid "Enable network"
+msgstr "فعال‌سازی شبکه"
+
+msgid "Enabled"
+msgstr "فعال"
+
+msgid "Ethereum — USDT / ERC20"
+msgstr "اتریوم — USDT / ERC20"
+
+msgid "Fixed token contract:"
+msgstr "آدرس ثابت قرارداد توکن:"
+
+msgid "Gateway database tables"
+msgstr "جدول‌های پایگاه دادهٔ درگاه"
+
+msgid "Gateway settings were saved. Review the readiness status below before enabling checkout."
+msgstr "تنظیمات درگاه ذخیره شد. پیش از فعال‌کردن پرداخت، وضعیت آمادگی را در ادامه بررسی کنید."
+
+msgid "Gateway status"
+msgstr "وضعیت درگاه"
+
+msgid "HTTPS RPC / API endpoints (one per line)"
+msgstr "نشانی‌های HTTPS مربوط به RPC / API (هر نشانی در یک خط)"
+
+msgid "HTTPS is required before Direct USDT checkout can be enabled."
+msgstr "برای فعال‌کردن پرداخت با درگاه مستقیم USDT، استفاده از HTTPS الزامی است."
+
+msgid "Higher values provide more settlement assurance but increase waiting time."
+msgstr "تعداد بیشتر تأییدیه‌ها اطمینان تسویه را افزایش می‌دهد، اما زمان انتظار را نیز بیشتر می‌کند."
+
+msgid "Important operating notes"
+msgstr "نکات مهم عملیاتی"
+
+msgid "Install and activate EDD first."
+msgstr "ابتدا EDD را نصب و فعال کنید."
+
+msgid "Installed and active"
+msgstr "نصب و فعال است"
+
+msgid "Invalid TRON address."
+msgstr "نشانی TRON نامعتبر است."
+
+msgid "Invalid TRON transaction ID."
+msgstr "شناسهٔ تراکنش TRON نامعتبر است."
+
+msgid "Invalid receiving address."
+msgstr "نشانی دریافت نامعتبر است."
+
+msgid "Invalid transaction hash."
+msgstr "شناسهٔ تراکنش نامعتبر است."
+
+msgid "Invoices expire after 30 minutes. Late transfers are held for manual review and are not automatically credited."
+msgstr "صورتحساب‌ها پس از ۳۰ دقیقه منقضی می‌شوند. انتقال‌های دیرهنگام برای بررسی دستی نگه داشته می‌شوند و به‌صورت خودکار به سفارش منظور نمی‌شوند."
+
+msgid "Live payment mode"
+msgstr "حالت پرداخت واقعی"
+
+msgid "MERCHANT CONFIGURATION"
+msgstr "تنظیمات پذیرنده"
+
+msgid "Methods enabled in Downloads → Settings → Payments"
+msgstr "روش‌های فعال‌شده در Downloads ← Settings ← Payments"
+
+msgid "NETWORKS & ASSETS"
+msgstr "شبکه‌ها و دارایی‌ها"
+
+msgid "Network configuration"
+msgstr "پیکربندی شبکه"
+
+msgid "Network endpoints and receiving addresses"
+msgstr "نقاط پایانی شبکه و نشانی‌های دریافت"
+
+msgid "Networks ready for EDD checkout"
+msgstr "شبکه‌های آماده برای پرداخت EDD"
+
+msgid "No configured EVM RPC endpoint returned a usable response."
+msgstr "هیچ‌یک از نقاط پایانی RPC پیکربندی‌شده برای EVM پاسخ قابل استفاده‌ای برنگرداندند."
+
+msgid "Not ready"
+msgstr "آماده نیست"
+
+msgid "Only the public provider API credential belongs here; never a wallet secret."
+msgstr "در این قسمت فقط اعتبارنامهٔ API ارائه‌دهنده را وارد کنید؛ هرگز اطلاعات محرمانهٔ کیف پول را وارد نکنید."
+
+msgid "Open"
+msgstr "باز کردن"
+
+msgid "Open EDD payment methods"
+msgstr "بازکردن روش‌های پرداخت EDD"
+
+msgid "Order receipt page"
+msgstr "صفحهٔ رسید سفارش"
+
+msgid "Payment confirmed"
+msgstr "پرداخت تأیید شد"
+
+msgid "Public HTTPS domain"
+msgstr "دامنهٔ عمومی HTTPS"
+
+msgid "Publish the EDD Checkout and Confirmation pages in Easy Digital Downloads settings before enabling this gateway."
+msgstr "پیش از فعال‌کردن این درگاه، صفحه‌های تسویه‌حساب و تأیید سفارش را در تنظیمات Easy Digital Downloads منتشر کنید."
+
+msgid "RPC endpoints"
+msgstr "نقاط پایانی RPC"
+
+msgid "Ready"
+msgstr "آماده"
+
+msgid "Receiving network status"
+msgstr "وضعیت شبکه‌های دریافت"
+
+msgid "Recheck transaction on-chain"
+msgstr "بررسی مجدد تراکنش روی بلاک‌چین"
+
+msgid "Refresh payment status"
+msgstr "به‌روزرسانی وضعیت پرداخت"
+
+msgid "Reload gateway status"
+msgstr "بارگذاری مجدد وضعیت درگاه"
+
+msgid "Required confirmations"
+msgstr "تعداد تأییدیه‌های موردنیاز"
+
+msgid "Required database tables are missing; reactivate the plugin after checking database permissions."
+msgstr "جدول‌های ضروری پایگاه داده وجود ندارند؛ پس از بررسی دسترسی‌های پایگاه داده، افزونه را غیرفعال و دوباره فعال کنید."
+
+msgid "SELF-HOSTED PAYMENT GATEWAY"
+msgstr "درگاه پرداخت مستقل و خودمیزبان"
+
+msgid "Save gateway settings"
+msgstr "ذخیرهٔ تنظیمات درگاه"
+
+msgid "Saving settings does not enable these payment methods in Easy Digital Downloads automatically."
+msgstr "ذخیرهٔ تنظیمات، این روش‌های پرداخت را به‌صورت خودکار در Easy Digital Downloads فعال نمی‌کند."
+
+msgid "Scheduled verification retries"
+msgstr "تلاش‌های زمان‌بندی‌شدهٔ بررسی تراکنش"
+
+msgid "Send the exact amount. Network fees are paid separately; do not send native TRX, ETH or BNB."
+msgstr "دقیقاً همان مبلغ درج‌شده را ارسال کنید. کارمزد شبکه جداگانه پرداخت می‌شود؛ توکن بومی TRX، ETH یا BNB را ارسال نکنید."
+
+msgid "Set the EDD store currency to USD."
+msgstr "واحد پول فروشگاه EDD را روی USD تنظیم کنید."
+
+msgid "Settings"
+msgstr "تنظیمات"
+
+msgid "Setup incomplete"
+msgstr "راه‌اندازی کامل نشده است"
+
+msgid "Store currency"
+msgstr "ارز فروشگاه"
+
+msgid "Store readiness checklist"
+msgstr "فهرست بررسی آمادگی فروشگاه"
+
+msgid "TRON provider API key (optional)"
+msgstr "کلید API ارائه‌دهندهٔ TRON (اختیاری)"
+
+msgid "TRON transaction execution failed."
+msgstr "اجرای تراکنش TRON ناموفق بود."
+
+msgid "TRON — USDT / TRC20"
+msgstr "ترون — USDT / TRC20"
+
+msgid "The Direct USDT database tables are missing. Check database permissions and reload this page after correcting the issue."
+msgstr "جدول‌های پایگاه دادهٔ درگاه مستقیم USDT وجود ندارند. دسترسی‌های پایگاه داده را بررسی و پس از رفع مشکل، این صفحه را دوباره بارگذاری کنید."
+
+msgid "The RPC returned a receipt for a different transaction."
+msgstr "RPC رسید مربوط به تراکنش دیگری را برگردانده است."
+
+msgid "The TRC-20 transfer amount could not be decoded."
+msgstr "رمزگشایی مقدار انتقال TRC-20 ممکن نشد."
+
+msgid "The TRC-20 transfer event data is invalid."
+msgstr "اطلاعات رویداد انتقال TRC-20 نامعتبر است."
+
+msgid "The WP-Cron check is informational: if DISABLE_WP_CRON is enabled, a working cPanel/system cron must call wp-cron.php every minute."
+msgstr "بررسی WP-Cron صرفاً جهت اطلاع است: اگر DISABLE_WP_CRON فعال باشد، باید یک Cron سالم در cPanel یا سیستم‌عامل، فایل wp-cron.php را هر دقیقه فراخوانی کند."
+
+msgid "The chain transfer was verified, but EDD did not complete the order. Manual reconciliation is required."
+msgstr "انتقال روی شبکه تأیید شد، اما EDD سفارش را تکمیل نکرد. تطبیق دستی لازم است."
+
+msgid "The invoice amount is invalid."
+msgstr "مبلغ صورتحساب نامعتبر است."
+
+msgid "The invoice data is unavailable or incomplete. Manual investigation is required."
+msgstr "اطلاعات صورتحساب در دسترس نیست یا کامل نیست. بررسی دستی لازم است."
+
+msgid "The invoice data is unavailable. Contact the store."
+msgstr "اطلاعات صورتحساب در دسترس نیست. با فروشگاه تماس بگیرید."
+
+msgid "The invoice has expired. Contact the store if you already sent funds."
+msgstr "صورتحساب منقضی شده است. اگر وجه را ارسال کرده‌اید، با فروشگاه تماس بگیرید."
+
+msgid "The invoice network or receiving address is invalid. Manual investigation is required."
+msgstr "شبکه یا نشانی دریافت صورتحساب نامعتبر است. بررسی دستی لازم است."
+
+msgid "The network is not configured."
+msgstr "شبکه پیکربندی نشده است."
+
+msgid "The token contract does not report the expected decimal precision."
+msgstr "قرارداد توکن تعداد رقم اعشار مورد انتظار را گزارش نمی‌کند."
+
+msgid "The token contract is not on the supported asset allowlist."
+msgstr "قرارداد توکن در فهرست مجاز دارایی‌های پشتیبانی‌شده قرار ندارد."
+
+msgid "The token transfer amount could not be decoded."
+msgstr "رمزگشایی مقدار انتقال توکن ممکن نشد."
+
+msgid "The token transfer event data is invalid."
+msgstr "اطلاعات رویداد انتقال توکن نامعتبر است."
+
+msgid "The total TRC-20 amount sent to this order address does not exactly match the invoice."
+msgstr "مجموع مقدار TRC-20 ارسال‌شده به نشانی این سفارش دقیقاً با مبلغ صورتحساب مطابقت ندارد."
+
+msgid "The total token amount sent to this order address does not exactly match the invoice."
+msgstr "مجموع توکن ارسال‌شده به نشانی این سفارش دقیقاً با مبلغ صورتحساب مطابقت ندارد."
+
+msgid "The transaction could not be verified. The order remains pending for manual review."
+msgstr "تأیید تراکنش ممکن نشد. سفارش برای بررسی دستی در وضعیت انتظار باقی می‌ماند."
+
+msgid "The transaction did not execute successfully."
+msgstr "اجرای تراکنش با موفقیت انجام نشد."
+
+msgid "The transaction hash has been saved. The gateway will recheck it automatically while the transaction is being confirmed. Do not submit the same hash again."
+msgstr "شناسهٔ تراکنش ذخیره شد. درگاه تا زمان تأیید تراکنش، آن را به‌صورت خودکار دوباره بررسی می‌کند. همین شناسه را دوباره ارسال نکنید."
+
+msgid "The transaction is not confirmed yet and the automatic recheck could not be scheduled. Please contact the store for manual review."
+msgstr "تراکنش هنوز تأیید نشده و امکان زمان‌بندی بررسی مجدد خودکار وجود نداشت. برای بررسی دستی با فروشگاه تماس بگیرید."
+
+msgid "The transaction is not mined yet."
+msgstr "تراکنش هنوز در بلاک ثبت نشده است."
+
+msgid "The transaction is not yet available from the configured EVM RPC endpoints."
+msgstr "تراکنش هنوز از طریق نقاط پایانی RPC پیکربندی‌شده برای EVM در دسترس نیست."
+
+msgid "The transaction is not yet available in the solidified TRON chain through the configured endpoints."
+msgstr "تراکنش هنوز از طریق نقاط پایانی پیکربندی‌شده در زنجیرهٔ نهایی‌شدهٔ TRON در دسترس نیست."
+
+msgid "The transaction is still pending, but automatic verification could not be scheduled. Manual review is required."
+msgstr "تراکنش همچنان در انتظار است، اما زمان‌بندی تأیید خودکار ممکن نشد. بررسی دستی لازم است."
+
+msgid "The transaction is still waiting for confirmation. Automatic rechecks have been scheduled."
+msgstr "تراکنش همچنان در انتظار تأیید است. بررسی‌های خودکار مجدد زمان‌بندی شده‌اند."
+
+msgid "The transaction was verified on-chain and the EDD order is complete."
+msgstr "تراکنش روی بلاک‌چین تأیید شد و سفارش EDD تکمیل شده است."
+
+msgid "The verification request could not be validated."
+msgstr "درخواست بررسی قابل اعتبارسنجی نیست."
+
+msgid "This invoice has expired. Do not send funds to this address. If you already paid, contact the store for manual review."
+msgstr "این صورتحساب منقضی شده است. به این نشانی وجهی ارسال نکنید. اگر قبلاً پرداخت کرده‌اید، برای بررسی دستی با فروشگاه تماس بگیرید."
+
+msgid "This order is not available for verification."
+msgstr "این سفارش برای بررسی در دسترس نیست."
+
+msgid "This transaction hash was already claimed by another order. Manual investigation is required."
+msgstr "این شناسهٔ تراکنش قبلاً به سفارش دیگری اختصاص یافته است. بررسی دستی لازم است."
+
+msgid "Too many verification attempts. Please wait one minute and try again."
+msgstr "تعداد تلاش‌های بررسی بیش از حد مجاز است. یک دقیقه صبر کنید و دوباره تلاش کنید."
+
+msgid "Transaction received — verification in progress"
+msgstr "تراکنش دریافت شد — بررسی در حال انجام است"
+
+msgid "Turn off EDD test mode before enabling real transfers."
+msgstr "پیش از فعال‌کردن انتقال‌های واقعی، حالت آزمایشی EDD را خاموش کنید."
+
+msgid "USD"
+msgstr "USD"
+
+msgid "USDT — Ethereum (ERC20)"
+msgstr "USDT — اتریوم (ERC20)"
+
+msgid "USDT — Ethereum / ERC20"
+msgstr "USDT — اتریوم / ERC20"
+
+msgid "USDT — TRON (TRC20)"
+msgstr "USDT — ترون (TRC20)"
+
+msgid "USDT — TRON / TRC20"
+msgstr "USDT — ترون / TRC20"
+
+msgid "Unused addresses"
+msgstr "نشانی‌های استفاده‌نشده"
+
+msgid "Unused public receiving addresses (one per line)"
+msgstr "نشانی‌های عمومی دریافتِ استفاده‌نشده (هر نشانی در یک خط)"
+
+msgid "Unused receiving addresses"
+msgstr "نشانی‌های دریافت استفاده‌نشده"
+
+msgid "Up to three independent HTTPS providers. Ethereum and BNB require JSON-RPC endpoints. TRON uses a TRON HTTP API base URL."
+msgstr "حداکثر سه ارائه‌دهندهٔ مستقل HTTPS وارد کنید. اتریوم و BNB به نقاط پایانی JSON-RPC نیاز دارند. برای TRON باید نشانی پایهٔ TRON HTTP API وارد شود."
+
+msgid "Use a public domain with a valid HTTPS certificate; localhost and test domains are blocked."
+msgstr "از دامنهٔ عمومی با گواهی معتبر HTTPS استفاده کنید؛ localhost و دامنه‌های آزمایشی مجاز نیستند."
+
+msgid "Use public HTTPS RPC/API endpoints and public receiving addresses only. Never enter private keys or seed phrases."
+msgstr "فقط از نشانی‌های عمومی HTTPS برای RPC/API و نشانی‌های عمومی دریافت استفاده کنید. هرگز کلید خصوصی یا عبارت بازیابی کیف پول را وارد نکنید."
+
+msgid "Verify payment"
+msgstr "بررسی و تأیید پرداخت"
+
+msgid "WP-Cron is enabled. Keep scheduled events running on this host."
+msgstr "WP-Cron فعال است. اجرای رویدادهای زمان‌بندی‌شده را در این میزبان حفظ کنید."
+
+msgid "Waiting for confirmations (%1$d/%2$d)."
+msgstr "در انتظار تأییدیه‌ها (%1$d/%2$d)."
+
+msgid "You are not allowed to manage payment settings."
+msgstr "اجازهٔ مدیریت تنظیمات پرداخت را ندارید."
+
+msgid "You are not allowed to recheck this payment."
+msgstr "اجازهٔ بررسی مجدد این پرداخت را ندارید."
+
+msgid "Your payment has been verified on the blockchain. Your order is complete."
+msgstr "پرداخت شما روی بلاک‌چین تأیید شد و سفارش تکمیل شده است."
+
+msgid "decimals"
+msgstr "رقم اعشار"
