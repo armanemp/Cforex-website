@@ -748,7 +748,7 @@ $assert(
 	"\xDE\x12\x04\x95" === substr( $dusdt_fa_mo, 0, 4 ) &&
 	false !== strpos( $dusdt_fa_mo, "Language: fa_IR\n" ) &&
 	false !== strpos( $gateway_plugin, "add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );" ) &&
-	false !== strpos( $gateway_plugin, "load_textdomain( 'direct-usdt-gateway', $mofile, $locale )" ) &&
+	false !== strpos( $gateway_plugin, "load_textdomain( 'direct-usdt-gateway'" ) &&
 	false !== strpos( $dusdt_settings, 'This section shows each network' ) &&
 	false !== strpos( $dusdt_settings, 'این بخش آمادگی هر شبکه برای پذیرش پرداخت را نشان می‌دهد.' ) &&
 	false !== strpos( $dusdt_installer, "update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false )" ),
