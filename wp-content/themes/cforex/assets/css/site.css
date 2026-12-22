@@ -1122,33 +1122,33 @@ body.cforex-lang-fa .cf-eyebrow {
 html[lang^="fa"] .cf-method-card h3,
 body.cforex-lang-fa .cf-method-card h3 { line-height: 1.7; }
 
-/* Single fixed-price purchase panel — no tier selector or subscription UI. */
-.cf-product-purchase-section { width:100%; margin-block:28px 8px; }
+/* Single fixed-price purchase panel — one card, two aligned content columns. */
+.cf-product-purchase-section { width:min(100%,1080px); margin:28px auto 8px; }
 .cf-product-purchase__card {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(250px,.58fr);
-  align-items:center; gap:clamp(24px,4vw,46px); width:min(100%,1040px);
-  margin:0 auto; padding:clamp(24px,3.8vw,42px);
-  border:1px solid rgba(196,238,131,.27); border-radius:22px;
+  box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(270px,.72fr);
+  align-items:stretch; gap:clamp(26px,4vw,48px); width:100%;
+  margin:0 auto; padding:clamp(26px,4vw,44px);
+  border:1px solid rgba(196,238,131,.27); border-radius:24px;
   background:radial-gradient(ellipse at 100% 0,rgba(196,238,131,.11),transparent 46%),linear-gradient(145deg,#172b35,#0c1722 78%);
   box-shadow:0 18px 44px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.04);
-  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  transition:border-color .2s ease,box-shadow .2s ease;
 }
-.cf-product-purchase__card:hover { transform:translateY(-2px); border-color:rgba(196,238,131,.4); box-shadow:0 22px 48px rgba(0,0,0,.24); }
-.cf-product-purchase__details,.cf-product-purchase__action { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:11px; }
+.cf-product-purchase__card:hover { border-color:rgba(196,238,131,.4); box-shadow:0 22px 48px rgba(0,0,0,.24); }
+.cf-product-purchase__details { display:flex; min-width:0; flex-direction:column; justify-content:center; align-items:flex-start; gap:13px; }
+.cf-product-purchase__action { display:flex; min-width:0; flex-direction:column; justify-content:center; align-items:stretch; gap:12px; padding-inline-start:clamp(22px,3vw,36px); border-inline-start:1px solid rgba(166,190,215,.16); }
 .cf-product-purchase__eyebrow { color:var(--cf-lime); font-size:.68rem; font-weight:850; letter-spacing:.12em; line-height:1.5; }
 .cf-product-purchase__name { color:#f3f7fa; font-size:clamp(1.45rem,2.3vw,2rem); font-weight:850; line-height:1.3; }
-.cf-product-purchase__subtitle { margin:0; color:#b6c4d1; font-size:.86rem; line-height:1.9; }
-.cf-product-purchase__action { width:100%; padding:20px; border:1px solid rgba(166,190,215,.14); border-radius:15px; background:rgba(5,13,21,.3); align-items:stretch; gap:10px; }
+.cf-product-purchase__subtitle { max-width:48ch; margin:0; color:#b6c4d1; font-size:.86rem; line-height:1.9; }
 .cf-product-purchase__price-label { color:#a7b8c8; font-size:.75rem; font-weight:700; }
-.cf-product-purchase__price { color:#f4f7fa; font-size:clamp(1.65rem,2.5vw,2.15rem); font-weight:850; font-variant-numeric:tabular-nums; letter-spacing:-.035em; line-height:1.25; }
+.cf-product-purchase__price { color:#f4f7fa; font-size:clamp(1.8rem,2.7vw,2.3rem); font-weight:850; font-variant-numeric:tabular-nums; letter-spacing:-.035em; line-height:1.25; }
 .cf-product-purchase__price.is-unconfigured { color:#93a2b1; font-size:1rem; letter-spacing:0; }
-.cf-product-purchase__button { display:flex!important; width:100%; min-height:48px; align-items:center; justify-content:center; margin-top:5px; padding:10px 16px; border:1px solid rgba(213,250,168,.4); border-radius:10px; background:linear-gradient(135deg,#d4f69d,#b9e77b); color:#11190d; font-size:.84rem; font-weight:850; text-align:center; box-shadow:0 6px 16px rgba(185,231,123,.08); transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
-.cf-product-purchase__button:hover { transform:translateY(-1px); background:#e0ffb3; color:#11190d; box-shadow:0 9px 22px rgba(185,231,123,.14); }
-.cf-product-purchase__status { margin:5px 0 0; padding:10px 12px; border:1px solid rgba(229,185,111,.2); border-radius:9px; background:rgba(229,185,111,.045); color:#d3b987; font-size:.73rem; line-height:1.8; }
+.cf-product-purchase__button { box-sizing:border-box; display:inline-flex!important; width:100%; min-height:56px; align-items:center; justify-content:center; margin-top:5px; padding:14px 20px; border:1px solid rgba(213,250,168,.5); border-radius:14px; background:linear-gradient(135deg,#d4f69d,#b9e77b); color:#11190d; font-size:.9rem; font-weight:850; line-height:1.4; text-align:center; text-decoration:none; box-shadow:0 8px 20px rgba(185,231,123,.12); transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
+.cf-product-purchase__button:hover { transform:translateY(-1px); background:#e0ffb3; color:#11190d; box-shadow:0 11px 25px rgba(185,231,123,.18); }
+.cf-product-purchase__status { margin:5px 0 0; padding:12px 14px; border:1px solid rgba(229,185,111,.2); border-radius:12px; background:rgba(229,185,111,.045); color:#d3b987; font-size:.76rem; line-height:1.8; }
 .cf-product-purchase__footnote { max-width:900px; margin:15px auto 0; color:#8295a8; font-size:.74rem; line-height:1.9; text-align:center; }
 html[lang^="fa"] .cf-product-purchase__price,body.cforex-lang-fa .cf-product-purchase__price { letter-spacing:0; }
-@media(max-width:900px) { .cf-product-purchase__card { grid-template-columns:1fr; gap:18px; } .cf-product-purchase__action { padding:17px; } }
-@media(max-width:560px) { .cf-product-purchase__card { padding:19px; border-radius:17px; } .cf-product-purchase__action { padding:15px; } .cf-product-purchase__price { font-size:1.55rem; } }
+@media(max-width:900px) { .cf-product-purchase__card { grid-template-columns:1fr; gap:18px; } .cf-product-purchase__action { padding:18px 0 0; border-inline-start:0; border-block-start:1px solid rgba(166,190,215,.16); } }
+@media(max-width:560px) { .cf-product-purchase__card { padding:20px; border-radius:18px; } .cf-product-purchase__action { padding:16px 0 0; } .cf-product-purchase__price { font-size:1.55rem; } }
 
 /* Checkout, USDT payment methods and product catalogue. */
 /* Checkout, USDT payment methods and product catalogue. */
@@ -2222,7 +2222,7 @@ textarea:focus {
     padding: 19px;
     border-radius: 16px;
   }
-  .cf-product-purchase__action { padding: 15px; }
+  .cf-product-purchase__action { padding: 15px 0 0; border-inline-start: 0; }
   .cf-product-purchase__price { font-size: 1.55rem; }
   .cf-faq-section > .wp-block-columns { gap: 20px; }
   .cf-faq-section .wp-block-details { padding: 13px 14px; }
