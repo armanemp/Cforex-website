@@ -29,6 +29,7 @@ $edd_gateway = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-edd
 $address_pool = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-address-pool.php' );
 $chain_verifier = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php' );
 $gateway_plugin = $read( 'wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' );
+$dusdt_installer = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-installer.php' );
 $gateway_plugin_entry = $gateway_plugin;
 $gateway_readme = $read( 'wp-content/plugins/direct-usdt-gateway/readme.txt' );
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
@@ -83,7 +84,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.43' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.44' );" ), 'plugin version metadata must be synchronized' );
 $assert( is_file( $root . '/wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' ) && false !== strpos( $gateway_plugin_entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ) && false !== strpos( $gateway_plugin_entry, 'Requires Plugins: easy-digital-downloads' ), 'the standalone USDT plugin must be installed as a discoverable top-level WordPress plugin in wp-content/plugins' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
@@ -406,7 +407,7 @@ $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url
 $assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v3'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.43" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.44" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array( 'country' => 1 )" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => 'auto'" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD must retain only country billing and automatically create customer accounts without a register form' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'edd_register_fields_before' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'name="cforex_username"' ), 'checkout must replace EDD first/last-name fields with email and optional username only' );
@@ -517,7 +518,7 @@ $assert(
 );
 $assert(
 	false !== strpos( $chain_verifier, "'timeout' => 8" ) &&
-	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.4.1'" ) &&
+	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.4.2'" ) &&
 	false !== strpos( $gateway_readme, 'once per minute' ) &&
 	false !== strpos( $gateway_readme, 'does not continuously scan all receiving addresses' ),
 	'the gateway release must keep RPC calls bounded and document its scheduled-recheck and customer-hash limitations'
@@ -745,8 +746,13 @@ $assert(
 	false !== strpos( $dusdt_fa_po, 'Language: fa_IR' ) &&
 	false !== strpos( $dusdt_fa_po, 'msgstr "درگاه مستقیم USDT"' ) &&
 	"\xDE\x12\x04\x95" === substr( $dusdt_fa_mo, 0, 4 ) &&
-	false !== strpos( $dusdt_fa_mo, "Language: fa_IR\n" ),
-	'the Direct USDT Gateway must ship a valid Persian translation catalog and render its admin screen in RTL'
+	false !== strpos( $dusdt_fa_mo, "Language: fa_IR\n" ) &&
+	false !== strpos( $gateway_plugin, "add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );" ) &&
+	false !== strpos( $gateway_plugin, "load_textdomain( 'direct-usdt-gateway', $mofile, $locale )" ) &&
+	false !== strpos( $dusdt_settings, 'This section shows each network' ) &&
+	false !== strpos( $dusdt_settings, 'این بخش آمادگی هر شبکه برای پذیرش پرداخت را نشان می‌دهد.' ) &&
+	false !== strpos( $dusdt_installer, "update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false )" ),
+	'the Direct USDT Gateway must load Persian translations explicitly, clarify network readiness and keep schema version independent'
 );
 $assert(
 	false !== strpos( $dusdt_settings, 'enqueue_admin_assets' ) &&
@@ -755,8 +761,10 @@ $assert(
 	false !== strpos( $dusdt_settings, 'is_public_https_site' ) &&
 	false !== strpos( $dusdt_admin_css, '.dusdt-summary-grid' ) &&
 	false !== strpos( $dusdt_admin_css, '.dusdt-check-grid' ) &&
-	false !== strpos( $dusdt_admin_css, '.dusdt-network-settings' ),
-	'the standalone USDT settings screen must expose its own CFOREX-aligned design, global readiness checklist and per-network status'
+	false !== strpos( $dusdt_admin_css, '.dusdt-network-settings' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field label{font-size:13px}' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field input,.dusdt-admin .dusdt-field textarea{font-family:inherit;font-size:14px}' ),
+	'the standalone USDT settings screen must expose readable typography along with its CFOREX-aligned readiness checks'
 );
 $assert(
 	false !== strpos( $admin, 'cforex-payment-blocker' ) &&
@@ -779,6 +787,9 @@ $assert(
 	false !== strpos( $admin_styles, '.cforex-admin-theme-choice.is-selected' ) &&
 	false !== strpos( $admin, 'function render_admin_appearance' ) &&
 	false !== strpos( $admin, 'function install_direct_usdt_gateway' ) &&
+	false !== strpos( $admin, 'function sync_direct_usdt_gateway' ) &&
+	false !== strpos( $admin, "admin_post_cforex_sync_direct_usdt_gateway" ) &&
+	false !== strpos( $admin, "version_compare( $source_version, $installed_version, '>' )" ) &&
 	false !== strpos( $admin, 'function direct_usdt_source_dir' ) &&
 	false !== strpos( $admin, 'copy_dir( $source_dir, $target_dir )' ) &&
 	false !== strpos( $admin, 'function direct_usdt_plugin_info' ) &&
