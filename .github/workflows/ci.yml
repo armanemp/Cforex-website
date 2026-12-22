@@ -195,7 +195,11 @@ jobs:
           grep -q 'pll_home_url( $slug )' wp-content/themes/cforex/functions.php
           grep -q '! is_front_page() && ! is_home()' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'migrate_home_visual_icons' wp-content/plugins/cforex-core/includes/class-site-setup.php
-          grep -q 'visual_icon_svg' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q 'visual_icon_markup' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          grep -q '<img class="cf-icon-svg"' wp-content/plugins/cforex-core/includes/class-site-setup.php
+          for icon in monitor chart layers shield-check timer activity sliders brain target; do
+            test -s "wp-content/themes/cforex/assets/icons/cf-$icon.svg"
+          done
           ! grep -Fq "sprintf( '%02d'" wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'prevent_account_page_cache' wp-content/plugins/cforex-core/includes/class-edd-checkout.php
           grep -q 'Cache-Control: no-store, private' wp-content/plugins/cforex-core/includes/class-edd-checkout.php
