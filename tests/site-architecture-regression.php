@@ -493,6 +493,9 @@ $assert(
 	false !== strpos( $edd_gateway, 'public static function admin_recheck_transaction' ) &&
 	false !== strpos( $edd_gateway, 'check_admin_referer( \'dusdt_admin_recheck_tx_\' . $payment_id )' ) &&
 	false !== strpos( $edd_gateway, 'array_unique( $submitted_hashes )' ) &&
+	false !== strpos( $edd_gateway, 'public static function valid_transaction_hash' ) &&
+	false !== strpos( $edd_gateway, "'/^0x[a-f0-9]{64}$/'" ) &&
+	false !== strpos( $edd_gateway, 'self::valid_transaction_hash( $network, $txid )' ) &&
 	false !== strpos( $edd_gateway, 'complete_verified_transaction( $payment_id, $payment, $network, $txid, $result )' ) &&
 	false !== strpos( $edd_gateway, 'awaiting_confirmations' ) &&
 	false !== strpos( $edd_gateway, 'attempts >= 120' ) &&
