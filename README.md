@@ -6,7 +6,7 @@ A purpose-built WordPress storefront for one premium MetaTrader 5 software bundl
 
 - wp-content/themes/cforex/ — Full Site Editing block theme and responsive RTL/LTR design system.
 - wp-content/plugins/cforex-core/ — CFOREX administration, site setup, EDD and Polylang integration.
-- wp-content/plugins/direct-usdt-gateway/ — standalone direct USDT gateway for EDD.
+- wp-content/plugins/direct-usdt-gateway/ — standalone direct USDT gateway for EDD; connect this folder to the active XAMPP WordPress `wp-content/plugins/direct-usdt-gateway` directory with a Junction, alongside the CFOREX Core Junction.
 - docs/ — setup, payment and deployment documentation.
 - .github/workflows/ — automated code checks.
 
