@@ -2361,10 +2361,12 @@ body.cforex-lang-fa .cf-chart-quote {
 }
 .cforex-primary-nav .cforex-language-switcher {
   position: relative;
+  min-width: 0;
   padding: 0;
   border: 0;
   background: transparent;
   display: inline-block;
+  overflow: visible;
   z-index: 140;
 }
 .cforex-primary-nav .cforex-language-switcher > summary {
@@ -2515,10 +2517,6 @@ body.cforex-lang-fa .cf-chart-quote {
   z-index: 141;
   overflow: visible;
 }
-.cforex-primary-nav .cforex-language-switcher {
-  min-width: 0;
-  overflow: visible;
-}
 .cforex-primary-nav .cforex-language-switcher[open] {
   z-index: 9999;
 }
@@ -2587,9 +2585,6 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
 
 @media (max-width: 900px) {
   .cforex-primary-nav .cforex-language-menu-item,
-  .cforex-primary-nav .cforex-language-switcher {
-    width: 100%;
-  }
   .cforex-primary-nav .cforex-language-switcher {
     display: block;
     width: 100%;
