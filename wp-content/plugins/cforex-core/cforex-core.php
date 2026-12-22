@@ -166,7 +166,7 @@ function cforex_core_get_settings() {
 		'business_country'     => '',
 		'registration_number'  => '',
 		'vat_number'           => '',
-		'youtube_url'          => 'https://www.youtube.com/results?search_query=CFOREX+Atlas',
+		'youtube_url'          => 'https://www.youtube.com/results?search_query=CFOREX+MT5',
 		'hero_visual_mode'     => 'image',
 		'hero_visual_image_id' => 0,
 	);
@@ -483,7 +483,7 @@ function cforex_core_get_bundle_purchase_html( $download_id ) {
 		? '<strong class="cf-product-purchase__price">' . wp_kses_post( $formatted_price ) . '</strong>'
 		: '<strong class="cf-product-purchase__price is-unconfigured">' . esc_html( $pending_price ) . '</strong>';
 	$footnote = cforex_core_commerce_text( 'footnote' );
-	return '<section class="cf-product-purchase-section"><div class="cf-product-purchase__card"><div class="cf-product-purchase__details"><span class="cf-product-purchase__eyebrow">CFOREX ATLAS · ' . esc_html( cforex_core_commerce_text( 'purchase_eyebrow' ) ) . '</span><strong class="cf-product-purchase__name">CFOREX Atlas</strong><p class="cf-product-purchase__subtitle">' . esc_html( $access_note ) . '</p></div><div class="cf-product-purchase__action"><span class="cf-product-purchase__price-label">' . esc_html( $price_label ) . '</span>' . $price_html . $purchase_action . '</div></div><p class="cf-product-purchase__footnote">' . esc_html( $footnote ) . '</p></section>';
+	return '<section class="cf-product-purchase-section"><div class="cf-product-purchase__card"><div class="cf-product-purchase__details"><span class="cf-product-purchase__eyebrow">CFOREX · ' . esc_html( cforex_core_commerce_text( 'purchase_eyebrow' ) ) . '</span><strong class="cf-product-purchase__name">CFOREX Atlas</strong><p class="cf-product-purchase__subtitle">' . esc_html( $access_note ) . '</p></div><div class="cf-product-purchase__action"><span class="cf-product-purchase__price-label">' . esc_html( $price_label ) . '</span>' . $price_html . $purchase_action . '</div></div><p class="cf-product-purchase__footnote">' . esc_html( $footnote ) . '</p></section>';
 }
 
 /** Render the purchase panel for the localized CFOREX Atlas product. */
