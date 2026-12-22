@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.39
+ * Version: 2.8.40
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.39' );
+define( 'CFOREX_CORE_VERSION', '2.8.40' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -110,8 +110,22 @@ function cforex_core_detect_visitor_country() {
  * Polylang's own language cookie records manual choice and always wins on return visits.
  */
 function cforex_core_geo_preferred_language( $preferred_language ) {
-	if ( is_admin() || ! function_exists( 'pll_languages_list' ) ) {
+	if (
+		is_admin() ||
+		( ! is_front_page() && ! is_home() ) ||
+		! function_exists( 'pll_languages_list' )
+	) {
 		return $preferred_language;
+	}
+
+	// A language encoded in the current Polylang URL always wins. Geo preference
+	// is only a first-visit homepage hint and must never override a manual choice.
+	if ( function_exists( 'pll_current_language' ) && function_exists( 'pll_default_language' ) ) {
+		$current_language = pll_current_language( 'slug' );
+		$default_language = pll_default_language( 'slug' );
+		if ( $current_language && $default_language && $current_language !== $default_language ) {
+			return $preferred_language;
+		}
 	}
 
 	$cookie_name = defined( 'PLL_COOKIE' ) ? PLL_COOKIE : 'pll_language';
@@ -169,6 +183,7 @@ function cforex_core_get_settings() {
 		'youtube_url'          => 'https://www.youtube.com/results?search_query=CFOREX+MT5',
 		'hero_visual_mode'     => 'image',
 		'hero_visual_image_id' => 0,
+		'brand_logo_id'        => 0,
 	);
 	$settings = wp_parse_args( is_array( get_option( 'cforex_core_settings', array() ) ) ? get_option( 'cforex_core_settings', array() ) : array(), $defaults );
 	return $settings;
@@ -563,6 +578,7 @@ function cforex_core_init() {
 		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_repair_numbered_copy' ), 106 );
 		add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_lifetime_copy' ), 108 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_home_visual_icons' ), 105 );
 	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_product_name_scope' ), 109 );
 
 	if ( function_exists( 'edd_get_option' ) ) {
