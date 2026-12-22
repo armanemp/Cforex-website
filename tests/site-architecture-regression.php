@@ -350,6 +350,17 @@ $assert( false !== strpos( $edd_checkout, "'item_quantities'               => fa
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'edd_register_fields_before' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'name="cforex_username"' ), 'checkout must replace EDD first/last-name fields with email and optional username only' );
 $assert( false !== strpos( $edd_checkout, 'function filter_required_fields' ) && false !== strpos( $edd_checkout, "unset(\n\t\t\t\$required_fields['edd_first']" ) && false !== strpos( $edd_checkout, "\$required_fields['billing_country']" ), 'only email and country remain required checkout fields' );
 $assert( false !== strpos( $edd_checkout, 'edd_auto_register_insert_user_args' ) && false !== strpos( $edd_checkout, 'username_exists( $requested )' ) && false !== strpos( $edd_checkout, "'first_name'] = ''" ) && false !== strpos( $edd_checkout, "'last_name']  = ''" ), 'the optional username must be validated and customer first/last names must not be stored' );
+$assert(
+	false !== strpos( $edd_checkout, "add_action( 'edd_register_form_fields_before_submit'" ) &&
+	false !== strpos( $edd_checkout, "add_action( 'edd_process_register_form'" ) &&
+	false !== strpos( $edd_checkout, "add_filter( 'edd_insert_user_args'" ) &&
+	false !== strpos( $edd_checkout, 'name="cforex_registration_country"' ) &&
+	false !== strpos( $edd_checkout, 'required aria-required="true"' ) &&
+	false !== strpos( $edd_checkout, 'edd_get_country_list' ) &&
+	false !== strpos( $edd_checkout, "'cforex_country'" ) &&
+	false !== strpos( $edd_checkout, "cforex_core_commerce_text( 'account_country_required' )" ),
+	'registration must require a valid country, validate it server-side, persist it on the account and show localized errors'
+);
 $assert( false !== strpos( $edd_checkout, 'localize_edd_page_link' ) && false !== strpos( $edd_checkout, 'redirect_download_routes' ) && false !== strpos( $edd_checkout, 'cforex_edd_payment_failed' ), 'EDD system links, public download archives and the branded failure page must be handled' );
 $assert( false !== strpos( $edd_checkout, "add_filter( 'edd_add_to_cart_item', array( \$this, 'enforce_single_bundle_cart_item' ), 20 )" ) && false !== strpos( $edd_checkout, 'get_bundle_download_ids' ) && false !== strpos( $edd_checkout, 'cart_already_added' ) && false !== strpos( $edd_checkout, 'CFOREX_Checkout_Preview::is_preview_product' ), 'server-side EDD add-to-cart filtering must block duplicate and unrelated items while allowing the private preview product' );
 $assert( false !== strpos( $edd_checkout, 'function checkout_cart_columns( $columns )' ) && false !== strpos( $edd_checkout, 'return $columns;' ), 'EDD cart action columns must remain available so customers can remove items' );
@@ -417,7 +428,32 @@ $assert( false !== strpos( $edd_gateway, 'edd_get_success_page_uri()' ) && false
 $assert( false !== strpos( $edd_gateway, '$url = self::receipt_url();' ) && false === strpos( $edd_gateway, 'receipt_url( $payment_id )' ), 'all invoice redirects must use the zero-argument confirmation URL helper without undefined variables' );
 $assert( false !== strpos( $edd_gateway, 'record_manual_review' ) && false !== strpos( $edd_gateway, 'edd_view_order_details_payment_meta_after' ), 'failed and late transfers must be visible to store managers for manual reconciliation' );
 $assert( false !== strpos( $edd_gateway, 'DUSDT_Address_Pool::claim_transaction' ) && false !== strpos( $edd_gateway, 'DUSDT_Chain_Verifier::verify' ) && false !== strpos( $edd_gateway, 'expires_at' ), 'the invoice flow must verify chain transactions, prevent replay and enforce invoice expiry' );
-foreach ( array( 'account_nav_login', 'account_nav_dashboard', 'account_guest_intro', 'account_logged_in_intro', 'account_login_heading', 'account_register_heading', 'account_logout_label', 'account_profile_heading', 'account_profile_intro', 'checkout_account_note', 'checkout_login_prompt', 'checkout_username_invalid', 'checkout_username_taken', 'cart_nav_label', 'cart_add_button', 'cart_view_button', 'cart_already_added', 'cart_invalid_item' ) as $commerce_key ) {
+$assert(
+	false !== strpos( $edd_gateway, "add_action( 'dusdt_recheck_pending_payment'" ) &&
+	false !== strpos( $edd_gateway, 'wp_schedule_single_event' ) &&
+	false !== strpos( $edd_gateway, 'public static function recheck_pending_payment' ) &&
+	false !== strpos( $edd_gateway, 'awaiting_confirmations' ) &&
+	false !== strpos( $edd_gateway, 'attempts >= 120' ) &&
+	false !== strpos( $edd_gateway, '->delete_meta(' ) &&
+	false === strpos( $edd_gateway, 'edd_delete_payment_meta(' ),
+	'the gateway must automatically recheck transient confirmation states with bounded WP-Cron events and EDD 3 metadata APIs'
+);
+$assert(
+	false !== strpos( $styles, 'grid-template-columns:minmax(0,1.08fr) minmax(270px,.72fr)' ) &&
+	false !== strpos( $styles, 'min-height:56px' ) &&
+	false !== strpos( $styles, 'padding-inline-start:clamp(22px,3vw,36px)' ) &&
+	false !== strpos( $commerce_styles, 'body.cforex-product-page .cf-product-buy-panel {' ) &&
+	false === strpos( $commerce_styles, 'body.cforex-product-page .cf-product-buy-panel .cf-product-purchase__card' ),
+	'product price and purchase must use one aligned responsive card without conflicting nested-card overrides'
+);
+$assert(
+	false !== strpos( $styles, 'min-width: 132px;' ) &&
+	false !== strpos( $styles, 'min-height: 42px;' ) &&
+	false !== strpos( $styles, 'border-radius: 999px;' ) &&
+	false === strpos( $theme, "array( $home . '#features'"),
+	'the purchase navigation CTA must have balanced sizing and the redundant Features navigation item must be absent'
+);
+foreach ( array( 'account_nav_login', 'account_nav_dashboard', 'account_guest_intro', 'account_logged_in_intro', 'account_login_heading', 'account_register_heading', 'account_logout_label', 'account_profile_heading', 'account_profile_intro', 'account_country', 'account_country_required', 'checkout_account_note', 'checkout_login_prompt', 'checkout_username_invalid', 'checkout_username_taken', 'cart_nav_label', 'cart_add_button', 'cart_view_button', 'cart_already_added', 'cart_invalid_item' ) as $commerce_key ) {
 	foreach ( $commerce_copy as $locale => $copy ) {
 		$assert( isset( $copy[ $commerce_key ] ) && is_string( $copy[ $commerce_key ] ) && '' !== $copy[ $commerce_key ], 'commerce key ' . $commerce_key . ' must exist in locale ' . $locale );
 	}
