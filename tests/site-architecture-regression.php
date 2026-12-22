@@ -179,12 +179,12 @@ $assert(
 	'the native WordPress mode must restore core typography and icon fonts across all admin screens while retaining the CFOREX center layout'
 );
 $assert(
-	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php .search-form.search-plugins' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin.plugins-php .wrap>.search-form.search-plugins' ) &&
 	false !== strpos( $admin_global_styles, 'td.column-description.desc' ) &&
 	false !== strpos( $admin_global_styles, 'tr.plugin-update-tr>td.plugin-update' ) &&
 	false !== strpos( $admin_global_styles, '.plugin-version-author-uri' ) &&
 	false !== strpos( $admin_global_styles, '#toplevel_page_cforex-core .wp-menu-image img' ),
-	'the installed plugins list must style the actual WordPress list-table markup and keep the CFOREX menu icon compact'
+	'the installed plugins list must style WordPress's real search form and list-table markup and keep the CFOREX menu icon compact'
 );
 $assert(
 	false !== strpos( $admin_global_styles, 'body.wp-admin #wpadminbar' ) &&
@@ -772,7 +772,9 @@ $assert(
 	false !== strpos( $admin, 'get_plugins()' ) &&
 	false !== strpos( $admin, "'direct-usdt-gateway/direct-usdt-gateway.php'" ) &&
 	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 36px;width:36px;height:36px' ) &&
-	false !== strpos( $admin_styles, 'box-shadow:none' ),
+	false !== strpos( $admin_styles, 'box-shadow:none' ) &&
+	false === strpos( $admin_styles, 'overflow-anchor:none' ) &&
+	false === strpos( $admin_styles, 'scroll-behavior:auto!important' ),
 	'the CFOREX admin emblem must use a compact balanced 36px box at desktop and mobile, without an oversized shadow'
 );
 $assert(
