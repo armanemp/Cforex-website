@@ -73,6 +73,7 @@ class CFOREX_EDD_Checkout {
 
 	private function __construct() {
 		add_action( 'init', array( $this, 'configure_storefront' ), 99 );
+		add_action( 'template_redirect', array( $this, 'prevent_account_page_cache' ), 0 );
 		add_action( 'edd_purchase_form_after_user_info', array( $this, 'render_customer_fields' ), 1 );
 		add_action( 'edd_checkout_error_checks', array( $this, 'validate_checkout_username' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
@@ -95,6 +96,27 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'page_link', array( $this, 'localize_edd_page_link' ), 20, 2 );
 		add_action( 'template_redirect', array( $this, 'redirect_download_routes' ), 20 );
 		add_shortcode( 'cforex_edd_payment_failed', array( $this, 'render_payment_failed_page' ) );
+	}
+
+	/**
+	 * Account pages contain user-specific login state, order history and profile data.
+	 * Never let a page cache replay guest markup for a signed-in customer (or vice versa).
+	 */
+	public function prevent_account_page_cache() {
+		if ( is_admin() || ! $this->is_current_edd_page( 'purchase_history_page' ) ) {
+			return;
+		}
+
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		if ( function_exists( 'nocache_headers' ) ) {
+			nocache_headers();
+		}
+		if ( ! headers_sent() ) {
+			header( 'Cache-Control: no-store, private, max-age=0, must-revalidate', true );
+			header( 'Pragma: no-cache', true );
+		}
 	}
 
 	/** Keep EDD focused on this store's one-product, three-network checkout. */
