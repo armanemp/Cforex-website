@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Direct USDT Gateway for Easy Digital Downloads
  * Description: Accept direct, non-custodial USDT payments in Easy Digital Downloads with server-side on-chain verification.
- * Version: 0.4.1
+ * Version: 0.4.2
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: easy-digital-downloads
@@ -16,7 +16,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'DUSDT_VERSION', '0.4.1' );
+define( 'DUSDT_VERSION', '0.4.2' );
+define( 'DUSDT_DB_VERSION', '0.4.1' );
 define( 'DUSDT_FILE', __FILE__ );
 define( 'DUSDT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DUSDT_URL', plugin_dir_url( __FILE__ ) );
@@ -31,10 +32,19 @@ register_activation_hook( __FILE__, array( 'DUSDT_Installer', 'install' ) );
 
 final class DUSDT_Plugin {
 	public static function init() {
-		load_plugin_textdomain( 'direct-usdt-gateway', false, dirname( plugin_basename( DUSDT_FILE ) ) . '/languages' );
-		if ( get_option( 'dusdt_db_version' ) !== DUSDT_VERSION ) DUSDT_Installer::install();
+		add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );
+		if ( get_option( 'dusdt_db_version' ) !== DUSDT_DB_VERSION ) DUSDT_Installer::install();
 		DUSDT_Settings::init();
 		if ( function_exists( 'edd_get_currency' ) ) DUSDT_EDD_Gateway::init();
+	}
+
+	public static function load_textdomain() {
+		$locale = determine_locale();
+		$mofile = DUSDT_PATH . 'languages/direct-usdt-gateway-' . $locale . '.mo';
+		if ( is_readable( $mofile ) && load_textdomain( 'direct-usdt-gateway', $mofile, $locale ) ) {
+			return;
+		}
+		load_plugin_textdomain( 'direct-usdt-gateway', false, dirname( plugin_basename( DUSDT_FILE ) ) . '/languages' );
 	}
 }
 add_action( 'plugins_loaded', array( 'DUSDT_Plugin', 'init' ), 15 );
