@@ -1248,6 +1248,10 @@ html[lang^="fa"] .cf-product-purchase__price,body.cforex-lang-fa .cf-product-pur
 /* CTA and risk note — stronger separation without oversized panels. */
 .cf-cta-panel {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   box-sizing: border-box;
   width: min(calc(100% - 2 * var(--cf-gutter)), var(--cf-wide));
   min-width: 0;
@@ -1657,6 +1661,10 @@ textarea:focus {
   .cf-header-menu { gap: 8px; }
   .cforex-primary-nav ul { gap: 2px; }
   .cforex-primary-nav a { padding-inline: 7px; font-size: .74rem; }
+  .cf-header-actions { gap: 5px; }
+  .cf-header-actions .cf-account-link,
+  .cf-header-actions .cf-cart-link { padding-inline: 7px; font-size: .68rem; }
+  .cforex-primary-nav .cforex-language-switcher > summary { min-width: 88px; padding-inline: 8px; }
   .cf-hero > .cf-hero-grid { gap: 22px !important; }
   .cf-display-title { font-size: clamp(2.45rem, 4.5vw, 3.65rem); }
   .cf-chart-stage { height: 360px; }
@@ -2329,6 +2337,15 @@ html[dir] body.cforex-site .cf-chart-quote { direction: ltr !important; }
   html[dir] body.cforex-site .cf-cta-panel h2 {
     font-size: clamp(1.15rem, 4vw, 1.5rem) !important;
     line-height: 1.4 !important;
+  }
+  html[dir] body.cforex-site .cf-method-section > .cf-section-heading h2 {
+    font-size: clamp(.72rem, 2.4vw, 1.35rem) !important;
+  }
+}
+@media (max-width: 480px) {
+  html[dir] body.cforex-site .cf-method-section > .cf-section-heading h2 {
+    white-space: normal;
+    font-size: clamp(.72rem, 3vw, 1.05rem) !important;
   }
 }
 
