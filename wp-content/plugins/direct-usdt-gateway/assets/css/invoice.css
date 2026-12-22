@@ -1,4 +1,4 @@
-/* Standalone invoice defaults. The CFOREX theme refines these rules inside its commerce wrapper. */
+/* Standalone invoice defaults, compatible with common WordPress themes. */
 .dusdt-invoice{box-sizing:border-box;width:min(100% - 32px,920px);max-width:920px;margin:2rem auto;padding:clamp(1.25rem,3vw,2.25rem);border:1px solid rgba(140,165,190,.2);border-radius:20px;background:linear-gradient(145deg,rgba(18,31,46,.97),rgba(9,17,28,.99));color:#edf3f9;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,.2)}
 .dusdt-invoice__header{margin:0 0 1.15rem}
 .dusdt-invoice__header h2{margin:0;color:inherit;font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:850;line-height:1.5}
