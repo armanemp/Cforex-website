@@ -193,7 +193,7 @@ jobs:
           grep -Fq "['url']" wp-content/themes/cforex/functions.php
           grep -q 'pll_get_post( $current_post_id, $slug )' wp-content/themes/cforex/functions.php
           grep -q 'pll_home_url( $slug )' wp-content/themes/cforex/functions.php
-          grep -q 'is_front_page() && ! is_home()' wp-content/plugins/cforex-core/cforex-core.php || grep -q '! is_front_page() && ! is_home()' wp-content/plugins/cforex-core/cforex-core.php
+          grep -q '! is_front_page() && ! is_home()' wp-content/plugins/cforex-core/cforex-core.php
           grep -q 'migrate_home_visual_icons' wp-content/plugins/cforex-core/includes/class-site-setup.php
           grep -q 'visual_icon_svg' wp-content/plugins/cforex-core/includes/class-site-setup.php
           ! grep -Fq "sprintf( '%02d'" wp-content/plugins/cforex-core/includes/class-site-setup.php
@@ -203,7 +203,7 @@ jobs:
           grep -q 'admin_post_cforex_save_brand' wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q 'data-cforex-select-brand-image' wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q 'data-cforex-select-brand-image' wp-content/plugins/cforex-core/assets/js/admin.js
-          grep -q 'update_option( \'site_icon\', $logo_id' wp-content/plugins/cforex-core/includes/class-admin.php
+          grep -Fq "update_option( 'site_icon', \\$logo_id" wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q 'cf-brand-mark' wp-content/themes/cforex/functions.php
           grep -q 'cf-brand-wordmark' wp-content/themes/cforex/functions.php
           grep -q 'cf-language-globe' wp-content/themes/cforex/functions.php
