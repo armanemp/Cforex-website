@@ -488,7 +488,7 @@ function cforex_theme_hero_chart_shortcode() {
 			<div class="cf-hero-screenshot__chrome">
 				<div class="cf-hero-screenshot__topbar" aria-hidden="true">
 					<span class="cf-hero-screenshot__lights"><i></i><i></i><i></i></span>
-					<span class="cf-hero-screenshot__topbar-label">CFOREX <b>ATLAS</b> <span>·</span> <?php echo esc_html( $copy['workspace'] ); ?></span>
+					<span class="cf-hero-screenshot__topbar-label">CFOREX <span>·</span> <?php echo esc_html( $copy['workspace'] ); ?></span>
 					<span class="cf-hero-screenshot__topbar-meta"><?php echo esc_html( $copy['product_view'] ); ?></span>
 				</div>
 				<div class="cf-hero-screenshot__media"><?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress generated image markup or escaped bundled data URI. ?></div>
