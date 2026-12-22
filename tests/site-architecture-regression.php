@@ -229,6 +229,35 @@ $assert( false !== strpos( $setup, 'public static function migrate_atlas_lifetim
 $assert( false !== strpos( $setup, "post_status' => isset" ) && false !== strpos( $setup, '$post->post_status' ), 'migration must preserve a backup and enforce published product / draft legal-page states' );
 
 $assert( false !== strpos( $localized_method_copy, '"es":' ) && false !== strpos( $localized_method_copy, '"uk":' ), 'method-section copy must be translated for the full starter locale set' );
+$assert(
+	false !== strpos( $setup, "'title' => 'دانش بازار؛ تصمیم بهتر'" ) &&
+	false !== strpos( $setup, "'title' => 'Market Insight. Better Decisions.'" ) &&
+	false !== strpos( $setup, "'title' => 'Marktwissen. Besser entscheiden.'" ),
+	'Persian, English and German method headings must use concise one-line copy'
+);
+foreach ( $non_base_languages as $locale ) {
+	$translation = isset( $method_copy_data[ $locale ] ) ? $method_copy_data[ $locale ] : array();
+	$assert(
+		is_array( $translation ) && 5 === count( $translation ) &&
+		! empty( $translation[0] ) && ! empty( $translation[1] ) && ! empty( $translation[2] ) && ! empty( $translation[4] ) &&
+		false === strpos( $translation[1], "\\n" ),
+		'method heading and supporting copy must be localized for ' . $locale
+	);
+	$method_cards = isset( $translation[3] ) && is_array( $translation[3] ) ? $translation[3] : array();
+	$assert( 4 === count( $method_cards ), 'the method section must keep four translated cards for ' . $locale );
+	foreach ( $method_cards as $card_index => $card ) {
+		$assert(
+			is_array( $card ) && isset( $card[0], $card[1] ) && '' !== trim( $card[0] ) && '' !== trim( $card[1] ),
+			'method card ' . $card_index . ' must have translated title and text in ' . $locale
+		);
+	}
+}
+$assert(
+	false !== strpos( $setup, "$version = '2.4.6';" ) &&
+	false !== strpos( $setup, "strpos( $class, 'cf-method-section' )" ) &&
+	false !== strpos( $setup, '$method_replaced = true;' ),
+	'the versioned migration must refresh existing localized method sections, not only insert missing sections'
+);
 $assert( false !== strpos( $setup, 'foreach ( (array) $translation[3] as $card )' ), 'method translations must build four translated cards from the authored tuple data' );
 $assert( false !== strpos( $setup, 'public static function rebuild_translations_from_english()' ), 'a dedicated destructive rebuild path must exist' );
 $assert( false !== strpos( $setup, "'english-language-not-configured'" ), 'the rebuild must refuse to run without the English Polylang language' );
