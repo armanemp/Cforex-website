@@ -1006,9 +1006,14 @@ body.cforex-lang-fa .cf-eyebrow {
 .cf-method-section > .cf-section-heading {
   width: 100%;
   max-width: 1080px;
+  margin-inline: auto;
+  text-align: center;
 }
 .cf-method-section > .cf-section-heading h2 {
+  width: 100%;
   max-width: none;
+  margin-inline: auto;
+  text-align: center;
 }
 .cf-method-grid {
   display: grid !important;
@@ -1686,7 +1691,7 @@ textarea:focus {
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     max-height: min(76vh, 620px);
     padding: 13px;
@@ -1705,43 +1710,61 @@ textarea:focus {
   .cforex-primary-nav ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    grid-auto-rows: minmax(48px, auto);
+    align-items: stretch;
+    gap: 8px;
     width: 100%;
   }
-  .cforex-primary-nav li { min-width: 0; }
-  .cforex-primary-nav a {
+  .cforex-primary-nav li {
     display: flex;
-    justify-content: flex-start;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 48px;
+  }
+  .cforex-primary-nav li > a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    min-height: 42px;
-    padding: 8px 10px;
+    height: 48px;
+    min-height: 48px;
+    max-height: 48px;
+    padding: 6px 8px;
     border: 1px solid rgba(166, 190, 215, .12);
     border-radius: 9px;
     background: rgba(255, 255, 255, .025);
-    font-size: .8rem;
+    font-size: .78rem;
+    line-height: 1.2;
+    text-align: center;
     white-space: normal;
+    overflow-wrap: anywhere;
   }
   .cforex-primary-nav .cforex-nav-youtube a {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    min-height: 42px;
-    justify-content: flex-start;
-    gap: 9px;
-    padding: 8px 10px;
+    height: 48px;
+    min-height: 48px;
+    max-height: 48px;
+    justify-content: center;
+    gap: 7px;
+    padding: 6px 8px;
     border: 1px solid rgba(166, 190, 215, .12) !important;
+    border-radius: 9px;
     background: rgba(255, 255, 255, .025) !important;
   }
   .cforex-primary-nav .cforex-nav-youtube .cf-youtube-label {
     display: inline-flex;
     color: inherit;
-    font-size: .8rem;
+    font-size: .78rem;
     font-weight: 650;
-    line-height: 1.4;
+    line-height: 1.2;
+    white-space: nowrap;
   }
   .cforex-primary-nav .cforex-nav-youtube .cf-youtube-icon {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
   }
   .cforex-primary-nav .cforex-language-menu-item {
     grid-column: 1 / -1;
@@ -1749,34 +1772,58 @@ textarea:focus {
   .cf-header-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    align-items: stretch;
+    gap: 8px;
     width: 100%;
   }
   .cf-header-actions > .wp-block-shortcode {
+    display: flex;
+    align-items: stretch;
     width: 100%;
     min-width: 0;
+    margin: 0;
   }
   .cf-header-actions .cf-account-link,
   .cf-header-actions .cf-cart-link {
     box-sizing: border-box;
+    display: inline-flex;
     width: 100%;
     min-width: 0;
-    min-height: 42px;
+    height: 48px;
+    min-height: 48px;
+    max-height: 48px;
+    align-items: center;
     justify-content: center;
     margin: 0;
     padding-inline: 8px;
+    border-radius: 9px;
     font-size: .78rem;
+    line-height: 1.2;
+    white-space: nowrap;
   }
   .cforex-primary-nav .cforex-nav-cta a {
-    min-height: 42px;
+    height: 48px;
+    min-height: 48px;
+    max-height: 48px;
     justify-content: center;
-    padding: 8px 10px;
+    padding: 6px 8px;
     border-color: rgba(196, 238, 131, .4);
     background: linear-gradient(135deg, #d4f69d, #b9e77b);
-    font-size: .8rem;
+    font-size: .78rem;
   }
   .cforex-primary-nav .cforex-language-switcher {
     width: 100%;
+  }
+  .cforex-primary-nav .cforex-language-switcher > summary {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border-radius: 9px;
+    font-size: .78rem;
   }
   
   
@@ -2004,16 +2051,6 @@ body.cforex-lang-fa .cf-chart-quote {
   .cf-method-section.wp-block-group > p.cf-method-footnote {
     margin-top: 36px !important;
     margin-block-start: 36px !important;
-  }
-  .cf-method-section > .cf-section-heading h2 {
-    font-size: clamp(.72rem, 2.4vw, 1.35rem) !important;
-    white-space: nowrap;
-  }
-}
-@media (max-width: 480px) {
-  .cf-method-section > .cf-section-heading h2 {
-    white-space: normal;
-    font-size: clamp(.72rem, 3vw, 1.05rem) !important;
   }
 }
 
@@ -2270,9 +2307,10 @@ html[dir] body.cforex-site .cf-cta-panel h2 {
   letter-spacing: 0 !important;
 }
 html[dir] body.cforex-site .cf-method-section > .cf-section-heading h2 {
-  font-size: clamp(1rem, 2vw, 1.55rem) !important;
-  line-height: 1.5 !important;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem) !important;
+  line-height: 1.45 !important;
   letter-spacing: 0 !important;
+  text-align: center !important;
   white-space: nowrap;
 }
 html[dir] body.cforex-site .cf-content-section h2 {
@@ -2342,13 +2380,15 @@ html[dir] body.cforex-site .cf-chart-quote { direction: ltr !important; }
     line-height: 1.4 !important;
   }
   html[dir] body.cforex-site .cf-method-section > .cf-section-heading h2 {
-    font-size: clamp(.72rem, 2.4vw, 1.35rem) !important;
+    font-size: clamp(1.05rem, 3.8vw, 1.4rem) !important;
+    text-align: center !important;
   }
 }
 @media (max-width: 480px) {
   html[dir] body.cforex-site .cf-method-section > .cf-section-heading h2 {
     white-space: normal;
-    font-size: clamp(.72rem, 3vw, 1.05rem) !important;
+    font-size: clamp(1rem, 4vw, 1.2rem) !important;
+    text-align: center !important;
   }
 }
 
