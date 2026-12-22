@@ -44,4 +44,4 @@ On low-traffic shared hosting, schedule `wp-cron.php?doing_wp_cron` once per min
 
 ## Release status
 
-Version 0.4.2 is packaged as a standalone EDD extension. Live end-to-end testing against the target host, EDD installation, wallet workflow and RPC providers remains required before public launch or WordPress.org submission.
+Version 0.4.3 is packaged as a standalone EDD extension. Live end-to-end testing against the target host, EDD installation, wallet workflow and RPC providers remains required before public launch or WordPress.org submission.
