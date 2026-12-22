@@ -811,16 +811,19 @@ body.cforex-lang-fa .cf-chart-quote strong {
 .cf-value-strip .wp-block-column:last-child { border-inline-end: 0; }
 .cf-value-number {
   display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  box-sizing: border-box;
   place-items: center;
   margin: 0;
-  border: 1px solid rgba(196, 238, 131, .2);
-  border-radius: 10px;
-  background: rgba(196, 238, 131, .055);
+  padding: 0;
+  border: 1px solid rgba(196, 238, 131, .22);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(196, 238, 131, .12), rgba(196, 238, 131, .035));
   color: #d0efa0;
-  font: 800 9px/1 var(--cf-font-latin);
 }
 .cf-value-strip h4 {
   margin: 0;
@@ -1835,9 +1838,9 @@ textarea:focus {
     height: 20px;
   }
   .cf-mobile-header-controls .cf-language-options {
-    position: absolute;
-    z-index: 240;
-    inset-block-start: calc(100% + 9px);
+    position: fixed;
+    z-index: 1200;
+    top: calc(env(safe-area-inset-top, 0px) + 79px);
     left: 50%;
     right: auto;
     transform: translateX(-50%);
@@ -1857,6 +1860,21 @@ textarea:focus {
     box-shadow: 0 20px 50px rgba(0, 0, 0, .42);
     list-style: none;
     backdrop-filter: blur(18px);
+  }
+  @media (max-width: 760px) {
+    .cf-mobile-header-controls .cf-language-options {
+      top: calc(env(safe-area-inset-top, 0px) + 73px);
+    }
+  }
+  @media (max-width: 782px) {
+    body.admin-bar .cf-mobile-header-controls .cf-language-options {
+      top: calc(env(safe-area-inset-top, 0px) + 119px);
+    }
+  }
+  @media (min-width: 783px) and (max-width: 900px) {
+    body.admin-bar .cf-mobile-header-controls .cf-language-options {
+      top: calc(env(safe-area-inset-top, 0px) + 111px);
+    }
   }
   .cf-mobile-header-controls .cf-language-options li {
     display: block;
