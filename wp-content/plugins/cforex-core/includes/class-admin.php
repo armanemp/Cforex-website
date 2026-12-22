@@ -1,7 +1,7 @@
 <?php
 /**
  * Persian-first CFOREX administration center.
- * The interface is scoped to this admin page; the WordPress dashboard is untouched.
+ * The CFOREX control centre has a dedicated interface; a shared design layer also styles WordPress dashboard chrome.
  *
  * @package CFOREX_Core
  */
@@ -423,7 +423,7 @@ class CFOREX_Admin {
 		echo '<nav class="cforex-admin-tabs" aria-label="بخش‌های مدیریت CFOREX">';
 		foreach ( $tabs as $slug => $label ) {
 			$url = add_query_arg( array( 'page' => 'cforex-core', 'tab' => $slug ), admin_url( 'admin.php' ) );
-			echo '<a class="' . ( $active === $slug ? 'is-active' : '' ) . '" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
+			echo '<a class="' . ( $active === $slug ? 'is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $active === $slug ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
 		echo '</nav>';
 	}
@@ -707,56 +707,44 @@ class CFOREX_Admin {
 	private function render_payments( $settings ) {
 		$edd = function_exists( 'edd_get_currency' );
 		$bundle_id = isset( $settings['download_id'] ) ? absint( $settings['download_id'] ) : 0;
-		$gateway_ready = '' === cforex_core_gateway_readiness();
+		$readiness_message = cforex_core_gateway_readiness();
+		$gateway_ready = '' === $readiness_message;
+		$gateway_active = class_exists( 'DUSDT_Settings' );
+		$gateway_settings_url = admin_url( 'options-general.php?page=direct-usdt-gateway' );
+		$edd_payments_url = admin_url( 'edit.php?post_type=download&page=edd-settings&tab=payments' );
 		?>
 		<?php if ( ! $edd ) : ?>
-			<section class="cforex-admin-panel">
-				<div class="cforex-warning">برای مدیریت محصول و پرداخت، ابتدا Easy Digital Downloads را نصب و فعال کن.</div>
-				<a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب Easy Digital Downloads</a>
-			</section>
+			<section class="cforex-admin-panel"><div class="cforex-panel-heading"><div><h2>راه‌اندازی فروشگاه دیجیتال</h2><p>برای محصول، سبد خرید، سفارش و تحویل فایل ابتدا EDD لازم است.</p></div></div><div class="cforex-warning">برای مدیریت محصول و پرداخت، ابتدا Easy Digital Downloads را نصب و فعال کن.</div><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب Easy Digital Downloads</a></section>
 		<?php else : ?>
 			<?php if ( $bundle_id && 'download' === get_post_type( $bundle_id ) ) : ?>
 				<?php CFOREX_Product_Admin::render( $settings ); ?>
 			<?php else : ?>
-				<section class="cforex-admin-panel">
-					<div class="cforex-panel-heading"><div><h2>محصول CFOREX Atlas</h2></div></div>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form">
-						<input type="hidden" name="action" value="cforex_create_bundle_product">
-						<?php wp_nonce_field( 'cforex_create_bundle_product' ); ?>
-						<button type="submit" class="button button-primary">ایجاد محصول</button>
-					</form>
-				</section>
+				<section class="cforex-admin-panel"><div class="cforex-panel-heading"><div><h2>محصول CFOREX Atlas</h2><p>ابتدا رکورد محصول را بساز؛ سپس قیمت، فایل ZIP و وضعیت انتشار را تکمیل کن.</p></div></div><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-admin-action-form"><input type="hidden" name="action" value="cforex_create_bundle_product"><?php wp_nonce_field( 'cforex_create_bundle_product' ); ?><button type="submit" class="button button-primary">ایجاد محصول</button></form></section>
 			<?php endif; ?>
 		<?php endif; ?>
-		<section class="cforex-admin-panel">
-			<div class="cforex-panel-heading"><div><h2>تنظیمات پرداخت</h2></div></div>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form">
-				<input type="hidden" name="action" value="cforex_save_payments">
-				<input type="hidden" name="download_id" value="<?php echo esc_attr( $bundle_id ); ?>">
-				<?php wp_nonce_field( 'cforex_save_payments' ); ?>
-				<div class="cforex-field">
-					<label>درگاه مستقل پرداخت مستقیم USDT</label>
-					<p>تنظیم RPC، آدرس‌های اختصاصی هر سفارش و فعال‌سازی شبکه‌ها در صفحه تنظیمات افزونه مستقل انجام می‌شود.</p>
-					<?php if ( class_exists( 'DUSDT_Settings' ) ) : ?>
-						<p><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=direct-usdt-gateway' ) ); ?>">تنظیمات Direct USDT Gateway</a></p>
-					<?php else : ?>
-						<p><a class="button" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>">ابتدا افزونه Direct USDT Gateway را فعال کن</a></p>
-					<?php endif; ?>
+		<section class="cforex-admin-panel cforex-payment-readiness">
+			<div class="cforex-panel-heading"><div><h2>راه‌اندازی درگاه مستقیم USDT</h2><p>برای فعال‌شدن فروش واقعی، هر مرحله باید جداگانه تکمیل شود.</p></div><span class="cforex-panel-icon dashicons dashicons-lock"></span></div>
+			<div class="cforex-payment-links"><a class="button" href="<?php echo esc_url( $gateway_active ? $gateway_settings_url : admin_url( 'plugins.php' ) ); ?>"><?php echo $gateway_active ? 'تنظیمات Direct USDT Gateway' : 'فعال‌کردن افزونه Direct USDT Gateway'; ?></a><?php if ( $edd ) : ?><a class="button" href="<?php echo esc_url( $edd_payments_url ); ?>">روش‌های پرداخت EDD</a><?php endif; ?></div>
+			<?php if ( ! $gateway_active ) : ?><div class="cforex-payment-blocker"><b>افزونه درگاه هنوز فعال نیست.</b><span>از صفحه افزونه‌ها، Direct USDT Gateway را فعال کن؛ سپس RPC و آدرس‌های دریافت را تنظیم کن.</span></div>
+			<?php elseif ( ! $gateway_ready ) : ?><div class="cforex-payment-blocker"><b>درگاه هنوز آمادهٔ فروش نیست.</b><span><?php echo esc_html( $readiness_message ); ?></span></div>
+			<?php else : ?><div class="cforex-payment-success"><b>پیش‌نیازهای فنی کامل است.</b><span>درگاه را فقط پس از تکمیل تست پرداخت واقعی روی هر سه شبکه فعال کن.</span></div><?php endif; ?>
+			<?php if ( $gateway_active && method_exists( 'DUSDT_Settings', 'network_status' ) ) : ?>
+				<div class="cforex-payment-network-grid">
+					<?php foreach ( array( 'tron' => array( 'TRON', 'USDT · TRC20' ), 'ethereum' => array( 'Ethereum', 'USDT · ERC20' ), 'bsc' => array( 'BNB Smart Chain', 'Binance-Peg BSC-USD · BEP20' ) ) as $network => $labels ) : $status = DUSDT_Settings::network_status( $network ); ?>
+						<div class="cforex-payment-network <?php echo $status['ready'] ? 'is-ready' : 'is-pending'; ?>"><div><b><?php echo esc_html( $labels[0] ); ?></b><span><?php echo esc_html( $labels[1] ); ?></span></div><strong><?php echo $status['ready'] ? 'آماده' : 'نیازمند تنظیم'; ?></strong><small>RPC: <?php echo esc_html( (string) $status['rpc_count'] ); ?> · آدرس آزاد: <?php echo esc_html( (string) $status['available'] ); ?> · روش EDD: <?php echo $status['method_active'] ? 'فعال' : 'غیرفعال'; ?></small></div>
+					<?php endforeach; ?>
 				</div>
-				<div class="cforex-field">
-					<label>شبکه‌های پرداخت</label>
-					<ul class="cforex-network-checks">
-						<li><span>TRON</span><b>USDT · TRC20</b></li>
-						<li><span>Ethereum</span><b>USDT · ERC20</b></li>
-						<li><span>BNB Smart Chain</span><b>Binance-Peg BSC-USD · BEP20</b></li>
-					</ul>
-				</div>
-				<?php if ( $gateway_ready ) : ?>
-					<label class="cforex-switch-row"><input type="checkbox" name="payment_enabled" value="1" <?php checked( ! empty( $settings['payment_enabled'] ) ); ?>><span class="cforex-switch"></span><span><b>فعال‌سازی درگاه</b></span></label>
-				<?php else : ?>
-					<input type="hidden" name="payment_enabled" value="0">
-				<?php endif; ?>
-				<div class="cforex-form-footer"><button type="submit" class="button button-primary">ذخیره تنظیمات</button></div>
+			<?php endif; ?>
+			<div class="cforex-admin-steps cforex-payment-steps">
+				<li><span>۱</span><div><b>تنظیم شبکه‌ها و کیف پول‌های دریافت</b><small>در تنظیمات درگاه برای هر سه شبکه RPC امن و آدرس عمومیِ استفاده‌نشده وارد و شبکه را فعال کن.</small></div></li>
+				<li><span>۲</span><div><b>فعال‌کردن روش‌های پرداخت در EDD</b><small>از Downloads ← Settings ← Payments هر سه روش TRC20، ERC20 و BEP20 را فعال کن.</small></div></li>
+				<li><span>۳</span><div><b>تکمیل محصول و صفحات فروش</b><small>محصول باید منتشرشده، با قیمت ثابت USD و دقیقاً یک فایل ZIP باشد؛ صفحات Checkout و Confirmation نیز باید منتشر باشند.</small></div></li>
+				<li><span>۴</span><div><b>فعال‌سازی نهایی فروش در CFOREX</b><small>پس از رفع پیام بالا و انجام تست کم‌مبلغ واقعی روی هر شبکه، گزینه فعال‌سازی را ذخیره کن.</small></div></li>
+			</div>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form cforex-payment-toggle-form"><input type="hidden" name="action" value="cforex_save_payments"><input type="hidden" name="download_id" value="<?php echo esc_attr( $bundle_id ); ?>"><?php wp_nonce_field( 'cforex_save_payments' ); ?>
+				<?php if ( $gateway_ready ) : ?><label class="cforex-switch-row"><input type="checkbox" name="payment_enabled" value="1" <?php checked( ! empty( $settings['payment_enabled'] ) ); ?>><span class="cforex-switch"></span><span><b>فعال‌سازی نمایش و خرید بسته در سایت</b><small>این گزینه فقط پس از آماده‌بودن EDD، شبکه‌ها، آدرس‌ها، صفحات و فایل محصول قابل فعال‌سازی است.</small></span></label>
+				<?php else : ?><input type="hidden" name="payment_enabled" value="0"><div class="cforex-warning">گزینه فعال‌سازی نهایی تا زمان رفع پیش‌نیازها قفل است. علت دقیق در وضعیت بالا نمایش داده شده است.</div><?php endif; ?>
+				<div class="cforex-form-footer"><button type="submit" class="button button-primary">ذخیره وضعیت فروش CFOREX</button><span>غیرفعال‌کردن این گزینه، دکمه خرید را از صفحات محصول پنهان می‌کند.</span></div>
 			</form>
 		</section>
 		<?php
@@ -772,6 +760,7 @@ class CFOREX_Admin {
 				<div class="cforex-plugin-row"><div><b>Easy Digital Downloads</b><small>محصول دیجیتال، سبد خرید، Checkout، سفارش‌ها، رسید و تحویل فایل.</small></div><?php if ( $edd ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>Polylang</b><small>زبان‌های مستقل برای وب‌سایت و صفحه‌های ترجمه‌شده؛ زبان پیشخوان حساب کاربری جدا می‌ماند.</small></div><?php if ( $polylang ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'polylang' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>CFOREX Core</b><small>افزونه اختصاصی پروژه، داخل همین مخزن و پوشه wp-content/plugins قرار دارد.</small></div><span class="cforex-state cforex-state--publish">در حال اجرا</span></div>
+				<div class="cforex-plugin-row"><div><b>Direct USDT Gateway</b><small>درگاه مستقل و خودمیزبان؛ برای پذیرش USDT در سه شبکه، تنظیم RPC، آدرس‌های دریافت و روش‌های EDD لازم است.</small></div><?php if ( class_exists( 'DUSDT_Settings' ) ) : ?><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=direct-usdt-gateway' ) ); ?>">تنظیمات و وضعیت</a><?php else : ?><a class="button button-primary" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>">فعال‌سازی افزونه</a><?php endif; ?></div>
 				<div class="cforex-notice cforex-notice--warning">درگاه Direct USDT Gateway یک افزونه مستقل است؛ تنظیمات شبکه و آدرس‌های دریافت را فقط از صفحه تنظیمات همان افزونه مدیریت کن.</div>
 			</section>
 			<aside class="cforex-admin-panel">

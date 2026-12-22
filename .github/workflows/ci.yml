@@ -60,6 +60,8 @@ jobs:
             'wp-content/themes/cforex/assets/css/commerce.css',
             'wp-content/themes/cforex/assets/css/editor.css',
             'wp-content/plugins/cforex-core/assets/css/admin.css',
+            'wp-content/plugins/cforex-core/assets/css/admin-global.css',
+            'wp-content/plugins/direct-usdt-gateway/assets/css/admin.css',
             'wp-content/plugins/direct-usdt-gateway/assets/css/invoice.css'
           ];
           for (const file of files) {
@@ -84,6 +86,8 @@ jobs:
             'wp-content/themes/cforex/assets/css/commerce.css',
             'wp-content/themes/cforex/assets/css/editor.css',
             'wp-content/plugins/cforex-core/assets/css/admin.css',
+            'wp-content/plugins/cforex-core/assets/css/admin-global.css',
+            'wp-content/plugins/direct-usdt-gateway/assets/css/admin.css',
             'wp-content/plugins/direct-usdt-gateway/assets/css/invoice.css'
           ];
           function duplicateSelectors(css) {

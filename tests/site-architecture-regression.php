@@ -488,7 +488,7 @@ $assert(
 );
 $assert(
 	false !== strpos( $chain_verifier, "'timeout' => 8" ) &&
-	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.3.6'" ) &&
+	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.4.0'" ) &&
 	false !== strpos( $gateway_readme, 'once per minute' ) &&
 	false !== strpos( $gateway_readme, 'does not continuously scan all receiving addresses' ),
 	'the gateway release must keep RPC calls bounded and document its scheduled-recheck and customer-hash limitations'
@@ -694,6 +694,34 @@ $assert(
 	false !== strpos( $commerce_styles, 'display: none !important' ) &&
 	false !== strpos( $styles, '.cf-language-globe' ),
 	'header account, cart and language controls must be consistent square icon-only controls across desktop and mobile'
+);
+
+$assert(
+	false !== strpos( $admin_global_styles, '.wp-list-table .row-actions' ) &&
+	false !== strpos( $admin_global_styles, '.components-modal__frame' ) &&
+	false !== strpos( $admin_global_styles, '.edd-admin .edd-dashboard-widget' ) &&
+	false !== strpos( $admin_global_styles, '.pll-wrap' ) &&
+	false !== strpos( $admin_global_styles, '--ca-lime' ),
+	'the global CFOREX dashboard theme must cover list tables, editor chrome, EDD and Polylang admin surfaces without styling editor canvas content'
+);
+$dusdt_admin_css = $read( 'wp-content/plugins/direct-usdt-gateway/assets/css/admin.css' );
+$dusdt_settings = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-settings.php' );
+$assert(
+	false !== strpos( $dusdt_settings, 'enqueue_admin_assets' ) &&
+	false !== strpos( $dusdt_settings, 'global_checks' ) &&
+	false !== strpos( $dusdt_settings, 'network_status' ) &&
+	false !== strpos( $dusdt_settings, 'is_public_https_site' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-summary-grid' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-check-grid' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-network-settings' ),
+	'the standalone USDT settings screen must expose its own CFOREX-aligned design, global readiness checklist and per-network status'
+);
+$assert(
+	false !== strpos( $admin, 'cforex-payment-blocker' ) &&
+	false !== strpos( $admin, 'cforex-payment-network-grid' ) &&
+	false !== strpos( $admin, 'cforex_save_payments' ) &&
+	false !== strpos( $admin, 'aria-current="page"' ),
+	'the CFOREX payment screen must explain blockers, report each network and expose accessible active admin tabs'
 );
 
 echo "CFOREX site architecture regression tests passed.\n";

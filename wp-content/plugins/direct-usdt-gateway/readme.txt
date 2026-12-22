@@ -3,7 +3,7 @@ Contributors: armanemp
 Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum, bnb, non-custodial
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.3.6
+Stable tag: 0.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,20 @@ Self-hosted, non-custodial USDT checkout for Easy Digital Downloads.
 Create receiving addresses in a wallet you control. Keep private keys and seed phrases offline. The plugin stores only public receiving addresses.
 
 WordPress scheduled events (WP-Cron) must be allowed to run for automatic rechecks. On low-traffic stores, configure the hosting scheduler to request `https://YOUR-DOMAIN/wp-cron.php?doing_wp_cron` once per minute. Replace `YOUR-DOMAIN` with the store's actual host. Do not disable WP-Cron unless a working system cron has been configured.
+
+== Setup and activation ==
+
+1. Confirm WordPress is served from a public HTTPS domain, install Easy Digital Downloads 3.3.9 or later, and set the EDD store currency to USD. Turn off EDD test mode for live settlement.
+2. Activate Direct USDT Gateway from Plugins. Its two database tables are installed automatically.
+3. Open Settings > Direct USDT Gateway. Review the Store readiness checklist and fix any blocked prerequisite.
+4. For every network you intend to offer, enter up to three independent HTTPS RPC/API endpoints and a reserve of public receiving addresses, one per line. Enable the network and save. Never enter wallet private keys or seed phrases.
+5. Open Downloads > Settings > Payments and enable the methods that have become available. On a CFOREX storefront, enable all three supported methods.
+6. In CFOREX > Sales & Payments, finish the product record: fixed USD price, exactly one final ZIP file, published product, and published EDD system pages. Resolve the readiness message and then enable storefront sales.
+7. Keep WordPress scheduled events running. On low-traffic shared hosting, add a cPanel cron job that runs once per minute:
+   wget -q -O - "https://YOUR-DOMAIN/wp-cron.php?doing_wp_cron" >/dev/null 2>&1
+8. Before public launch, complete a low-value real payment and on-chain verification on each enabled network.
+
+Each order uses one unique receiving address. Used addresses are permanently assigned and must be replenished; they are not reused after an invoice expires.
 
 == Important limitations ==
 

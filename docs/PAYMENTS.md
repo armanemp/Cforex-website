@@ -10,14 +10,15 @@ The BNB Smart Chain asset is Binance-Peg BSC-USD, not a native Tether-issued dep
 
 ## Merchant setup
 
-1. Install and activate Direct USDT Gateway and Easy Digital Downloads.
-2. Open Settings → Direct USDT Gateway.
-3. Configure up to three HTTPS RPC/API endpoints per network, one per line. Use independent providers so the plugin can fail over if an endpoint is unavailable or connected to the wrong EVM chain.
-4. Add a pool of unused public receiving addresses for each enabled network, one per line.
-5. Enable each network and save.
-6. In Downloads → Settings → Payments, enable the Direct USDT Gateway methods.
-7. In CFOREX Core, complete product and checkout checks, then explicitly enable payment.
-8. Test a real low-value transaction on each chain before opening checkout to customers.
+1. Install and activate Easy Digital Downloads 3.3.9 or later, set the store currency to USD and confirm the store uses a public HTTPS domain. Turn off EDD test mode for live settlement.
+2. Activate Direct USDT Gateway. Its address and transaction tables are installed automatically.
+3. Open Settings → Direct USDT Gateway and review the built-in readiness checklist: EDD API compatibility, HTTPS, database tables, USD currency, live mode, Checkout page, Confirmation page and WP-Cron.
+4. Configure up to three independent HTTPS RPC/API endpoints per network, one per line. Use providers with adequate rate limits and uptime.
+5. Add a reserve of unused public receiving addresses for each network, one per line. Enable each required network and save. Used addresses are never reused.
+6. Open Downloads → Settings → Payments and enable the newly available gateway methods. For CFOREX, enable all three methods.
+7. In CFOREX → Sales & Payments, finish the product setup (published product, fixed USD price and exactly one final ZIP), confirm the EDD Checkout and Confirmation/Receipt pages are published, resolve the displayed readiness blocker and enable storefront sales.
+8. Keep WP-Cron operational. On low-traffic shared hosting, schedule wp-cron.php?doing_wp_cron once per minute with cPanel if needed.
+9. Test a real low-value transaction and server-side verification on each chain before opening checkout to customers.
 
 Create receiving addresses in a wallet you control. Keep signing keys offline. The plugin never asks for wallet private keys or seed phrases.
 
