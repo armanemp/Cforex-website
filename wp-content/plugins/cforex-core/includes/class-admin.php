@@ -213,7 +213,7 @@ class CFOREX_Admin {
 		$this->redirect( 'appearance', 'admin-appearance-saved' );
 	}
 
-	/** Activate the bundled standalone gateway from the real WordPress plugin directory. */
+	/** Copy the bundled gateway into the active WordPress plugin directory, then activate it. */
 	public function install_direct_usdt_gateway() {
 		if ( ! current_user_can( 'activate_plugins' ) || ! current_user_can( 'install_plugins' ) || ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to install or activate plugins.', 'cforex-core' ) );
