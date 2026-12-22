@@ -28,14 +28,6 @@
     const target = event.target instanceof Element ? event.target : event.target.parentElement;
     if (!target) return;
 
-    const adminTab = target.closest('[data-cforex-admin-tab]');
-    if (adminTab && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      try {
-        if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
-        document.documentElement.style.scrollBehavior = 'auto';
-        window.scrollTo(0, 0);
-      } catch (error) {}
-    }
 
     for (const picker of imagePickers) {
       const selectButton = target.closest(picker.select);
