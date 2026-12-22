@@ -1768,9 +1768,12 @@ textarea:focus {
     font-size: .78rem;
   }
   .cforex-primary-nav .cforex-nav-cta a {
+    min-height: 42px;
     justify-content: center;
+    padding: 8px 10px;
     border-color: rgba(196, 238, 131, .4);
     background: linear-gradient(135deg, #d4f69d, #b9e77b);
+    font-size: .8rem;
   }
   .cforex-primary-nav .cforex-language-switcher {
     width: 100%;
