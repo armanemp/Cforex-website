@@ -75,6 +75,9 @@ class CFOREX_EDD_Checkout {
 		add_action( 'init', array( $this, 'configure_storefront' ), 99 );
 		add_action( 'template_redirect', array( $this, 'prevent_account_page_cache' ), 0 );
 		add_action( 'edd_purchase_form_after_user_info', array( $this, 'render_customer_fields' ), 1 );
+		add_action( 'edd_register_form_fields_before_submit', array( $this, 'render_registration_country_field' ) );
+		add_action( 'edd_process_register_form', array( $this, 'validate_registration_country' ) );
+		add_filter( 'edd_insert_user_args', array( $this, 'save_registration_country' ), 20, 2 );
 		add_action( 'edd_checkout_error_checks', array( $this, 'validate_checkout_username' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_edd_confirmation_block' ), 30, 2 );
@@ -188,6 +191,76 @@ class CFOREX_EDD_Checkout {
 			echo '<p class="cf-edd-checkout__account-note">' . esc_html( cforex_core_commerce_text( 'checkout_account_note' ) ) . '</p>';
 			echo '<p class="cf-edd-checkout__login-link"><a href="' . esc_url( $login_url ) . '">' . esc_html( cforex_core_commerce_text( 'checkout_login_prompt' ) ) . '</a></p>';
 		}
+	}
+
+
+	/** Render the required country selector inside EDD's native registration form. */
+	public function render_registration_country_field() {
+		if ( is_user_logged_in() || ! function_exists( 'edd_get_country_list' ) ) {
+			return;
+		}
+
+		$countries = edd_get_country_list();
+		if ( ! is_array( $countries ) || empty( $countries ) ) {
+			return;
+		}
+
+		$selected_country = isset( $_POST['cforex_registration_country'] )
+			? strtoupper( sanitize_text_field( wp_unslash( $_POST['cforex_registration_country'] ) ) )
+			: '';
+
+		echo '<p id="cforex-registration-country-wrap" class="cf-edd-checkout__field cf-edd-registration-country">';
+		echo '<label for="cforex-registration-country" class="edd-label">' . esc_html( cforex_core_commerce_text( 'account_country' ) ) . ' <span class="edd-required-indicator">*</span></label>';
+		echo '<select name="cforex_registration_country" id="cforex-registration-country" class="edd-input required" autocomplete="country" required aria-required="true">';
+		echo '<option value="">' . esc_html__( '— Select —', 'direct-usdt-gateway' ) . '</option>';
+		foreach ( $countries as $country_code => $country_name ) {
+			$country_code = strtoupper( sanitize_key( $country_code ) );
+			if ( '' === $country_code ) {
+				continue;
+			}
+			echo '<option value="' . esc_attr( $country_code ) . '"' . selected( $selected_country, $country_code, false ) . '>' . esc_html( $country_name ) . '</option>';
+		}
+		echo '</select></p>';
+	}
+
+	/** Reject missing or unsupported country codes before EDD creates the account. */
+	public function validate_registration_country() {
+		if ( is_user_logged_in() ) {
+			return;
+		}
+
+		$countries = function_exists( 'edd_get_country_list' ) ? edd_get_country_list() : array();
+		$country = isset( $_POST['cforex_registration_country'] )
+			? strtoupper( sanitize_text_field( wp_unslash( $_POST['cforex_registration_country'] ) ) )
+			: '';
+
+		if ( ! is_array( $countries ) || '' === $country || ! isset( $countries[ $country ] ) ) {
+			edd_set_error(
+				'cforex_registration_country_required',
+				__( 'Please select a valid country.', 'easy-digital-downloads' )
+			);
+		}
+	}
+
+	/** Persist the validated country on the newly created WordPress customer. */
+	public function save_registration_country( $user_args, $user_data ) {
+		if ( ! is_array( $user_args ) || ! function_exists( 'edd_get_country_list' ) ) {
+			return $user_args;
+		}
+
+		$countries = edd_get_country_list();
+		$country = isset( $_POST['cforex_registration_country'] )
+			? strtoupper( sanitize_text_field( wp_unslash( $_POST['cforex_registration_country'] ) ) )
+			: '';
+
+		if ( is_array( $countries ) && '' !== $country && isset( $countries[ $country ] ) ) {
+			if ( empty( $user_args['meta_input'] ) || ! is_array( $user_args['meta_input'] ) ) {
+				$user_args['meta_input'] = array();
+			}
+			$user_args['meta_input']['cforex_country'] = $country;
+		}
+
+		return $user_args;
 	}
 
 	/** Validate the optional username before EDD creates an order or account. */
@@ -307,7 +380,9 @@ class CFOREX_EDD_Checkout {
 
 		$user_id = (int) $user->ID;
 		$address = function_exists( 'edd_get_customer_address' ) ? edd_get_customer_address( $user_id ) : array();
-		$country = is_array( $address ) && ! empty( $address['country'] ) ? $address['country'] : '';
+		$country = is_array( $address ) && ! empty( $address['country'] )
+			? $address['country']
+			: (string) get_user_meta( $user_id, 'cforex_country', true );
 		$countries = function_exists( 'edd_get_country_list' ) ? edd_get_country_list() : array();
 		$countries = is_array( $countries ) ? $countries : array();
 		$account_url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : get_permalink();
