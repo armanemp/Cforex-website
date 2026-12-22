@@ -649,6 +649,9 @@ $assert(
 	false !== strpos( $styles, '.cf-language-options > li' ) &&
 	false !== strpos( $styles, 'position: static !important' ) &&
 	false !== strpos( $styles, 'display: flex !important' ) &&
+	false !== strpos( $styles, '.cforex-primary-nav .cforex-language-switcher:not([open]) > .cf-language-options' ) &&
+	false !== strpos( $styles, 'display: none !important;' ) &&
+	false !== strpos( $styles, '.cf-mobile-header-controls .cforex-language-switcher[open] > .cf-language-options' ) &&
 	false === strpos( $styles, ".cforex-primary-nav .cforex-language-menu-item {\n    display: none !important;" ),
 	'the responsive language selector must show the current locale and isolate every option in a non-overlapping grid on desktop and mobile'
 );
