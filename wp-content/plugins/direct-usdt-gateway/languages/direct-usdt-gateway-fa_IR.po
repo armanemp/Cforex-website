@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: Direct USDT Gateway 0.4.1\\nReport-Msgid-Bugs-To: \\nLanguage: fa_IR\\nMIME-Version: 1.0\\nContent-Type: text/plain; charset=UTF-8\\nContent-Transfer-Encoding: 8bit\\nPlural-Forms: nplurals=1; plural=0;\\nX-Generator: CFOREX translation catalog\\n"
+msgstr "Project-Id-Version: Direct USDT Gateway 0.4.1\nReport-Msgid-Bugs-To: \nLanguage: fa_IR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\nX-Generator: CFOREX translation catalog\n"
 
 msgid "A submitted hash is rechecked once per minute for up to two hours while confirmation or provider errors remain retryable."
 msgstr "تا زمانی که تأییدیه‌ها یا خطاهای ارائه‌دهنده امکان تلاش مجدد داشته باشند، شناسهٔ ارسال‌شده حداکثر تا دو ساعت، هر دقیقه یک‌بار بررسی می‌شود."

@@ -744,7 +744,8 @@ $assert(
 	false !== strpos( $dusdt_settings, "esc_html_e( 'SELF-HOSTED PAYMENT GATEWAY'" ) &&
 	false !== strpos( $dusdt_fa_po, 'Language: fa_IR' ) &&
 	false !== strpos( $dusdt_fa_po, 'msgstr "درگاه مستقیم USDT"' ) &&
-	"\xDE\x12\x04\x95" === substr( $dusdt_fa_mo, 0, 4 ),
+	"\xDE\x12\x04\x95" === substr( $dusdt_fa_mo, 0, 4 ) &&
+	false !== strpos( $dusdt_fa_mo, "Language: fa_IR\n" ),
 	'the Direct USDT Gateway must ship a valid Persian translation catalog and render its admin screen in RTL'
 );
 $assert(
