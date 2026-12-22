@@ -21,10 +21,9 @@ class CFOREX_Admin {
 		CFOREX_Product_Admin::init();
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_action( 'admin_head-toplevel_page_cforex-core', array( $this, 'stabilize_tab_scroll' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
 		add_action( 'admin_post_cforex_save_admin_appearance', array( $this, 'save_admin_appearance' ) );
-		add_action( 'admin_post_cforex_activate_direct_usdt_gateway', array( $this, 'activate_direct_usdt_gateway' ) );
+		add_action( 'admin_post_cforex_install_direct_usdt_gateway', array( $this, 'install_direct_usdt_gateway' ) );
 		add_action( 'admin_post_cforex_save_hero', array( $this, 'save_hero' ) );
 		add_action( 'admin_post_cforex_save_brand', array( $this, 'save_brand' ) );
 		add_action( 'admin_post_cforex_save_payments', array( $this, 'save_payments' ) );
@@ -58,6 +57,10 @@ class CFOREX_Admin {
 			$global_css_path = CFOREX_CORE_PATH . 'assets/css/admin-global.css';
 			$global_css_version = file_exists( $global_css_path ) ? (string) filemtime( $global_css_path ) : CFOREX_CORE_VERSION;
 			wp_enqueue_style( 'cforex-core-admin-global', CFOREX_CORE_URL . 'assets/css/admin-global.css', array(), $global_css_version );
+		} else {
+			$native_css_path = CFOREX_CORE_PATH . 'assets/css/admin-native.css';
+			$native_css_version = file_exists( $native_css_path ) ? (string) filemtime( $native_css_path ) : CFOREX_CORE_VERSION;
+			wp_enqueue_style( 'cforex-core-admin-native', CFOREX_CORE_URL . 'assets/css/admin-native.css', array(), $native_css_version );
 		}
 
 		if ( 'toplevel_page_cforex-core' !== $hook ) {
@@ -68,10 +71,6 @@ class CFOREX_Admin {
 			$admin_css_path = CFOREX_CORE_PATH . 'assets/css/admin.css';
 			$admin_css_version = file_exists( $admin_css_path ) ? (string) filemtime( $admin_css_path ) : CFOREX_CORE_VERSION;
 			wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array( 'cforex-core-admin-global' ), $admin_css_version );
-		} else {
-			$native_css_path = CFOREX_CORE_PATH . 'assets/css/admin-native.css';
-			$native_css_version = file_exists( $native_css_path ) ? (string) filemtime( $native_css_path ) : CFOREX_CORE_VERSION;
-			wp_enqueue_style( 'cforex-core-admin-native', CFOREX_CORE_URL . 'assets/css/admin-native.css', array(), $native_css_version );
 		}
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
 
@@ -215,26 +214,48 @@ class CFOREX_Admin {
 	}
 
 	/** Activate the bundled standalone gateway from the real WordPress plugin directory. */
-	public function activate_direct_usdt_gateway() {
-		if ( ! current_user_can( 'activate_plugins' ) || ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to activate plugins.', 'cforex-core' ) );
+	public function install_direct_usdt_gateway() {
+		if ( ! current_user_can( 'activate_plugins' ) || ! current_user_can( 'install_plugins' ) || ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to install or activate plugins.', 'cforex-core' ) );
 		}
-		check_admin_referer( 'cforex_activate_direct_usdt_gateway' );
-		$plugin_file = 'direct-usdt-gateway/direct-usdt-gateway.php';
+		check_admin_referer( 'cforex_install_direct_usdt_gateway' );
+		if ( ! function_exists( 'edd_get_currency' ) ) {
+			$this->redirect( 'setup', 'gateway-edd-required' );
+		}
 		if ( ! function_exists( 'get_plugins' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
-		$plugin_path = trailingslashit( WP_PLUGIN_DIR ) . $plugin_file;
-		if ( ! is_file( $plugin_path ) ) {
-			$this->redirect( 'setup', 'gateway-plugin-missing' );
-		}
-		if ( ! function_exists( 'edd_get_currency' ) ) {
-			$this->redirect( 'setup', 'gateway-edd-required' );
+		$plugin_file = 'direct-usdt-gateway/direct-usdt-gateway.php';
+		$target_dir = trailingslashit( WP_PLUGIN_DIR ) . 'direct-usdt-gateway';
+		$target_file = trailingslashit( $target_dir ) . 'direct-usdt-gateway.php';
+		if ( ! is_file( $target_file ) ) {
+			if ( file_exists( $target_dir ) ) {
+				$this->redirect( 'setup', 'gateway-plugin-directory-conflict' );
+			}
+			$source_dir = $this->direct_usdt_source_dir();
+			if ( ! $source_dir ) {
+				$this->redirect( 'setup', 'gateway-plugin-source-missing' );
+			}
+			if ( ! is_dir( WP_PLUGIN_DIR ) || ! is_writable( WP_PLUGIN_DIR ) ) {
+				$this->redirect( 'setup', 'gateway-plugin-directory-not-writable' );
+			}
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			$copied = copy_dir( $source_dir, $target_dir );
+			if ( is_wp_error( $copied ) ) {
+				set_transient( 'cforex_gateway_install_error', $copied->get_error_message(), MINUTE_IN_SECONDS );
+				$this->redirect( 'setup', 'gateway-install-failed' );
+			}
+			if ( ! is_file( $target_file ) ) {
+				$this->redirect( 'setup', 'gateway-install-failed' );
+			}
 		}
 		wp_clean_plugins_cache( true );
 		$plugins = get_plugins();
 		if ( ! isset( $plugins[ $plugin_file ] ) ) {
 			$this->redirect( 'setup', 'gateway-plugin-unrecognized' );
+		}
+		if ( function_exists( 'is_plugin_active' ) && is_plugin_active( $plugin_file ) ) {
+			$this->redirect( 'setup', 'gateway-activated' );
 		}
 		$activation = activate_plugin( $plugin_file );
 		if ( is_wp_error( $activation ) ) {
@@ -398,14 +419,25 @@ class CFOREX_Admin {
 			'languages-polylang-missing'=> 'ابتدا Polylang را نصب و فعال کن.',
 			'pages-no-localized-default' => 'زبان پیش‌فرض Polylang هنوز متن ترجمه‌شدهٔ آماده در CFOREX ندارد. زبان پیش‌فرض را روی fa، en یا de بگذار یا ابتدا محتوای واقعی آن زبان را اضافه کن.',
 			'admin-appearance-saved' => 'پوستهٔ پیشخوان ذخیره شد و از این پس در تمام صفحات مدیریت اعمال می‌شود.',
-			'gateway-activated' => 'افزونه Direct USDT Gateway با موفقیت فعال شد. برای پیکربندی شبکه‌ها وارد تنظیمات همان افزونه شو.',
+			'gateway-activated' => 'افزونه Direct USDT Gateway با موفقیت در پوشهٔ فعال وردپرس نصب و فعال شد. برای پیکربندی شبکه‌ها وارد تنظیمات همان افزونه شو.',
 			'gateway-activation-failed' => 'فعال‌سازی Direct USDT Gateway ناموفق بود.',
+			'gateway-install-failed' => 'کپی افزونه به پوشهٔ فعال وردپرس کامل نشد.',
+			'gateway-plugin-directory-conflict' => 'پوشهٔ direct-usdt-gateway در محل نصب وجود دارد اما فایل اصلی افزونه در آن نیست؛ برای جلوگیری از بازنویسی، نصب متوقف شد.',
+			'gateway-plugin-source-missing' => 'فایل افزونه در کنار CFOREX Core پیدا نشد. ابتدا مخزن کامل را همگام کن یا Junction افزونهٔ درگاه را طبق راهنمای نصب بساز.',
+			'gateway-plugin-directory-not-writable' => 'PHP اجازهٔ نوشتن در پوشهٔ فعال افزونه‌های وردپرس را ندارد. دسترسی پوشهٔ wp-content/plugins را اصلاح کن.',
 			'gateway-plugin-missing' => 'فایل اصلی افزونه در پوشهٔ افزونه‌های همین نصب وردپرس پیدا نشد. مخزن کد با مسیر نصب وردپرس یکسان نیست یا فایل‌ها هنوز به محل نصب کپی نشده‌اند.',
 			'gateway-plugin-unrecognized' => 'فایل افزونه وجود دارد، اما اسکن‌گر رسمی وردپرس آن را به‌عنوان افزونه شناسایی نکرد. کش افزونه‌ها را بررسی و پوشه را با ساختار صحیح دوباره همگام کن.',
 			'gateway-edd-required' => 'ابتدا Easy Digital Downloads را نصب و فعال کن؛ افزونه درگاه به EDD وابسته است.' ,
 		);
 		if ( ! isset( $messages[ $notice ] ) ) {
 			return;
+		}
+		if ( 'gateway-install-failed' === $notice ) {
+			$install_error = get_transient( 'cforex_gateway_install_error' );
+			if ( $install_error ) {
+				$messages[ $notice ] .= ' جزئیات: ' . sanitize_text_field( wp_strip_all_tags( $install_error ) );
+				delete_transient( 'cforex_gateway_install_error' );
+			}
 		}
 		if ( 'gateway-activation-failed' === $notice ) {
 			$activation_error = get_transient( 'cforex_gateway_activation_error' );
@@ -415,7 +447,7 @@ class CFOREX_Admin {
 			}
 		}
 
-		$notice_type = in_array( $notice, array( 'gateway-activation-failed', 'gateway-plugin-missing', 'gateway-plugin-unrecognized', 'gateway-edd-required', 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
+		$notice_type = in_array( $notice, array( 'gateway-install-failed', 'gateway-plugin-directory-conflict', 'gateway-plugin-source-missing', 'gateway-plugin-directory-not-writable', 'gateway-activation-failed', 'gateway-plugin-missing', 'gateway-plugin-unrecognized', 'gateway-edd-required', 'payment-blocked', 'bundle-create-failed', 'edd-missing', 'product-invalid', 'product-invalid-file', 'product-currency-required', 'product-publish-needs-file', 'product-save-failed', 'languages-failed', 'languages-api-unavailable', 'languages-polylang-missing', 'pages-no-localized-default', 'translations-rebuild-failed' ), true ) ? 'warning' : 'success';
 		if ( 'translations-rebuilt' === $notice || 'translations-rebuild-failed' === $notice ) {
 			$stats = get_transient( 'cforex_translation_rebuild_stats' );
 			if ( is_array( $stats ) ) {
@@ -480,25 +512,6 @@ class CFOREX_Admin {
 		<?php
 	}
 
-	public function stabilize_tab_scroll() {
-		if ( ! isset( $_GET['cforex_tab_nav'] ) || '1' !== sanitize_text_field( wp_unslash( $_GET['cforex_tab_nav'] ) ) ) return;
-		?>
-		<script id="cforex-tab-scroll-guard">
-		(function () {
-			try {
-				if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
-				document.documentElement.style.scrollBehavior = 'auto';
-				window.addEventListener('load', function () {
-					window.requestAnimationFrame(function () {
-						window.requestAnimationFrame(function () { window.scrollTo(0, 0); });
-					});
-				}, { once: true });
-			} catch (error) {}
-		})();
-		</script>
-		<?php
-	}
-
 	private function tabs( $active ) {
 		$tabs = array(
 			'overview' => 'نمای کلی',
@@ -513,8 +526,8 @@ class CFOREX_Admin {
 		);
 		echo '<nav class="cforex-admin-tabs" aria-label="بخش‌های مدیریت CFOREX">';
 		foreach ( $tabs as $slug => $label ) {
-			$url = add_query_arg( array( 'page' => 'cforex-core', 'tab' => $slug, 'cforex_tab_nav' => '1' ), admin_url( 'admin.php' ) );
-			echo '<a class="' . ( $active === $slug ? 'is-active' : '' ) . '" href="' . esc_url( $url ) . '" data-cforex-admin-tab="1"' . ( $active === $slug ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+			$url = add_query_arg( array( 'page' => 'cforex-core', 'tab' => $slug ), admin_url( 'admin.php' ) );
+			echo '<a class="' . ( $active === $slug ? 'is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $active === $slug ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
 		echo '</nav>';
 	}
@@ -841,12 +854,28 @@ class CFOREX_Admin {
 		<?php
 	}
 
+	private function direct_usdt_source_dir() {
+		$candidates = array();
+		$core_real_path = realpath( CFOREX_CORE_PATH );
+		if ( $core_real_path ) {
+			$candidates[] = trailingslashit( dirname( $core_real_path ) ) . 'direct-usdt-gateway';
+		}
+		$candidates[] = trailingslashit( dirname( untrailingslashit( CFOREX_CORE_PATH ) ) ) . 'direct-usdt-gateway';
+		foreach ( array_unique( $candidates ) as $candidate ) {
+			if ( is_file( trailingslashit( $candidate ) . 'direct-usdt-gateway.php' ) ) {
+				return untrailingslashit( $candidate );
+			}
+		}
+		return '';
+	}
+
 	private function direct_usdt_plugin_info() {
 		$plugin_file = 'direct-usdt-gateway/direct-usdt-gateway.php';
 		if ( ! function_exists( 'get_plugins' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
-		$plugin_path = trailingslashit( WP_PLUGIN_DIR ) . $plugin_file;
+		$plugin_dir = trailingslashit( WP_PLUGIN_DIR ) . 'direct-usdt-gateway';
+		$plugin_path = trailingslashit( $plugin_dir ) . 'direct-usdt-gateway.php';
 		$file_exists = is_file( $plugin_path );
 		$plugins = get_plugins();
 		if ( $file_exists && ! isset( $plugins[ $plugin_file ] ) ) {
@@ -855,12 +884,17 @@ class CFOREX_Admin {
 		}
 		$recognized = isset( $plugins[ $plugin_file ] );
 		$active = function_exists( 'is_plugin_active' ) && is_plugin_active( $plugin_file );
+		$source_dir = $this->direct_usdt_source_dir();
 		return array(
 			'file' => $plugin_file,
 			'path' => $plugin_path,
 			'exists' => $file_exists,
+			'directory_exists' => file_exists( $plugin_dir ),
 			'recognized' => $recognized,
 			'active' => $active,
+			'source_dir' => $source_dir,
+			'source_exists' => (bool) $source_dir,
+			'can_install' => ! $file_exists && ! file_exists( $plugin_dir ) && $source_dir && is_dir( WP_PLUGIN_DIR ) && is_writable( WP_PLUGIN_DIR ),
 			'name' => $recognized && ! empty( $plugins[ $plugin_file ]['Name'] ) ? $plugins[ $plugin_file ]['Name'] : 'Direct USDT Gateway',
 		);
 	}
@@ -900,15 +934,20 @@ class CFOREX_Admin {
 				<div class="cforex-plugin-row"><div><b>Polylang</b><small>زبان‌های مستقل برای وب‌سایت و صفحه‌های ترجمه‌شده؛ زبان پیشخوان حساب کاربری جدا می‌ماند.</small></div><?php if ( $polylang ) : ?><span class="cforex-state cforex-state--publish">فعال</span><?php else : ?><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'polylang' ) ); ?>">نصب افزونه</a><?php endif; ?></div>
 				<div class="cforex-plugin-row"><div><b>CFOREX Core</b><small>افزونه اختصاصی پروژه، داخل همین مخزن و پوشه wp-content/plugins قرار دارد.</small></div><span class="cforex-state cforex-state--publish">در حال اجرا</span></div>
 				<div class="cforex-plugin-row cforex-plugin-row--gateway">
-					<div><b><?php echo esc_html( $gateway_plugin['name'] ); ?></b><small>درگاه مستقل و خودمیزبان؛ برای پذیرش USDT در سه شبکه، تنظیم RPC، آدرس‌های دریافت و روش‌های EDD لازم است.</small></div>
+					<div><b><?php echo esc_html( $gateway_plugin['name'] ); ?></b><small>درگاه مستقل و خودمیزبان برای پرداخت مستقیم USDT در سه شبکه؛ کد منبع آن کنار CFOREX Core در همین مخزن است.</small></div>
 					<?php if ( $gateway_plugin['active'] && class_exists( 'DUSDT_Settings' ) ) : ?>
 						<span class="cforex-state cforex-state--publish">فعال و بارگذاری‌شده</span><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=direct-usdt-gateway' ) ); ?>">تنظیمات و وضعیت</a>
 					<?php elseif ( $gateway_plugin['recognized'] && $edd ) : ?>
-						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="cforex_activate_direct_usdt_gateway"><?php wp_nonce_field( 'cforex_activate_direct_usdt_gateway' ); ?><button type="submit" class="button button-primary">فعال‌سازی افزونه</button></form>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="cforex_install_direct_usdt_gateway"><?php wp_nonce_field( 'cforex_install_direct_usdt_gateway' ); ?><button type="submit" class="button button-primary">فعال‌سازی افزونه</button></form>
+					<?php elseif ( ! $gateway_plugin['exists'] && $gateway_plugin['can_install'] && $edd ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="cforex_install_direct_usdt_gateway"><?php wp_nonce_field( 'cforex_install_direct_usdt_gateway' ); ?><button type="submit" class="button button-primary">نصب درگاه در وردپرس و فعال‌سازی</button></form>
+						<small class="cforex-plugin-path" dir="ltr">Source: <?php echo esc_html( $gateway_plugin['source_dir'] ); ?></small>
+					<?php elseif ( ! $gateway_plugin['exists'] && ! $edd ) : ?>
+						<span class="cforex-state cforex-state--warning">ابتدا EDD را فعال کن</span><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب EDD</a>
+					<?php elseif ( ! $gateway_plugin['exists'] && $gateway_plugin['directory_exists'] ) : ?>
+						<span class="cforex-state cforex-state--warning">پوشهٔ مقصد ناقص است</span><small class="cforex-plugin-path" dir="ltr">Expected file: <?php echo esc_html( $gateway_plugin['path'] ); ?></small>
 					<?php elseif ( ! $gateway_plugin['exists'] ) : ?>
-						<span class="cforex-state cforex-state--warning">در این نصب پیدا نشد</span><small class="cforex-plugin-path" dir="ltr">Expected: <?php echo esc_html( WP_PLUGIN_DIR . '/' . $gateway_plugin['file'] ); ?></small>
-					<?php elseif ( ! $edd ) : ?>
-						<span class="cforex-state cforex-state--warning">وابسته به EDD</span><a class="button button-primary" href="<?php echo esc_url( $this->install_plugin_url( 'easy digital downloads' ) ); ?>">نصب EDD</a>
+						<span class="cforex-state cforex-state--warning">فایل منبع/دسترسی نصب موجود نیست</span><small class="cforex-plugin-path" dir="ltr">WP Plugin Dir: <?php echo esc_html( WP_PLUGIN_DIR ); ?></small><small class="cforex-plugin-path" dir="ltr">Source: <?php echo esc_html( $gateway_plugin['source_dir'] ? $gateway_plugin['source_dir'] : 'not found' ); ?></small>
 					<?php else : ?>
 						<span class="cforex-state cforex-state--warning">وردپرس فایل را نمی‌شناسد</span><small class="cforex-plugin-path" dir="ltr">File exists: <?php echo esc_html( $gateway_plugin['path'] ); ?></small><a class="button" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>">بررسی فهرست افزونه‌ها</a>
 					<?php endif; ?>
