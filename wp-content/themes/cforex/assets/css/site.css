@@ -69,6 +69,8 @@ html[dir="rtl"] button:hover .cf-button-arrow {
 
 html {
   scroll-padding-top: 96px;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--cf-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -77,6 +79,8 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 body {
+  max-width: 100%;
+  overflow-x: clip;
   background:
     radial-gradient(ellipse at 82% 0%, rgba(74, 128, 172, .075), transparent 34%),
     linear-gradient(180deg, #0a111a 0%, var(--cf-bg) 42%, #080e15 100%);
@@ -139,6 +143,17 @@ body.cforex-lang-fa {
   gap: clamp(8px, 1.25vw, 18px);
 }
 .cf-header-menu > .wp-block-shortcode {
+  margin: 0;
+}
+.cf-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cf-header-actions > .wp-block-shortcode {
+  min-width: 0;
   margin: 0;
 }
 .cforex-primary-nav {
@@ -221,6 +236,9 @@ body.cforex-lang-fa {
   height: 27px;
   flex: 0 0 auto;
   vertical-align: middle;
+}
+.cf-youtube-label {
+  display: none;
 }
 
 
@@ -986,10 +1004,11 @@ body.cforex-lang-fa .cf-eyebrow {
   position: relative;
 }
 .cf-method-section > .cf-section-heading {
-  max-width: 820px;
+  width: 100%;
+  max-width: 1080px;
 }
 .cf-method-section > .cf-section-heading h2 {
-  max-width: 760px;
+  max-width: none;
 }
 .cf-method-grid {
   display: grid !important;
@@ -1229,9 +1248,12 @@ html[lang^="fa"] .cf-product-purchase__price,body.cforex-lang-fa .cf-product-pur
 /* CTA and risk note — stronger separation without oversized panels. */
 .cf-cta-panel {
   position: relative;
-  gap: 22px;
-  margin-block: 22px 54px !important;
-  padding: clamp(24px, 3.5vw, 38px);
+  box-sizing: border-box;
+  width: min(calc(100% - 2 * var(--cf-gutter)), var(--cf-wide));
+  min-width: 0;
+  gap: clamp(16px, 2.2vw, 26px);
+  margin: 22px auto 54px !important;
+  padding: clamp(22px, 3vw, 34px);
   overflow: hidden;
   border: 1px solid rgba(196, 238, 131, .2);
   border-radius: 18px;
@@ -1244,10 +1266,19 @@ html[lang^="fa"] .cf-product-purchase__price,body.cforex-lang-fa .cf-product-pur
   max-width: 720px;
   margin: 0;
   color: #f0f5f9;
-  font-size: clamp(1.55rem, 2.65vw, 2.2rem);
+  font-size: clamp(1.4rem, 2.25vw, 1.9rem);
   font-weight: 790;
-  letter-spacing: -.045em;
-  line-height: 1.25;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.cf-cta-panel > .wp-block-group {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+.cf-cta-panel > .wp-block-buttons {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
 }
 .cf-cta-panel p:not(.cf-eyebrow) {
   max-width: 680px;
@@ -1683,10 +1714,50 @@ textarea:focus {
     white-space: normal;
   }
   .cforex-primary-nav .cforex-nav-youtube a {
-    width: 42px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 8px 10px;
+    border: 1px solid rgba(166, 190, 215, .12) !important;
+    background: rgba(255, 255, 255, .025) !important;
+  }
+  .cforex-primary-nav .cforex-nav-youtube .cf-youtube-label {
+    display: inline-flex;
+    color: inherit;
+    font-size: .8rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+  .cforex-primary-nav .cforex-nav-youtube .cf-youtube-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .cforex-primary-nav .cforex-language-menu-item {
+    grid-column: 1 / -1;
+  }
+  .cf-header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .cf-header-actions > .wp-block-shortcode {
+    width: 100%;
+    min-width: 0;
+  }
+  .cf-header-actions .cf-account-link,
+  .cf-header-actions .cf-cart-link {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
     justify-content: center;
-    border: 0;
-    background: transparent;
+    margin: 0;
+    padding-inline: 8px;
+    font-size: .78rem;
   }
   .cforex-primary-nav .cforex-nav-cta a {
     justify-content: center;
@@ -1816,13 +1887,23 @@ textarea:focus {
   .cf-faq-section > .wp-block-columns { gap: 20px; }
   .cf-faq-section .wp-block-details { padding: 13px 14px; }
   .cf-cta-panel {
-    align-items: flex-start;
+    width: calc(100% - 26px);
+    max-width: none;
+    align-items: stretch;
     flex-direction: column;
-    gap: 14px;
-    margin-inline: 13px !important;
-    padding: 22px 17px;
+    gap: 13px;
+    margin: 24px auto 40px !important;
+    padding: 22px 18px;
   }
-  .cf-cta-panel h2 { font-size: 1.5rem; }
+  .cf-cta-panel > .wp-block-group {
+    width: 100%;
+    flex: 0 1 auto;
+  }
+  .cf-cta-panel > .wp-block-buttons {
+    width: 100%;
+    align-self: stretch;
+  }
+  .cf-cta-panel h2 { font-size: 1.45rem; line-height: 1.4; }
   .cf-page-shell,
   .cf-product-shell {
     width: calc(100% - 28px);
@@ -1912,6 +1993,16 @@ body.cforex-lang-fa .cf-chart-quote {
   .cf-method-section.wp-block-group > p.cf-method-footnote {
     margin-top: 36px !important;
     margin-block-start: 36px !important;
+  }
+  .cf-method-section > .cf-section-heading h2 {
+    font-size: clamp(.72rem, 2.4vw, 1.35rem) !important;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 480px) {
+  .cf-method-section > .cf-section-heading h2 {
+    white-space: normal;
+    font-size: clamp(.72rem, 3vw, 1.05rem) !important;
   }
 }
 
@@ -2158,10 +2249,20 @@ html[dir="ltr"] body.cforex-site { direction: ltr !important; }
 
 /* These fixed component metrics apply to every locale, desktop and mobile. */
 html[dir] body.cforex-site .cf-section-heading h2,
-html[dir] body.cforex-site .cf-page-title,
-html[dir] body.cforex-site .cf-cta-panel h2 {
+html[dir] body.cforex-site .cf-page-title {
   font-size: clamp(1.7rem, 3.1vw, 2.8rem) !important;
   line-height: 1.3 !important;
+}
+html[dir] body.cforex-site .cf-cta-panel h2 {
+  font-size: clamp(1.4rem, 2.25vw, 1.9rem) !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0 !important;
+}
+html[dir] body.cforex-site .cf-method-section > .cf-section-heading h2 {
+  font-size: clamp(1rem, 2vw, 1.55rem) !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
 }
 html[dir] body.cforex-site .cf-content-section h2 {
   font-size: clamp(1.3rem, 2.25vw, 1.8rem) !important;
@@ -2221,10 +2322,13 @@ html[dir] body.cforex-site .cf-chart-quote { direction: ltr !important; }
     line-height: 1.25 !important;
   }
   html[dir] body.cforex-site .cf-section-heading h2,
-  html[dir] body.cforex-site .cf-page-title,
-  html[dir] body.cforex-site .cf-cta-panel h2 {
+  html[dir] body.cforex-site .cf-page-title {
     font-size: clamp(1.55rem, 6vw, 2.15rem) !important;
     line-height: 1.35 !important;
+  }
+  html[dir] body.cforex-site .cf-cta-panel h2 {
+    font-size: clamp(1.15rem, 4vw, 1.5rem) !important;
+    line-height: 1.4 !important;
   }
 }
 
@@ -2595,16 +2699,16 @@ body.cforex-site .cf-edd-checkout__contact .cf-edd-checkout__field{
 /* Customer account and sign-in paths share the CFOREX storefront design. */
 body.cforex-site .cf-header-menu .cf-account-link{
 	display:inline-flex;
-	min-height:40px;
+	min-height:38px;
 	align-items:center;
 	justify-content:center;
-	margin-inline-start:8px;
-	padding:0 14px;
+	margin:0;
+	padding:0 11px;
 	border:1px solid rgba(185,231,104,.48);
 	border-radius:9px;
 	background:rgba(185,231,104,.08);
 	color:#dff5b2;
-	font-size:11px;
+	font-size:.74rem;
 	font-weight:800;
 	line-height:1.4;
 	text-decoration:none;
@@ -2763,23 +2867,22 @@ body.cforex-site .cf-customer-account__profile .edd-blocks__profile-editor{
 @media(max-width:620px){
 	body.cforex-site .cf-customer-account{width:calc(100% - 24px);margin:28px auto}
 	body.cforex-site .cf-customer-account__intro{align-items:flex-start;flex-direction:column;gap:14px}
-	body.cforex-site .cf-header-menu .cf-account-link{min-height:36px;margin-inline-start:0;padding:0 10px;font-size:10px}
 }
 
 /* Standard EDD cart: one product, visible remove action and no white card outlines. */
 body.cforex-site .cf-header-menu .cf-cart-link{
 	display:inline-flex;
-	min-height:40px;
+	min-height:38px;
 	align-items:center;
 	justify-content:center;
-	gap:8px;
-	margin-inline-start:8px;
-	padding:0 12px;
+	gap:7px;
+	margin:0;
+	padding:0 10px;
 	border:1px solid rgba(185,231,104,.32);
 	border-radius:9px;
 	background:rgba(185,231,104,.06);
 	color:#dcebbf;
-	font-size:11px;
+	font-size:.74rem;
 	font-weight:800;
 	line-height:1.4;
 	text-decoration:none;
@@ -2832,15 +2935,7 @@ body.cforex-site .cf-customer-account__panel {
   background: linear-gradient(145deg,rgba(16,29,43,.96),rgba(8,18,29,.96));
   box-shadow: none!important;
 }
-@media(max-width:620px){
-	body.cforex-site .cf-header-menu .cf-cart-link,
-	body.cforex-site .cf-header-menu .cf-account-link{
-		min-height:36px;
-		margin-inline-start:0;
-		padding:0 9px;
-		font-size:10px;
-	}
-}
+
 
 /* Retain rounded EDD account and receipt table surfaces; the former global reset was removed. */
 /* Canonical responsive header toggle; all duplicate legacy toggle rules were removed. */
