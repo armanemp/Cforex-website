@@ -140,6 +140,11 @@ $assert( false !== strpos( $admin_typography, 'body.wp-admin .CodeMirror' ) && f
 $assert( false !== strpos( $admin_typography, '.dashicons:before' ) && false !== strpos( $admin_typography, 'font-family: dashicons' ), 'WordPress icons must retain the Dashicons font' );
 $assert( false !== strpos( $admin_styles, 'font-family:"Estedad"' ) && false !== strpos( $admin_styles, 'body.wp-admin .cforex-admin-wrap' ), 'the dedicated CFOREX admin screen must also use Estedad' );
 $assert(
+	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 58px;width:58px;height:58px;object-fit:contain;' ) &&
+	false !== strpos( $admin, '<img class="cforex-admin-mark"' ),
+	'the management center must render its official mark as a fixed-size contained image rather than a text glyph'
+);
+$assert(
 	false !== strpos( $admin_styles, '.cforex-admin-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr)' ) &&
 	false !== strpos( $admin_styles, '.cforex-admin-wrap .cforex-admin-columns{grid-template-columns:minmax(0,1fr)}' ) &&
 	false !== strpos( $admin_styles, '.cforex-admin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' ) &&
