@@ -529,10 +529,64 @@ body.cforex-edd-account-page .cf-customer-account__intro p {
 	line-height: 1.9;
 }
 
-body.cforex-edd-account-page .cf-customer-account__panels {
+body.cforex-edd-account-page .cf-customer-account--guest .cf-customer-account__panels {
+	display: block;
+	width: 100%;
+}
+
+body.cforex-edd-account-page .cf-customer-account__tabs {
+	box-sizing: border-box;
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 18px;
+	gap: 6px;
+	width: min(100%, 520px);
+	margin: 0 0 16px;
+	padding: 5px;
+	border: 1px solid rgba(143, 166, 193, .18);
+	border-radius: 13px;
+	background: rgba(5, 15, 24, .58);
+}
+
+body.cforex-edd-account-page .cf-customer-account__tab {
+	box-sizing: border-box;
+	display: inline-flex;
+	min-width: 0;
+	min-height: 46px;
+	align-items: center;
+	justify-content: center;
+	padding: 9px 14px;
+	border: 1px solid transparent;
+	border-radius: 9px;
+	background: transparent;
+	color: var(--cf-commerce-muted);
+	font: inherit;
+	font-size: .86rem;
+	font-weight: 800;
+	line-height: 1.35;
+	text-align: center;
+	cursor: pointer;
+	transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+body.cforex-edd-account-page .cf-customer-account__tab:hover {
+	border-color: rgba(196, 238, 131, .2);
+	color: var(--cf-commerce-text);
+}
+
+body.cforex-edd-account-page .cf-customer-account__tab.is-active,
+body.cforex-edd-account-page .cf-customer-account__tab[aria-selected="true"] {
+	border-color: rgba(196, 238, 131, .34);
+	background: linear-gradient(135deg, rgba(196, 238, 131, .18), rgba(196, 238, 131, .09));
+	color: #e8f5d2;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+body.cforex-edd-account-page .cf-customer-account__panel[hidden] {
+	display: none !important;
+}
+
+body.cforex-edd-account-page .cf-customer-account__panel {
+	width: 100%;
 }
 
 body.cforex-edd-account-page .cf-customer-account__panel {
