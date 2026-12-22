@@ -29,6 +29,7 @@ $edd_gateway = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-edd
 $theme      = $read( 'wp-content/themes/cforex/functions.php' );
 $header     = $read( 'wp-content/themes/cforex/parts/header.html' );
 $styles     = $read( 'wp-content/themes/cforex/assets/css/site.css' );
+$site_js    = $read( 'wp-content/themes/cforex/assets/js/site.js' );
 $commerce_styles = $read( 'wp-content/themes/cforex/assets/css/commerce.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
 $localized_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-page-copy.php' );
@@ -368,6 +369,34 @@ $assert( false !== strpos( $commerce_styles, 'display:flex;' ) && false !== strp
 
 $assert( false !== strpos( $core, "add_shortcode( 'cforex_account_link', 'cforex_core_account_link_shortcode' )" ) && false !== strpos( $header, '[cforex_account_link]' ), 'the shared header must provide a localized customer account and sign-in link' );
 $assert( false !== strpos( $edd_checkout, "add_filter( 'render_block', array( \$this, 'render_customer_account_block' ), 20, 2 )" ) && false !== strpos( $edd_checkout, "[edd_login redirect=" ) && false !== strpos( $edd_checkout, "[edd_register redirect=" ) && false !== strpos( $edd_checkout, "'edd/profile-editor' === \$block_name" ), 'the customer account page must provide login and registration forms to guests and order history to signed-in customers' );
+$assert(
+	false !== strpos( $edd_checkout, 'role="tablist"' ) &&
+	false !== strpos( $edd_checkout, 'data-cf-account-tab="login"' ) &&
+	false !== strpos( $edd_checkout, 'data-cf-account-tab="register"' ) &&
+	false !== strpos( $edd_checkout, 'role="tabpanel"' ) &&
+	false !== strpos( $edd_checkout, 'data-cf-account-panel="register" hidden' ),
+	'guest account login and registration must be rendered as one active form at a time with accessible tabs'
+);
+$assert(
+	false !== strpos( $site_js, "querySelectorAll('[data-cf-account-tabs]')" ) &&
+	false !== strpos( $site_js, "setAttribute('aria-selected'" ) &&
+	false !== strpos( $site_js, 'panel.hidden = panelName !== name' ) &&
+	false !== strpos( $site_js, "event.key === 'ArrowRight'" ) &&
+	false !== strpos( $commerce_styles, '.cf-customer-account__tabs' ) &&
+	false !== strpos( $commerce_styles, '.cf-customer-account__tab[aria-selected="true"]' ),
+	'account tabs must switch forms, expose their selected state, support keyboard navigation and use dedicated styling'
+);
+$assert(
+	false !== strpos( $setup, 'migrate_product_name_scope' ) &&
+	false !== strpos( $setup, "'CFOREX ATLAS ·' => 'CFOREX ·'" ) &&
+	false !== strpos( $setup, "'CFOREX <b>ATLAS</b>' => 'CFOREX'" ) &&
+	false !== strpos( $setup, 'CFOREX Store' ) &&
+	false === strpos( $setup, '"Tienda CFOREX Atlas"' ) &&
+	false === strpos( $setup, "'cta_title' => 'Meet CFOREX Atlas'" ) &&
+	false === strpos( $edd_checkout, 'CFOREX ATLAS' ) &&
+	false !== strpos( $core, 'cf-product-purchase__name">CFOREX Atlas</strong>' ),
+	'the Atlas name must remain on the product itself while generic storefront, shop, account and payment labels use CFOREX branding'
+);
 $assert( false !== strpos( $edd_checkout, 'checkout_account_note' ) && false !== strpos( $edd_checkout, 'checkout_login_prompt' ) && false !== strpos( $edd_checkout, 'get_account_redirect_url' ), 'checkout must explain automatic account creation and offer a return-safe sign-in route for existing customers' );
 $assert( false !== strpos( $edd_checkout, 'validate_checkout_username' ) && false !== strpos( $edd_checkout, 'cforex_invalid_username' ) && false !== strpos( $edd_checkout, 'cforex_username_taken' ), 'optional usernames must fail checkout with a clear validation message instead of silently falling back' );
 $assert( false !== strpos( $edd_gateway, 'edd_insert_payment' ) && false !== strpos( $edd_gateway, 'DUSDT_Address_Pool::allocate' ) && false !== strpos( $edd_gateway, "edd_update_payment_status( \$id, 'complete' )" ), 'the standalone EDD gateway must create pending orders, allocate order-specific addresses and complete only verified payments' );
