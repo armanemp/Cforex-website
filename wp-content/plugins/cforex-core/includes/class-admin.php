@@ -21,6 +21,7 @@ class CFOREX_Admin {
 		CFOREX_Product_Admin::init();
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'admin_head-toplevel_page_cforex-core', array( $this, 'stabilize_tab_scroll' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
 		add_action( 'admin_post_cforex_save_hero', array( $this, 'save_hero' ) );
 		add_action( 'admin_post_cforex_save_brand', array( $this, 'save_brand' ) );
@@ -409,6 +410,25 @@ class CFOREX_Admin {
 		<?php
 	}
 
+	public function stabilize_tab_scroll() {
+		if ( ! isset( $_GET['cforex_tab_nav'] ) || '1' !== sanitize_text_field( wp_unslash( $_GET['cforex_tab_nav'] ) ) ) return;
+		?>
+		<script id="cforex-tab-scroll-guard">
+		(function () {
+			try {
+				if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+				document.documentElement.style.scrollBehavior = 'auto';
+				window.addEventListener('load', function () {
+					window.requestAnimationFrame(function () {
+						window.requestAnimationFrame(function () { window.scrollTo(0, 0); });
+					});
+				}, { once: true });
+			} catch (error) {}
+		})();
+		</script>
+		<?php
+	}
+
 	private function tabs( $active ) {
 		$tabs = array(
 			'overview' => 'نمای کلی',
@@ -422,8 +442,8 @@ class CFOREX_Admin {
 		);
 		echo '<nav class="cforex-admin-tabs" aria-label="بخش‌های مدیریت CFOREX">';
 		foreach ( $tabs as $slug => $label ) {
-			$url = add_query_arg( array( 'page' => 'cforex-core', 'tab' => $slug ), admin_url( 'admin.php' ) );
-			echo '<a class="' . ( $active === $slug ? 'is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $active === $slug ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+			$url = add_query_arg( array( 'page' => 'cforex-core', 'tab' => $slug, 'cforex_tab_nav' => '1' ), admin_url( 'admin.php' ) );
+			echo '<a class="' . ( $active === $slug ? 'is-active' : '' ) . '" href="' . esc_url( $url ) . '" data-cforex-admin-tab="1"' . ( $active === $slug ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
 		echo '</nav>';
 	}

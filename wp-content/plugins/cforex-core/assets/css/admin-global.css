@@ -120,3 +120,270 @@ body.wp-admin .form-table th{padding-bottom:5px}
 body.wp-admin .form-table td{padding-top:5px}
 body.wp-admin .components-modal__frame{max-width:calc(100vw - 24px)}
 }
+
+
+/* WordPress Screen Options and contextual Help drawers. */
+body.wp-admin #screen-meta-links{display:flex;gap:6px;margin-inline:0 20px;position:relative;z-index:101}
+body.wp-admin #screen-meta-links>div{margin:0}
+body.wp-admin #screen-meta-links .show-settings,
+body.wp-admin #contextual-help-link,
+body.wp-admin #show-settings-link{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 11px;border:1px solid var(--ca-line);border-radius:8px;background:#172638;color:#dce7f1;font:650 11px/1.5 Estedad,Arial,Tahoma,sans-serif;text-decoration:none;text-shadow:none;box-shadow:none}
+body.wp-admin #screen-meta-links .show-settings:hover,
+body.wp-admin #contextual-help-link:hover,
+body.wp-admin #show-settings-link:hover,
+body.wp-admin #screen-meta-links .show-settings:focus,
+body.wp-admin #contextual-help-link:focus{border-color:rgba(199,243,107,.45);background:#203247;color:#f5f8fc;outline:0;box-shadow:0 0 0 2px rgba(199,243,107,.12)}
+body.wp-admin #screen-meta{margin:0 20px 14px 0;padding:0;border:1px solid var(--ca-line);border-radius:0 0 13px 13px;background:#101a27;color:var(--ca-text);box-shadow:0 14px 34px rgba(0,0,0,.24)}
+body.wp-admin #screen-options-wrap,
+body.wp-admin #contextual-help-wrap{padding:18px 20px;border:0;background:#101a27;color:var(--ca-text)}
+body.wp-admin #screen-options-wrap h5,
+body.wp-admin #contextual-help-wrap h5,
+body.wp-admin #screen-options-wrap legend,
+body.wp-admin #contextual-help-wrap h2,
+body.wp-admin #contextual-help-wrap h3{color:#f0f5fb;font-weight:800}
+body.wp-admin #screen-options-wrap label,
+body.wp-admin #screen-options-wrap p,
+body.wp-admin #screen-options-wrap .metabox-prefs,
+body.wp-admin #contextual-help-wrap p,
+body.wp-admin #contextual-help-wrap li,
+body.wp-admin #contextual-help-wrap dd{color:#b4c3d2}
+body.wp-admin #screen-options-wrap .metabox-prefs label{display:inline-flex;align-items:center;gap:5px;margin:4px 12px 4px 0}
+body.wp-admin #screen-options-wrap input[type=checkbox],
+body.wp-admin #screen-options-wrap input[type=radio]{accent-color:var(--ca-lime)}
+body.wp-admin #screen-options-wrap select,
+body.wp-admin #screen-options-wrap input[type=number],
+body.wp-admin #screen-options-wrap input[type=text]{min-height:33px;padding:5px 9px;border:1px solid var(--ca-line);border-radius:7px;background:#0b1521;color:#edf3fa}
+body.wp-admin #contextual-help-wrap a,
+body.wp-admin #screen-options-wrap a{color:#a9cfff}
+body.wp-admin #contextual-help-wrap a:hover,
+body.wp-admin #screen-options-wrap a:hover{color:var(--ca-lime)}
+body.wp-admin .contextual-help-tabs{border-inline-end:1px solid var(--ca-line);background:#0d1723}
+body.wp-admin .contextual-help-tabs li{border-color:rgba(151,177,205,.12);background:transparent}
+body.wp-admin .contextual-help-tabs li a{padding:9px 12px;color:#aebfd0}
+body.wp-admin .contextual-help-tabs li.active{border-color:var(--ca-line);background:#172638}
+body.wp-admin .contextual-help-tabs li.active a{color:var(--ca-lime);font-weight:800}
+body.wp-admin .contextual-help-tabs-wrap{border-color:var(--ca-line);background:#101a27}
+body.wp-admin .help-tab-content{color:#bac8d6}
+body.wp-admin .screen-meta-toggle{background:#101a27}
+body.wp-admin .screen-meta-toggle a{color:#c4d2df}
+body.wp-admin .screen-meta-toggle a:hover{color:var(--ca-lime)}
+
+/* Core admin controls, tables, notices, media frame and editor chrome. */
+body.wp-admin .wp-core-ui .button,
+body.wp-admin .wp-core-ui .button-secondary,
+body.wp-admin .wp-core-ui .button-link,
+body.wp-admin .wp-core-ui .button-primary,
+body.wp-admin input[type=submit]:not(.ed_button),
+body.wp-admin input[type=button]:not(.ed_button),
+body.wp-admin button:not(.components-button):not(.media-modal-close){font-family:Estedad,Arial,Tahoma,sans-serif;letter-spacing:0}
+body.wp-admin .wp-core-ui .button:focus,
+body.wp-admin .wp-core-ui .button-secondary:focus,
+body.wp-admin .wp-core-ui .button-primary:focus,
+body.wp-admin input[type=submit]:focus,
+body.wp-admin input[type=button]:focus,
+body.wp-admin button:focus-visible{outline:2px solid rgba(199,243,107,.58);outline-offset:2px;box-shadow:none}
+body.wp-admin .wp-core-ui .button-link-delete:hover{color:#ffb5b5}
+body.wp-admin .wrap .page-title-action{margin-inline-start:8px;border-color:rgba(199,243,107,.3);border-radius:8px;background:#172638;color:#dce7f1;text-decoration:none}
+body.wp-admin .wrap .page-title-action:hover{border-color:rgba(199,243,107,.55);background:#203247;color:#fff}
+body.wp-admin .description,
+body.wp-admin p.description,
+body.wp-admin .help,
+body.wp-admin .howto,
+body.wp-admin .form-table .description{color:#8fa3b8}
+body.wp-admin .form-table th,
+body.wp-admin .form-wrap label,
+body.wp-admin .postbox .inside label,
+body.wp-admin .meta-box-sortables label{color:#d8e2ec}
+body.wp-admin .form-table td fieldset legend{color:#e5edf5}
+body.wp-admin input[type=file]{max-width:100%;color:#c4d2e0}
+body.wp-admin input[type=color]{height:38px;min-width:50px;padding:3px;border:1px solid var(--ca-line);border-radius:8px;background:#0b1521}
+body.wp-admin input[type=range]{accent-color:var(--ca-lime)}
+body.wp-admin .wp-list-table tfoot th,
+body.wp-admin .wp-list-table tfoot td{border-color:var(--ca-line);background:#111d2b;color:#aebfd0}
+body.wp-admin .wp-list-table tbody tr:hover td,
+body.wp-admin .wp-list-table tbody tr:hover th{background:#182638}
+body.wp-admin .wp-list-table .alternate,
+body.wp-admin .wp-list-table .striped>tbody>:nth-child(odd),
+body.wp-admin .widefat.striped>tbody>:nth-child(odd){background:#111a26}
+body.wp-admin .wp-list-table .check-column{vertical-align:middle}
+body.wp-admin .wp-list-table .column-primary strong,
+body.wp-admin .wp-list-table .column-primary a{color:#dce8f4}
+body.wp-admin .wp-list-table .column-primary a:hover{color:var(--ca-lime)}
+body.wp-admin .notice,
+body.wp-admin .updated,
+body.wp-admin .error,
+body.wp-admin .update-nag{border-color:var(--ca-line);border-radius:9px;background:#111d2b;color:#dce6f0;box-shadow:none}
+body.wp-admin .notice-success,
+body.wp-admin .updated{border-inline-start-color:var(--ca-lime)}
+body.wp-admin .notice-warning{border-inline-start-color:#e4b45e}
+body.wp-admin .notice-error,
+body.wp-admin .error{border-inline-start-color:#e48787}
+body.wp-admin .notice p,
+body.wp-admin .updated p,
+body.wp-admin .error p{color:inherit}
+body.wp-admin .wp-editor-container,
+body.wp-admin .quicktags-toolbar,
+body.wp-admin .wp-editor-tabs,
+body.wp-admin .mce-toolbar-grp,
+body.wp-admin .mce-statusbar{border-color:var(--ca-line);background:#111d2b}
+body.wp-admin #wpbody-content .wp-editor-tabs .wp-switch-editor{border-color:var(--ca-line);background:#172638;color:#bdcbd9}
+body.wp-admin #wpbody-content .wp-editor-tabs .wp-switch-editor:hover,
+body.wp-admin #wpbody-content .wp-editor-tabs .wp-switch-editor:focus{background:#203247;color:#fff}
+body.wp-admin .media-frame,
+body.wp-admin .media-frame-content,
+body.wp-admin .media-frame-router,
+body.wp-admin .media-frame-toolbar,
+body.wp-admin .media-frame-title,
+body.wp-admin .media-frame-menu{border-color:var(--ca-line);background:#101a27;color:var(--ca-text)}
+body.wp-admin .media-frame .media-menu-item{color:#b9c8d6}
+body.wp-admin .media-frame .media-menu-item:hover,
+body.wp-admin .media-frame .media-menu-item.active{background:#172638;color:var(--ca-lime)}
+body.wp-admin .media-frame .attachment,
+body.wp-admin .media-frame .attachment-details{border-color:var(--ca-line)}
+body.wp-admin .media-frame .attachment.selected{box-shadow:0 0 0 2px var(--ca-lime)}
+body.wp-admin .media-frame .attachment-details .setting,
+body.wp-admin .media-frame .attachment-info{color:#c4d2df}
+body.wp-admin .media-frame .attachment-info .filename{color:#e5edf5}
+body.wp-admin .media-frame .media-toolbar{border-color:var(--ca-line);background:#111d2b}
+body.wp-admin .media-frame .search,
+body.wp-admin .media-frame .attachment-filters{border-color:var(--ca-line);background:#0b1521;color:#edf3fa}
+body.wp-admin .wp-color-result-text{background:#172638;color:#dce7f1}
+
+/* Easy Digital Downloads 3.3.9: replace the plugin's white header and navigation. */
+body.wp-admin.edd-admin-page #wpbody-content{background:var(--ca-bg);color:var(--ca-text)}
+body.wp-admin.edd-admin-page #edd-header{position:relative;margin:0 0 18px -20px;margin-inline:-20px;padding:18px 20px;border:1px solid var(--ca-line);border-top:3px solid var(--ca-lime);border-radius:0 0 14px 14px;background:radial-gradient(circle at 0 0,rgba(199,243,107,.09),transparent 30%),linear-gradient(115deg,#132133,#0c1521);color:#f1f6fb;box-shadow:0 14px 36px rgba(0,0,0,.16)}
+body.wp-admin.edd-admin-page #edd-header-wrapper{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:46px;padding:0}
+body.wp-admin.edd-admin-page #edd-header img.edd-header-logo{display:block;width:auto;max-width:170px;max-height:34px;margin:0;object-fit:contain;filter:brightness(0) invert(1);opacity:.94}
+body.wp-admin.edd-admin-page .edd-header-page-title-wrap{display:flex;align-items:center;gap:10px;margin:0 auto 0 0;padding:0;color:#f2f6fb;font-size:19px;font-weight:800;line-height:1.45}
+body.wp-admin.edd-admin-page .edd-header-separator{margin:0;color:#8296ab;opacity:.65}
+body.wp-admin.edd-admin-page .edd-header-page-title{color:#f2f6fb;font-size:1em;font-weight:800;line-height:1.45}
+body.wp-admin.edd-admin-page #edd-header .edd-round{width:38px;height:38px;margin:0;border:1px solid var(--ca-line);background:#172638;color:#dce7f1}
+body.wp-admin.edd-admin-page #edd-header .edd-round:hover{border-color:rgba(199,243,107,.4);background:#203247;color:#fff}
+body.wp-admin.edd-admin-page #edd-header .edd-round svg{width:18px;height:18px;color:inherit}
+body.wp-admin.edd-admin-page #edd-header .edd-number{background:#e16f7e;color:#101722}
+body.wp-admin.edd-admin-page .edd-nav__wrapper{margin:0 0 16px -20px;margin-inline:-20px;padding:0 20px;border-bottom:1px solid var(--ca-line);background:#111b29;box-shadow:inset 0 -3px rgba(199,243,107,.24);color:var(--ca-text)}
+body.wp-admin.edd-admin-page .edd-nav__tabs{align-items:stretch;gap:5px}
+body.wp-admin.edd-admin-page .edd-nav__tabs li{border-radius:9px 9px 0 0}
+body.wp-admin.edd-admin-page .edd-nav__tabs li:focus,
+body.wp-admin.edd-admin-page .edd-nav__tabs li:hover{box-shadow:inset 0 -3px rgba(199,243,107,.45)}
+body.wp-admin.edd-admin-page .edd-nav__tabs li.active{box-shadow:inset 0 -3px var(--ca-lime);color:var(--ca-lime)}
+body.wp-admin.edd-admin-page .edd-nav__tabs a.tab{padding:13px 15px;border:0;background:transparent;color:#9eafc1;font:700 11px/1.6 Estedad,Arial,Tahoma,sans-serif}
+body.wp-admin.edd-admin-page .edd-nav__tabs li.active a.tab,
+body.wp-admin.edd-admin-page .edd-nav__tabs a.tab:hover,
+body.wp-admin.edd-admin-page .edd-nav__tabs a.tab:focus{color:var(--ca-lime);outline:0}
+body.wp-admin.edd-admin-page .edd-item-header-small{border-color:var(--ca-line);color:#edf3fa}
+body.wp-admin.edd-admin-page #edd-item-tab-wrapper,
+body.wp-admin.edd-admin-page #edd-item-tab-wrapper li{border-color:var(--ca-line);background:#0d1723}
+body.wp-admin.edd-admin-page #edd-item-tab-wrapper li a,
+body.wp-admin.edd-admin-page #edd-item-tab-wrapper li>.edd-item-tab-label-wrap{border-color:var(--ca-line);background:#111d2b;color:#b9c8d7}
+body.wp-admin.edd-admin-page #edd-item-tab-wrapper li>.edd-item-tab-label-wrap,
+body.wp-admin.edd-admin-page #edd-item-tab-wrapper li a:hover,
+body.wp-admin.edd-admin-page #edd-item-tab-wrapper li a:focus{background:#1b2b3d;color:var(--ca-lime)}
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav{border:1px solid var(--ca-line);border-radius:10px;background:#0c1622}
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav li,
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav li a,
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav li>div{border-color:rgba(151,177,205,.12);background:transparent;color:#b8c7d6}
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav li a:hover,
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav li>div:hover,
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav .section-title--is-active a{background:#1a2939;color:var(--ca-lime);box-shadow:inset 4px 0 var(--ca-lime)}
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav li a .dashicons,
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav li>div .dashicons{color:inherit}
+body.wp-admin.edd-admin-page .edd-vertical-sections .section-nav .section-title--is-active a:after{background:#1a2939}
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap,
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .section-content,
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .customer-section{border-color:var(--ca-line);background:#111d2b;color:var(--ca-text)}
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .section-content{border-radius:12px;padding:18px}
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .section-content h2,
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap h2,
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap h3{color:#f1f6fb}
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap table,
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .widefat{border-color:var(--ca-line);background:#0c1622;color:var(--ca-text)}
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .widefat th,
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .widefat td{border-color:rgba(151,177,205,.12);color:#d1dce7}
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .widefat th{background:#172638;color:#b8c7d6}
+body.wp-admin.edd-admin-page .edd-sections-wrap .section-wrap .customer-main-wrapper input[name="customerinfo[name]"]{color:#edf3fa}
+body.wp-admin.edd-admin-page .edd-admin--has-grid .postbox,
+body.wp-admin.edd-admin-page .edd-admin-box,
+body.wp-admin.edd-admin-page .edd-dialog,
+body.wp-admin.edd-admin-page .edd-settings-content,
+body.wp-admin.edd-admin-page .edd-editor__header{border:1px solid var(--ca-line);border-radius:12px;background:#111d2b;color:var(--ca-text);box-shadow:none}
+body.wp-admin.edd-admin-page .edd-settings-content{padding:18px}
+body.wp-admin.edd-admin-page .edd-settings-content h3,
+body.wp-admin.edd-admin-page .edd-editor__header h2{color:#f1f6fb}
+body.wp-admin.edd-admin-page .edd-editor__header p,
+body.wp-admin.edd-admin-page .edd-settings-content .description{color:#92a5ba}
+body.wp-admin.edd-admin-page .edd-form,
+body.wp-admin.edd-admin-page .edd-form-group,
+body.wp-admin.edd-admin-page .edd-form-row,
+body.wp-admin.edd-admin-page .edd-form-row__column{border-color:var(--ca-line);color:#d9e3ed}
+body.wp-admin.edd-admin-page .edd-form-group>label,
+body.wp-admin.edd-admin-page .edd-form-group__label,
+body.wp-admin.edd-admin-page .edd-form-group legend,
+body.wp-admin.edd-admin-page .edd-form-row label{color:#e0e9f2}
+body.wp-admin.edd-admin-page .edd-form-group__help,
+body.wp-admin.edd-admin-page .edd-form-group>.description,
+body.wp-admin.edd-admin-page .edd-form>.description{color:#8fa3b8}
+body.wp-admin.edd-admin-page .edd-form-group__input,
+body.wp-admin.edd-admin-page .edd-form-group select,
+body.wp-admin.edd-admin-page .edd-form-group input:not([type=checkbox]):not([type=radio]),
+body.wp-admin.edd-admin-page .edd-form-group textarea,
+body.wp-admin.edd-admin-page .edd-form input:not([type=checkbox]):not([type=radio]),
+body.wp-admin.edd-admin-page .edd-form select,
+body.wp-admin.edd-admin-page .edd-form textarea{border:1px solid rgba(151,177,205,.26);border-radius:8px;background:#0b1521;color:#edf3fa;box-shadow:none}
+body.wp-admin.edd-admin-page .edd-form-group__input:focus,
+body.wp-admin.edd-admin-page .edd-form-group input:focus,
+body.wp-admin.edd-admin-page .edd-form-group select:focus,
+body.wp-admin.edd-admin-page .edd-form-group textarea:focus{border-color:var(--ca-lime);outline:0;box-shadow:0 0 0 2px rgba(199,243,107,.13)}
+body.wp-admin.edd-admin-page .edd-sub-nav{border-color:var(--ca-line);background:#0d1723}
+body.wp-admin.edd-admin-page .edd-sub-nav li,
+body.wp-admin.edd-admin-page .edd-sub-nav li a{border-color:rgba(151,177,205,.13);background:transparent;color:#aebfd0}
+body.wp-admin.edd-admin-page .edd-sub-nav li.current,
+body.wp-admin.edd-admin-page .edd-sub-nav li.current a,
+body.wp-admin.edd-admin-page .edd-sub-nav li a:hover{background:#1a2939;color:var(--ca-lime)}
+body.wp-admin.edd-admin-page .edd-sub-nav__wrapper{border-color:var(--ca-line);background:#0d1723}
+body.wp-admin.edd-admin-page #edd-payment-gateways label{color:#dce6f0}
+body.wp-admin.edd-admin-page #edd-payment-gateways .edd-settings__button-settings{border:1px solid var(--ca-line);border-radius:7px;background-color:#172638}
+body.wp-admin.edd-admin-page .edd-sortable-list__item{color:#dce6f0}
+body.wp-admin.edd-admin-page .edd-sortable-list__item:after{color:#8296ab}
+body.wp-admin.edd-admin-page .edd-status-badge,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge{border:1px solid transparent;border-radius:999px;font-size:10px;font-weight:750}
+body.wp-admin.edd-admin-page .edd-status-badge--success,
+body.wp-admin.edd-admin-page .edd-status-badge--complete,
+body.wp-admin.edd-admin-page .edd-status-badge--completed,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge--success,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge--complete,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge--completed{border-color:rgba(199,243,107,.25);background:#1e3324;color:#d8f6aa}
+body.wp-admin.edd-admin-page .edd-status-badge--pending,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge--pending{border-color:rgba(226,168,77,.25);background:#382d1b;color:#f0ce8b}
+body.wp-admin.edd-admin-page .edd-status-badge--failed,
+body.wp-admin.edd-admin-page .edd-status-badge--error,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge--failed,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge--error{border-color:rgba(228,135,135,.25);background:#3a2229;color:#ffc1c8}
+body.wp-admin.edd-admin-page .edd-status-badge--info,
+body.wp-admin.edd-admin-page .edd-status-badge--processing,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge--info,
+body.wp-admin.edd-admin-page .edd-admin-order-status-badge--processing{border-color:rgba(112,183,255,.25);background:#1b2d42;color:#b4d8ff}
+body.wp-admin.edd-admin-page .edd-dashboard-notice,
+body.wp-admin.edd-admin-page .edd-notice{border-color:var(--ca-line);border-radius:9px;background:#111d2b;color:#dce7f1}
+body.wp-admin.edd-admin-page #wpfooter .edd-footer-promotion{border-top:1px solid var(--ca-line);color:#8599ae}
+body.wp-admin.edd-admin-page #wpfooter .edd-footer-promotion p{color:#9eafc1}
+body.wp-admin.edd-admin-page #wpfooter .edd-footer-promotion a{color:#a9cfff}
+body.wp-admin.edd-admin-page .edd-ui-tooltip{border:1px solid var(--ca-line)!important;background:#101a27!important;color:#e5edf5!important;box-shadow:0 12px 34px rgba(0,0,0,.32)!important}
+body.wp-admin.edd-admin-page .edd-progress-bar{border:1px solid var(--ca-line);background:#253446;box-shadow:none}
+body.wp-admin.edd-admin-page .edd-progress-bar>.label{color:#edf3fa;text-shadow:none}
+body.wp-admin.edd-admin-page .edd-progress-bar>.progress{background:rgba(199,243,107,.72)}
+body.wp-admin.edd-admin-page :where(.button,.button-secondary,.button-primary,.edd-button){border-radius:8px;text-shadow:none;box-shadow:none}
+body.wp-admin.edd-admin-page .button-primary,
+body.wp-admin.edd-admin-page .edd-button-primary{border-color:rgba(199,243,107,.5);background:#c7f36b;color:#10190c}
+body.wp-admin.edd-admin-page .button-primary:hover,
+body.wp-admin.edd-admin-page .edd-button-primary:hover{background:#d9ff91;color:#10190c}
+@media(max-width:782px){
+  body.wp-admin #screen-meta{margin-inline:8px}
+  body.wp-admin #screen-options-wrap,body.wp-admin #contextual-help-wrap{padding:14px}
+  body.wp-admin.edd-admin-page #edd-header{margin-inline:-10px;padding:13px 12px}
+  body.wp-admin.edd-admin-page #edd-header-wrapper{flex-wrap:wrap}
+  body.wp-admin.edd-admin-page .edd-header-page-title-wrap{font-size:16px}
+  body.wp-admin.edd-admin-page .edd-nav__wrapper{margin-inline:-10px;padding-inline:8px}
+  body.wp-admin.edd-admin-page .edd-nav__tabs a.tab{padding:10px 8px;font-size:10px}
+  body.wp-admin.edd-admin-page .edd-vertical-sections{grid-template-columns:48px minmax(0,1fr)}
+}

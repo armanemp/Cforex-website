@@ -732,4 +732,32 @@ $assert(
 	'the gateway must require and diagnose the EDD cart, checkout, confirmation and receipt pages before enabling a network'
 );
 
+$assert(
+	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 48px;width:48px;height:48px' ) &&
+	false !== strpos( $admin_styles, 'box-shadow:none' ),
+	'the CFOREX admin emblem must use the same balanced 48px box at desktop and mobile, without an oversized shadow'
+);
+$assert(
+	false !== strpos( $admin, "admin_head-toplevel_page_cforex-core" ) &&
+	false !== strpos( $admin, "'cforex_tab_nav' => '1'" ) &&
+	false !== strpos( $admin, 'data-cforex-admin-tab="1"' ) &&
+	false !== strpos( $admin_js, "window.history.scrollRestoration = 'manual'" ) &&
+	false !== strpos( $admin, 'window.scrollTo(0, 0)' ),
+	'CFOREX admin tab navigation must explicitly disable scroll restoration and keep page switches at the top'
+);
+$assert(
+	false !== strpos( $admin_global_styles, '#screen-options-wrap' ) &&
+	false !== strpos( $admin_global_styles, '#contextual-help-wrap' ) &&
+	false !== strpos( $admin_global_styles, '.contextual-help-tabs' ) &&
+	false !== strpos( $admin_global_styles, '#screen-meta' ),
+	'WordPress Screen Options and contextual Help drawers must follow the global dashboard theme'
+);
+$assert(
+	false !== strpos( $admin_global_styles, '#edd-header' ) &&
+	false !== strpos( $admin_global_styles, '.edd-nav__wrapper' ) &&
+	false !== strpos( $admin_global_styles, '.edd-form-group__input' ) &&
+	false !== strpos( $admin_global_styles, '.edd-vertical-sections' ) &&
+	false !== strpos( $admin_global_styles, '.edd-status-badge' ),
+	'EDD admin header, navigation, settings forms, section panels and order badges must use the same admin theme'
+);
 echo "CFOREX site architecture regression tests passed.\n";
