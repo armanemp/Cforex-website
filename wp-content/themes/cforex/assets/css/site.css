@@ -1845,9 +1845,9 @@ textarea:focus {
   .cf-mobile-header-controls .cforex-language-switcher > summary::marker {
     content: "";
   }
-  .cf-mobile-header-controls .cf-language-current-name,
+  .cf-mobile-header-controls .cf-language-current,
   .cf-mobile-header-controls .cf-language-chevron {
-    display: none;
+    display: none !important;
   }
   .cf-mobile-header-controls .cf-language-globe {
     display: block;
@@ -1861,10 +1861,13 @@ textarea:focus {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    display: grid;
+    display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    width: min(344px, calc(100vw - 32px));
+    grid-auto-rows: minmax(44px, auto);
+    align-content: start;
+    align-items: stretch;
+    gap: 6px;
+    width: min(360px, calc(100vw - 32px));
     min-width: 0;
     max-height: min(62vh, 420px);
     margin: 0;
@@ -1894,18 +1897,23 @@ textarea:focus {
     }
   }
   .cf-mobile-header-controls .cf-language-options li {
-    display: block;
+    box-sizing: border-box;
+    display: block !important;
+    width: 100%;
     min-width: 0;
+    min-height: 0;
     margin: 0;
     padding: 0;
   }
   .cf-mobile-header-controls .cf-language-options a.cf-language-option {
-    display: flex;
+    box-sizing: border-box;
+    display: flex !important;
     align-items: center;
     justify-content: flex-start;
     width: 100%;
     min-width: 0;
-    min-height: 40px;
+    min-height: 44px;
+    max-height: none;
     gap: 8px;
     padding: 6px 8px;
     border: 1px solid transparent;
