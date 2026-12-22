@@ -587,9 +587,6 @@ body.cforex-edd-account-page .cf-customer-account__panel[hidden] {
 
 body.cforex-edd-account-page .cf-customer-account__panel {
 	width: 100%;
-}
-
-body.cforex-edd-account-page .cf-customer-account__panel {
 	min-width: 0;
 	padding: clamp(20px, 2.8vw, 30px);
 	border: 1px solid var(--cf-commerce-line);
