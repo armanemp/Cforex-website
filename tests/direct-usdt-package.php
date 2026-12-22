@@ -16,18 +16,21 @@ $settings = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-settin
 $installer = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-installer.php' );
 $gateway = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php' );
 $admin_css = $read( 'wp-content/plugins/direct-usdt-gateway/assets/css/admin.css' );
+$invoice_css = $read( 'wp-content/plugins/direct-usdt-gateway/assets/css/invoice.css' );
 $assert( false !== strpos( $entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ), 'plugin name must identify this as an EDD extension' );
-$assert( false !== strpos( $entry, 'Version: 0.4.2' ) && false !== strpos( $entry, "DUSDT_VERSION', '0.4.2'" ), 'plugin header and runtime version must match' );
+$assert( false !== strpos( $entry, 'Version: 0.4.3' ) && false !== strpos( $entry, "DUSDT_VERSION', '0.4.3'" ), 'plugin header and runtime version must match' );
 $assert( false !== strpos( $entry, 'Requires at least: 6.5' ) && false !== strpos( $entry, 'Requires PHP: 8.0' ), 'minimum WordPress and PHP versions must be explicit' );
 $assert( false !== strpos( $entry, 'Requires Plugins: easy-digital-downloads' ), 'EDD must be the only required plugin dependency' );
 $assert( false !== strpos( $entry, "DUSDT_DB_VERSION', '0.4.1'" ) && false !== strpos( $installer, "update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false )" ), 'plugin release changes must not trigger an unnecessary database schema migration' );
 $assert( false !== strpos( $entry, "add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );" ) && false !== strpos( $entry, "load_textdomain( 'direct-usdt-gateway'" ), 'the bundled translation file must be explicitly loaded for the current locale on init' );
-$assert( false !== strpos( $readme, 'Stable tag: 0.4.2' ), 'readme stable tag must match the plugin version' );
+$assert( false !== strpos( $readme, 'Stable tag: 0.4.3' ), 'readme stable tag must match the plugin version' );
 preg_match( '/^Tags:\s*(.+)$/m', $readme, $tags );
 $tag_list = isset( $tags[1] ) ? array_filter( array_map( 'trim', explode( ',', $tags[1] ) ) ) : array();
 $assert( 5 >= count( $tag_list ), 'readme must use no more than five directory tags' );
 $assert( false !== strpos( $readme, '== Installation ==' ) && false !== strpos( $readme, '== Frequently Asked Questions ==' ) && false !== strpos( $readme, '== Privacy ==' ) && false !== strpos( $readme, '== Changelog ==' ), 'readme must contain installation, FAQ, privacy and changelog sections' );
-$assert( false === stripos( $gateway, 'cforex' ) && false === stripos( $settings, 'cforex' ) && false === stripos( $admin_css, 'cforex' ), 'gateway code, settings and assets must not call or depend on a site-specific theme' );
+$assert( false === stripos( $gateway, 'cforex' ) && false === stripos( $settings, 'cforex' ) && false === stripos( $admin_css, 'cforex' ) && false === stripos( $invoice_css, 'cforex' ), 'gateway code, settings and assets must not call or depend on a site-specific theme' );
+$assert( false !== strpos( $gateway, "apply_filters( 'dusdt_invoice_text'" ) && false !== strpos( $gateway, "apply_filters( 'dusdt_network_label'" ) && false !== strpos( $gateway, 'dusdt-invoice__summary-item--address' ) && false !== strpos( $gateway, 'dusdt-invoice__waiting' ), 'live payment invoices must expose stable localization hooks and semantic network, amount, address and verification sections' );
+$assert( false !== strpos( $invoice_css, '.dusdt-invoice__summary' ) && false !== strpos( $invoice_css, '.dusdt-invoice__summary-item--address' ) && false !== strpos( $invoice_css, '.dusdt-invoice__success' ), 'the standalone invoice stylesheet must cover the updated semantic markup without the CFOREX theme' );
 $iterator = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $plugin, FilesystemIterator::SKIP_DOTS ) );
 $all_content = '';
 foreach ( $iterator as $file ) {
