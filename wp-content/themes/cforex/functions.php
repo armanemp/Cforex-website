@@ -17,7 +17,8 @@ function cforex_theme_setup() {
 	add_theme_support( 'align-wide' );
 	add_theme_support( 'editor-styles' );
 	add_theme_support( 'automatic-feed-links' );
-	add_theme_support( 'custom-logo', array( 'height' => 64, 'width' => 220, 'flex-height' => true, 'flex-width' => true ) );
+	// CFOREX uses one shared brand-mark setting for the header and browser icon.
+	remove_action( 'wp_head', 'wp_site_icon', 99 );
 	add_editor_style( 'assets/css/editor.css' );
 }
 add_action( 'after_setup_theme', 'cforex_theme_setup' );
@@ -673,7 +674,7 @@ function cforex_theme_language_switcher() {
 		array(
 			'raw'                    => true,
 			'show_labels'            => 'names',
-			'hide_if_empty'          => true,
+			'hide_if_empty'          => false,
 			'hide_if_no_translation' => false,
 		)
 	);
@@ -685,6 +686,8 @@ function cforex_theme_language_switcher() {
 	$current_slug = cforex_theme_language();
 	$current_name = function_exists( 'pll_current_language' ) ? pll_current_language( 'name' ) : $current_slug;
 	$current_name = $current_name ? $current_name : strtoupper( $current_slug );
+	$current_post_id = absint( get_queried_object_id() );
+	$use_singular_context = $current_post_id && is_singular() && function_exists( 'pll_get_post' );
 	$items_html = '';
 
 	foreach ( $languages as $language_key => $language_data ) {
@@ -693,12 +696,26 @@ function cforex_theme_language_switcher() {
 		}
 
 		$slug = ! empty( $language_data['slug'] ) ? sanitize_key( $language_data['slug'] ) : sanitize_key( $language_key );
+		if ( '' === $slug ) {
+			continue;
+		}
+
 		$name = isset( $language_data['name'] ) ? sanitize_text_field( $language_data['name'] ) : strtoupper( $slug );
 		$locale = ! empty( $language_data['locale'] ) ? str_replace( '_', '-', sanitize_text_field( $language_data['locale'] ) ) : $slug;
 		$url = ! empty( $language_data['url'] ) ? $language_data['url'] : '';
 
-		// Polylang normally supplies the context-aware target URL. Its own
-		// language homepage is the only acceptable fallback when that field is empty.
+		// Use the translation relationship for singular pages. If the target
+		// language has no matching page, route to that language's homepage.
+		// This avoids stale or same-language URLs after the first switch.
+		if ( $use_singular_context ) {
+			$translated_id = absint( pll_get_post( $current_post_id, $slug ) );
+			if ( $translated_id && 'publish' === get_post_status( $translated_id ) ) {
+				$url = get_permalink( $translated_id );
+			} elseif ( function_exists( 'pll_home_url' ) ) {
+				$url = pll_home_url( $slug );
+			}
+		}
+
 		if ( ! $url && function_exists( 'pll_home_url' ) ) {
 			$url = pll_home_url( $slug );
 		}
@@ -728,7 +745,7 @@ function cforex_theme_language_switcher() {
 	);
 
 	$html = '<details class="cforex-language-switcher">';
-	$html .= '<summary aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '"><span class="cf-language-current-code">' . esc_html( strtoupper( $current_slug ) ) . '</span><span class="cf-language-current-name">' . esc_html( $current_name ) . '</span><svg class="cf-language-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>';
+	$html .= '<summary aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '"><svg class="cf-language-globe" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></summary>';
 	$html .= '<ul class="cf-language-options">' . $items_html . '</ul>';
 	$html .= '</details>';
 
@@ -819,10 +836,23 @@ add_shortcode( 'cforex_footer_tagline', 'cforex_theme_footer_tagline' );
 function cforex_theme_brand_logo() {
 	$language = cforex_theme_language();
 	$home = function_exists( 'pll_home_url' ) ? pll_home_url( $language ) : home_url( '/' );
-	$logo = get_theme_file_uri( 'assets/images/cforex-logo.svg' );
+	$logo = get_theme_file_uri( 'assets/images/cforex-mark.svg' );
+
+	if ( function_exists( 'cforex_core_get_settings' ) ) {
+		$settings = cforex_core_get_settings();
+		$logo_id = isset( $settings['brand_logo_id'] ) ? absint( $settings['brand_logo_id'] ) : 0;
+		if ( $logo_id && wp_attachment_is_image( $logo_id ) ) {
+			$custom_logo = wp_get_attachment_image_url( $logo_id, 'full' );
+			if ( $custom_logo ) {
+				$logo = $custom_logo;
+			}
+		}
+	}
+
 	$home_labels = array( 'fa' => 'صفحه اصلی CFOREX', 'en' => 'CFOREX home', 'de' => 'CFOREX Startseite', 'es' => 'Inicio de CFOREX', 'fr' => 'Accueil CFOREX', 'pt' => 'Página inicial da CFOREX', 'ar' => 'الصفحة الرئيسية لـ CFOREX', 'ru' => 'Главная страница CFOREX', 'zh' => 'CFOREX 首页', 'ja' => 'CFOREX ホーム', 'tr' => 'CFOREX ana sayfa', 'it' => 'Home CFOREX', 'hi' => 'CFOREX मुखपृष्ठ', 'id' => 'Beranda CFOREX', 'nl' => 'CFOREX-startpagina', 'pl' => 'Strona główna CFOREX', 'ko' => 'CFOREX 홈', 'vi' => 'Trang chủ CFOREX', 'th' => 'หน้าแรก CFOREX', 'ms' => 'Laman utama CFOREX', 'uk' => 'Головна сторінка CFOREX' );
 	$home_label = isset( $home_labels[ $language ] ) ? $home_labels[ $language ] : $home_labels['en'];
-	return '<a class="cf-brand-logo" href="' . esc_url( $home ) . '" aria-label="' . esc_attr( $home_label ) . '"><img src="' . esc_url( $logo ) . '" width="216" height="52" alt="CFOREX" decoding="async"></a>';
+
+	return '<a class="cf-brand-logo" href="' . esc_url( $home ) . '" aria-label="' . esc_attr( $home_label ) . '"><img class="cf-brand-mark" src="' . esc_url( $logo ) . '" width="48" height="48" alt="" decoding="async"><span class="cf-brand-wordmark">CFOREX</span></a>';
 }
 add_shortcode( 'cforex_brand_logo', 'cforex_theme_brand_logo' );
 
@@ -859,13 +889,26 @@ function cforex_theme_footer_social() {
 }
 add_shortcode( 'cforex_footer_social', 'cforex_theme_footer_social' );
 
-/** Add an SVG favicon until the site owner uploads a custom site icon. */
+/** Use the exact same configured brand mark in the header and browser tab. */
 function cforex_theme_brand_favicon() {
-	if ( get_option( 'site_icon' ) ) {
-		return;
-	}
 	$icon = get_theme_file_uri( 'assets/images/cforex-mark.svg' );
-	echo '<link rel="icon" href="' . esc_url( $icon ) . '" type="image/svg+xml" sizes="any">' . "\n";
+	$type = 'image/svg+xml';
+
+	if ( function_exists( 'cforex_core_get_settings' ) ) {
+		$settings = cforex_core_get_settings();
+		$logo_id = isset( $settings['brand_logo_id'] ) ? absint( $settings['brand_logo_id'] ) : 0;
+		if ( $logo_id && wp_attachment_is_image( $logo_id ) ) {
+			$custom_icon = wp_get_attachment_image_url( $logo_id, 'full' );
+			$mime_type = get_post_mime_type( $logo_id );
+			if ( $custom_icon && $mime_type ) {
+				$icon = $custom_icon;
+				$type = sanitize_mime_type( $mime_type );
+			}
+		}
+	}
+
+	echo '<link rel="icon" href="' . esc_url( $icon ) . '" type="' . esc_attr( $type ) . '" sizes="any">' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . esc_url( $icon ) . '">' . "\n";
 }
 add_action( 'wp_head', 'cforex_theme_brand_favicon', 1 );
 
