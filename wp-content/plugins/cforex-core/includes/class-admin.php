@@ -21,6 +21,7 @@ class CFOREX_Admin {
 		CFOREX_Product_Admin::init();
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'admin_head', array( $this, 'prevent_initial_menu_scroll' ), 0 );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
 		add_action( 'admin_post_cforex_save_admin_appearance', array( $this, 'save_admin_appearance' ) );
 		add_action( 'admin_post_cforex_install_direct_usdt_gateway', array( $this, 'install_direct_usdt_gateway' ) );
@@ -47,6 +48,38 @@ class CFOREX_Admin {
 				: 'dashicons-chart-area',
 			3
 		);
+	}
+
+	/**
+	 * Disable the browser's automatic scroll restoration before the CFOREX
+	 * admin document is painted. Late focus/blur fixes run after the jump.
+	 */
+	public function prevent_initial_menu_scroll() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'toplevel_page_cforex-core' !== $screen->id ) {
+			return;
+		}
+		?>
+		<script id="cforex-admin-initial-scroll">
+		(function () {
+			'use strict';
+			try {
+				if ('manual' !== window.history.scrollRestoration) {
+					window.history.scrollRestoration = 'manual';
+				}
+			} catch (error) {}
+			var resetCforexScroll = function () {
+				if (window.pageYOffset !== 0 || window.scrollY !== 0) {
+					window.scrollTo(0, 0);
+				}
+			};
+			resetCforexScroll();
+			window.addEventListener('pageshow', resetCforexScroll, { once: true });
+			window.addEventListener('DOMContentLoaded', resetCforexScroll, { once: true });
+			window.addEventListener('load', resetCforexScroll, { once: true });
+		})();
+		</script>
+		<?php
 	}
 
 	public function enqueue_assets( $hook ) {
