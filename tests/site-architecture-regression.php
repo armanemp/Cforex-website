@@ -458,4 +458,25 @@ $assert(
 	'the mobile package-purchase CTA must span the full navigation menu width'
 );
 
+$assert(
+	false !== strpos( $styles, '--cf-gutter: clamp(18px, 4.5vw, 24px);' ) &&
+	false !== strpos( $styles, '.cf-main > .wp-block-post-content > :not(.alignfull)' ) &&
+	false !== strpos( $styles, '.cf-main > .wp-block-post-content > .alignfull:not(.cf-hero) > .alignwide' ) &&
+	false !== strpos( $styles, 'width: calc(100% - 2 * var(--cf-gutter)) !important;' ),
+	'all normal mobile homepage content and inner content of full-bleed sections must share a consistent safe horizontal gutter'
+);
+$assert(
+	false !== strpos( $styles, '.cf-mobile-header-controls {\n    gap: 9px;' ) &&
+	false !== strpos( $styles, '.cf-mobile-header-controls {\n    gap: 8px;' ) &&
+	false !== strpos( $styles, 'width: calc(100% - 2 * var(--cf-gutter));' ) &&
+	false !== strpos( $commerce_styles, 'width: calc(100% - 2 * var(--cf-gutter, 18px));' ),
+	'mobile header controls, inner pages and EDD pages must keep increased spacing and the same safe side gutters'
+);
+$assert(
+	false !== strpos( $styles, 'width:min(100% - 2 * var(--cf-gutter),920px)' ) &&
+	false !== strpos( $styles, 'width:calc(100% - 2 * var(--cf-gutter));margin:28px auto' ) &&
+	false !== strpos( $commerce_styles, 'overflow-x: auto;' ),
+	'mobile invoices and customer account panels must stay inset while long EDD tables retain internal scrolling'
+);
+
 echo "CFOREX site architecture regression tests passed.\n";
