@@ -73,6 +73,7 @@ $extra_home_data = $read_json_assignment( $setup, 'extra_home_translations' );
 $installation_data = $read_json_assignment( $setup, 'installation' );
 $draft_locale_pages_data = $read_json_assignment( $setup, 'draft_locale_pages' );
 $admin_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin.css' );
+$admin_global_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin-global.css' );
 $editor_styles = $read( 'wp-content/themes/cforex/assets/css/editor.css' );
 $site_script   = $read( 'wp-content/themes/cforex/assets/js/site.js' );
 $theme_json    = json_decode( $read( 'wp-content/themes/cforex/theme.json' ), true );
@@ -140,6 +141,22 @@ $assert( false !== strpos( $admin_typography, '.dashicons:before' ) && false !==
 $assert( false !== strpos( $admin_styles, 'font-family:"Estedad"' ) && false !== strpos( $admin_styles, 'body.wp-admin .cforex-admin-wrap' ), 'the dedicated CFOREX admin screen must also use Estedad' );
 $assert( false === strpos( $admin_styles, 'Vazirmatn' ), 'the CFOREX admin stylesheet must not retain the old Persian font stack' );
 $assert( false !== strpos( $admin, 'filemtime( $admin_css_path )' ), 'the CFOREX admin stylesheet must receive a cache-busting version' );
+$assert(
+	false !== strpos( $admin, "admin-global.css" ) &&
+	false !== strpos( $admin, "wp_enqueue_style( 'cforex-core-admin-global'" ) &&
+	false !== strpos( $admin, "get_theme_file_uri( 'assets/images/cforex-mark.svg' )" ) &&
+	false !== strpos( $admin, 'class="cforex-admin-mark"' ),
+	'the global CFOREX admin theme and official SVG mark must load from the central admin controller'
+);
+$assert(
+	false !== strpos( $admin_global_styles, 'body.wp-admin #wpadminbar' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin #adminmenu' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin .postbox' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin .widefat' ) &&
+	false !== strpos( $admin_global_styles, 'body.wp-admin .button-primary' ) &&
+	false === strpos( $admin_global_styles, 'padding-inline-start:160px' ),
+	'the entire WordPress admin chrome must share CFOREX surfaces without breaking native sidebar spacing'
+);
 $assert( false !== strpos( $styles, '--cf-font-current: var(--cf-font-latin);' ), 'the Latin font must be defined as the inherited storefront default' );
 $assert( false !== strpos( $styles, 'html[lang^="fa"] body.cforex-site' ) && false !== strpos( $styles, 'html[lang^="ar"] body.cforex-site' ) && false !== strpos( $styles, 'html[lang^="hi"] body.cforex-site' ), 'script-specific locales must override the default font on the body' );
 $assert( false === strpos( $styles, 'html[dir] body.cforex-site :where(*)' ), 'a universal important font rule must not override chart, icon or component typography' );
@@ -200,7 +217,7 @@ foreach ( $non_base_languages as $locale ) {
 	}
 	$assert( 10 === count( $draft_pages['contact'] ) && 14 === count( $draft_pages['privacy'] ) && 14 === count( $draft_pages['terms'] ) && 12 === count( $draft_pages['refund'] ) && 12 === count( $draft_pages['imprint'] ), 'all five translated legal/support pages must retain their canonical field counts for ' . $locale );
 }
-$commerce_keys = array( 'product_summary', 'purchase_eyebrow', 'buy_button', 'cart_nav_label', 'cart_add_button', 'cart_view_button', 'cart_already_added', 'cart_invalid_item', 'access_note', 'price_label', 'price_pending', 'price_missing', 'file_missing', 'checkout_pending', 'footnote', 'support_missing', 'payment_error', 'checkout_email_label', 'checkout_username_label', 'account_nav_login', 'account_nav_dashboard', 'account_guest_intro', 'account_logged_in_intro', 'account_login_heading', 'account_register_heading', 'account_logout_label', 'account_profile_heading', 'account_profile_intro', 'checkout_account_note', 'checkout_login_prompt', 'checkout_username_invalid', 'checkout_username_taken', 'payment_failed_title', 'payment_failed_text', 'payment_failed_button', 'confirmation_title', 'confirmation_intro', 'receipt_title', 'receipt_intro', 'account_display_name', 'account_email', 'account_country', 'account_country_required', 'account_save_changes', 'account_password_heading', 'account_new_password', 'account_confirm_password', 'account_update_password', 'edd_thank_you', 'edd_purchase_complete', 'edd_order_processing', 'edd_order_details', 'edd_order_id', 'edd_payment_method', 'edd_date', 'edd_total', 'edd_status', 'edd_complete', 'edd_pending', 'edd_subtotal', 'edd_discount', 'edd_fee', 'edd_tax', 'edd_credit', 'edd_products', 'edd_name', 'edd_price', 'edd_sku', 'edd_quantity', 'edd_invalid_receipt', 'edd_no_files' );
+$commerce_keys = array( 'product_summary', 'purchase_eyebrow', 'buy_button', 'cart_nav_label', 'cart_add_button', 'cart_view_button', 'cart_checkout_button', 'cart_remove_item', 'cart_items_count', 'cart_empty', 'cart_already_added', 'cart_invalid_item', 'access_note', 'price_label', 'price_pending', 'price_missing', 'file_missing', 'checkout_pending', 'footnote', 'support_missing', 'payment_error', 'checkout_email_label', 'checkout_username_label', 'account_nav_login', 'account_nav_dashboard', 'receipt_continue_shopping', 'account_guest_intro', 'account_logged_in_intro', 'account_login_heading', 'account_register_heading', 'account_logout_label', 'account_profile_heading', 'account_profile_intro', 'checkout_account_note', 'checkout_login_prompt', 'checkout_username_invalid', 'checkout_username_taken', 'payment_failed_title', 'payment_failed_text', 'payment_failed_button', 'confirmation_title', 'confirmation_intro', 'receipt_title', 'receipt_intro', 'account_display_name', 'account_email', 'account_country', 'account_country_required', 'account_save_changes', 'account_password_heading', 'account_new_password', 'account_confirm_password', 'account_update_password', 'edd_thank_you', 'edd_purchase_complete', 'edd_order_processing', 'edd_order_details', 'edd_order_id', 'edd_payment_method', 'edd_date', 'edd_total', 'edd_status', 'edd_complete', 'edd_pending', 'edd_subtotal', 'edd_discount', 'edd_fee', 'edd_tax', 'edd_credit', 'edd_products', 'edd_name', 'edd_price', 'edd_sku', 'edd_quantity', 'edd_invalid_receipt', 'edd_no_files', 'edd_complete_purchase', 'edd_view_details_downloads', 'edd_no_purchases', 'edd_account_verified', 'edd_id', 'edd_amount', 'edd_details' );
 $assert( is_array( $commerce_copy ) && $supported_languages === array_keys( $commerce_copy ), 'commerce UI translations must cover all 21 supported locales in the same order' );
 foreach ( $supported_languages as $locale ) {
 	$assert( isset( $commerce_copy[ $locale ] ) && $commerce_keys === array_keys( $commerce_copy[ $locale ] ), 'commerce UI translation keys must be complete for ' . $locale );
@@ -379,6 +396,22 @@ foreach ( $supported_languages as $locale ) { foreach ( $confirmation_keys as $k
 $assert( false !== strpos( $commerce_styles, 'grid-template-columns: minmax(0, 360px) minmax(0, 1fr)' ) && false !== strpos( $commerce_styles, 'max-width: 360px' ) && false !== strpos( $commerce_styles, 'Classic EDD order summary: one consistent CFOREX table surface' ) && false !== strpos( $commerce_styles, '#edd_checkout_cart tbody tr' ) && false !== strpos( $commerce_styles, 'table-layout: fixed' ) && false !== strpos( $commerce_styles, 'width:56%' ) && false !== strpos( $commerce_styles, 'width:22%' ) && false === strpos( $commerce_styles, 'min-width:520px' ) && false === strpos( $commerce_styles, 'min-width:500px' ) && false !== strpos( $commerce_styles, '.edd-blocks__checkout :where(table,.edd-table)' ) && false !== strpos( $commerce_styles, '.cf-edd-confirmation__body :where(table,.edd-table)' ) && false !== strpos( $commerce_styles, '.cf-edd-confirmation__intro' ), 'classic EDD product tables and localized confirmation panels must use the CFOREX commerce design system' );
 $assert( false !== strpos( $commerce_styles, 'EDD widget-cart total rows: override' ) && false !== strpos( $commerce_styles, 'background-color:transparent!important' ) && false !== strpos( $commerce_styles, '.edd-cart > li.edd_total' ), 'EDD cart total rows must override plugin white backgrounds and explicitly style label and amount' );
 $assert( false !== strpos( $commerce_styles, 'display:flex;' ) && false !== strpos( $commerce_styles, 'font-size:0;' ) && false !== strpos( $commerce_styles, 'templates/widget-cart.php' ) && false !== strpos( $commerce_styles, '.edd-cart-item' ) && false !== strpos( $commerce_styles, '.edd-cart-meta' ) && false !== strpos( $commerce_styles, '.edd_checkout' ) && false !== strpos( $commerce_styles, '.edd-remove-from-cart' ) && false === strpos( $commerce_styles, '#edd_download_cart' ) && false === strpos( $commerce_styles, '.edd_download_cart' ), 'the [download_cart] shortcode must style the actual EDD widget-cart list, not the checkout summary table' );
+$assert(
+	false !== strpos( $commerce_styles, '.wp-block-post-content .edd-cart > li.edd_checkout{' ) &&
+	false !== strpos( $commerce_styles, 'display:flex!important;' ) &&
+	false !== strpos( $commerce_styles, 'width:100%!important;' ) &&
+	false !== strpos( $commerce_styles, 'min-height:56px;' ) &&
+	false !== strpos( $commerce_styles, 'justify-content:center;' ),
+	'the EDD cart checkout action must occupy a full-width aligned row with a consistent pill button size'
+);
+$assert(
+	false !== strpos( $edd_checkout, "'Checkout' => 'cart_checkout_button'" ) &&
+	false !== strpos( $edd_checkout, "'remove' => 'cart_remove_item'" ) &&
+	false !== strpos( $edd_checkout, "'Complete Purchase' => 'edd_complete_purchase'" ) &&
+	false !== strpos( $edd_checkout, "'View Details and Downloads' => 'edd_view_details_downloads'" ) &&
+	false !== strpos( $edd_checkout, "cforex_core_commerce_text( 'receipt_continue_shopping' )" ),
+	'EDD cart and receipt action labels must use the active Polylang commerce locale'
+);
 
 
 
@@ -584,6 +617,16 @@ $assert(
 	false !== strpos( $theme, 'pll_home_url( $slug )' ) &&
 	false !== strpos( $core, '! is_front_page() && ! is_home()' ),
 	'language switching must follow the selected page translation or its language homepage and geo preference must not override interior pages'
+);
+$assert(
+	false !== strpos( $theme, 'cf-language-current-name' ) &&
+	false !== strpos( $theme, 'cf-language-current-code' ) &&
+	false !== strpos( $styles, 'grid-auto-rows: minmax(44px, auto)' ) &&
+	false !== strpos( $styles, '.cf-language-options > li' ) &&
+	false !== strpos( $styles, 'position: static !important' ) &&
+	false !== strpos( $styles, 'display: flex !important' ) &&
+	false === strpos( $styles, ".cforex-primary-nav .cforex-language-menu-item {\n    display: none !important;" ),
+	'the responsive language selector must show the current locale and isolate every option in a non-overlapping grid on desktop and mobile'
 );
 $assert(
 	false !== strpos( $setup, 'function visual_icon_markup' ) &&
