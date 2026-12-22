@@ -2095,6 +2095,7 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
   --cf-gutter: clamp(18px, 3.2vw, 46px);
   --cf-section-space: clamp(58px, 7vw, 94px);
   --cf-font-latin: "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cf-font-current: var(--cf-font-latin);
   --cf-font-rtl: "Estedad", "Inter", "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif;
   --cf-font-arabic: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
   --cf-font-hindi: "Noto Sans Devanagari", "Inter", sans-serif;
@@ -2130,16 +2131,15 @@ body.cforex-lang-th { --cf-font-current: var(--cf-font-thai); }
 html[lang^="vi"] body.cforex-site,
 body.cforex-lang-vi { --cf-font-current: var(--cf-font-vietnamese); }
 
-html[dir] body.cforex-site,
-html[dir] body.cforex-site :where(*) {
-  font-family: var(--cf-font-current, var(--cf-font-latin)) !important;
-}
 html[dir] body.cforex-site {
-  --cf-font-current: var(--cf-font-latin);
+  font-family: var(--cf-font-current, var(--cf-font-latin)) !important;
   font-size:clamp(16px,calc(15.5px + .22vw),17.5px) !important;
   line-height: 1.8 !important;
   letter-spacing: 0 !important;
   text-align: start;
+}
+html[dir] body.cforex-site :where(button, input, select, textarea) {
+  font-family: var(--cf-font-current, var(--cf-font-latin)) !important;
 }
 html[dir="rtl"] body.cforex-site { direction: rtl !important; }
 html[dir="ltr"] body.cforex-site { direction: ltr !important; }
