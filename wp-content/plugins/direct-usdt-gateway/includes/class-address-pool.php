@@ -47,18 +47,38 @@ final class DUSDT_Address_Pool {
 	}
 	public static function claim_transaction( $network, $tx_hash, $payment_id, $amount_units ) {
 		global $wpdb;
+		$table = DUSDT_Installer::transactions_table();
+		$network = sanitize_key( $network );
+		$tx_hash = strtolower( sanitize_text_field( $tx_hash ) );
+		$payment_id = absint( $payment_id );
+		$amount_units = (string) $amount_units;
 		$inserted = $wpdb->insert(
-			DUSDT_Installer::transactions_table(),
+			$table,
 			array(
-				'network' => sanitize_key( $network ),
-				'tx_hash' => strtolower( sanitize_text_field( $tx_hash ) ),
-				'payment_id' => absint( $payment_id ),
-				'amount_units' => (string) $amount_units,
+				'network' => $network,
+				'tx_hash' => $tx_hash,
+				'payment_id' => $payment_id,
+				'amount_units' => $amount_units,
 				'verified_at' => current_time( 'mysql', true ),
 			),
 			array( '%s', '%s', '%d', '%s', '%s' )
 		);
-		return 1 === (int) $inserted;
+		if ( 1 === (int) $inserted ) {
+			return true;
+		}
+
+		// Idempotent for a duplicate callback on the same order, but never for another order.
+		$existing = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT payment_id, amount_units FROM {$table} WHERE network = %s AND tx_hash = %s LIMIT 1",
+				$network,
+				$tx_hash
+			),
+			ARRAY_A
+		);
+		return is_array( $existing )
+			&& absint( $existing['payment_id'] ?? 0 ) === $payment_id
+			&& (string) ( $existing['amount_units'] ?? '' ) === $amount_units;
 	}
 	public static function release_transaction_claim( $network, $tx_hash, $payment_id ) {
 		global $wpdb;
