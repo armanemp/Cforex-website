@@ -1337,6 +1337,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 							'CFOREX ATLAS ·' => 'CFOREX ·',
 						'CFOREX ATLAS WORKSPACE' => 'MT5 WORKSPACE',
 						'CFOREX Atlas Workspace' => 'MT5 Workspace',
+						'CFOREX <b>ATLAS</b>' => 'CFOREX',
 						'Meet CFOREX Atlas' => 'Explore the MT5 toolkit',
 						'Lernen Sie CFOREX Atlas kennen' => 'Entdecken Sie das MT5-Toolkit',
 						'با CFOREX Atlas آشنا شوید' => 'آشنایی با ابزارهای MT5',
