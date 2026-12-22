@@ -2020,6 +2020,18 @@ textarea:focus {
   :root {
     --cf-gutter: clamp(18px, 4.5vw, 24px);
   }
+  .cf-local-invoice {
+    width: min(calc(100% - 2 * var(--cf-gutter)), 920px);
+  }
+  body.cforex-site .cf-customer-account {
+    width: min(calc(100% - 2 * var(--cf-gutter)), 1120px);
+  }
+  body.cforex-site .cf-edd-result {
+    width: min(calc(100% - 2 * var(--cf-gutter)), 760px);
+  }
+  body.cforex-site #edd_checkout_wrap {
+    width: min(calc(100% - 2 * var(--cf-gutter)), 1160px);
+  }
   .cf-header-inner {
     width: calc(100% - 24px) !important;
     min-height: 64px;
@@ -2674,7 +2686,7 @@ body.cforex-site .edd-blocks__confirmation,body.cforex-site .edd-blocks__receipt
 .cf-local-invoice__link:hover{text-decoration:underline!important}
 .cf-local-invoice__footnote{margin:22px 0 0;padding-top:15px;border-top:1px solid rgba(135,164,190,.16);color:#71869b;font-size:10px;line-height:1.8}
 @media(max-width:720px){.cf-local-invoice__header{align-items:flex-start;flex-direction:column}.cf-local-invoice__summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:460px){.cf-local-invoice{width:min(100% - 22px,920px);padding:20px 15px;border-radius:17px}.cf-local-invoice__summary{grid-template-columns:1fr}.cf-local-invoice__actions{align-items:stretch;flex-direction:column}.cf-local-invoice__button{text-align:center}}
+@media(max-width:460px){.cf-local-invoice{width:min(100% - 2 * var(--cf-gutter),920px);padding:20px 15px;border-radius:17px}.cf-local-invoice__summary{grid-template-columns:1fr}.cf-local-invoice__actions{align-items:stretch;flex-direction:column}.cf-local-invoice__button{text-align:center}}
 
 /* Admin-only local USDT test entry embedded in the canonical product purchase panel */
 
@@ -2934,13 +2946,13 @@ body.cforex-site .edd-blocks__order-history :where(th,td){padding:12px 10px}
 	body.cforex-site #edd_checkout_form_wrap{grid-column:1}
 }
 @media(max-width:620px){
-	body.cforex-site #edd_checkout_wrap{width:calc(100% - 24px);margin:24px auto}
+	body.cforex-site #edd_checkout_wrap{width:calc(100% - 2 * var(--cf-gutter));margin:24px auto}
 	body.cforex-site #edd_checkout_cart_form,
 	body.cforex-site #edd_checkout_form_wrap{padding:17px 14px;border-radius:16px}
 	body.cforex-site #edd_payment_mode_select_wrap #edd-payment-mode-wrap{grid-template-columns:minmax(0,1fr)}
 	body.cforex-site #edd_checkout_cart th,
 	body.cforex-site #edd_checkout_cart td{padding:11px 7px;font-size:10px}
-	body.cforex-site .cf-edd-result{width:calc(100% - 24px);margin:28px auto;padding:23px 17px;border-radius:17px}
+	body.cforex-site .cf-edd-result{width:calc(100% - 2 * var(--cf-gutter));margin:28px auto;padding:23px 17px;border-radius:17px}
 }
 
 
@@ -3129,7 +3141,7 @@ body.cforex-site .cf-customer-account__profile .edd-blocks__profile-editor{
 	body.cforex-site .cf-customer-account__panels{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:620px){
-	body.cforex-site .cf-customer-account{width:calc(100% - 24px);margin:28px auto}
+	body.cforex-site .cf-customer-account{width:calc(100% - 2 * var(--cf-gutter));margin:28px auto}
 	body.cforex-site .cf-customer-account__intro{align-items:flex-start;flex-direction:column;gap:14px}
 }
 
