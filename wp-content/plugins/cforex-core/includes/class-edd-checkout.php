@@ -496,7 +496,7 @@ class CFOREX_EDD_Checkout {
 			$account_url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : home_url( '/' );
 			$actions = '<nav class="cf-edd-receipt-actions" aria-label="' . esc_attr( cforex_core_commerce_text( 'account_nav_dashboard' ) ) . '">' .
 				'<a class="cf-edd-receipt-actions__primary" href="' . esc_url( $account_url ) . '">' . esc_html( cforex_core_commerce_text( 'account_nav_dashboard' ) ) . '</a>' .
-				'<a class="cf-edd-receipt-actions__secondary" href="' . esc_url( home_url( '/' ) ) . '">CFOREX</a>' .
+				'<a class="cf-edd-receipt-actions__secondary" href="' . esc_url( home_url( '/' ) ) . '">' . esc_html( cforex_core_commerce_text( 'receipt_continue_shopping' ) ) . '</a>' .
 				'</nav>';
 		}
 
@@ -546,7 +546,19 @@ class CFOREX_EDD_Checkout {
 			'Quantity' => 'edd_quantity', 'Discount' => 'edd_discount',
 			'Discounts' => 'edd_discount', 'Discount(s)' => 'edd_discount',
 			'Fee' => 'edd_fee', 'Fees' => 'edd_fee', 'Tax' => 'edd_tax',
-			'Credit' => 'edd_credit', 'Credits' => 'edd_credit',
+			'Credit' => 'edd_credit', 'Checkout' => 'cart_checkout_button',
+			'remove' => 'cart_remove_item',
+			'Number of items in cart' => 'cart_items_count',
+			'Your cart is empty.' => 'cart_empty',
+			'Estimated Tax' => 'edd_tax',
+			'Complete Purchase' => 'edd_complete_purchase',
+			'View Details and Downloads' => 'edd_view_details_downloads',
+			'You have not made any purchases.' => 'edd_no_purchases',
+			'Your account has been successfully verified!' => 'edd_account_verified',
+			'ID' => 'edd_id',
+			'Amount' => 'edd_amount',
+			'Details' => 'edd_details',
+			'Credits' => 'edd_credit',
 			'The specified receipt ID appears to be invalid' => 'edd_invalid_receipt',
 			'No downloadable files found' => 'edd_no_files',
 			'No downloadable files found for this bundled item.' => 'edd_no_files',
@@ -627,6 +639,18 @@ class CFOREX_EDD_Checkout {
 			'Fees' => 'edd_fee',
 			'Tax' => 'edd_tax',
 			'Credit' => 'edd_credit',
+			'Checkout' => 'cart_checkout_button',
+			'remove' => 'cart_remove_item',
+			'Number of items in cart' => 'cart_items_count',
+			'Your cart is empty.' => 'cart_empty',
+			'Estimated Tax' => 'edd_tax',
+			'Complete Purchase' => 'edd_complete_purchase',
+			'View Details and Downloads' => 'edd_view_details_downloads',
+			'You have not made any purchases.' => 'edd_no_purchases',
+			'Your account has been successfully verified!' => 'edd_account_verified',
+			'ID' => 'edd_id',
+			'Amount' => 'edd_amount',
+			'Details' => 'edd_details',
 			'Credits' => 'edd_credit',
 			'The specified receipt ID appears to be invalid' => 'edd_invalid_receipt',
 			'The specified receipt ID appears to be invalid.' => 'edd_invalid_receipt',
