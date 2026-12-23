@@ -3,7 +3,7 @@ Contributors: armanemp
 Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum
 Requires at least: 6.5
 Requires PHP: 8.0
-Stable tag: 0.4.3
+Stable tag: 0.4.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,8 @@ The plugin adds TRC20, ERC20 and BEP20-style payment methods to Easy Digital Dow
 * Server-side token contract, recipient, exact integer amount, execution status and confirmation checks.
 * Database uniqueness constraints to prevent transaction reuse across orders.
 * Bounded automatic rechecks for submitted transactions awaiting mining, confirmations, TRON solidification or temporary RPC recovery.
+* Local QR code and address-copy controls on a protected, non-cacheable payment invoice.
+* Authenticated EDD customer binding; pending orders never expose completed-order downloads.
 * Order-level records for failed, duplicate, underpaid, overpaid and late submissions.
 * Protected administrator recheck for a transaction hash already recorded on an order.
 * No private keys, seed phrases, wallet signing, custody or hosted payment processor.
@@ -81,7 +83,10 @@ The plugin stores the public receiving address assigned to an order, the EDD ord
 
 == Changelog ==
 
-= 0.4.3 =
+= 0.4.4 =
+* Bind new orders to the authenticated EDD customer and reject guest gateway submissions.
+* Add a local QR code, address copy control, invoice no-cache headers and BSC asset-origin notice.
+* Preserve server-side chain verification, duplicate-hash protection and bounded pending rechecks.
 * Improve invoice presentation and accessibility; keep checkout strings compatible with WordPress localization.
 * Expose stable invoice text filters so multilingual storefronts can supply their own translations.
 * Improve invoice structure, status announcements and transaction-hash form accessibility.
