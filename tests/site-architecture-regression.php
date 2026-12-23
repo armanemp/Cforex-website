@@ -922,12 +922,14 @@ $assert(
 	'all WordPress admin controls must inherit the local Estedad variable font while Dashicons, editor canvas typography and monospace code remain protected'
 );
 $assert(
-	false !== strpos( $admin_global_styles, 'table.wp-list-table{width:100%;max-width:100%;table-layout:fixed}' ) &&
+	false === strpos( $admin_global_styles, 'table.wp-list-table{width:100%;max-width:100%;table-layout:fixed}' ) &&
+	false === strpos( $admin_global_styles, 'table.wp-list-table{width:100%;max-width:100%;table-layout:auto' ) &&
+	false === strpos( $admin_global_styles, 'table.wp-list-table.plugins{width:100%;max-width:100%;margin:0 0 14px;table-layout:' ) &&
 	false === strpos( $admin_global_styles, '.wp-list-table{display:block' ) &&
 	false === strpos( $admin_global_styles, 'table.wp-list-table.plugins{display:block' ) &&
 	false === strpos( $admin_global_styles, 'row-actions{display:flex;flex-wrap:wrap' ) &&
 	false !== strpos( $admin_global_styles, '.plugin-title.column-primary{width:27%;min-width:0' ),
-	'WordPress list tables must retain semantic table layout, natural column sizing and native row-action interaction on desktop and mobile'
+	'WordPress list tables must retain semantic markup, WordPress core class-based column sizing and native row-action interaction on desktop and mobile'
 );
 $assert(
 	false !== strpos( $theme, '$admin_font_css_path = get_theme_file_path' ) &&
