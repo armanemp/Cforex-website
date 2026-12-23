@@ -145,6 +145,8 @@ $live_bsc = DUSDT_Chain_Verifier::test_rpc_connection( 'bsc', array( 'rpc_urls' 
 $assert( ! is_wp_error( $live_bsc ) && ! empty( $live_bsc['ok'] ) && 56 === $live_bsc['healthy_endpoints'][0]['chain_id'], 'BSC mainnet RPC health validates chain ID 56, BSC-USD precision, block height and contract code' );
 $live_tron = DUSDT_Chain_Verifier::test_rpc_connection( 'tron', array( 'rpc_urls' => array( 'https://tron-good.example' ) ) );
 $assert( ! is_wp_error( $live_tron ) && ! empty( $live_tron['ok'] ) && 123456 === $live_tron['healthy_endpoints'][0]['block_height'] && '6' === (string) $live_tron['healthy_endpoints'][0]['decimals'], 'TRON provider health requires a solidified mainnet block and a successful TRC20 decimals() call returning six' );
+$tron_grid_missing_key = DUSDT_Chain_Verifier::test_rpc_connection( 'tron', array( 'rpc_urls' => array( 'https://api.trongrid.io' ), 'api_key' => '' ) );
+$assert( is_wp_error( $tron_grid_missing_key ) && false !== strpos( $tron_grid_missing_key->get_error_message(), 'provider API key' ), 'TronGrid mainnet must reject a missing provider API key before exposing TRC20 checkout' );
 $assert( ! DUSDT_Settings::rpc_health_is_ready( 'ethereum' ), 'a network without a saved provider check is not ready' );
 $GLOBALS['dusdt_test_transients']['dusdt_rpc_health_ethereum'] = array( 'ok' => true, 'checked_at' => time() );
 $assert( DUSDT_Settings::rpc_health_is_ready( 'ethereum' ), 'a recently verified mainnet provider remains ready' );
