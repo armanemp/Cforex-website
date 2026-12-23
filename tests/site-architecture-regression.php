@@ -191,7 +191,7 @@ $assert(
 	'the global CFOREX admin theme and official SVG mark must load from the central admin controller'
 );
 $assert(
-	false !== strpos( $admin_native_styles, 'body.wp-admin :where(*:not(code)' ) &&
+	false !== strpos( $admin_native_styles, 'body.wp-admin :where(*):not(code)' ) &&
 	false !== strpos( $admin_native_styles, 'font-family:dashicons!important' ) &&
 	false !== strpos( $admin_native_styles, '.CodeMirror' ) &&
 	false !== strpos( $admin_native_styles, 'body.toplevel_page_cforex-core' ) &&
