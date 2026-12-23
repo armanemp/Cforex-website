@@ -823,7 +823,10 @@ $assert(
 );
 $assert(
 	false !== strpos( $styles, ".cf-brand {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;" ) &&
-	false !== strpos( $styles, ".cf-brand-logo {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;" ) &&
+	false !== strpos( $styles, ".cf-brand-logo {\n  display: flex;\n  align-items: center;\n  align-self: center;\n  justify-content: center;" ) &&
+	false !== strpos( $styles, ".cf-brand-logo img {\n    width: clamp(112px, 17vw, 142px);" ) === false &&
+	false !== strpos( $styles, "  .cf-brand-logo {\n    min-height: 40px;\n    gap: 8px;" ) &&
+	false !== strpos( $styles, ".cf-brand-wordmark {\n  display: inline-flex;\n  align-items: center;\n  align-self: center;" ) &&
 	false !== strpos( $styles, ".cf-footer-brand {\n  display: flex;\n  width: 100%;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;" ) &&
 	false !== strpos( $styles, ".cf-footer-tagline {\n  align-self: center;" ) &&
 	false !== strpos( $styles, 'text-align: center;' ),
