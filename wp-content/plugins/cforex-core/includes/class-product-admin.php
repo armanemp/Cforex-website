@@ -26,18 +26,92 @@ class CFOREX_Product_Admin {
 		exit;
 	}
 
-	private static function is_zip_url( $url ) {
-		$parts = wp_parse_url( $url );
-		if (
-			! is_array( $parts ) ||
-			empty( $parts['host'] ) ||
-			empty( $parts['path'] ) ||
-			empty( $parts['scheme'] ) ||
-			! in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true )
-		) {
-			return false;
+	/**
+	 * Store the customer ZIP outside the web document root. EDD receives an
+	 * absolute path and serves it only after checking its signed download URL.
+	 *
+	 * @return array|null|WP_Error Private file record, or null when no new file was selected.
+	 */
+	private static function store_private_zip_upload() {
+		if ( empty( $_FILES['product_file_upload'] ) || ! is_array( $_FILES['product_file_upload'] ) ) {
+			return null;
 		}
-		return 'zip' === strtolower( pathinfo( $parts['path'], PATHINFO_EXTENSION ) );
+
+		$upload = $_FILES['product_file_upload'];
+		$error = isset( $upload['error'] ) ? absint( $upload['error'] ) : UPLOAD_ERR_NO_FILE;
+		if ( UPLOAD_ERR_NO_FILE === $error ) {
+			return null;
+		}
+		if (
+			UPLOAD_ERR_OK !== $error ||
+			empty( $upload['tmp_name'] ) ||
+			! is_uploaded_file( $upload['tmp_name'] ) ||
+			! isset( $upload['name'] )
+		) {
+			return new WP_Error( 'cforex_zip_upload_failed', 'ZIP upload did not complete successfully.' );
+		}
+
+		$original_name = sanitize_file_name( wp_unslash( $upload['name'] ) );
+		$size = isset( $upload['size'] ) ? absint( $upload['size'] ) : 0;
+		$max_size = function_exists( 'wp_max_upload_size' ) ? absint( wp_max_upload_size() ) : 0;
+		if (
+			'zip' !== strtolower( pathinfo( $original_name, PATHINFO_EXTENSION ) ) ||
+			$size < 22 ||
+			( $max_size > 0 && $size > $max_size )
+		) {
+			return new WP_Error( 'cforex_zip_upload_invalid', 'Choose a valid ZIP file within the server upload-size limit.' );
+		}
+
+		$signature = file_get_contents( $upload['tmp_name'], false, null, 0, 4 );
+		if ( ! in_array( $signature, array( "PK\x03\x04", "PK\x05\x06", "PK\x07\x08" ), true ) ) {
+			return new WP_Error( 'cforex_zip_signature_invalid', 'The uploaded file does not have a valid ZIP signature.' );
+		}
+
+		if ( class_exists( 'ZipArchive' ) ) {
+			$archive = new ZipArchive();
+			$opened = $archive->open( $upload['tmp_name'], ZipArchive::CHECKCONS );
+			if ( true !== $opened ) {
+				return new WP_Error( 'cforex_zip_archive_invalid', 'The uploaded ZIP archive failed integrity validation.' );
+			}
+			$archive->close();
+		}
+
+		$directory = cforex_core_private_download_directory( true );
+		if ( ! $directory || ! is_writable( $directory ) ) {
+			return new WP_Error( 'cforex_private_directory_unavailable', 'The private download directory outside the public web root is not writable.' );
+		}
+
+		$target_name = 'atlas-' . strtolower( wp_generate_password( 24, false, false ) ) . '.zip';
+		$target_name = wp_unique_filename( $directory, $target_name );
+		$target_path = trailingslashit( $directory ) . $target_name;
+		if ( ! move_uploaded_file( $upload['tmp_name'], $target_path ) ) {
+			return new WP_Error( 'cforex_private_move_failed', 'The ZIP could not be moved into private download storage.' );
+		}
+		@chmod( $target_path, 0640 );
+
+		if ( ! cforex_core_is_private_download_file( $target_path ) ) {
+			@unlink( $target_path );
+			return new WP_Error( 'cforex_private_path_invalid', 'The stored ZIP is not inside the private download directory.' );
+		}
+
+		return array(
+			'file' => $target_path,
+			'name' => $original_name ? $original_name : 'CFOREX-Atlas.zip',
+		);
+	}
+
+	/** Return the canonical product and every Polylang translation ID. */
+	private static function translated_download_ids( $download_id ) {
+		$ids = array( absint( $download_id ) );
+		if ( function_exists( 'pll_languages_list' ) && function_exists( 'pll_get_post' ) ) {
+			foreach ( (array) pll_languages_list( array( 'fields' => 'slug' ) ) as $language ) {
+				$translated_id = absint( pll_get_post( $download_id, sanitize_key( $language ) ) );
+				if ( $translated_id && 'download' === get_post_type( $translated_id ) ) {
+					$ids[] = $translated_id;
+				}
+			}
+		}
+		return array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
 	}
 
 	public static function save() {
@@ -72,30 +146,32 @@ class CFOREX_Product_Admin {
 			self::redirect( 'product-invalid' );
 		}
 
-		$attachment_id = isset( $_POST['product_file_attachment_id'] ) ? absint( wp_unslash( $_POST['product_file_attachment_id'] ) ) : 0;
-		$file_url = isset( $_POST['product_file_url'] ) ? esc_url_raw( wp_unslash( $_POST['product_file_url'] ) ) : '';
-		if ( $attachment_id ) {
-			$attachment = get_post( $attachment_id );
-			if ( ! $attachment || 'attachment' !== $attachment->post_type || ! current_user_can( 'edit_post', $attachment_id ) ) {
-				self::redirect( 'product-invalid-file' );
-			}
-			$attachment_url = wp_get_attachment_url( $attachment_id );
-			if ( ! $attachment_url ) {
-				self::redirect( 'product-invalid-file' );
-			}
-			$file_url = esc_url_raw( $attachment_url );
-		}
-		if ( '' !== $file_url && ! self::is_zip_url( $file_url ) ) {
+		$existing_files = function_exists( 'edd_get_download_files' )
+			? edd_get_download_files( $download_id )
+			: get_post_meta( $download_id, 'edd_download_files', true );
+		$existing_file = is_array( $existing_files ) && ! empty( $existing_files ) ? reset( $existing_files ) : array();
+		$existing_file = is_array( $existing_file ) ? $existing_file : array();
+		$existing_path = isset( $existing_file['file'] ) ? (string) $existing_file['file'] : '';
+		$private_file = cforex_core_is_private_download_file( $existing_path ) ? $existing_path : '';
+		$upload_result = self::store_private_zip_upload();
+		if ( is_wp_error( $upload_result ) ) {
 			self::redirect( 'product-invalid-file' );
 		}
 
-		$file_name = isset( $_POST['product_file_name'] ) ? sanitize_text_field( wp_unslash( $_POST['product_file_name'] ) ) : '';
-		if ( '' !== $file_url && '' === $file_name ) {
-			$file_name = sanitize_text_field( rawurldecode( basename( (string) wp_parse_url( $file_url, PHP_URL_PATH ) ) ) );
+		$file_name = isset( $_POST['product_file_name'] ) ? sanitize_file_name( wp_unslash( $_POST['product_file_name'] ) ) : '';
+		$file_path = $private_file;
+		if ( is_array( $upload_result ) ) {
+			$file_path = $upload_result['file'];
+			if ( '' === $file_name ) {
+				$file_name = $upload_result['name'];
+			}
+		} elseif ( '' === $file_name && $private_file ) {
+			$file_name = isset( $existing_file['name'] ) ? sanitize_file_name( $existing_file['name'] ) : 'CFOREX-Atlas.zip';
 		}
+
 		$product_status = isset( $_POST['product_status'] ) ? sanitize_key( wp_unslash( $_POST['product_status'] ) ) : 'draft';
 		$product_status = in_array( $product_status, array( 'draft', 'publish' ), true ) ? $product_status : 'draft';
-		if ( 'publish' === $product_status && '' === $file_url ) {
+		if ( 'publish' === $product_status && ! $file_path ) {
 			self::redirect( 'product-publish-needs-file' );
 		}
 
@@ -112,6 +188,9 @@ class CFOREX_Product_Admin {
 			true
 		);
 		if ( is_wp_error( $updated ) || ! $updated ) {
+			if ( is_array( $upload_result ) && ! empty( $upload_result['file'] ) ) {
+				@unlink( $upload_result['file'] );
+			}
 			self::redirect( 'product-save-failed' );
 		}
 
@@ -127,17 +206,16 @@ class CFOREX_Product_Admin {
 		delete_post_meta( $download_id, '_edd_price_options_mode' );
 		update_post_meta( $download_id, '_edd_hide_purchase_link', '1' );
 
-		if ( '' !== $file_url ) {
+		if ( $file_path ) {
 			$file = array(
-				'name'      => $file_name,
-				'file'      => $file_url,
+				'name'      => $file_name ? $file_name : 'CFOREX-Atlas.zip',
+				'file'      => $file_path,
 				'condition' => 'all',
 			);
-			if ( $attachment_id ) {
-				$file['attachment_id'] = $attachment_id;
+			foreach ( self::translated_download_ids( $download_id ) as $translated_download_id ) {
+				update_post_meta( $translated_download_id, 'edd_download_files', array( 1 => $file ) );
 			}
-			update_post_meta( $download_id, 'edd_download_files', array( 1 => $file ) );
-		} else {
+		} elseif ( empty( $existing_files ) ) {
 			delete_post_meta( $download_id, 'edd_download_files' );
 		}
 
@@ -176,9 +254,9 @@ class CFOREX_Product_Admin {
 		$file = is_array( $file ) ? $file : array();
 		$price = function_exists( 'cforex_core_get_bundle_price' ) ? cforex_core_get_bundle_price( $download_id ) : 0;
 		$price = $price > 0 ? number_format( $price, 0, '.', '' ) : self::DEFAULT_PRICE;
-		$file_url = isset( $file['file'] ) ? (string) $file['file'] : '';
+		$file_path = isset( $file['file'] ) ? (string) $file['file'] : '';
 		$file_name = isset( $file['name'] ) ? (string) $file['name'] : '';
-		$attachment_id = isset( $file['attachment_id'] ) ? absint( $file['attachment_id'] ) : 0;
+		$file_is_private = cforex_core_is_private_download_file( $file_path );
 		$currency = function_exists( 'edd_get_currency' ) ? strtoupper( (string) edd_get_currency() ) : '';
 		?>
 		<section class="cforex-admin-panel cforex-product-editor">
@@ -195,7 +273,7 @@ class CFOREX_Product_Admin {
 				<span><b>Variable Pricing:</b> خاموش و قفل‌شده</span>
 				<span><b>فایل تحویل:</b> فقط یک ZIP برای همه خریداران</span>
 			</div>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form cforex-product-editor__form">
+			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cforex-settings-form cforex-product-editor__form">
 				<input type="hidden" name="action" value="cforex_save_product">
 				<input type="hidden" name="product_id" value="<?php echo esc_attr( $download_id ); ?>">
 				<?php wp_nonce_field( 'cforex_save_product' ); ?>
@@ -231,14 +309,18 @@ class CFOREX_Product_Admin {
 						<input id="cforex-product-file-name" name="product_file_name" type="text" value="<?php echo esc_attr( $file_name ); ?>" placeholder="CFOREX-Atlas-MT5.zip">
 					</div>
 					<div class="cforex-field cforex-field--full">
-						<label for="cforex-product-file-url">فایل ZIP نهایی</label>
-						<div class="cforex-product-file-control">
-							<input id="cforex-product-file-url" name="product_file_url" type="url" value="<?php echo esc_attr( $file_url ); ?>" placeholder="پس از انتخاب فایل، نشانی اینجا قرار می‌گیرد." dir="ltr">
-							<input id="cforex-product-file-attachment-id" name="product_file_attachment_id" type="hidden" value="<?php echo esc_attr( $attachment_id ); ?>">
-							<button type="button" class="button button-secondary" data-cforex-select-product-zip>انتخاب / بارگذاری ZIP</button>
-							<button type="button" class="button" data-cforex-clear-product-zip>حذف فایل انتخابی</button>
-						</div>
-						<small>فقط یک فایل با پسوند ZIP پذیرفته می‌شود. برای فایل نهایی، از فضای دانلود محافظت‌شده EDD استفاده کن؛ صرفاً قراردادن ZIP در یک نشانی عمومی، محافظت از فایل را تضمین نمی‌کند.</small>
+						<label for="cforex-product-file-upload">فایل ZIP خصوصی محصول</label>
+						<?php if ( '' !== $file_path ) : ?>
+							<div class="<?php echo $file_is_private ? 'cforex-product-file-status is-secure' : 'cforex-product-file-status is-warning'; ?>">
+								<strong><?php echo $file_is_private ? 'فایل خصوصی ثبت‌شده' : 'فایل فعلی در محل خصوصی نیست'; ?></strong>
+								<code dir="ltr"><?php echo esc_html( $file_name ? $file_name : basename( $file_path ) ); ?></code>
+								<?php if ( ! $file_is_private ) : ?><span>این فایل تا بارگذاری مجدد در فضای خصوصی خارج از public root برای فروش قابل استفاده نیست.</span><?php endif; ?>
+							</div>
+						<?php else : ?>
+							<div class="cforex-product-file-status is-warning"><strong>هنوز فایل خصوصی ثبت نشده است.</strong><span>فایل ZIP نهایی را از رایانه انتخاب کن.</span></div>
+						<?php endif; ?>
+						<input id="cforex-product-file-upload" name="product_file_upload" type="file" accept=".zip,application/zip" class="cforex-private-zip-upload">
+						<small>فایل به پوشه‌ای خارج از ریشهٔ عمومی وب منتقل می‌شود؛ لینک مستقیم عمومی یا پیوست Media Library برای تحویل محصول پذیرفته نیست. فایل قدیمی را یک بار دوباره از همین قسمت بارگذاری کن تا دسترسی مستقیم آن از بین برود.</small>
 					</div>
 					<div class="cforex-field cforex-field--full">
 						<label for="cforex-product-notes">دستورالعمل تحویل و دانلود</label>
