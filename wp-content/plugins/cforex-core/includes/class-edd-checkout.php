@@ -172,7 +172,19 @@ class CFOREX_EDD_Checkout {
 	 * Never let a page cache replay guest markup for a signed-in customer (or vice versa).
 	 */
 	public function prevent_account_page_cache() {
-		if ( is_admin() || ! $this->is_current_edd_page( 'purchase_history_page' ) ) {
+		if ( is_admin() ) {
+			return;
+		}
+
+		$private_pages = array( 'purchase_history_page', 'purchase_page', 'cart_page' );
+		$is_private_page = false;
+		foreach ( $private_pages as $page_key ) {
+			if ( $this->is_current_edd_page( $page_key ) ) {
+				$is_private_page = true;
+				break;
+			}
+		}
+		if ( ! $is_private_page ) {
 			return;
 		}
 
@@ -408,8 +420,9 @@ class CFOREX_EDD_Checkout {
 			$login_form = shortcode_exists( 'edd_login' )
 				? do_shortcode( '[edd_login redirect="' . $redirect_attribute . '"]' )
 				: wp_login_form( array( 'echo' => false, 'redirect' => $redirect ) );
-			$register_form = shortcode_exists( 'edd_register' )
-				? do_shortcode( '[edd_register redirect="' . $redirect_attribute . '"]' )
+			// EDD exposes registration as a function, not an [edd_register] shortcode.
+			$register_form = function_exists( 'edd_register_form' )
+				? edd_register_form( $redirect )
 				: '';
 
 			$intro = '<div class="cf-customer-account__intro"><p>' . esc_html( cforex_core_commerce_text( 'account_guest_intro' ) ) . '</p></div>';
