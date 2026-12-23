@@ -881,7 +881,7 @@ $assert(
 $assert(
 	false !== strpos( $core, "is_admin() && ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() )" ) &&
 	false !== strpos( $core, "add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 )" ) &&
-	false !== strpos( $setup, "false === stripos( $content, 'Market' ) || false === stripos( $content, 'Position' )" ),
+	false !== strpos( $setup, "false === stripos( \$content, 'Market' ) || false === stripos( \$content, 'Position' )" ),
 	'content migrations must run only on non-AJAX admin or WP-CLI requests while the public numbered-copy filter uses a safe fast path'
 );
 $assert(
