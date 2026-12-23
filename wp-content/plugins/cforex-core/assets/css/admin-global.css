@@ -1,6 +1,12 @@
-@font-face{font-family:"Estedad";src:url("../fonts/estedad/Estedad-Variable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:block;font-synthesis:none;}
+@font-face{font-family:"Estedad";src:url("../fonts/estedad/Estedad-Variable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;font-synthesis:none;}
 /* CFOREX global wp-admin theme. Scoped to dashboard chrome; editor content is not reset. */
-body.wp-admin{--ca-bg:#080e16;--ca-surface:#111b29;--ca-raised:#172638;--ca-line:rgba(151,177,205,.18);--ca-text:#edf3fa;--ca-muted:#9aabbe;--ca-lime:#c7f36b;--ca-blue:#70b7ff;background:var(--ca-bg)!important;color:var(--ca-text);font-family:Estedad,Inter,Arial,Tahoma,sans-serif;color-scheme:dark}
+body.wp-admin{--ca-bg:#080e16;--ca-surface:#111b29;--ca-raised:#172638;--ca-line:rgba(151,177,205,.18);--ca-text:#edf3fa;--ca-muted:#9aabbe;--ca-lime:#c7f36b;--ca-blue:#70b7ff;background:var(--ca-bg)!important;color:var(--ca-text);font-family:"Estedad",Arial,Tahoma,sans-serif!important;font-size:13px;line-height:1.7;letter-spacing:normal;font-kerning:normal;font-synthesis:none;font-feature-settings:"kern" 1,"liga" 1;color-scheme:dark}
+/* One predictable admin type system. Preserve WordPress icons, code editors and the block editor canvas. */
+body.wp-admin :where(*):not(code):not(pre):not(kbd):not(samp):not(.dashicons):not(.dashicons *):not(.ab-icon):not(.ab-icon *):not(.wp-menu-image):not(.mce-ico):not(.material-icons):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.editor-styles-wrapper *):not(.block-editor-block-list__layout *):not(.wp-block-post-content *){font-family:inherit!important;font-kerning:normal;font-synthesis:none;letter-spacing:normal}
+body.wp-admin .dashicons,body.wp-admin .dashicons:before,body.wp-admin #adminmenu .wp-menu-image:before,body.wp-admin #wpadminbar .ab-icon:before,body.wp-admin .ab-icon:before{font-family:dashicons!important}
+body.wp-admin .mce-ico{font-family:tinymce,Arial,sans-serif!important}
+body.wp-admin .material-icons{font-family:"Material Icons"!important}
+body.wp-admin code,body.wp-admin pre,body.wp-admin kbd,body.wp-admin samp,body.wp-admin .CodeMirror,body.wp-admin .CodeMirror *,body.wp-admin .ace_editor,body.wp-admin .ace_editor *{font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;font-kerning:auto;font-feature-settings:normal;direction:ltr}
 body.wp-admin #wpwrap,body.wp-admin #wpcontent,body.wp-admin #wpbody,body.wp-admin #wpbody-content{background:var(--ca-bg)}
 body.wp-admin #wpbody-content{min-height:calc(100vh - 32px);padding-bottom:30px}
 body.wp-admin .wrap{color:var(--ca-text)}body.wp-admin .wrap>h1{margin-block:22px 18px;color:#f4f7fb;font-size:clamp(22px,2vw,29px);font-weight:800;line-height:1.4}body.wp-admin .wrap>h2{color:#f4f7fb;font-size:19px;font-weight:800}
@@ -14,8 +20,14 @@ body.wp-admin #adminmenu .wp-submenu a:hover,body.wp-admin #adminmenu .wp-submen
 body.wp-admin .notice,body.wp-admin .updated,body.wp-admin .error,body.wp-admin .update-nag{margin-block:14px;padding:10px 14px;border:1px solid var(--ca-line);border-inline-start-width:3px;border-radius:10px;background:#111c2a;color:#d7e2ee;box-shadow:none}body.wp-admin .notice p,body.wp-admin .updated p,body.wp-admin .error p{color:inherit;font-size:12px;line-height:1.8}
 body.wp-admin .notice-success,body.wp-admin .updated{border-inline-start-color:var(--ca-lime)}body.wp-admin .notice-warning,body.wp-admin .update-nag{border-inline-start-color:#e4b45e}body.wp-admin .notice-error,body.wp-admin .error{border-inline-start-color:#e48787}
 body.wp-admin .postbox,body.wp-admin .stuffbox,body.wp-admin .card,body.wp-admin .welcome-panel,body.wp-admin .plugin-card{border:1px solid var(--ca-line);border-radius:14px;background:linear-gradient(145deg,#121f2e,#0d1723);color:var(--ca-text);box-shadow:0 14px 36px rgba(0,0,0,.14)}body.wp-admin .postbox-header,body.wp-admin .hndle{border-color:var(--ca-line);color:#edf3fa}
-body.wp-admin .postbox .inside,body.wp-admin .stuffbox .inside{color:#c2cfdd}body.wp-admin .widefat,body.wp-admin table.widefat{border:1px solid var(--ca-line);border-collapse:separate;border-spacing:0;border-radius:12px;background:#0f1a27;color:#dbe5ef;box-shadow:none}
-body.wp-admin .widefat thead th,body.wp-admin .widefat tfoot th{border-color:var(--ca-line);background:#172638;color:#dce7f1;font-weight:750}body.wp-admin .widefat td,body.wp-admin .widefat th{border-color:rgba(151,177,205,.12);color:inherit;vertical-align:middle}body.wp-admin .widefat.striped>tbody>:nth-child(odd),body.wp-admin .widefat tbody tr:hover{background:rgba(255,255,255,.025)}
+body.wp-admin .postbox .inside,body.wp-admin .stuffbox .inside{color:#c2cfdd}
+/* Keep core list-table and widefat markup as real tables; let WordPress own responsive column behavior. */
+body.wp-admin table.widefat,body.wp-admin table.wp-list-table{width:100%;max-width:100%;table-layout:auto;border:1px solid var(--ca-line);border-collapse:collapse;border-spacing:0;background:#0f1a27;color:#dbe5ef;box-shadow:none}
+body.wp-admin .widefat thead th,body.wp-admin .widefat tfoot th{padding:10px 12px;border-color:var(--ca-line);background:#172638;color:#dce7f1;font-weight:750;line-height:1.7}
+body.wp-admin .widefat td,body.wp-admin .widefat th{padding:10px 12px;border-color:rgba(151,177,205,.12);color:inherit;vertical-align:middle;line-height:1.75}
+body.wp-admin .widefat.striped>tbody>:nth-child(odd),body.wp-admin .widefat tbody tr:hover{background:rgba(255,255,255,.025)}
+body.wp-admin .wp-list-table .row-actions{font-size:11px;line-height:1.7}
+body.wp-admin .wp-list-table .row-actions a{font-size:inherit;line-height:inherit}
 body.wp-admin label,body.wp-admin .form-table th,body.wp-admin .form-wrap label{color:#dce6f0}body.wp-admin .form-table th,body.wp-admin .form-table td{border-color:rgba(151,177,205,.1)}body.wp-admin .description,body.wp-admin p.description,body.wp-admin .howto{color:var(--ca-muted);font-size:11px;line-height:1.8}
 body.wp-admin :where(input[type=text],input[type=email],input[type=url],input[type=password],input[type=number],input[type=search],input[type=tel],input[type=date],select,textarea){box-sizing:border-box;max-width:100%;border:1px solid rgba(151,177,205,.26);border-radius:9px;background:#0b1521;color:#edf3fa;box-shadow:inset 0 1px 0 rgba(255,255,255,.02)}
 body.wp-admin :where(input[type=text],input[type=email],input[type=url],input[type=password],input[type=number],input[type=search],input[type=tel],input[type=date],select,textarea):focus{border-color:rgba(199,243,107,.7);outline:0;box-shadow:0 0 0 2px rgba(199,243,107,.13)}body.wp-admin input::placeholder,body.wp-admin textarea::placeholder{color:#72859a;opacity:1}body.wp-admin input[type=checkbox],body.wp-admin input[type=radio]{accent-color:var(--ca-lime)}
@@ -114,7 +126,7 @@ body.wp-admin :where(input[type=checkbox],input[type=radio]){accent-color:var(--
 body.wp-admin :where(button,select,input,textarea):disabled{cursor:not-allowed;opacity:.62}
 @media(max-width:782px){
 body.wp-admin .tablenav.top .actions,body.wp-admin .tablenav.bottom .actions{display:flex;flex-wrap:wrap;gap:7px}
-body.wp-admin .wp-list-table{display:block;max-width:100%;overflow-x:auto}
+body.wp-admin .wp-list-table{max-width:100%}
 body.wp-admin .nav-tab-wrapper{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:7px}
 body.wp-admin .nav-tab{margin:0;border:1px solid var(--ca-line);border-radius:8px}
 body.wp-admin .form-table th{padding-bottom:5px}
@@ -410,15 +422,15 @@ body.wp-admin.plugins-php #bulk-action-form{clear:both}
 body.wp-admin.plugins-php .tablenav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;min-height:42px;padding:7px 0;color:var(--ca-muted)}
 body.wp-admin.plugins-php .tablenav .actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 body.wp-admin.plugins-php .tablenav .actions select,body.wp-admin.plugins-php .tablenav .actions .button{min-height:34px}
-body.wp-admin.plugins-php table.wp-list-table.plugins{width:100%;margin:0 0 14px;overflow:hidden;border:1px solid var(--ca-line);border-collapse:separate;border-spacing:0;border-radius:13px;background:#0f1a27;color:var(--ca-text);box-shadow:none}
+body.wp-admin.plugins-php table.wp-list-table.plugins{width:100%;max-width:100%;margin:0 0 14px;table-layout:auto;overflow:visible;border:1px solid var(--ca-line);border-collapse:collapse;border-spacing:0;background:#0f1a27;color:var(--ca-text);box-shadow:none}
 body.wp-admin.plugins-php table.wp-list-table.plugins thead th,body.wp-admin.plugins-php table.wp-list-table.plugins tfoot th{padding:10px 12px;border-color:var(--ca-line);background:#172638;color:#dce7f1;font-weight:750}
 body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr>th,body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr>td{padding:14px;border-color:rgba(151,177,205,.14);background:#101a27;color:#cbd7e3;vertical-align:top}
 body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.active>th,body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.active>td{background:rgba(199,243,107,.055)}
 body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.inactive>th,body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.inactive>td{background:#101a27}
 body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.update>th,body.wp-admin.plugins-php table.wp-list-table.plugins tbody>tr.update>td{background:rgba(228,180,94,.065)}
-body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title.column-primary{width:27%;min-width:190px;padding:15px 14px}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title.column-primary{width:27%;min-width:0;padding:13px 14px}
 body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title strong{display:block;margin:0 0 5px;color:#f1f6fb;font-size:13px;font-weight:800;line-height:1.65}
-body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:8px;color:#8195aa;font-size:10px;line-height:1.7}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions{margin-top:5px;color:#8195aa;font-size:10px;line-height:1.7}
 body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions a{color:#9ecbff}
 body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions .deactivate a,body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title .row-actions .delete a{color:#f09a9a}
 body.wp-admin.plugins-php table.wp-list-table.plugins td.column-description.desc{padding:14px 16px}
@@ -450,9 +462,9 @@ body.wp-admin.plugins-php .wrap>.search-form.search-plugins{justify-content:stre
 body.wp-admin.plugins-php .search-plugins label{width:100%;flex-wrap:wrap}
 body.wp-admin.plugins-php .search-plugins input[type=search]{width:100%;min-width:0}
 body.wp-admin.plugins-php .tablenav .actions{width:100%}
-body.wp-admin.plugins-php table.wp-list-table.plugins{display:block;max-width:100%;overflow-x:auto}
-body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title.column-primary{min-width:180px}
-body.wp-admin.plugins-php table.wp-list-table.plugins td.column-description.desc{min-width:280px}
+body.wp-admin.plugins-php table.wp-list-table.plugins{max-width:100%;table-layout:auto}
+body.wp-admin.plugins-php table.wp-list-table.plugins .plugin-title.column-primary{width:auto;min-width:0}
+body.wp-admin.plugins-php table.wp-list-table.plugins td.column-description.desc{min-width:0}
 body.wp-admin.plugin-install-php .wp-filter{align-items:stretch;flex-direction:column}
 body.wp-admin.plugin-install-php .wp-filter .search-form{width:100%;margin:0}
 body.wp-admin.plugin-install-php .wp-filter .search-form input[type=search]{width:100%;min-width:0}
