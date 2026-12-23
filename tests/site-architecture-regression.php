@@ -230,6 +230,46 @@ $assert( isset( $theme_json['settings']['typography']['fontFamilies'] ) && in_ar
 $assert( false !== strpos( $theme, '$theme_dependencies[] = \'cforex-regional-fonts\'' ) && false !== strpos( $theme, "wp_enqueue_style( 'cforex-theme'" ), 'only required regional fallback fonts must load before the shared storefront stylesheet' );
 $assert( false !== strpos( $theme, "'fa' => 'arabext'" ) && false !== strpos( $theme, "'ar' => 'arab'" ) && false !== strpos( $theme, "'hi' => 'deva'" ) && false !== strpos( $theme, "'th' => 'thai'" ), 'Persian, Arabic, Hindi and Thai must expose their native numeral systems' );
 $assert( false !== strpos( $theme, 'data-cforex-number-system=' ), 'the document must expose the active locale numeral system' );
+$assert(
+	is_file( $root . '/wp-content/themes/cforex/assets/fonts/estedad/Estedad-Variable.woff2' ) &&
+	filesize( $root . '/wp-content/themes/cforex/assets/fonts/estedad/Estedad-Variable.woff2' ) > 100000 &&
+	is_file( $root . '/wp-content/plugins/cforex-core/assets/fonts/estedad/Estedad-Variable.woff2' ) &&
+	false !== strpos( $styles, 'font-display: block;' ) &&
+	false !== strpos( $styles, 'font-weight: 100 900;' ) &&
+	false !== strpos( $theme, 'function cforex_theme_preload_estedad()' ),
+	'storefront and administration must ship a local Estedad variable font with an early preload and no late font swap'
+);
+$assert(
+	false === strpos( $theme, 'fonts.bunny.net' ) &&
+	false === strpos( $theme, "'cforex-font-inter'" ) &&
+	false === strpos( $editor_styles, '@import' ) &&
+	false !== strpos( $editor_styles, 'assets/fonts/estedad/Estedad-Variable.woff2' ),
+	'Inter CDN and CSS @import font waterfalls must be removed from the storefront and block editor'
+);
+$assert(
+	false === strpos( $site_js, 'function makeClosedBar(' ) &&
+	false === strpos( $site_js, 'function findMajorSwings(' ) &&
+	false !== strpos( $site_chart_script, 'function makeClosedBar(' ) &&
+	false !== strpos( $site_chart_script, 'function findMajorSwings(' ) &&
+	false !== strpos( $theme, "'chart' === $settings['hero_visual_mode']" ),
+	'the synthetic chart engine must load as a separate homepage-only bundle instead of delaying every storefront page'
+);
+$assert(
+	is_file( $root . '/wp-content/plugins/direct-usdt-gateway/assets/js/qrcode.min.js' ) &&
+	is_file( $root . '/wp-content/plugins/direct-usdt-gateway/assets/js/qr-code-LICENSE.txt' ) &&
+	false !== strpos( $edd_gateway, "'dusdt-qr-code'" ) &&
+	false !== strpos( $edd_gateway, "'dusdt-invoice'" ) &&
+	false !== strpos( $edd_gateway, 'data-dusdt-qr' ) &&
+	false !== strpos( $invoice_js, 'new window.QRCode' ) &&
+	false !== strpos( $invoice_js, 'data-dusdt-copy' ),
+	'each live payment invoice must generate a local QR code and support copying its own receiving address without a remote QR service'
+);
+$assert(
+	false !== strpos( $edd_gateway, 'function disable_invoice_cache()' ) &&
+	false !== strpos( $edd_gateway, 'Cache-Control: no-store, private, max-age=0, must-revalidate' ) &&
+	false !== strpos( $edd_gateway, "in_array( $invoice_status, array( 'manual_review', 'expired' ), true )" ),
+	'private invoice pages must bypass caches and manual-review/expired invoices must not accept another transaction submission'
+);
 $assert( false !== strpos( $site_script, '۰۱۲۳۴۵۶۷۸۹' ) && false !== strpos( $site_script, '٠١٢٣٤٥٦٧٨٩' ) && false !== strpos( $site_script, '०१२३४५६७८९' ) && false !== strpos( $site_script, '๐๑๒๓๔๕๖๗๘๙' ), 'Persian, Arabic, Hindi and Thai numeral glyphs must be available' );
 $assert( false !== strpos( $site_script, '[data-cforex-chart-widget]' ) && false !== strpos( $site_script, 'code,pre,kbd,samp' ), 'numeric localization must not mutate chart feeds or code samples' );
 $assert( false !== strpos( $editor_styles, 'Estedad' ) && false !== strpos( $editor_styles, 'Noto+Sans+Devanagari' ), 'the block editor must share the native script fonts' );
