@@ -495,3 +495,15 @@ msgstr "کلید API ارائه‌دهنده را وارد کنید"
 
 msgid "The existing key is kept when this field is left blank. Never enter a wallet private key or seed phrase."
 msgstr "اگر این فیلد خالی بماند، کلید فعلی حفظ می‌شود. هرگز کلید خصوصی کیف پول یا عبارت بازیابی را وارد نکنید."
+
+msgid "The network configuration is invalid."
+msgstr "تنظیمات این شبکه معتبر نیست."
+
+msgid "Add at least one HTTPS mainnet RPC endpoint."
+msgstr "حداقل یک نشانی RPC با HTTPS برای شبکهٔ اصلی وارد کنید."
+
+msgid "No configured provider passed the live mainnet, chain ID, block and token-contract checks."
+msgstr "هیچ‌یک از ارائه‌دهندگان پیکربندی‌شده آزمون زندهٔ شبکهٔ اصلی، شناسهٔ زنجیره، بلاک و قرارداد توکن را با موفقیت نگذرانده‌اند."
+
+msgid "The RPC returned an invalid response."
+msgstr "پاسخ RPC معتبر نیست."
