@@ -1053,6 +1053,23 @@ $assert(
 	false !== strpos( $theme, "strtr( \$match[0], \$map )" ),
 	'native numeral conversion must preserve decimal and hexadecimal HTML entities such as the EDD USD dollar symbol'
 );
+$currency_digits = preg_split( '//u', '۰۱۲۳۴۵۶۷۸۹', -1, PREG_SPLIT_NO_EMPTY );
+$currency_digit_map = array_combine( range( 0, 9 ), $currency_digits );
+$localized_decimal_currency = preg_replace_callback(
+	'/(?<![A-Za-z&#])[0-9]+(?![A-Za-z;])/',
+	static function ( $match ) use ( $currency_digit_map ) {
+		return strtr( $match[0], $currency_digit_map );
+	},
+	'&#36;139'
+);
+$localized_hex_currency = preg_replace_callback(
+	'/(?<![A-Za-z&#])[0-9]+(?![A-Za-z;])/',
+	static function ( $match ) use ( $currency_digit_map ) {
+		return strtr( $match[0], $currency_digit_map );
+	},
+	'&#x24;139'
+);
+$assert( '&#36;۱۳۹' === $localized_decimal_currency && '&#x24;۱۳۹' === $localized_hex_currency, 'currency symbols encoded as decimal or hexadecimal HTML entities must remain valid while the price digits become Persian' );
 $assert(
 	false !== strpos( $admin_global_styles, '#screen-options-wrap' ) &&
 	false !== strpos( $admin_global_styles, '#contextual-help-wrap' ) &&
