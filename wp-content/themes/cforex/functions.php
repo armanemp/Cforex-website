@@ -418,7 +418,7 @@ function cforex_theme_localize_html_numbers( $html ) {
 			$skip = ! empty( $stack ) && ! empty( $stack[ count( $stack ) - 1 ]['skip'] );
 			if ( ! $skip ) {
 				$part = preg_replace_callback(
-					'/(?<![A-Za-z])[0-9]+(?![A-Za-z])/',
+					'/(?<![A-Za-z&#])[0-9]+(?![A-Za-z;])/',
 					static function ( $match ) use ( $map ) {
 						return strtr( $match[0], $map );
 					},
