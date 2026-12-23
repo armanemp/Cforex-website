@@ -154,27 +154,38 @@ body.admin-bar .cf-site-header { inset-block-start: 32px !important; }
   text-align: center;
 }
 .cf-brand-logo {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  align-self: center;
   justify-content: center;
   gap: 10px;
   min-width: 0;
+  min-height: 44px;
+  margin: 0;
   color: #f2f6fb;
+  line-height: 1;
   text-align: center;
   text-decoration: none;
+  vertical-align: middle;
   white-space: nowrap;
 }
 .cf-brand-logo:hover { color: #ffffff; }
 .cf-brand-mark {
   display: block;
+  align-self: center;
   width: 44px;
   height: 44px;
   flex: 0 0 44px;
+  margin: 0;
   object-fit: contain;
   border-radius: 12px;
 }
 .cf-brand-wordmark {
+  display: inline-flex;
+  align-items: center;
   align-self: center;
+  min-height: 44px;
+  margin: 0;
   color: #f2f6fb;
   font: 850 1.22rem/1 var(--cf-font-latin);
   letter-spacing: .095em;
@@ -1771,9 +1782,9 @@ textarea:focus {
     flex: 0 1 auto;
     min-width: 0;
   }
-  .cf-brand-logo img {
-    width: clamp(112px, 17vw, 142px);
-    max-height: 40px;
+  .cf-brand-logo {
+    min-height: 40px;
+    gap: 8px;
   }
   .cf-mobile-header-controls {
     position: relative;
@@ -2149,11 +2160,14 @@ textarea:focus {
     gap: 5px;
   }
   .cf-brand-mark {
+    align-self: center;
     width: 40px;
     height: 40px;
     flex-basis: 40px;
   }
   .cf-brand-wordmark {
+    align-self: center;
+    min-height: 40px;
     font-size: 1.06rem;
     letter-spacing: .075em;
   }
