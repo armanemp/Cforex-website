@@ -39,3 +39,5 @@
 .dusdt-invoice__summary-item--address{grid-template-columns:minmax(0,1fr);justify-items:start}
 .dusdt-invoice__summary-item--address .dusdt-invoice__copy{justify-self:start}
 @media(max-width:600px){.dusdt-invoice__qr{width:min(244px,100%);min-height:244px}.dusdt-invoice__qr-panel{padding:1rem}.dusdt-invoice__copy{width:100%}}
+
+.dusdt-invoice__asset-notice{margin:1rem 0;padding:.85rem 1rem;border:1px solid rgba(112,183,255,.28);border-radius:10px;background:rgba(48,105,154,.12);color:#c9e6ff;font-size:.84rem;line-height:1.9}
