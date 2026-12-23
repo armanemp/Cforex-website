@@ -251,7 +251,7 @@ $assert(
 	false === strpos( $site_js, 'function findMajorSwings(' ) &&
 	false !== strpos( $site_chart_script, 'function makeClosedBar(' ) &&
 	false !== strpos( $site_chart_script, 'function findMajorSwings(' ) &&
-	false !== strpos( $theme, "'chart' === $settings['hero_visual_mode']" ),
+	false !== strpos( $theme, "'chart' === \$settings['hero_visual_mode']" ),
 	'the synthetic chart engine must load as a separate homepage-only bundle instead of delaying every storefront page'
 );
 $assert(
@@ -267,7 +267,7 @@ $assert(
 $assert(
 	false !== strpos( $edd_gateway, 'function disable_invoice_cache()' ) &&
 	false !== strpos( $edd_gateway, 'Cache-Control: no-store, private, max-age=0, must-revalidate' ) &&
-	false !== strpos( $edd_gateway, "in_array( $invoice_status, array( 'manual_review', 'expired' ), true )" ),
+	false !== strpos( $edd_gateway, "in_array( \$invoice_status, array( 'manual_review', 'expired' ), true )" ),
 	'private invoice pages must bypass caches and manual-review/expired invoices must not accept another transaction submission'
 );
 $assert( false !== strpos( $site_script, '۰۱۲۳۴۵۶۷۸۹' ) && false !== strpos( $site_script, '٠١٢٣٤٥٦٧٨٩' ) && false !== strpos( $site_script, '०१२३४५६७८९' ) && false !== strpos( $site_script, '๐๑๒๓๔๕๖๗๘๙' ), 'Persian, Arabic, Hindi and Thai numeral glyphs must be available' );
@@ -483,8 +483,8 @@ $assert(
 	false !== strpos( $edd_checkout, "cforex_core_commerce_text( 'account_country_required' )" ),
 	'registration must require a valid country, validate it server-side, persist it on the account and show localized errors'
 );
-$assert( false !== strpos( $edd_checkout, 'data-cf-account-default-tab=' ) && false !== strpos( $site_js, 'data-cf-account-default-tab' ) && false !== strpos( $site_js, 'requestedTab' ), 'checkout login and registration links must open the corresponding account tab and preserve the return route' );
-$assert( false !== strpos( $edd_gateway, '! is_user_logged_in()' ) && false !== strpos( $edd_gateway, "purchase_data['user_info']['id'] = absint( $current_user->ID )" ) && false !== strpos( $edd_gateway, "purchase_data['user_email'] = $email" ), 'live payment orders must be owned by the authenticated WordPress customer, never a guest-supplied identity' );
+$assert( false !== strpos( $edd_checkout, 'data-cf-account-default-tab=' ) && false !== strpos( $site_js, 'account.dataset.cfAccountDefaultTab' ) && false !== strpos( $site_js, 'requestedTab' ), 'checkout login and registration links must open the corresponding account tab and preserve the return route' );
+$assert( false !== strpos( $edd_gateway, '! is_user_logged_in()' ) && false !== strpos( $edd_gateway, "purchase_data['user_info']['id'] = absint( \$current_user->ID )" ) && false !== strpos( $edd_gateway, "purchase_data['user_email'] = \$email" ), 'live payment orders must be owned by the authenticated WordPress customer, never a guest-supplied identity' );
 $assert( false !== strpos( $edd_checkout, 'localize_edd_page_link' ) && false !== strpos( $edd_checkout, 'redirect_download_routes' ) && false !== strpos( $edd_checkout, 'cforex_edd_payment_failed' ), 'EDD system links, public download archives and the branded failure page must be handled' );
 $assert( false !== strpos( $edd_checkout, "add_filter( 'edd_add_to_cart_item', array( \$this, 'enforce_single_bundle_cart_item' ), 20 )" ) && false !== strpos( $edd_checkout, 'get_bundle_download_ids' ) && false !== strpos( $edd_checkout, 'cart_already_added' ) && false !== strpos( $edd_checkout, 'CFOREX_Checkout_Preview::is_preview_product' ), 'server-side EDD add-to-cart filtering must block duplicate and unrelated items while allowing the private preview product' );
 $assert( false !== strpos( $edd_checkout, 'function checkout_cart_columns( $columns )' ) && false !== strpos( $edd_checkout, 'return $columns;' ), 'EDD cart action columns must remain available so customers can remove items' );
