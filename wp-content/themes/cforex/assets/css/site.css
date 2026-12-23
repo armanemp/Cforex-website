@@ -3641,6 +3641,13 @@ body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link):focus-v
 	}
 }
 /* Storefront interaction states — one accessible CFOREX accent across every locale. */
+/* Date/time and file inputs use the same surfaces and keyboard focus as standard fields. */
+html[dir] body.cforex-site :where(input[type=date],input[type=datetime-local],input[type=month],input[type=time],input[type=week]){box-sizing:border-box;max-width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--cf-border,rgba(166,190,215,.2));border-radius:9px;background:#09131e;color:var(--cf-text,#edf3f8);font:inherit}
+html[dir] body.cforex-site input[type=file]{box-sizing:border-box;max-width:100%;color:#c4d2e0;font:inherit}
+html[dir] body.cforex-site input[type=file]::file-selector-button{margin-inline-end:10px;padding:8px 13px;border:1px solid rgba(166,190,215,.24);border-radius:8px;background:var(--cf-surface,#111f2e);color:var(--cf-text,#edf3f8);font:inherit;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+html[dir] body.cforex-site input[type=file]::file-selector-button:hover{border-color:rgba(199,243,107,.55);background:rgba(199,243,107,.1);color:#e5f7c7}
+html[dir] body.cforex-site :where(a,button,input,select,textarea,summary,[role=button],.wp-block-button__link):focus-visible{outline:2px solid rgba(199,243,107,.72);outline-offset:3px}
+
 html[dir] body.cforex-site :where(a,button,input,select,textarea,summary,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button){transition-property:color,border-color,background-color,box-shadow,outline-color,filter,transform;transition-duration:.18s;transition-timing-function:ease}
 html[dir] body.cforex-site :where(button,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button,input[type=submit],input[type=button],a[class*="__button"]):hover:not(:disabled):not([aria-disabled="true"]){filter:brightness(1.045)}
 html[dir] body.cforex-site :where(button,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button,input[type=submit],input[type=button],a[class*="__button"]):active:not(:disabled){transform:translateY(1px);filter:brightness(.98)}
