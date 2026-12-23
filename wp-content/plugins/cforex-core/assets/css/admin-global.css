@@ -1,3 +1,4 @@
+@font-face{font-family:"Estedad";src:url("../fonts/estedad/Estedad-Variable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:block;font-synthesis:none;}
 /* CFOREX global wp-admin theme. Scoped to dashboard chrome; editor content is not reset. */
 body.wp-admin{--ca-bg:#080e16;--ca-surface:#111b29;--ca-raised:#172638;--ca-line:rgba(151,177,205,.18);--ca-text:#edf3fa;--ca-muted:#9aabbe;--ca-lime:#c7f36b;--ca-blue:#70b7ff;background:var(--ca-bg)!important;color:var(--ca-text);font-family:Estedad,Inter,Arial,Tahoma,sans-serif;color-scheme:dark}
 body.wp-admin #wpwrap,body.wp-admin #wpcontent,body.wp-admin #wpbody,body.wp-admin #wpbody-content{background:var(--ca-bg)}
