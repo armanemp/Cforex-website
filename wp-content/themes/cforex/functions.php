@@ -173,7 +173,9 @@ function cforex_theme_admin_typography( $hook_suffix ) {
 	) {
 		return;
 	}
-	wp_enqueue_style( 'cforex-admin-fonts', get_theme_file_uri( 'assets/css/admin-fonts.css' ), array(), '2.8.5' );
+	$admin_font_css_path = get_theme_file_path( 'assets/css/admin-fonts.css' );
+	$admin_font_css_version = file_exists( $admin_font_css_path ) ? (string) filemtime( $admin_font_css_path ) : (string) wp_get_theme()->get( 'Version' );
+	wp_enqueue_style( 'cforex-admin-fonts', get_theme_file_uri( 'assets/css/admin-fonts.css' ), array(), $admin_font_css_version );
 
 	$css = '
 		body.wp-admin {
