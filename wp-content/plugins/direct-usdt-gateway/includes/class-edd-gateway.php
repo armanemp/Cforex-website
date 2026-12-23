@@ -19,7 +19,6 @@ final class DUSDT_EDD_Gateway {
 		}
 		add_filter( 'the_content', array( __CLASS__, 'append_invoice' ), 99 );
 		add_action( 'admin_post_dusdt_submit_tx', array( __CLASS__, 'submit_transaction' ) );
-		add_action( 'admin_post_nopriv_dusdt_submit_tx', array( __CLASS__, 'submit_transaction' ) );
 		add_action( 'dusdt_recheck_pending_payment', array( __CLASS__, 'recheck_pending_payment' ), 10, 1 );
 		add_action( 'admin_post_dusdt_admin_recheck_tx', array( __CLASS__, 'admin_recheck_transaction' ) );
 		add_action( 'edd_view_order_details_payment_meta_after', array( __CLASS__, 'render_manual_review_meta' ), 10, 1 );
@@ -347,6 +346,29 @@ final class DUSDT_EDD_Gateway {
 		return is_string( $translated ) && '' !== $translated ? $translated : $fallback;
 	}
 
+	/**
+	 * Bind invoice access and transaction submission to the WordPress customer
+	 * who owns the EDD order. The payment key is an additional receipt check,
+	 * never a substitute for account ownership.
+	 */
+	private static function current_customer_owns_invoice( $payment, $invoice ) {
+		if ( ! is_user_logged_in() || ! is_object( $payment ) || ! is_array( $invoice ) ) {
+			return false;
+		}
+
+		$invoice_owner = isset( $invoice['customer_id'] ) ? absint( $invoice['customer_id'] ) : 0;
+		$payment_owner = function_exists( 'edd_get_payment_user_id' )
+			? absint( edd_get_payment_user_id( $payment ) )
+			: ( isset( $payment->user_id ) ? absint( $payment->user_id ) : 0 );
+
+		if ( $invoice_owner && $payment_owner && $invoice_owner !== $payment_owner ) {
+			return false;
+		}
+
+		$owner_id = $invoice_owner ? $invoice_owner : $payment_owner;
+		return $owner_id > 0 && $owner_id === get_current_user_id();
+	}
+
 	public static function append_invoice( $content ) {
 		if ( is_admin() || ! is_main_query() || ! in_the_loop() || empty( $_GET['dusdt_payment_id'] ) ) {
 			return $content;
@@ -365,6 +387,9 @@ final class DUSDT_EDD_Gateway {
 		}
 		$invoice = edd_get_payment_meta( $id, 'dusdt_invoice', true );
 		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) || empty( $invoice['address'] ) ) {
+			return $content;
+		}
+		if ( ! self::current_customer_owns_invoice( $payment, $invoice ) ) {
 			return $content;
 		}
 
@@ -635,6 +660,13 @@ final class DUSDT_EDD_Gateway {
 		$invoice = edd_get_payment_meta( $id, 'dusdt_invoice', true );
 		if ( ! is_array( $invoice ) || empty( $invoice['network'] ) ) {
 			self::redirect_error( $id, $key, __( 'The invoice data is unavailable. Contact the store.', 'direct-usdt-gateway' ) );
+		}
+		if ( ! self::current_customer_owns_invoice( $payment, $invoice ) ) {
+			wp_die(
+				esc_html__( 'Sign in to the customer account that placed this order to verify its payment.', 'direct-usdt-gateway' ),
+				'',
+				array( 'response' => 403 )
+			);
 		}
 
 		$existing_txid = (string) edd_get_payment_meta( $id, 'dusdt_pending_tx_hash', true );
