@@ -931,7 +931,7 @@ $assert(
 
 $assert(
 	false !== strpos( $theme, 'function cforex_theme_admin_typography( $hook_suffix )' ) &&
-	false !== strpos( $theme, "'toplevel_page_cforex-core' === $hook_suffix" ),
+	false !== strpos( $theme, "'toplevel_page_cforex-core' === \$hook_suffix" ),
 	'the theme must not inject a remote admin font into the CFOREX dashboard, where late font metrics can shift the viewport'
 );
 
