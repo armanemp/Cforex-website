@@ -75,6 +75,8 @@ class CFOREX_EDD_Checkout {
 		add_action( 'init', array( $this, 'configure_storefront' ), 99 );
 		add_action( 'template_redirect', array( $this, 'prevent_account_page_cache' ), 0 );
 		add_action( 'edd_purchase_form_after_user_info', array( $this, 'render_customer_fields' ), 1 );
+		add_action( 'edd_checkout_error_checks', array( $this, 'validate_checkout_access' ), 1, 2 );
+		add_filter( 'the_content', array( $this, 'render_guest_checkout_gate' ), 1 );
 		add_action( 'edd_register_form_fields_before_submit', array( $this, 'render_registration_country_field' ) );
 		add_action( 'edd_process_register_form', array( $this, 'validate_registration_country' ) );
 		add_filter( 'edd_insert_user_args', array( $this, 'save_registration_country' ), 20, 2 );
@@ -91,7 +93,6 @@ class CFOREX_EDD_Checkout {
 		add_filter( 'edd_purchase_form_required_fields', array( $this, 'filter_required_fields' ), 99 );
 		add_filter( 'edd_add_to_cart_item', array( $this, 'enforce_single_bundle_cart_item' ), 20 );
 		add_filter( 'edd_cart_contents', array( $this, 'normalize_cart_contents' ), 99 );
-		add_filter( 'edd_auto_register_insert_user_args', array( $this, 'filter_auto_register_user' ), 20, 3 );
 		add_filter( 'edd_checkout_cart_columns', array( $this, 'checkout_cart_columns' ), 99 );
 		add_filter( 'edd_enabled_payment_gateways_before_sort', array( $this, 'restrict_cforex_payment_methods' ), 80 );
 		add_filter( 'edd_enabled_payment_gateways', array( $this, 'restrict_cforex_payment_methods' ), 999 );
@@ -190,10 +191,10 @@ class CFOREX_EDD_Checkout {
 		}
 
 		$options = array(
-			'checkout_address_fields'       => array( 'country' => 1 ),
-			'checkout_address_fields_order' => 'country',
+			'checkout_address_fields'       => array(),
+			'checkout_address_fields_order' => '',
 			'redirect_to_checkout'         => false,
-			'logged_in_only'                => 'auto',
+			'logged_in_only'                => true,
 			'show_register_form'            => 'none',
 			'item_quantities'               => false,
 			'enable_cart_saving'            => false,
@@ -219,42 +220,65 @@ class CFOREX_EDD_Checkout {
 
 	/** Render only the buyer email and an optional account username. */
 	public function render_customer_fields() {
-		$customer = class_exists( '\\EDD\\Sessions\\Customer' ) ? \EDD\Sessions\Customer::get() : array();
-		$email = ! empty( $customer['email'] ) ? sanitize_email( $customer['email'] ) : '';
-		if ( is_user_logged_in() ) {
-			$current_user = wp_get_current_user();
-			if ( $current_user instanceof WP_User ) {
-				$email = sanitize_email( $current_user->user_email );
-			}
-		}
-		if ( isset( $_POST['edd_email'] ) ) {
-			$email = sanitize_email( wp_unslash( $_POST['edd_email'] ) );
+		if ( ! is_user_logged_in() ) {
+			echo '<fieldset id="edd_checkout_user_info" class="cf-edd-checkout__contact" hidden></fieldset>';
+			return;
 		}
 
+		$current_user = wp_get_current_user();
+		$email = $current_user instanceof WP_User ? sanitize_email( $current_user->user_email ) : '';
 		echo '<fieldset id="edd_checkout_user_info" class="cf-edd-checkout__contact">';
-		echo '<div class="cf-edd-checkout__field" id="edd-email-wrap">';
-		echo '<label for="edd-email" class="edd-label">' . esc_html( cforex_core_commerce_text( 'checkout_email_label' ) ) . ' <span class="edd-required-indicator">*</span></label>';
-		echo '<input type="email" name="edd_email" id="edd-email" class="edd-input required" autocomplete="email" inputmode="email" required value="' . esc_attr( $email ) . '">';
-		echo '</div>';
-
-		if ( ! is_user_logged_in() ) {
-			$username = isset( $_POST['cforex_username'] ) ? sanitize_user( wp_unslash( $_POST['cforex_username'] ), true ) : '';
-			echo '<div class="cf-edd-checkout__field" id="cforex-username-wrap">';
-			echo '<label for="cforex-username" class="edd-label">' . esc_html( cforex_core_commerce_text( 'checkout_username_label' ) ) . '</label>';
-			echo '<input type="text" name="cforex_username" id="cforex-username" class="edd-input" autocomplete="username" maxlength="60" value="' . esc_attr( $username ) . '">';
-			echo '</div>';
-		}
+		echo '<input type="hidden" name="edd_email" id="edd-email" value="' . esc_attr( $email ) . '" autocomplete="email">';
 		echo '</fieldset>';
-		if ( ! is_user_logged_in() ) {
-			$account_url = function_exists( 'cforex_core_get_purchase_history_url' ) ? cforex_core_get_purchase_history_url() : home_url( '/' );
-			$checkout_url = function_exists( 'cforex_core_get_checkout_url' ) ? cforex_core_get_checkout_url() : home_url( '/' );
-			$login_url = add_query_arg( 'redirect_to', $checkout_url, $account_url );
-			echo '<p class="cf-edd-checkout__account-note">' . esc_html( cforex_core_commerce_text( 'checkout_account_note' ) ) . '</p>';
-			echo '<p class="cf-edd-checkout__login-link"><a href="' . esc_url( $login_url ) . '">' . esc_html( cforex_core_commerce_text( 'checkout_login_prompt' ) ) . '</a></p>';
-		}
 	}
 
 
+
+	public function render_guest_checkout_gate( $content ) {
+		if (
+			is_admin() ||
+			is_user_logged_in() ||
+			! is_main_query() ||
+			! in_the_loop() ||
+			! $this->is_current_edd_page( 'purchase_page' )
+		) {
+			return $content;
+		}
+
+		$cart = function_exists( 'edd_get_cart_contents' ) ? edd_get_cart_contents() : array();
+		if ( ! is_array( $cart ) || empty( $cart ) ) {
+			return $content;
+		}
+
+		$account_url = function_exists( 'cforex_core_get_purchase_history_url' )
+			? cforex_core_get_purchase_history_url()
+			: home_url( '/' );
+		$checkout_url = function_exists( 'cforex_core_get_checkout_url' )
+			? cforex_core_get_checkout_url()
+			: home_url( '/' );
+		$login_url = add_query_arg(
+			array( 'redirect_to' => $checkout_url, 'cforex_account_action' => 'login' ),
+			$account_url
+		);
+		$register_url = add_query_arg(
+			array( 'redirect_to' => $checkout_url, 'cforex_account_action' => 'register' ),
+			$account_url
+		);
+
+		return '<section class="cf-checkout-auth-gate" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '" aria-labelledby="cf-checkout-auth-title">'
+			. '<h1 id="cf-checkout-auth-title">' . esc_html( cforex_core_commerce_text( 'account_guest_intro' ) ) . '</h1>'
+			. '<div class="cf-checkout-auth-gate__actions">'
+			. '<a class="cf-checkout-auth-gate__button is-primary" href="' . esc_url( $login_url ) . '">' . esc_html( cforex_core_commerce_text( 'account_login_heading' ) ) . '</a>'
+			. '<a class="cf-checkout-auth-gate__button" href="' . esc_url( $register_url ) . '">' . esc_html( cforex_core_commerce_text( 'account_register_heading' ) ) . '</a>'
+			. '</div></section>';
+	}
+
+	/** Reject checkout submission without an authenticated customer account. */
+	public function validate_checkout_access( $valid_data, $posted ) {
+		if ( ! is_user_logged_in() && function_exists( 'edd_set_error' ) ) {
+			edd_set_error( 'cforex_checkout_login_required', cforex_core_commerce_text( 'account_guest_intro' ) );
+		}
+	}
 	/** Render the required country selector inside EDD's native registration form. */
 	public function render_registration_country_field() {
 		if ( is_user_logged_in() || ! function_exists( 'edd_get_country_list' ) ) {
@@ -421,7 +445,13 @@ class CFOREX_EDD_Checkout {
 				$panels .= '<div class="cf-customer-account__panels"><section class="cf-customer-account__panel cf-customer-account__panel--login">' . $login_form . '</section></div>';
 			}
 
-			return '<section class="cf-customer-account cf-customer-account--guest" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' . $intro . $panels . '</section>';
+			$default_tab = isset( $_GET['cforex_account_action'] )
+				? sanitize_key( wp_unslash( $_GET['cforex_account_action'] ) )
+				: 'login';
+			if ( ! in_array( $default_tab, array( 'login', 'register' ), true ) ) {
+				$default_tab = 'login';
+			}
+			return '<section class="cf-customer-account cf-customer-account--guest" data-cf-account-default-tab="' . esc_attr( $default_tab ) . '" dir="' . ( is_rtl() ? 'rtl' : 'ltr' ) . '">' . $intro . $panels . '</section>';
 		}
 
 		$logout_url = wp_logout_url( $account_url );
@@ -808,48 +838,23 @@ class CFOREX_EDD_Checkout {
 			$required_fields['edd_last'],
 			$required_fields['card_state'],
 			$required_fields['card_city'],
-			$required_fields['card_zip']
+			$required_fields['card_zip'],
+			$required_fields['billing_country']
 		);
 
 		if ( ! isset( $required_fields['edd_email'] ) ) {
 			$required_fields['edd_email'] = array(
 				'error_id'      => 'invalid_email',
-				'error_message' => __( 'Please enter a valid email address.', 'easy-digital-downloads' ),
+				'error_message' => __( 'Please enter a valid customer account email address.', 'easy-digital-downloads' ),
 			);
 		}
-
-		$required_fields['billing_country'] = array(
-			'field'         => 'country',
-			'error_id'      => 'invalid_country',
-			'error_message' => __( 'Please select your country.', 'easy-digital-downloads' ),
-		);
-
 		return $required_fields;
 	}
 
 	/** Use a valid unique username when supplied; otherwise EDD derives one from email. */
 	public function filter_auto_register_user( $user_args, $order_id, $order_data ) {
-		if ( ! is_array( $user_args ) ) {
-			return $user_args;
-		}
-
-		$requested = isset( $_POST['cforex_username'] )
-			? sanitize_user( wp_unslash( $_POST['cforex_username'] ), true )
-			: '';
-
-		if (
-			'' !== $requested &&
-			strlen( $requested ) <= 60 &&
-			validate_username( $requested ) &&
-			! username_exists( $requested )
-		) {
-			$user_args['user_login'] = $requested;
-		}
-
-		$user_args['first_name'] = '';
-		$user_args['last_name']  = '';
-
-		return $user_args;
+		// CFOREX checkout requires an existing authenticated account; guest auto-registration is disabled.
+		return is_array( $user_args ) ? $user_args : array();
 	}
 
 	/** Return the canonical product and every Polylang translation ID. */
