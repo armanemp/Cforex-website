@@ -662,6 +662,8 @@ $assert(
 	false !== strpos( $chain_verifier, "'eth_getCode'" ) &&
 	false !== strpos( $chain_verifier, "'eth_chainId'" ) &&
 	false !== strpos( $chain_verifier, "'/walletsolidity/getnowblock'" ) &&
+	false !== strpos( $chain_verifier, "'api.trongrid.io' === strtolower( $host ) && empty( $config['api_key'] )" ) &&
+	false !== strpos( $chain_verifier, 'TronGrid mainnet requires a provider API key' ) &&
 	false !== strpos( $dusdt_settings, 'rpc_health_is_ready( $network )' ) &&
 	false !== strpos( $dusdt_settings, 'old_rpc_urls !== $new_rpc_urls || $old_api_key !== $new_api_key' ) &&
 	false === strpos( $dusdt_settings, 'function test_network()' ),
@@ -669,6 +671,8 @@ $assert(
 );
 $assert(
 	false !== strpos( $dusdt_settings, 'name="test_network" value="<?php echo esc_attr( $network ); ?>"' ) &&
+	false !== strpos( $dusdt_settings, "'TRON provider API key'" ) &&
+	false !== strpos( $dusdt_settings, 'Required for TronGrid mainnet.' ) &&
 	false !== strpos( $dusdt_settings, 'name="networks[tron][api_key]" value=""' ) &&
 	false !== strpos( $dusdt_settings, 'Saved — leave blank to keep current key' ),
 	'merchant settings must provide a per-network live connection test without exposing the saved TRON provider key'
