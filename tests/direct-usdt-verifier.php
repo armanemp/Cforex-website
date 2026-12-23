@@ -8,6 +8,10 @@ function absint( $value ) { return abs( (int) $value ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\\-]/', '', strtolower( $value ) ); }
 function __( $text, $domain = null ) { return $text; }
 function get_option( $name, $default = false ) { return $GLOBALS['dusdt_test_options'][ $name ] ?? $default; }
+function get_transient( $name ) { return $GLOBALS['dusdt_test_transients'][ $name ] ?? false; }
+function set_transient( $name, $value, $expiration = 0 ) { $GLOBALS['dusdt_test_transients'][ $name ] = $value; return true; }
+function delete_transient( $name ) { unset( $GLOBALS['dusdt_test_transients'][ $name ] ); return true; }
+$GLOBALS['dusdt_test_transients'] = array();
 $GLOBALS['dusdt_test_options'] = array();
 class DUSDT_Test_DB {
 	public $prefix = 'wp_';
@@ -45,6 +49,7 @@ function wp_safe_remote_post( $url, $args = array() ) {
 	if ( 'wrong.example' === $host ) $result = '0x5';
 	elseif ( 'eth_chainId' === $method ) $result = 'bsc-good.example' === $host ? '0x38' : '0x1';
 	elseif ( 'eth_call' === $method ) $result = 'bsc-good.example' === $host ? '0x12' : '0x06';
+	elseif ( 'eth_getCode' === $method ) $result = '0x60006000';
 	elseif ( 'eth_getCode' === $method ) $result = '0x60006000';
 	elseif ( 'eth_getTransactionReceipt' === $method ) $result = $GLOBALS['dusdt_test_receipt'];
 	elseif ( 'eth_blockNumber' === $method ) $result = '0x80';
@@ -129,6 +134,21 @@ $legacy_rpc = DUSDT_Settings::rpc_urls( array( 'rpc_url' => 'https://legacy-rpc.
 $assert( array( 'https://legacy-rpc.example' ) === $legacy_rpc, 'legacy single RPC setting migrates to a one-endpoint list' );
 $empty_rpc = DUSDT_Settings::rpc_urls( array( 'rpc_urls' => array(), 'rpc_url' => '' ) );
 $assert( array() === $empty_rpc, 'an explicitly cleared RPC list remains empty' );
+
+$live_ethereum = DUSDT_Chain_Verifier::test_rpc_connection( 'ethereum', array( 'rpc_urls' => array( 'https://wrong.example', 'https://good.example' ) ) );
+$assert( ! is_wp_error( $live_ethereum ) && ! empty( $live_ethereum['ok'] ) && 1 === count( $live_ethereum['healthy_endpoints'] ) && 1 === $live_ethereum['healthy_endpoints'][0]['chain_id'], 'Ethereum mainnet RPC health verifies chain ID, block height, USDT decimals and deployed contract code while skipping a wrong-chain provider' );
+$wrong_bsc_health = DUSDT_Chain_Verifier::test_rpc_connection( 'bsc', array( 'rpc_urls' => array( 'https://good.example' ) ) );
+$assert( is_wp_error( $wrong_bsc_health ), 'BSC mainnet health rejects an Ethereum provider even when the endpoint responds' );
+$live_bsc = DUSDT_Chain_Verifier::test_rpc_connection( 'bsc', array( 'rpc_urls' => array( 'https://bsc-good.example' ) ) );
+$assert( ! is_wp_error( $live_bsc ) && ! empty( $live_bsc['ok'] ) && 56 === $live_bsc['healthy_endpoints'][0]['chain_id'], 'BSC mainnet RPC health validates chain ID 56, BSC-USD precision, block height and contract code' );
+$live_tron = DUSDT_Chain_Verifier::test_rpc_connection( 'tron', array( 'rpc_urls' => array( 'https://tron-good.example' ) ) );
+$assert( ! is_wp_error( $live_tron ) && ! empty( $live_tron['ok'] ) && 123456 === $live_tron['healthy_endpoints'][0]['block_height'], 'TRON provider health requires a successful Solidity-node mainnet block response' );
+$assert( ! DUSDT_Settings::rpc_health_is_ready( 'ethereum' ), 'a network without a saved provider check is not ready' );
+$GLOBALS['dusdt_test_transients']['dusdt_rpc_health_ethereum'] = array( 'ok' => true, 'checked_at' => time() );
+$assert( DUSDT_Settings::rpc_health_is_ready( 'ethereum' ), 'a recently verified mainnet provider remains ready' );
+$GLOBALS['dusdt_test_transients']['dusdt_rpc_health_ethereum']['checked_at'] = time() - DUSDT_Settings::RPC_HEALTH_TTL - 1;
+$assert( ! DUSDT_Settings::rpc_health_is_ready( 'ethereum' ), 'an expired provider health result cannot keep a network enabled' );
+
 
 $live_ethereum = DUSDT_Chain_Verifier::test_rpc_connection( 'ethereum', array( 'rpc_urls' => array( 'https://wrong.example', 'https://good.example' ) ) );
 $assert( ! is_wp_error( $live_ethereum ) && ! empty( $live_ethereum['ok'] ) && 1 === count( $live_ethereum['healthy_endpoints'] ) && 1 === $live_ethereum['healthy_endpoints'][0]['chain_id'], 'Ethereum mainnet RPC health verifies chain ID, block height, USDT decimals and deployed contract code while skipping a wrong-chain provider' );
