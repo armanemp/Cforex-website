@@ -295,7 +295,7 @@ $assert( false !== strpos( $product_admin, 'delete_post_meta' ) && false !== str
 $assert( false !== strpos( $core, 'edd_get_currency' ) && false !== strpos( $core, 'USD' ), 'the CFOREX checkout must reject non-USD store currency' );
 $assert(
 	false !== strpos( $admin, 'CFOREX_Product_Admin::render' ) &&
-	false !== strpos( $admin, "if ( 'toplevel_page_cforex-core' !== $hook )" ) &&
+	false !== strpos( $admin, 'if ( \'toplevel_page_cforex-core\' !== $hook )' ) &&
 	false !== strpos( $admin, 'wp_enqueue_media();' ) &&
 	false === strpos( $admin, 'in_array( $tab, array( \'hero\', \'brand\', \'payments\' ), true )' ) &&
 	false !== strpos( $admin, 'add_action( \'wp_ajax_cforex_load_admin_tab\'' ) &&
