@@ -23,24 +23,111 @@ function cforex_theme_setup() {
 }
 add_action( 'after_setup_theme', 'cforex_theme_setup' );
 
-/** Enqueue the shared design system and only the active language's script font. */
+/** Load only the font resources needed by the active language. */
 function cforex_theme_assets() {
 	$version  = wp_get_theme()->get( 'Version' );
 	$css_path = get_theme_file_path( 'assets/css/site.css' );
 	$js_path  = get_theme_file_path( 'assets/js/site.js' );
 	$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : $version;
 	$js_ver   = file_exists( $js_path ) ? (string) filemtime( $js_path ) : $version;
-
-	wp_enqueue_style(
-		'cforex-font-inter',
-		'https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap',
-		array(),
-		null
-	);
-
 	$language = cforex_theme_language();
-	$regional_font_families = array(
-		'fa' => 'Estedad:wght@400;500;600;700;800;900',
+	$theme_dependencies = array();
+
+	if ( 'fa' === $language ) {
+		$font_path = get_theme_file_path( 'assets/fonts/estedad/Estedad-Variable.woff2' );
+		$font_url  = get_theme_file_uri( 'assets/fonts/estedad/Estedad-Variable.woff2' );
+		wp_register_style( 'cforex-local-fonts', false, array(), file_exists( $font_path ) ? (string) filemtime( $font_path ) : $version );
+		wp_enqueue_style( 'cforex-local-fonts' );
+		wp_add_inline_style( 'cforex-local-fonts', '@font-face{font-family:"Estedad";src:url("' . esc_url( $font_url ) . '") format("woff2");font-style:normal;font-weight:100 900;font-display:block;font-synthesis:none;}' );
+		$theme_dependencies[] = 'cforex-local-fonts';
+	} else {
+		wp_enqueue_style( 'cforex-font-inter', 'https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap', array(), null );
+		$theme_dependencies[] = 'cforex-font-inter';
+		$regional_font_families = array(
+			'ar' => 'Noto+Sans+Arabic:wght@400;500;600;700;800;900',
+			'ru' => 'Noto+Sans:wght@400;500;600;700;800;900',
+			'uk' => 'Noto+Sans:wght@400;500;600;700;800;900',
+			'hi' => 'Noto+Sans+Devanagari:wght@400;500;600;700;800;900',
+			'zh' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900',
+			'ja' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900',
+			'ko' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900',
+			'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
+			'vi' => 'Be+Vietnam+Pro:wght@400;500;600;700;800;900',
+		);
+		if ( isset( $regional_font_families[ $language ] ) ) {
+			wp_enqueue_style( 'cforex-regional-fonts', 'https://fonts.googleapis.com/css2?family=' . $regional_font_families[ $language ] . '&display=swap', array( 'cforex-font-inter' ), null );
+			$theme_dependencies[] = 'cforex-regional-fonts';
+		}
+	}
+
+	wp_enqueue_style( 'cforex-theme', get_theme_file_uri( 'assets/css/site.css' ), $theme_dependencies, $css_ver );
+
+	if ( cforex_theme_should_enqueue_commerce_assets() ) {
+		$commerce_css_path = get_theme_file_path( 'assets/css/commerce.css' );
+		$commerce_css_version = file_exists( $commerce_css_path ) ? (string) filemtime( $commerce_css_path ) : $version;
+		wp_enqueue_style( 'cforex-commerce', get_theme_file_uri( 'assets/css/commerce.css' ), array( 'cforex-theme' ), $commerce_css_version );
+	}
+
+	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $js_ver, true );
+	$settings = function_exists( 'cforex_core_get_settings' ) ? cforex_core_get_settings() : array();
+	if ( is_front_page() && isset( $settings['hero_visual_mode'] ) && 'chart' === $settings['hero_visual_mode'] ) {
+		$chart_path = get_theme_file_path( 'assets/js/site-chart.js' );
+		$chart_ver = file_exists( $chart_path ) ? (string) filemtime( $chart_path ) : $version;
+		wp_enqueue_script( 'cforex-theme-chart', get_theme_file_uri( 'assets/js/site-chart.js' ), array( 'cforex-theme' ), $chart_ver, true );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'cforex_theme_assets' );
+
+/** Load the commerce stylesheet only where commerce components are rendered. */
+function cforex_theme_should_enqueue_commerce_assets() {
+	$page_id = absint( get_queried_object_id() );
+	if ( $page_id && 'product' === (string) get_post_meta( $page_id, '_cforex_core_page_key', true ) ) {
+		return true;
+	}
+	if ( $page_id && in_array( (string) get_post_meta( $page_id, '_cforex_edd_page', true ), array( 'cart_page', 'purchase_page', 'confirmation_page', 'success_page', 'purchase_history_page', 'failure_page' ), true ) ) {
+		return true;
+	}
+	if ( $page_id && function_exists( 'edd_get_option' ) ) {
+		$current_language = cforex_theme_language();
+		foreach ( array( 'cart_page', 'purchase_page', 'confirmation_page', 'success_page', 'purchase_history_page', 'failure_page' ) as $option_key ) {
+			$base_page_id = absint( edd_get_option( $option_key, 0 ) );
+			$page_ids = array( $base_page_id );
+			if ( $base_page_id && function_exists( 'pll_get_post' ) ) {
+				$translated_id = absint( pll_get_post( $base_page_id, $current_language ) );
+				if ( $translated_id ) $page_ids[] = $translated_id;
+			}
+			if ( in_array( $page_id, array_filter( $page_ids ), true ) ) return true;
+		}
+	}
+	return false;
+}
+
+/** Add only the early font connections needed by the active locale. */
+function cforex_theme_font_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' !== $relation_type || 'fa' === cforex_theme_language() ) return $urls;
+	$urls[] = array( 'href' => 'https://fonts.bunny.net', 'crossorigin' => 'anonymous' );
+	if ( in_array( cforex_theme_language(), array( 'ar', 'ru', 'uk', 'hi', 'zh', 'ja', 'ko', 'th', 'vi' ), true ) ) {
+		$urls[] = array( 'href' => 'https://fonts.googleapis.com' );
+		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous' );
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
+
+/** Preload Estedad before the first stylesheet can request it. */
+function cforex_theme_preload_estedad() {
+	if ( is_admin() || 'fa' !== cforex_theme_language() ) return;
+	$font_url = get_theme_file_uri( 'assets/fonts/estedad/Estedad-Variable.woff2' );
+	echo '<link rel="preload" href="' . esc_url( $font_url ) . '" as="font" type="font/woff2" crossorigin fetchpriority="high">' . "\n";
+}
+add_action( 'wp_head', 'cforex_theme_preload_estedad', 1 );
+
+/** Load the active language's editor typefaces without global @import waterfalls. */
+function cforex_theme_editor_font_assets() {
+	$language = cforex_theme_language();
+	if ( 'fa' === $language ) return;
+	wp_enqueue_style( 'cforex-editor-font-inter', 'https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap', array(), null );
+	$regional = array(
 		'ar' => 'Noto+Sans+Arabic:wght@400;500;600;700;800;900',
 		'ru' => 'Noto+Sans:wght@400;500;600;700;800;900',
 		'uk' => 'Noto+Sans:wght@400;500;600;700;800;900',
@@ -51,56 +138,11 @@ function cforex_theme_assets() {
 		'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
 		'vi' => 'Be+Vietnam+Pro:wght@400;500;600;700;800;900',
 	);
-	$theme_dependencies = array( 'cforex-font-inter' );
-
-	if ( isset( $regional_font_families[ $language ] ) ) {
-		wp_enqueue_style(
-			'cforex-regional-fonts',
-			'https://fonts.googleapis.com/css2?family=' . $regional_font_families[ $language ] . '&display=swap',
-			array( 'cforex-font-inter' ),
-			null
-		);
-		$theme_dependencies[] = 'cforex-regional-fonts';
+	if ( isset( $regional[ $language ] ) ) {
+		wp_enqueue_style( 'cforex-editor-regional-fonts', 'https://fonts.googleapis.com/css2?family=' . $regional[ $language ] . '&display=swap', array( 'cforex-editor-font-inter' ), null );
 	}
-
-	wp_enqueue_style(
-		'cforex-theme',
-		get_theme_file_uri( 'assets/css/site.css' ),
-		$theme_dependencies,
-		$css_ver
-	);
-
-	$commerce_css_path = get_theme_file_path( 'assets/css/commerce.css' );
-	$commerce_css_version = file_exists( $commerce_css_path ) ? (string) filemtime( $commerce_css_path ) : $version;
-	wp_enqueue_style(
-		'cforex-commerce',
-		get_theme_file_uri( 'assets/css/commerce.css' ),
-		array( 'cforex-theme' ),
-		$commerce_css_version
-	);
-
-	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $js_ver, true );
 }
-add_action( 'wp_enqueue_scripts', 'cforex_theme_assets' );
-
-/** Establish early connections to the font providers without changing wp-admin typography. */
-function cforex_theme_font_resource_hints( $urls, $relation_type ) {
-	if ( 'preconnect' === $relation_type ) {
-		$urls[] = array(
-			'href'        => 'https://fonts.bunny.net',
-			'crossorigin' => 'anonymous',
-		);
-		$urls[] = array(
-			'href'        => 'https://fonts.googleapis.com',
-		);
-		$urls[] = array(
-			'href'        => 'https://fonts.gstatic.com',
-			'crossorigin' => 'anonymous',
-		);
-	}
-	return $urls;
-}
-add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
+add_action( 'enqueue_block_editor_assets', 'cforex_theme_editor_font_assets', 1 );
 
 /** Use Estedad in the Persian WordPress administration interface outside CFOREX's fixed dashboard. */
 function cforex_theme_admin_typography( $hook_suffix ) {
@@ -329,9 +371,76 @@ function cforex_theme_language_attributes( $output ) {
 	);
 	$number_system = isset( $number_systems[ $language ] ) ? $number_systems[ $language ] : 'latn';
 
-	return 'lang="' . esc_attr( $locale ) . '" dir="' . esc_attr( $direction ) . '" data-cforex-number-system="' . esc_attr( $number_system ) . '"';
+	$server_localized = in_array( $language, array( 'fa', 'ar', 'hi', 'th' ), true );
+	return 'lang="' . esc_attr( $locale ) . '" dir="' . esc_attr( $direction ) . '" data-cforex-number-system="' . esc_attr( $number_system ) . '"' . ( $server_localized ? ' data-cforex-numerals-server="1"' : '' );
 }
 add_filter( 'language_attributes', 'cforex_theme_language_attributes', 20 );
+
+/** Convert locale-native digits in HTML text before the browser paints the page. */
+function cforex_theme_localize_html_numbers( $html ) {
+	if ( ! is_string( $html ) || '' === $html ) return $html;
+	$digit_sets = array(
+		'fa' => '۰۱۲۳۴۵۶۷۸۹',
+		'ar' => '٠١٢٣٤٥٦٧٨٩',
+		'hi' => '०१२३४५६७८९',
+		'th' => '๐๑๒๓๔๕๖७८९',
+	);
+	$language = cforex_theme_language();
+	if ( ! isset( $digit_sets[ $language ] ) ) return $html;
+	$digits = preg_split( '//u', $digit_sets[ $language ], -1, PREG_SPLIT_NO_EMPTY );
+	$map = array_combine( range( 0, 9 ), $digits );
+	$parts = preg_split( '/(<[^>]+>)/s', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	if ( ! is_array( $parts ) ) return $html;
+	$stack = array();
+	$void_tags = array( 'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr' );
+	$skip_tags = array( 'script', 'style', 'noscript', 'code', 'pre', 'kbd', 'samp', 'svg', 'canvas', 'input', 'textarea', 'select', 'option' );
+
+	foreach ( $parts as &$part ) {
+		if ( '' === $part ) continue;
+		if ( '<' !== $part[0] ) {
+			$skip = ! empty( $stack ) && ! empty( $stack[ count( $stack ) - 1 ]['skip'] );
+			if ( ! $skip ) {
+				$part = preg_replace_callback(
+					'/(?<![A-Za-z])[0-9]+(?![A-Za-z])/',
+					static function ( $match ) use ( $map ) {
+						return strtr( $match[0], $map );
+					},
+					$part
+				);
+			}
+			continue;
+		}
+		if ( 1 !== preg_match( '/^<\s*(\/?)\s*([a-z0-9:-]+)/i', $part, $tag_match ) ) continue;
+		$closing = '/' === $tag_match[1];
+		$tag_name = strtolower( $tag_match[2] );
+		if ( $closing ) {
+			for ( $i = count( $stack ) - 1; $i >= 0; $i-- ) {
+				if ( $tag_name === $stack[ $i ]['tag'] ) {
+					$stack = array_slice( $stack, 0, $i );
+					break;
+				}
+			}
+			continue;
+		}
+		if ( in_array( $tag_name, $void_tags, true ) || preg_match( '/\/\s*>$/', $part ) ) continue;
+		$parent_skip = ! empty( $stack ) && ! empty( $stack[ count( $stack ) - 1 ]['skip'] );
+		$skip_self = in_array( $tag_name, $skip_tags, true )
+			|| 1 === preg_match( '/\bcontenteditable\s*=\s*(["\'])?true\1/i', $part )
+			|| 1 === preg_match( '/\bdata-cforex-chart-widget(?:\s|=|>)/i', $part )
+			|| 1 === preg_match( '/\bdata-cforex-numerals\s*=\s*(["\'])latn\1/i', $part )
+			|| 1 === preg_match( '/\bclass\s*=\s*(["\'])[^"\']*(?:^|\s)cf-chart-widget(?:\s|$)[^"\']*\1/i', $part );
+		$stack[] = array( 'tag' => $tag_name, 'skip' => $parent_skip || $skip_self );
+	}
+	unset( $part );
+	return implode( '', $parts );
+}
+
+/** Dynamic/AJAX documents still need the same locale numeral policy. */
+function cforex_theme_buffer_native_numerals() {
+	if ( is_admin() || is_feed() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! in_array( cforex_theme_language(), array( 'fa', 'ar', 'hi', 'th' ), true ) ) return;
+	ob_start( 'cforex_theme_localize_html_numbers' );
+}
+add_action( 'template_redirect', 'cforex_theme_buffer_native_numerals', 0 );
 
 /** Resolve a CFOREX-managed page for the active public language. */
 function cforex_theme_page_url( $page_key, $fallback = '' ) {
