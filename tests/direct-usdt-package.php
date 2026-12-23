@@ -70,6 +70,8 @@ $assert(
 $assert(
 	false !== strpos( $fa_po, 'msgid "Live RPC test"' ) &&
 	false !== strpos( $fa_po, 'msgid "Save and test mainnet connection"' ) &&
+	false !== strpos( $fa_po, 'msgid "TRON provider API key"' ) &&
+	false !== strpos( $fa_po, 'TronGrid mainnet requires a provider API key' ) &&
 	strlen( $fa_mo ) > 10000,
 	'the release package must include the compiled Persian catalog for the live provider controls'
 );
