@@ -117,7 +117,7 @@ $assert( false === strpos( $theme, 'cforex-redesign' ), 'the obsolete second sty
 $assert( false !== strpos( $styles, 'CFOREX ATLAS — unified storefront design system' ), 'the former redesign layer must be preserved in the main stylesheet' );
 $assert( false === strpos( $styles, '.cf-store-product' ), 'catalogue-only styles must not remain after removing the duplicate catalogue' );
 $assert( false !== strpos( $styles, 'body.cforex-managed-home .cf-page-title' ), 'homepage-specific title treatment must survive stylesheet consolidation' );
-$assert( false !== strpos( $theme_meta, 'Version: 2.8.7' ), 'theme version metadata must be updated' );
+$assert( false !== strpos( $theme_meta, 'Version: 2.8.8' ), 'theme version metadata must be updated' );
 $assert( ! is_file( $root . '/wp-content/themes/cforex/assets/css/redesign.css' ), 'the redundant second stylesheet file must be removed' );
 
 
@@ -468,7 +468,7 @@ $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url
 $assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v4'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.70" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.80" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array()" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => true" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD checkout must require an account and remove billing country/address fields' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'autocomplete="email"' ) && false === strpos( $edd_checkout, 'name="cforex_username"' ), 'authenticated checkout must pass the signed-in customer email as a hidden value without exposing email or username fields' );
@@ -651,7 +651,7 @@ $assert(
 );
 $assert(
 	false !== strpos( $chain_verifier, "'timeout' => 8" ) &&
-	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.4.5'" ) &&
+	false !== strpos( $gateway_plugin, "DUSDT_VERSION', '0.4.6'" ) &&
 	false !== strpos( $gateway_readme, 'once per minute' ) &&
 	false !== strpos( $gateway_readme, 'does not continuously scan all receiving addresses' ),
 	'the gateway release must keep RPC calls bounded and document its scheduled-recheck and customer-hash limitations'
