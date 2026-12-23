@@ -41,6 +41,7 @@ function cforex_theme_assets() {
 		'ja' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900',
 		'ko' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900',
 		'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
+		'vi' => 'Be+Vietnam+Pro:wght@400;500;600;700;800;900',
 	);
 
 	if ( isset( $regional_font_families[ $language ] ) ) {
@@ -109,6 +110,24 @@ function cforex_theme_should_enqueue_commerce_assets() {
 	return false;
 }
 
+/** Preconnect only when the active script needs an external fallback typeface. */
+function cforex_theme_font_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' !== $relation_type ) {
+		return $urls;
+	}
+	$regional_languages = array( 'ru', 'uk', 'hi', 'zh', 'ja', 'ko', 'th', 'vi' );
+	if ( ! in_array( cforex_theme_language(), $regional_languages, true ) ) {
+		return $urls;
+	}
+	$urls[] = array( 'href' => 'https://fonts.googleapis.com' );
+	$urls[] = array(
+		'href'        => 'https://fonts.gstatic.com',
+		'crossorigin' => 'anonymous',
+	);
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
+
 /** Preload the same local font face on every storefront language. */
 function cforex_theme_preload_estedad() {
 	if ( is_admin() ) {
@@ -130,6 +149,7 @@ function cforex_theme_editor_font_assets() {
 		'ja' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900',
 		'ko' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900',
 		'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
+		'vi' => 'Be+Vietnam+Pro:wght@400;500;600;700;800;900',
 	);
 	if ( isset( $regional[ $language ] ) ) {
 		wp_enqueue_style(
