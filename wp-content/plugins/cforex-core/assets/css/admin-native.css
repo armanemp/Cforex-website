@@ -103,3 +103,34 @@ body.toplevel_page_cforex-core #wpbody-content{padding-bottom:28px}
 @media(max-width:1100px){.cforex-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:782px){.cforex-admin-wrap{padding:16px 10px}.cforex-admin-hero{align-items:flex-start;flex-direction:column;padding:17px}.cforex-admin-columns{grid-template-columns:1fr}.cforex-admin-theme-grid{grid-template-columns:1fr}.cforex-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cforex-form-grid{grid-template-columns:1fr}.cforex-field--full{grid-column:auto}.cforex-plugin-row{align-items:flex-start;flex-wrap:wrap}.cforex-admin-footer{flex-direction:column}}
 @media(max-width:480px){.cforex-status-grid{grid-template-columns:1fr}.cforex-admin-brand{align-items:flex-start;gap:11px}.cforex-admin-hero h1{font-size:19px}.cforex-admin-version{align-self:flex-start}}
+/* CFOREX brand accents for native WordPress mode; preserve its light core surfaces. */
+body.wp-admin #wpwrap{--wp-admin-theme-color:#8fb844;--wp-admin-theme-color-darker-10:#7fa63a;--wp-admin-theme-color-darker-20:#6b8f30;--wp-admin-border-width-focus:2px}
+body.wp-admin #wpcontent :where(.button,.button-secondary,button,input[type=button],input[type=submit]):hover:not(:disabled):not([aria-disabled="true"]){border-color:#8fb844;background:#f4f9e9;color:#25351a;box-shadow:0 2px 8px rgba(30,50,20,.08)}
+body.wp-admin #wpcontent :where(.button-primary):hover:not(:disabled){border-color:#9cc85a;background:#d9f0b3;color:#1d2b12;box-shadow:0 3px 10px rgba(83,122,39,.14)}
+body.wp-admin #wpcontent :where(.button,.button-primary,.button-secondary,button,input[type=button],input[type=submit]):active:not(:disabled){transform:translateY(1px);filter:brightness(.98)}
+body.wp-admin #wpcontent :where(.button,.button-primary,.button-secondary,button,input[type=button],input[type=submit]):disabled,
+body.wp-admin #wpcontent :where(.button,.button-primary,.button-secondary,button,input[type=button],input[type=submit])[aria-disabled="true"]{cursor:not-allowed!important;opacity:.55;filter:saturate(.6);box-shadow:none}
+body.wp-admin #wpcontent :where(input:not([type=checkbox]):not([type=radio]):not([type=submit]),select,textarea):hover:not(:focus):not(:disabled){border-color:#9bbf62;box-shadow:0 0 0 1px rgba(143,184,68,.08)}
+body.wp-admin #wpcontent :where(input,select,textarea):focus-visible{border-color:#8fb844;outline:2px solid rgba(143,184,68,.35);outline-offset:1px;box-shadow:0 0 0 1px rgba(143,184,68,.12)}
+body.wp-admin #wpcontent :where(a:not(.button)):hover{color:#688c2e}
+body.wp-admin #wpcontent :where(a,button):focus-visible{outline:2px solid rgba(143,184,68,.65);outline-offset:3px;border-radius:4px}
+body.wp-admin #adminmenu a:focus-visible,
+body.wp-admin #wpadminbar a:focus-visible{outline:2px solid #9ac85b;outline-offset:-2px}
+body.wp-admin .components-button:hover:not(:disabled){border-color:#9bbf62;background:#f2f8e8;color:#263819}
+body.wp-admin .components-button.is-primary:hover:not(:disabled){border-color:#9cc85a;background:#d9f0b3;color:#1d2b12}
+body.wp-admin .components-button:focus-visible,
+body.wp-admin .components-popover__content :where(button,[role="menuitem"]):focus-visible{outline:2px solid rgba(143,184,68,.7);outline-offset:2px}
+body.wp-admin :where(.components-input-control__input,.components-text-control__input,.components-select-control__input,.components-textarea-control__input):focus-visible{border-color:#8fb844;outline:2px solid rgba(143,184,68,.28);outline-offset:1px}
+body.wp-admin :where(.components-checkbox-control__input,.components-radio-control__input,.components-range-control__slider){accent-color:#8fb844}
+body.wp-admin .components-toggle-control .components-form-toggle.is-checked .components-form-toggle__track{background:#719a36}
+body.wp-admin .components-toggle-control .components-form-toggle:focus-within .components-form-toggle__track{outline:2px solid rgba(143,184,68,.65);outline-offset:2px}
+body.wp-admin .cforex-admin-wrap .cforex-field select{box-sizing:border-box;width:100%;max-width:100%;min-height:36px;padding:7px 9px;border:1px solid #8c8f94;border-radius:7px;background:#fff;color:#2c3338;font:inherit}
+body.wp-admin .cforex-admin-wrap .cforex-field :where(input,select,textarea):hover:not(:focus):not(:disabled){border-color:#8fb844}
+body.wp-admin .cforex-admin-wrap .cforex-field :where(input,select,textarea):focus-visible{border-color:#8fb844;outline:2px solid rgba(143,184,68,.3);outline-offset:1px;box-shadow:0 0 0 1px rgba(143,184,68,.1)}
+body.wp-admin .cforex-admin-tabs a:not(.is-active):hover{border-color:rgba(143,184,68,.35);background:#f3f8e8;color:#527528}
+body.wp-admin .cforex-admin-tabs a:focus-visible,
+body.wp-admin .cforex-quick-links>a:focus-visible{outline:2px solid rgba(143,184,68,.65);outline-offset:3px}
+body.wp-admin .cforex-quick-links>a:active{border-color:#8fb844;background:#f3f8e8;transform:translateY(1px)}
+body.wp-admin .cforex-admin-theme-choice:not(.is-selected):hover{border-color:rgba(143,184,68,.55);box-shadow:0 4px 16px rgba(30,50,20,.08)}
+body.wp-admin .cforex-admin-wrap :where(button,.button,input[type=submit]):disabled{cursor:not-allowed!important;opacity:.55;filter:saturate(.6)}
+@media(prefers-reduced-motion:reduce){body.wp-admin #wpcontent :where(a,button,input,select,textarea,.button,.components-button),body.wp-admin .cforex-admin-wrap :where(a,button,input,select,textarea){transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
