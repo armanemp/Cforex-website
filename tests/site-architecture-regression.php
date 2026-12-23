@@ -143,12 +143,18 @@ $admin_typography_start = strpos( $theme, 'function cforex_theme_admin_typograph
 $admin_typography_end = false === $admin_typography_start ? false : strpos( $theme, "add_action( 'admin_enqueue_scripts', 'cforex_theme_admin_typography', 20 );", $admin_typography_start );
 $admin_typography = false !== $admin_typography_end ? substr( $theme, $admin_typography_start, $admin_typography_end - $admin_typography_start ) : '';
 $assert( false !== strpos( $admin_typography, "get_option( 'cforex_admin_appearance', 'cforex' )" ) && false !== strpos( $admin_typography, "'wordpress' === get_option" ) && false !== strpos( $admin_typography, "wp_style_is( 'cforex-core-admin-global', 'enqueued' )" ), 'native WordPress appearance must disable CFOREX admin typography and the theme must avoid a duplicate font request' );
-$assert( false !== strpos( $admin_typography, "assets/css/admin-fonts.css" ) && false === strpos( $admin_typography, 'fonts.googleapis.com' ), 'the Persian dashboard must load Estedad as its only web font when CFOREX appearance is selected' );
+$assert( false !== strpos( $admin_fonts, 'font-family:"Estedad"' ) && false !== strpos( $admin_fonts, 'Estedad-Variable.woff2' ) && false === strpos( $admin_fonts, 'fonts.googleapis.com' ), 'the local Estedad variable font must be available as the theme fallback without a remote web-font dependency' );
+$assert(
+	false !== strpos( $admin_global_styles, 'Estedad-Variable.woff2' ) &&
+	false !== strpos( $admin_global_styles, 'font-display:swap' ) &&
+	false !== strpos( $admin_global_styles, 'font-family:"Estedad",Arial,Tahoma,sans-serif!important' ),
+	'CFOREX Core must load and apply the self-hosted Estedad variable font across themed WordPress administration screens'
+);
 $assert( false === strpos( $admin_typography, 'family=Inter:' ) && false === strpos( $admin_typography, 'Be+Vietnam+Pro' ) && false === strpos( $admin_typography, 'Noto+Sans' ), 'the Persian-only dashboard must not load unrelated language fonts' );
-$assert( false !== strpos( $admin_typography, 'body.wp-admin :where(*:not(code)' ) && false !== strpos( $admin_typography, 'font-family: "Estedad"' ), 'Estedad must apply to the whole WordPress administration interface' );
-$assert( false !== strpos( $admin_typography, ':not(code):not(pre):not(kbd):not(samp)' ) && false !== strpos( $admin_typography, 'font-family: ui-monospace' ), 'code samples must keep their monospaced technical typeface' );
-$assert( false !== strpos( $admin_typography, 'body.wp-admin .CodeMirror' ) && false !== strpos( $admin_typography, 'body.wp-admin .ace_editor' ), 'embedded code editors must retain a monospaced interface' );
-$assert( false !== strpos( $admin_typography, '.dashicons:before' ) && false !== strpos( $admin_typography, 'font-family: dashicons' ), 'WordPress icons must retain the Dashicons font' );
+$assert( false !== strpos( $admin_global_styles, 'body.wp-admin :where(*):not(code)' ) && false !== strpos( $admin_global_styles, 'font-family:inherit!important' ), 'Estedad must apply consistently to the whole WordPress administration interface through the central dashboard stylesheet' );
+$assert( false !== strpos( $admin_global_styles, ':not(code):not(code *)' ) && false !== strpos( $admin_global_styles, 'font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important' ), 'code samples must keep their monospaced technical typeface' );
+$assert( false !== strpos( $admin_global_styles, ':not(.CodeMirror):not(.CodeMirror *):not(.ace_editor):not(.ace_editor *)' ) && false !== strpos( $admin_global_styles, 'body.wp-admin .CodeMirror' ) && false !== strpos( $admin_global_styles, 'body.wp-admin .ace_editor' ), 'embedded code editors must retain a monospaced interface' );
+$assert( false !== strpos( $admin_global_styles, 'body.wp-admin .dashicons' ) && false !== strpos( $admin_global_styles, 'font-family:dashicons!important' ), 'WordPress icons must retain the Dashicons font' );
 $assert( false !== strpos( $admin_styles, 'font-family:"Estedad"' ) && false !== strpos( $admin_styles, 'body.wp-admin .cforex-admin-wrap' ), 'the dedicated CFOREX admin screen must also use Estedad' );
 $assert(
 	false !== strpos( $admin, 'public function preload_local_admin_font()' ) &&
