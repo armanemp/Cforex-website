@@ -125,7 +125,7 @@
 .dusdt-rpc-checked{display:block;margin:7px 0 0;color:#8195aa;font-size:10px;line-height:1.6}
 .dusdt-rpc-message{display:block;margin:7px 0 0;padding:8px 10px;border:1px solid rgba(226,130,130,.2);border-radius:8px;background:rgba(130,48,48,.09);color:#e5abab;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
 .dusdt-test-rpc{display:inline-flex!important;min-height:36px!important;align-items:center;justify-content:center;margin-top:12px!important;padding-inline:14px!important;border-radius:8px!important;font-weight:750!important}
-/* Match every merchant control and action to the CFOREX dashboard interaction system. */
+/* Complete interaction states for the independent merchant settings screen. */
 .dusdt-admin .dusdt-field select{box-sizing:border-box;width:100%;max-width:100%;min-height:39px;padding:9px 11px;border:1px solid rgba(151,177,205,.26);border-radius:8px;background:#080f19;color:#edf3fa;font-family:inherit;font-size:14px;line-height:1.7}
 .dusdt-admin .dusdt-field :where(input,select,textarea):hover:not(:focus):not(:disabled){border-color:rgba(199,243,107,.52);background-color:#0d1926}
 .dusdt-admin .dusdt-field :where(input,select,textarea):focus-visible{border-color:#c7f36b;outline:2px solid rgba(199,243,107,.38);outline-offset:1px;box-shadow:0 0 0 2px rgba(199,243,107,.08)}
