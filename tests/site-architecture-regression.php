@@ -133,7 +133,7 @@ $assert( false !== strpos( $setup, '$backup( \'template\', $current_template );'
 $assert( false !== strpos( $setup, '\'_wp_page_template\'         => $page_template' ), 'new translations must inherit the template from the canonical English source page' );
 $assert( false !== strpos( $styles, 'Canonical multilingual visual parity: the English storefront is the sole visual baseline.' ), 'all locales must retain the English visual baseline' );
 
-$admin_typography_start = strpos( $theme, 'function cforex_theme_admin_typography()' );
+$admin_typography_start = strpos( $theme, 'function cforex_theme_admin_typography( $hook_suffix )' );
 $admin_typography_end = false === $admin_typography_start ? false : strpos( $theme, "add_action( 'admin_enqueue_scripts', 'cforex_theme_admin_typography', 20 );", $admin_typography_start );
 $admin_typography = false !== $admin_typography_end ? substr( $theme, $admin_typography_start, $admin_typography_end - $admin_typography_start ) : '';
 $assert( false !== strpos( $admin_typography, "get_option( 'cforex_admin_appearance', 'cforex' )" ) && false !== strpos( $admin_typography, "'wordpress' === get_option" ), 'native WordPress appearance must disable CFOREX admin typography' );
