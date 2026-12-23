@@ -13,6 +13,40 @@ defined( 'ABSPATH' ) || exit;
 class CFOREX_Site_Setup {
 	const OPTION_PAGES = 'cforex_core_page_map';
 	const OPTION_SETUP_VERSION = 'cforex_core_site_setup_version';
+	const OPTION_MIGRATION_REGISTRY = 'cforex_core_migration_registry';
+
+	/** Request-local cache shared by all one-time migrations. */
+	private static $migration_registry = null;
+
+	/** Read legacy migration flags once, then use one autoloaded registry on later requests. */
+	private static function migration_is_current( $registry_key, $legacy_option, $version ) {
+		if ( null === self::$migration_registry ) {
+			$registry = get_option( self::OPTION_MIGRATION_REGISTRY, array() );
+			self::$migration_registry = is_array( $registry ) ? $registry : array();
+		}
+
+		if ( ! array_key_exists( $registry_key, self::$migration_registry ) ) {
+			$legacy_value = get_option( $legacy_option, '' );
+			self::$migration_registry[ $registry_key ] = is_scalar( $legacy_value ) ? (string) $legacy_value : '';
+			update_option( self::OPTION_MIGRATION_REGISTRY, self::$migration_registry, true );
+		}
+
+		return isset( self::$migration_registry[ $registry_key ] )
+			&& (string) self::$migration_registry[ $registry_key ] === (string) $version;
+	}
+
+	/** Keep the legacy flag while updating the shared autoloaded migration registry. */
+	private static function mark_migration_current( $registry_key, $legacy_option, $version ) {
+		update_option( $legacy_option, $version, false );
+
+		if ( null === self::$migration_registry ) {
+			$registry = get_option( self::OPTION_MIGRATION_REGISTRY, array() );
+			self::$migration_registry = is_array( $registry ) ? $registry : array();
+		}
+
+		self::$migration_registry[ $registry_key ] = (string) $version;
+		update_option( self::OPTION_MIGRATION_REGISTRY, self::$migration_registry, true );
+	}
 
 	/** Return the full site map: every body is made from regular Gutenberg blocks. */
 	private static function definitions() {
@@ -547,7 +581,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	 */
 	public static function migrate_home_visual_icons() {
 		$version = '1.0.1';
-		if ( get_option( 'cforex_core_home_visual_icons_version' ) === $version ) {
+		if ( self::migration_is_current( 'home_visual_icons', 'cforex_core_home_visual_icons_version', $version ) ) {
 			return;
 		}
 
@@ -623,14 +657,14 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 
 		if ( $all_updated ) {
-			update_option( 'cforex_core_home_visual_icons_version', $version, false );
+			self::mark_migration_current( 'home_visual_icons', 'cforex_core_home_visual_icons_version', $version );
 		}
 	}
 
 	/** One-time, page-safe copy and education-section migration for managed sales pages. */
 	public static function migrate_smart_trading_content() {
 		$version = '2.4.7';
-		if ( get_option( 'cforex_core_smart_trading_content_version' ) === $version ) return;
+		if ( self::migration_is_current( 'smart_trading_content', 'cforex_core_smart_trading_content_version', $version ) ) return;
 		$map = self::get_page_map();
 		if ( ! is_array( $map ) || empty( $map ) || ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) return;
 
@@ -749,7 +783,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				}
 			}
 		}
-		if ( ! $needs_retry ) update_option( 'cforex_core_smart_trading_content_version', $version, false );
+		if ( ! $needs_retry ) self::mark_migration_current( 'smart_trading_content', 'cforex_core_smart_trading_content_version', $version );
 	}
 
 	/**
@@ -835,7 +869,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	 */
 	public static function migrate_position_manager_copy() {
 		$version = '2.1.1';
-		if ( get_option( 'cforex_core_position_copy_version' ) === $version ) {
+		if ( self::migration_is_current( 'position_manager_copy', 'cforex_core_position_copy_version', $version ) ) {
 			return;
 		}
 
@@ -924,7 +958,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			update_post_meta( $page_id, '_cforex_core_position_copy_version', $version );
 		}
 
-		update_option( 'cforex_core_position_copy_version', $version, false );
+		self::mark_migration_current( 'position_manager_copy', 'cforex_core_position_copy_version', $version );
 	}
 
 	/**
@@ -999,7 +1033,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	 */
 	public static function migrate_marketing_layout() {
 		$version = '2.2.3';
-		if ( get_option( 'cforex_core_marketing_layout_version' ) === $version ) {
+		if ( self::migration_is_current( 'marketing_layout', 'cforex_core_marketing_layout_version', $version ) ) {
 			return;
 		}
 		$map = self::get_page_map();
@@ -1068,7 +1102,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				}
 			}
 		}
-		update_option( 'cforex_core_marketing_layout_version', $version, false );
+		self::mark_migration_current( 'marketing_layout', 'cforex_core_marketing_layout_version', $version );
 		update_option(
 			'cforex_core_marketing_layout_migration',
 			array( 'home_sections_removed' => $removed_home, 'faq_sections_removed' => $removed_faq ),
@@ -1191,7 +1225,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	/** One-time, page-safe migration for the CFOREX Atlas animated hero chart. */
 	public static function migrate_hero_chart() {
 		$version = '2.4.3';
-		if ( get_option( 'cforex_core_hero_chart_version' ) === $version ) {
+		if ( self::migration_is_current( 'hero_chart', 'cforex_core_hero_chart_version', $version ) ) {
 			return;
 		}
 		if ( ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) {
@@ -1279,7 +1313,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 		$pending = array_values( array_unique( $pending ) );
 		if ( $checked > 0 && ! $failed && empty( $pending ) ) {
-			update_option( 'cforex_core_hero_chart_version', $version, false );
+			self::mark_migration_current( 'hero_chart', 'cforex_core_hero_chart_version', $version );
 			update_option(
 				'cforex_core_hero_chart_migration',
 				array(
@@ -1308,7 +1342,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	/** Migrate managed starter pages and the configured single digital bundle to the CFOREX Atlas identity. */
 	public static function migrate_atlas_branding() {
 		$version = '2.3.0';
-		if ( get_option( 'cforex_core_atlas_branding_version' ) === $version ) {
+		if ( self::migration_is_current( 'atlas_branding', 'cforex_core_atlas_branding_version', $version ) ) {
 			self::migrate_atlas_download_name();
 			return;
 		}
@@ -1386,14 +1420,14 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 		}
 		self::migrate_atlas_download_name();
-		update_option( 'cforex_core_atlas_branding_version', $version, false );
+		self::mark_migration_current( 'atlas_branding', 'cforex_core_atlas_branding_version', $version );
 	}
 
 
 	/** Keep the CFOREX Atlas name on the product itself, not on generic site or shop identity. */
 	public static function migrate_product_name_scope() {
 		$version = '1.0.0';
-		if ( get_option( 'cforex_core_product_name_scope_version' ) === $version ) {
+		if ( self::migration_is_current( 'product_name_scope', 'cforex_core_product_name_scope_version', $version ) ) {
 			return;
 		}
 
@@ -1469,14 +1503,14 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 		}
 
-		update_option( 'cforex_core_product_name_scope_version', $version, false );
+		self::mark_migration_current( 'product_name_scope', 'cforex_core_product_name_scope_version', $version );
 	}
 
 
 	/** Rename the configured EDD download when it exists, even if EDD is configured after page setup. */
 	private static function migrate_atlas_download_name() {
 		$version = '2.3.0';
-		if ( get_option( 'cforex_core_atlas_download_name_version' ) === $version || ! function_exists( 'cforex_core_get_settings' ) ) {
+		if ( self::migration_is_current( 'atlas_download_name', 'cforex_core_atlas_download_name_version', $version ) || ! function_exists( 'cforex_core_get_settings' ) ) {
 			return;
 		}
 		$settings = cforex_core_get_settings();
@@ -1498,7 +1532,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				wp_update_post( array( 'ID' => $id, 'post_title' => 'CFOREX Atlas' ) );
 			}
 		}
-		update_option( 'cforex_core_atlas_download_name_version', $version, false );
+		self::mark_migration_current( 'atlas_download_name', 'cforex_core_atlas_download_name_version', $version );
 	}
 
 
@@ -1966,7 +2000,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	/** Update only CFOREX-managed product copy with the verified Atlas bundle contents. */
 	public static function migrate_atlas_suite_copy() {
 		$version = '2.4.6';
-		if ( get_option( 'cforex_core_atlas_suite_copy_version' ) === $version ) {
+		if ( self::migration_is_current( 'atlas_suite_copy', 'cforex_core_atlas_suite_copy_version', $version ) ) {
 			return;
 		}
 		$map = self::get_page_map();
@@ -2025,14 +2059,14 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			}
 		}
 		update_option( 'cforex_core_atlas_suite_copy_migration', array( 'updated_pages' => $updated ), false );
-		update_option( 'cforex_core_atlas_suite_copy_version', $version, false );
+		self::mark_migration_current( 'atlas_suite_copy', 'cforex_core_atlas_suite_copy_version', $version );
 	}
 
 
 /** Rebuild managed product and terms copy for the permanent, one-payment product model. */
 	public static function migrate_atlas_lifetime_copy() {
 		$version = '2.8.1';
-		if ( get_option( 'cforex_core_atlas_lifetime_copy_version' ) === $version ) {
+		if ( self::migration_is_current( 'atlas_lifetime_copy', 'cforex_core_atlas_lifetime_copy_version', $version ) ) {
 			return;
 		}
 		$map = self::get_page_map();
@@ -2094,13 +2128,13 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 				'updated_pages' => $updated,
 				'languages' => count( $languages ),
 			), false );
-			update_option( 'cforex_core_atlas_lifetime_copy_version', $version, false );
+			self::mark_migration_current( 'atlas_lifetime_copy', 'cforex_core_atlas_lifetime_copy_version', $version );
 		}
 	}
 
 	/** Repair the exact English sentence accidentally substituted for numbered card zeros. */
     public static function repair_atlas_numbered_copy_content( $content ) {
-        if ( ! is_string( $content ) || '' === $content ) {
+        if ( ! is_string( $content ) || '' === $content || false === stripos( $content, 'Position Manager' ) ) {
             return $content;
         }
 
@@ -2123,7 +2157,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
     /** Reverse the accidental zero-to-English replacement from the old copy migration. */
     public static function migrate_atlas_repair_numbered_copy() {
         $version = '2.4.9';
-        if ( get_option( 'cforex_core_atlas_repair_numbered_copy_version' ) === $version ) {
+        if ( self::migration_is_current( 'atlas_repair_numbered_copy', 'cforex_core_atlas_repair_numbered_copy_version', $version ) ) {
             return;
         }
         $map = self::get_page_map();
@@ -2166,7 +2200,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
         }
         if ( ! $needs_retry ) {
             update_option( 'cforex_core_atlas_repair_numbered_copy_migration', array( 'updated_pages' => $updated ), false );
-            update_option( 'cforex_core_atlas_repair_numbered_copy_version', $version, false );
+            self::mark_migration_current( 'atlas_repair_numbered_copy', 'cforex_core_atlas_repair_numbered_copy_version', $version );
         }
     }
 
@@ -2358,6 +2392,9 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	}
 
 	public static function ensure_edd_store_pages() {
+		if ( ! is_admin() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
 		if ( ! function_exists( 'edd_get_option' ) || ! function_exists( 'edd_update_option' ) ) {
 			return;
 		}
@@ -2544,7 +2581,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			return 0;
 		}
 		$version = '2.0.0';
-		if ( get_option( 'cforex_core_english_layout_baseline_version' ) === $version ) {
+		if ( self::migration_is_current( 'english_layout_baseline', 'cforex_core_english_layout_baseline_version', $version ) ) {
 			return 0;
 		}
 
@@ -2563,7 +2600,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			)
 		);
 		if ( empty( $managed_pages ) ) {
-			update_option( 'cforex_core_english_layout_baseline_version', $version, false );
+			self::mark_migration_current( 'english_layout_baseline', 'cforex_core_english_layout_baseline_version', $version );
 			return 0;
 		}
 
@@ -2647,7 +2684,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 
 		if ( ! $needs_retry ) {
-			update_option( 'cforex_core_english_layout_baseline_version', $version, false );
+			self::mark_migration_current( 'english_layout_baseline', 'cforex_core_english_layout_baseline_version', $version );
 		}
 		return $synced;
 	}
