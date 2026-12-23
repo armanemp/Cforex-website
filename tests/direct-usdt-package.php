@@ -17,13 +17,16 @@ $installer = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-insta
 $gateway = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php' );
 $admin_css = $read( 'wp-content/plugins/direct-usdt-gateway/assets/css/admin.css' );
 $invoice_css = $read( 'wp-content/plugins/direct-usdt-gateway/assets/css/invoice.css' );
+$invoice_js = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/invoice.js' );
+$qr_js = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/qrcode.min.js' );
+$qr_license = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/qr-code-LICENSE.txt' );
 $assert( false !== strpos( $entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ), 'plugin name must identify this as an EDD extension' );
-$assert( false !== strpos( $entry, 'Version: 0.4.3' ) && false !== strpos( $entry, "DUSDT_VERSION', '0.4.3'" ), 'plugin header and runtime version must match' );
+$assert( false !== strpos( $entry, 'Version: 0.4.4' ) && false !== strpos( $entry, "DUSDT_VERSION', '0.4.4'" ), 'plugin header and runtime version must match' );
 $assert( false !== strpos( $entry, 'Requires at least: 6.5' ) && false !== strpos( $entry, 'Requires PHP: 8.0' ), 'minimum WordPress and PHP versions must be explicit' );
 $assert( false !== strpos( $entry, 'Requires Plugins: easy-digital-downloads' ), 'EDD must be the only required plugin dependency' );
 $assert( false !== strpos( $entry, "DUSDT_DB_VERSION', '0.4.1'" ) && false !== strpos( $installer, "update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false )" ), 'plugin release changes must not trigger an unnecessary database schema migration' );
 $assert( false !== strpos( $entry, "add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );" ) && false !== strpos( $entry, "load_textdomain( 'direct-usdt-gateway'" ), 'the bundled translation file must be explicitly loaded for the current locale on init' );
-$assert( false !== strpos( $readme, 'Stable tag: 0.4.3' ), 'readme stable tag must match the plugin version' );
+$assert( false !== strpos( $readme, 'Stable tag: 0.4.4' ), 'readme stable tag must match the plugin version' );
 preg_match( '/^Tags:\s*(.+)$/m', $readme, $tags );
 $tag_list = isset( $tags[1] ) ? array_filter( array_map( 'trim', explode( ',', $tags[1] ) ) ) : array();
 $assert( 5 >= count( $tag_list ), 'readme must use no more than five directory tags' );
@@ -31,6 +34,23 @@ $assert( false !== strpos( $readme, '== Installation ==' ) && false !== strpos( 
 $assert( false === stripos( $gateway, 'cforex' ) && false === stripos( $settings, 'cforex' ) && false === stripos( $admin_css, 'cforex' ) && false === stripos( $invoice_css, 'cforex' ), 'gateway code, settings and assets must not call or depend on a site-specific theme' );
 $assert( false !== strpos( $gateway, "apply_filters( 'dusdt_invoice_text'" ) && false !== strpos( $gateway, "apply_filters( 'dusdt_network_label'" ) && false !== strpos( $gateway, 'dusdt-invoice__summary-item--address' ) && false !== strpos( $gateway, 'dusdt-invoice__waiting' ), 'live payment invoices must expose stable localization hooks and semantic network, amount, address and verification sections' );
 $assert( false !== strpos( $invoice_css, '.dusdt-invoice__summary' ) && false !== strpos( $invoice_css, '.dusdt-invoice__summary-item--address' ) && false !== strpos( $invoice_css, '.dusdt-invoice__success' ), 'the standalone invoice stylesheet must cover the updated semantic markup without the CFOREX theme' );
+$assert(
+	false !== strpos( $gateway, 'data-dusdt-qr' ) &&
+	false !== strpos( $gateway, 'data-dusdt-copy' ) &&
+	false !== strpos( $qr_js, 'var QRCode' ) &&
+	false !== strpos( $invoice_js, 'new window.QRCode' ) &&
+	false !== strpos( $invoice_js, 'navigator.clipboard' ) &&
+	false !== strpos( $qr_license, 'The MIT License' ) &&
+	false === strpos( $invoice_js, 'api.qrserver.com' ),
+	'the stand-alone invoice must generate QR codes locally, copy addresses locally and include the QR library MIT license'
+);
+$assert(
+	false !== strpos( $gateway, 'function disable_invoice_cache()' ) &&
+	false !== strpos( $gateway, 'Cache-Control: no-store, private, max-age=0, must-revalidate' ) &&
+	false !== strpos( $gateway, 'public static function valid_transaction_hash' ) &&
+	false !== strpos( $gateway, 'DUSDT_Chain_Verifier::verify' ),
+	'payment invoice state must stay private and customer transaction hashes must be verified server-side'
+);
 $iterator = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $plugin, FilesystemIterator::SKIP_DOTS ) );
 $all_content = '';
 foreach ( $iterator as $file ) {
