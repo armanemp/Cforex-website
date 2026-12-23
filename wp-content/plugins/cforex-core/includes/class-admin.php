@@ -51,8 +51,8 @@ class CFOREX_Admin {
 	}
 
 	/**
-	 * Disable the browser's automatic scroll restoration before the CFOREX
-	 * admin document is painted. Late focus/blur fixes run after the jump.
+	 * Prevent startup focus and script calls from moving the initial CFOREX
+	 * admin viewport. Restore native browser methods as soon as the page loads.
 	 */
 	public function prevent_initial_menu_scroll() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -67,15 +67,64 @@ class CFOREX_Admin {
 				window.history.scrollRestoration = 'manual';
 			} catch (error) {}
 			document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important');
-			var resetCforexScroll = function () {
-				if (window.pageYOffset !== 0 || window.scrollY !== 0) {
-					window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+			var restorers = [];
+			var restoreInitialScrollGuards = function () {
+				while (restorers.length) {
+					try {
+						restorers.pop()();
+					} catch (error) {}
 				}
 			};
-			resetCforexScroll();
-			window.addEventListener('pageshow', resetCforexScroll, { once: true });
-			window.addEventListener('DOMContentLoaded', resetCforexScroll, { once: true });
-			window.addEventListener('load', resetCforexScroll, { once: true });
+
+			var guardMethod = function (owner, methodName) {
+				if (!owner || typeof owner[methodName] !== 'function') {
+					return;
+				}
+				var nativeMethod = owner[methodName];
+				var guardedMethod = function () {};
+				try {
+					owner[methodName] = guardedMethod;
+				} catch (error) {
+					return;
+				}
+				if (owner[methodName] !== guardedMethod) {
+					return;
+				}
+				restorers.push(function () {
+					if (owner[methodName] === guardedMethod) {
+						owner[methodName] = nativeMethod;
+					}
+				});
+			};
+
+			guardMethod(window, 'scrollTo');
+			guardMethod(window, 'scrollBy');
+			if (window.Element && Element.prototype) {
+				guardMethod(Element.prototype, 'scrollIntoView');
+			}
+
+			if (window.HTMLElement && HTMLElement.prototype && typeof HTMLElement.prototype.focus === 'function') {
+				var nativeFocus = HTMLElement.prototype.focus;
+				var guardedFocus = function (options) {
+					var focusOptions = options && typeof options === 'object' ? Object.assign({}, options) : {};
+					focusOptions.preventScroll = true;
+					return nativeFocus.call(this, focusOptions);
+				};
+				try {
+					HTMLElement.prototype.focus = guardedFocus;
+					if (HTMLElement.prototype.focus === guardedFocus) {
+						restorers.push(function () {
+							if (HTMLElement.prototype.focus === guardedFocus) {
+								HTMLElement.prototype.focus = nativeFocus;
+							}
+						});
+					}
+				} catch (error) {}
+			}
+
+			window.addEventListener('load', restoreInitialScrollGuards, { once: true });
+			window.addEventListener('pagehide', restoreInitialScrollGuards, { once: true });
 		})();
 		</script>
 		<?php

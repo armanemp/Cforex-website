@@ -840,8 +840,15 @@ $assert(
 	false !== strpos( $admin, 'public function prevent_initial_menu_scroll' ) &&
 	false !== strpos( $admin, "window.history.scrollRestoration = 'manual'" ) &&
 	false !== strpos( $admin, "document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important')" ) &&
-	false !== strpos( $admin, "behavior: 'instant'" ) &&
-	false !== strpos( $admin, "window.addEventListener('pageshow', resetCforexScroll, { once: true })" ) &&
+	false !== strpos( $admin, "focusOptions.preventScroll = true" ) &&
+	false !== strpos( $admin, "guardMethod(window, 'scrollTo')" ) &&
+	false !== strpos( $admin, "guardMethod(window, 'scrollBy')" ) &&
+	false !== strpos( $admin, "guardMethod(Element.prototype, 'scrollIntoView')" ) &&
+	false !== strpos( $admin, "window.addEventListener('load', restoreInitialScrollGuards, { once: true })" ) &&
+	false !== strpos( $admin, "window.addEventListener('pagehide', restoreInitialScrollGuards, { once: true })" ) &&
+	false === strpos( $admin, 'resetCforexScroll' ) &&
+	false === strpos( $admin, "behavior: 'instant'" ) &&
+	false === strpos( $admin, "window.scrollTo({" ) &&
 	false === strpos( $admin_js, 'clearRestoredCforexMenuFocus' ) &&
 	false === strpos( $admin_js, 'active.blur()' ) &&
 	false === strpos( $admin_js, 'window.scrollTo' ) &&
@@ -852,7 +859,7 @@ $assert(
 	false !== strpos( $admin_js, 'history.pushState' ) &&
 	false !== strpos( $admin_js, "window.addEventListener('popstate'" ) &&
 	false !== strpos( $admin_js, "credentials: 'same-origin'" ),
-	'CFOREX admin tabs must swap only their content in place, keep media assets available, preserve the current scroll position and support browser history'
+	'CFOREX admin must guard startup focus and scroll calls without forcing a visible scroll correction, while keeping tab navigation and media support'
 );
 $assert(
 	false !== strpos( $admin_global_styles, '#screen-options-wrap' ) &&
