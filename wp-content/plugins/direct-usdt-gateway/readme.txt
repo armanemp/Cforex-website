@@ -3,7 +3,7 @@ Contributors: armanemp
 Tags: easy-digital-downloads, cryptocurrency, usdt, tron, ethereum
 Requires at least: 6.5
 Requires PHP: 8.0
-Stable tag: 0.4.5
+Stable tag: 0.4.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,8 @@ The plugin adds TRC20, ERC20 and BEP20-style payment methods to Easy Digital Dow
 * Separate TRON / TRC20, Ethereum / ERC20 and BNB Smart Chain / BEP20 methods.
 * Per-order public receiving addresses from merchant-managed address pools.
 * Up to three HTTPS RPC or API endpoints per network, with endpoint failover.
+* Live mainnet readiness checks for EVM chain IDs, block height, allowlisted token contract code and token precision; TRON provider block checks.
+* Each network is enabled only after a recent successful provider check; changing an RPC endpoint or provider key invalidates only that network's check.
 * Server-side token contract, recipient, exact integer amount, execution status and confirmation checks.
 * Database uniqueness constraints to prevent transaction reuse across orders.
 * Bounded automatic rechecks for submitted transactions awaiting mining, confirmations, TRON solidification or temporary RPC recovery.
@@ -46,12 +48,13 @@ The plugin adds TRC20, ERC20 and BEP20-style payment methods to Easy Digital Dow
 2. Upload this ZIP through Plugins > Add New > Upload Plugin, or copy the `direct-usdt-gateway` folder into `wp-content/plugins/`.
 3. Activate Direct USDT Gateway for Easy Digital Downloads.
 4. Open Settings > Direct USDT Gateway and review the readiness checklist.
-5. For each network, enter up to three independent HTTPS RPC/API endpoints and a reserve of unused public receiving addresses, one per line.
-6. Enable the required networks and save.
-7. Open Downloads > Settings > Payments and enable the corresponding payment methods.
-8. Confirm the EDD store currency is USD, the four EDD commerce pages are published and EDD test mode is off before live payments.
-9. Keep WP-Cron running. On low-traffic shared hosting, configure cPanel cron to request `https://YOUR-DOMAIN/wp-cron.php?doing_wp_cron` once per minute.
-10. Complete a low-value real payment and on-chain verification on every enabled network before launch.
+5. For each network, enter up to three independent HTTPS RPC/API endpoints and a reserve of unused public receiving addresses, one per line. Add the TRON provider API key when required by your endpoint.
+6. For each network, click **Save and test mainnet connection**. A network is not exposed at checkout until its provider, chain and token checks pass.
+7. Enable the required networks and save.
+8. Open Downloads > Settings > Payments and enable the corresponding payment methods.
+9. Confirm the EDD store currency is USD, the four EDD commerce pages are published and EDD test mode is off before accepting transfers.
+10. Keep WP-Cron running. On low-traffic shared hosting, configure cPanel cron to request `https://YOUR-DOMAIN/wp-cron.php?doing_wp_cron` once per minute.
+11. Recheck provider readiness after changing RPC endpoints, API keys or network configuration.
 
 Create receiving addresses in a wallet you control. Enter public receiving addresses only. Never enter private keys or seed phrases into WordPress.
 
@@ -82,6 +85,14 @@ No. The current BEP20 method verifies Binance-Peg BSC-USD, not a native Tether-i
 The plugin stores the public receiving address assigned to an order, the EDD order identifier, a customer-submitted transaction hash and verification metadata. It does not collect wallet private keys, seed phrases or wallet connection credentials.
 
 == Changelog ==
+
+= 0.4.6 =
+* Require a recent successful live mainnet RPC/API check before exposing each network at checkout.
+* Verify EVM chain IDs, current block height, token precision and deployed allowlisted contract code.
+* Verify a live TRON Solidity-node block response before enabling TRC20 checkout.
+* Preserve health status independently per network and invalidate it only when that network's RPC endpoints or provider credentials change.
+* Keep saved TRON provider keys out of rendered settings markup and preserve them when the field is left blank.
+* Add Persian translations for live provider health status and network checks.
 
 = 0.4.4 =
 * Bind new orders to the authenticated EDD customer and reject guest gateway submissions.
