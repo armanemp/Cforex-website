@@ -1175,7 +1175,7 @@ $assert(
 	'EDD admin header, navigation, settings forms, section panels and order badges must use the same admin theme'
 );
 $assert(
-	false !== strpos( $admin, "add_action( 'admin_enqueue_scripts', array( \$this, 'enqueue_assets' ), 99 );" ),
+	false !== strpos( $admin, "add_action( 'admin_enqueue_scripts', array( \$this, 'enqueue_assets' ), PHP_INT_MAX );" ),
 	'the CFOREX dashboard theme must load after third-party admin styles so plugin assets cannot silently override it'
 );
 $assert(
