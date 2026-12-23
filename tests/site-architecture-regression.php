@@ -87,7 +87,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.56' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.57' );" ), 'plugin version metadata must be synchronized' );
 $assert( is_file( $root . '/wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' ) && false !== strpos( $gateway_plugin_entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ) && false !== strpos( $gateway_plugin_entry, 'Requires Plugins: easy-digital-downloads' ), 'the standalone USDT plugin must be installed as a discoverable top-level WordPress plugin in wp-content/plugins' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
@@ -466,7 +466,7 @@ $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url
 $assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v4'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.56" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.57" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array()" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => true" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD checkout must require an account and remove billing country/address fields' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'autocomplete="email"' ) && false === strpos( $edd_checkout, 'name="cforex_username"' ), 'authenticated checkout must pass the signed-in customer email as a hidden value without exposing email or username fields' );
@@ -555,7 +555,7 @@ $assert(
 
 
 $assert( false !== strpos( $core, "add_shortcode( 'cforex_account_link', 'cforex_core_account_link_shortcode' )" ) && false !== strpos( $header, '[cforex_account_link]' ), 'the shared header must provide a localized customer account and sign-in link' );
-$assert( false !== strpos( $edd_checkout, "add_filter( 'render_block', array( \$this, 'render_customer_account_block' ), 20, 2 )" ) && false !== strpos( $edd_checkout, "[edd_login redirect=" ) && false !== strpos( $edd_checkout, "[edd_register redirect=" ) && false !== strpos( $edd_checkout, "'edd/profile-editor' === \$block_name" ), 'the customer account page must provide login and registration forms to guests and order history to signed-in customers' );
+$assert( false !== strpos( $edd_checkout, "add_filter( 'render_block', array( \$this, 'render_customer_account_block' ), 20, 2 )" ) && false !== strpos( $edd_checkout, "[edd_login redirect=" ) && false !== strpos( $edd_checkout, "function_exists( 'edd_register_form' )" ) && false !== strpos( $edd_checkout, 'edd_register_form( $redirect )' ) && false !== strpos( $edd_checkout, "'edd/profile-editor' === \$block_name" ), 'the customer account page must provide login and registration forms to guests and order history to signed-in customers' );
 $assert(
 	false !== strpos( $edd_checkout, 'role="tablist"' ) &&
 	false !== strpos( $edd_checkout, 'data-cf-account-tab="login"' ) &&
@@ -597,10 +597,23 @@ $assert(
 	'the Atlas name must remain on the product itself while generic storefront, shop, account and payment labels use CFOREX branding'
 );
 $assert( false !== strpos( $edd_checkout, 'checkout_account_note' ) && false !== strpos( $edd_checkout, 'checkout_login_prompt' ) && false !== strpos( $edd_checkout, 'get_account_redirect_url' ), 'checkout must explain automatic account creation and offer a return-safe sign-in route for existing customers' );
-$assert( false !== strpos( $edd_checkout, 'validate_checkout_username' ) && false !== strpos( $edd_checkout, 'cforex_invalid_username' ) && false !== strpos( $edd_checkout, 'cforex_username_taken' ), 'optional usernames must fail checkout with a clear validation message instead of silently falling back' );
+$assert( false !== strpos( $edd_checkout, "'logged_in_only'                => true" ) && false !== strpos( $edd_checkout, 'validate_checkout_access' ) && false === strpos( $edd_checkout, 'validate_checkout_username' ), 'checkout must require an account before payment and must not ask guests to submit redundant personal details' );
 $assert( false !== strpos( $edd_gateway, 'edd_insert_payment' ) && false !== strpos( $edd_gateway, 'DUSDT_Address_Pool::allocate' ) && false !== strpos( $edd_gateway, "edd_update_payment_status( \$payment_id, 'complete' )" ), 'the standalone EDD gateway must create pending orders, allocate order-specific addresses and complete only verified payments' );
 $assert( false !== strpos( $edd_gateway, 'edd_get_success_page_uri()' ) && false === strpos( $edd_gateway, 'edd_get_success_page_uri( $payment_id )' ), 'EDD 3 confirmation URLs must use the current confirmation-page helper without treating an order ID as a URL suffix' );
 $assert( false !== strpos( $edd_gateway, '$url = self::receipt_url();' ) && false === strpos( $edd_gateway, 'receipt_url( $payment_id )' ), 'all invoice redirects must use the zero-argument confirmation URL helper without undefined variables' );
+
+$assert(
+	false !== strpos( $edd_gateway, 'private static function current_customer_owns_invoice' ) &&
+	false !== strpos( $edd_gateway, 'edd_get_payment_user_id' ) &&
+	false !== strpos( $edd_gateway, 'current_customer_owns_invoice( $payment, $invoice )' ) &&
+	false !== strpos( $edd_gateway, "'customer_id' => absint( $current_user->ID )" ),
+	'live payment invoices and transaction submissions must be restricted to the WordPress account that owns the EDD order'
+);
+$assert(
+	false !== strpos( $edd_checkout, "array( 'purchase_history_page', 'purchase_page', 'cart_page' )" ) &&
+	false !== strpos( $edd_checkout, 'Cache-Control: no-store, private, max-age=0, must-revalidate' ),
+	'account, cart and checkout pages must not be replayed from public page cache'
+);
 $assert( false !== strpos( $edd_gateway, 'record_manual_review' ) && false !== strpos( $edd_gateway, 'edd_view_order_details_payment_meta_after' ), 'failed and late transfers must be visible to store managers for manual reconciliation' );
 $assert(
 	false !== strpos( $address_pool, '$wpdb->get_row' ) &&
