@@ -56,6 +56,132 @@ final class DUSDT_Chain_Verifier {
 		return ltrim( $out, '0' ) ?: '0';
 	}
 
+	/**
+	 * Test configured mainnet providers against the expected chain and token.
+	 * A provider is healthy only when it serves a recent block and the allowlisted
+	 * token contract reports the expected precision on that exact chain.
+	 */
+	public static function test_rpc_connection( $network, $config ) {
+		$network = sanitize_key( $network );
+		if ( ! in_array( $network, DUSDT_Settings::NETWORKS, true ) || ! is_array( $config ) ) {
+			return new WP_Error( 'dusdt_config_invalid', __( 'The network configuration is invalid.', 'direct-usdt-gateway' ) );
+		}
+
+		$urls = DUSDT_Settings::rpc_urls( $config );
+		if ( empty( $urls ) ) {
+			return new WP_Error( 'dusdt_rpc_missing', __( 'Add at least one HTTPS mainnet RPC endpoint.', 'direct-usdt-gateway' ) );
+		}
+
+		$healthy = array();
+		$failed = array();
+		foreach ( $urls as $url ) {
+			$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+			if ( 'tron' === $network ) {
+				$headers = array(
+					'Content-Type' => 'application/json',
+					'Accept'       => 'application/json',
+				);
+				if ( ! empty( $config['api_key'] ) ) {
+					$headers['TRON-PRO-API-KEY'] = sanitize_text_field( $config['api_key'] );
+				}
+				$response = wp_safe_remote_post(
+					untrailingslashit( $url ) . '/walletsolidity/getnowblock',
+					array(
+						'timeout'     => 8,
+						'redirection' => 0,
+						'headers'     => $headers,
+						'body'        => '{}',
+					)
+				);
+				if ( is_wp_error( $response ) ) {
+					$failed[] = $host;
+					continue;
+				}
+				$status = (int) wp_remote_retrieve_response_code( $response );
+				$body = json_decode( wp_remote_retrieve_body( $response ), true );
+				$height = is_array( $body ) ? absint( $body['block_header']['raw_data']['number'] ?? 0 ) : 0;
+				if ( $status < 200 || $status >= 300 || ! $height || ! empty( $body['Error'] ) ) {
+					$failed[] = $host;
+					continue;
+				}
+				$healthy[] = array(
+					'host'         => $host,
+					'block_height' => $height,
+				);
+				continue;
+			}
+
+			$chain = self::rpc( $url, 'eth_chainId', array() );
+			$expected_chain = '0x' . dechex( DUSDT_Settings::chain_id( $network ) );
+			if ( is_wp_error( $chain ) || strtolower( (string) $chain ) !== $expected_chain ) {
+				$failed[] = $host;
+				continue;
+			}
+
+			$block = self::rpc( $url, 'eth_blockNumber', array() );
+			if ( is_wp_error( $block ) || ! is_string( $block ) || ! preg_match( '/^0x[0-9a-f]+$/i', $block ) ) {
+				$failed[] = $host;
+				continue;
+			}
+			$block_height = self::hex_to_decimal( substr( $block, 2 ) );
+			if ( false === $block_height || '0' === $block_height ) {
+				$failed[] = $host;
+				continue;
+			}
+
+			$contract = DUSDT_Settings::token_contract( $network );
+			$decimals = self::rpc(
+				$url,
+				'eth_call',
+				array(
+					array(
+						'to'   => $contract,
+						'data' => '0x313ce567',
+					),
+					'latest',
+				)
+			);
+			if (
+				is_wp_error( $decimals ) ||
+				! is_string( $decimals ) ||
+				! preg_match( '/^0x[0-9a-f]+$/i', $decimals ) ||
+				self::hex_to_decimal( substr( $decimals, 2 ) ) !== (string) DUSDT_Settings::decimals( $network )
+			) {
+				$failed[] = $host;
+				continue;
+			}
+
+			$code = self::rpc( $url, 'eth_getCode', array( $contract, 'latest' ) );
+			if ( is_wp_error( $code ) || ! is_string( $code ) || ! preg_match( '/^0x[0-9a-f]+$/i', $code ) || '0x' === strtolower( $code ) ) {
+				$failed[] = $host;
+				continue;
+			}
+
+			$healthy[] = array(
+				'host'         => $host,
+				'block_height' => $block_height,
+				'chain_id'     => DUSDT_Settings::chain_id( $network ),
+				'contract'     => $contract,
+			);
+		}
+
+		if ( empty( $healthy ) ) {
+			return new WP_Error(
+				'dusdt_rpc_unavailable',
+				__( 'No configured provider passed the live mainnet, chain ID, block and token-contract checks.', 'direct-usdt-gateway' ),
+				array( 'failed_hosts' => $failed )
+			);
+		}
+
+		return array(
+			'ok'                => true,
+			'network'           => $network,
+			'healthy_endpoints' => $healthy,
+			'failed_hosts'      => $failed,
+			'checked_at'        => time(),
+		);
+	}
+
 	public static function verify( $network, $txid, $amount, $config ) {
 		self::$verified_rpc_endpoints = array();
 		self::$failed_rpc_endpoints = array();
