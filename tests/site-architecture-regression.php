@@ -662,7 +662,7 @@ $assert(
 	false !== strpos( $chain_verifier, "'eth_getCode'" ) &&
 	false !== strpos( $chain_verifier, "'eth_chainId'" ) &&
 	false !== strpos( $chain_verifier, "'/walletsolidity/getnowblock'" ) &&
-	false !== strpos( $chain_verifier, "'api.trongrid.io' === strtolower( $host ) && empty( $config['api_key'] )" ) &&
+	false !== strpos( $chain_verifier, "'api.trongrid.io' === strtolower( \$host ) && empty( \$config['api_key'] )" ) &&
 	false !== strpos( $chain_verifier, 'TronGrid mainnet requires a provider API key' ) &&
 	false !== strpos( $dusdt_settings, 'rpc_health_is_ready( $network )' ) &&
 	false !== strpos( $dusdt_settings, 'old_rpc_urls !== $new_rpc_urls || $old_api_key !== $new_api_key' ) &&
