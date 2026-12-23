@@ -966,7 +966,8 @@ $assert(
 	false !== strpos( $dusdt_admin_css, '.dusdt-check-grid' ) &&
 	false !== strpos( $dusdt_admin_css, '.dusdt-network-settings' ) &&
 	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field label{font-size:13px}' ) &&
-	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field input,.dusdt-admin .dusdt-field textarea{font-family:inherit;font-size:14px}' ),
+	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field input,.dusdt-admin .dusdt-field textarea{font-family:inherit;font-size:14px}' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-admin[dir="rtl"]{font-family:inherit;text-align:right}' ),
 	'the standalone USDT settings screen must expose readable typography along with its CFOREX-aligned readiness checks'
 );
 $assert(
