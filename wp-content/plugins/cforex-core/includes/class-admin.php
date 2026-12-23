@@ -84,6 +84,253 @@ class CFOREX_Admin {
 			}, true);
 
 			if (<?php echo $is_cforex_screen ? 'true' : 'false'; ?>) {
+				// Temporary, observational diagnostics: this records layout and scroll changes
+				// for 12 seconds without changing focus, scroll position or page content.
+				(function () {
+					if (window.__CFOREX_SCROLL_DIAGNOSTIC__) {
+						return;
+					}
+					var events = [];
+					var lastKnownNodes = new WeakMap();
+					var limit = 300;
+					var startedAt = window.performance && performance.now ? performance.now() : Date.now();
+					var finished = false;
+
+					function elapsed() {
+						var current = window.performance && performance.now ? performance.now() : Date.now();
+						return Math.round((current - startedAt) * 10) / 10;
+					}
+
+					function textSample(value) {
+						return String(value || '').replace(/\s+/g, ' ').trim().slice(0, 110);
+					}
+
+					function describe(node) {
+						if (!node || node.nodeType !== 1) {
+							return node ? { nodeType: node.nodeType, text: textSample(node.textContent) } : null;
+						}
+						var className = typeof node.className === 'string'
+							? node.className
+							: (node.className && node.className.baseVal ? node.className.baseVal : '');
+						var result = {
+							tag: node.tagName.toLowerCase(),
+							id: node.id || '',
+							className: textSample(className),
+							text: textSample(node.innerText || node.textContent)
+						};
+						if (node.isConnected) {
+							var rect = node.getBoundingClientRect();
+							var style = window.getComputedStyle(node);
+							result.top = Math.round(rect.top + window.scrollY);
+							result.height = Math.round(rect.height);
+							result.display = style.display;
+							result.visibility = style.visibility;
+							result.position = style.position;
+							lastKnownNodes.set(node, result);
+						}
+						return result;
+					}
+
+					function elementSnapshot(node) {
+						if (node && node.nodeType === 1 && !node.isConnected && lastKnownNodes.has(node)) {
+							var cached = lastKnownNodes.get(node);
+							return Object.assign({ removed: true }, cached);
+						}
+						return describe(node);
+					}
+
+					function activeElementSnapshot() {
+						return describe(document.activeElement);
+					}
+
+					function record(type, detail) {
+						if (events.length >= limit) {
+							return;
+						}
+						var root = document.documentElement;
+						var content = document.getElementById('wpbody-content');
+						events.push({
+							ms: elapsed(),
+							type: type,
+							scrollY: Math.round(window.scrollY || window.pageYOffset || 0),
+							maxScrollY: root ? Math.max(0, root.scrollHeight - window.innerHeight) : null,
+							documentHeight: root ? root.scrollHeight : null,
+							bodyHeight: document.body ? document.body.scrollHeight : null,
+							activeElement: activeElementSnapshot(),
+							wpbodyContent: content ? describe(content) : null,
+							detail: detail || null
+						});
+					}
+
+					function isInteresting(node) {
+						if (!node || node.nodeType !== 1) {
+							return false;
+						}
+						var identity = (node.id || '') + ' ' + (
+							typeof node.className === 'string'
+								? node.className
+								: (node.className && node.className.baseVal ? node.className.baseVal : '')
+						);
+						return /notice|edd|alert|banner|toast|overlay|loader|spinner|adminbar|wpbody|wpwrap|cforex|focus|promo/i.test(identity);
+					}
+
+					function summarizeChangedNodes(nodes, target) {
+						var result = [];
+						Array.prototype.forEach.call(nodes || [], function (node) {
+							if (node.nodeType === 1) {
+								var summary = elementSnapshot(node);
+								var isBodyContentChild = target && target.id === 'wpbody-content';
+								if (isBodyContentChild || isInteresting(node) || (summary && summary.height > 20)) {
+									result.push(summary);
+								}
+								if (node.querySelectorAll) {
+									Array.prototype.forEach.call(
+										node.querySelectorAll('.notice, .edd-notice, .components-notice, [id*="notice"], [class*="notice"], [class*="banner"], [class*="toast"]'),
+										function (child) {
+											if (result.length < 12) {
+												result.push(elementSnapshot(child));
+											}
+										}
+									);
+								}
+							} else if (node.nodeType === 3 && textSample(node.textContent)) {
+								result.push({ nodeType: 3, text: textSample(node.textContent) });
+							}
+						});
+						return result.slice(0, 15);
+					}
+
+					window.__CFOREX_SCROLL_DIAGNOSTIC__ = {
+						events: events,
+						startedAt: Date.now(),
+						finished: false
+					};
+					record('diagnostic-start', {
+						url: window.location.href,
+						scrollRestoration: window.history.scrollRestoration,
+						noticesAtStart: Array.prototype.map.call(
+							document.querySelectorAll('.notice, .edd-notice, .updated, .error, .update-nag, .components-notice'),
+							describe
+						)
+					});
+
+					window.addEventListener('scroll', function () {
+						record('window-scroll');
+					}, { passive: true });
+					document.addEventListener('focusin', function (event) {
+						record('focusin', { target: describe(event.target) });
+					}, true);
+					document.addEventListener('click', function (event) {
+						var target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+						var tab = target && target.closest('.cforex-admin-tabs a');
+						if (tab) {
+							record('cforex-tab-click', { href: tab.href, label: textSample(tab.textContent) });
+						}
+					}, true);
+					document.addEventListener('DOMContentLoaded', function () {
+						record('DOMContentLoaded', {
+							notices: Array.prototype.map.call(
+								document.querySelectorAll('.notice, .edd-notice, .updated, .error, .update-nag, .components-notice'),
+								describe
+							)
+						});
+					}, { once: true });
+					window.addEventListener('load', function () {
+						record('window-load');
+					}, { once: true });
+					window.addEventListener('pageshow', function (event) {
+						record('pageshow', { persisted: !!event.persisted });
+					});
+
+					var mutations = new MutationObserver(function (records) {
+						records.forEach(function (mutation) {
+							var target = mutation.target && mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
+							var targetId = target && target.id ? target.id : '';
+							var targetClass = target && typeof target.className === 'string' ? target.className : '';
+							var isMainContent = targetId === 'wpbody-content' || targetId === 'wpwrap' || target === document.body;
+							var isRelevantTarget = isMainContent || isInteresting(target);
+							if (mutation.type === 'childList') {
+								var added = summarizeChangedNodes(mutation.addedNodes, target);
+								var removed = summarizeChangedNodes(mutation.removedNodes, target);
+								if (isRelevantTarget || added.length || removed.length) {
+									record('dom-childList', {
+										target: describe(target),
+										added: added,
+										removed: removed
+									});
+								}
+							} else if (isRelevantTarget || isInteresting(target)) {
+								record('dom-attribute', {
+									target: describe(target),
+									attribute: mutation.attributeName
+								});
+							}
+						});
+					});
+					if (document.documentElement) {
+						mutations.observe(document.documentElement, {
+							subtree: true,
+							childList: true,
+							attributes: true,
+							attributeFilter: ['class', 'style', 'hidden']
+						});
+					}
+
+					var layoutShifts = null;
+					if (window.PerformanceObserver) {
+						try {
+							layoutShifts = new PerformanceObserver(function (list) {
+								list.getEntries().forEach(function (entry) {
+									var sources = Array.prototype.map.call(entry.sources || [], function (source) {
+										return {
+											node: describe(source.node),
+											previousRect: source.previousRect,
+											currentRect: source.currentRect
+										};
+									});
+									record('layout-shift', {
+										value: Math.round(entry.value * 10000) / 10000,
+										hadRecentInput: !!entry.hadRecentInput,
+										sources: sources
+									});
+								});
+							});
+							layoutShifts.observe({ type: 'layout-shift', buffered: true });
+						} catch (error) {
+							record('layout-shift-observer-unavailable', { message: String(error) });
+						}
+					}
+
+					window.setTimeout(function () {
+						if (finished) {
+							return;
+						}
+						finished = true;
+						window.__CFOREX_SCROLL_DIAGNOSTIC__.finished = true;
+						record('diagnostic-finished');
+						if (mutations) {
+							mutations.disconnect();
+						}
+						if (layoutShifts) {
+							layoutShifts.disconnect();
+						}
+						if (window.console && console.groupCollapsed) {
+							console.groupCollapsed('[CFOREX] Scroll diagnostics (12 seconds, observation only)');
+							console.table(events.map(function (item) {
+								return {
+									ms: item.ms,
+									type: item.type,
+									scrollY: item.scrollY,
+									maxScrollY: item.maxScrollY,
+									height: item.documentHeight,
+									active: item.activeElement ? item.activeElement.tag + '#' + item.activeElement.id + '.' + item.activeElement.className : ''
+								};
+							}));
+							console.log('Full event details:', events);
+							console.groupEnd();
+						}
+					}, 12000);
+				})();
 				// WordPress common.js automatically focuses .wp-initial-focus on
 				// document ready. Remove that one-shot directive before its ready
 				// handler runs; focus on an off-screen control otherwise scrolls
