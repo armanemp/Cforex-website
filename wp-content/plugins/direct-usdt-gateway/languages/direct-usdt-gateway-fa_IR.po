@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: Direct USDT Gateway 0.4.1\nReport-Msgid-Bugs-To: \nLanguage: fa_IR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\nX-Generator: CFOREX translation catalog\n"
+msgstr "Project-Id-Version: Direct USDT Gateway 0.4.6\nReport-Msgid-Bugs-To: \nLanguage: fa_IR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\nX-Generator: CFOREX translation catalog\n"
 
 msgid "A submitted hash is rechecked once per minute for up to two hours while confirmation or provider errors remain retryable."
 msgstr "تا زمانی که تأییدیه‌ها یا خطاهای ارائه‌دهنده امکان تلاش مجدد داشته باشند، شناسهٔ ارسال‌شده حداکثر تا دو ساعت، هر دقیقه یک‌بار بررسی می‌شود."
@@ -462,3 +462,36 @@ msgstr "پرداخت شما روی بلاک‌چین تأیید شد و سفار
 
 msgid "decimals"
 msgstr "رقم اعشار"
+
+msgid "Live RPC test"
+msgstr "آزمون زندهٔ اتصال RPC"
+
+msgid "connected"
+msgstr "متصل"
+
+msgid "Not verified"
+msgstr "تأیید نشده"
+
+msgid "Last provider check:"
+msgstr "آخرین بررسی ارائه‌دهنده:"
+
+msgid "Save and test mainnet connection"
+msgstr "ذخیره و بررسی اتصال شبکهٔ اصلی"
+
+msgid "Live mainnet connection verified."
+msgstr "اتصال زنده به شبکهٔ اصلی تأیید شد."
+
+msgid "Mainnet connection check failed. Review the RPC/API endpoint and credentials."
+msgstr "بررسی اتصال شبکهٔ اصلی ناموفق بود. نشانی RPC/API و اطلاعات دسترسی را بررسی کنید."
+
+msgid "Readiness is based on a live mainnet check of the provider, chain ID and allowlisted token contract. Retest a network after changing its RPC endpoint or API key."
+msgstr "آمادگی هر شبکه بر اساس آزمون زندهٔ ارائه‌دهنده روی شبکهٔ اصلی، شناسهٔ زنجیره و قرارداد توکن مجاز سنجیده می‌شود. پس از تغییر نشانی RPC یا کلید API، همان شبکه را دوباره بررسی کنید."
+
+msgid "Saved — leave blank to keep current key"
+msgstr "ذخیره شده است؛ برای حفظ کلید فعلی خالی بگذارید"
+
+msgid "Enter provider API key"
+msgstr "کلید API ارائه‌دهنده را وارد کنید"
+
+msgid "The existing key is kept when this field is left blank. Never enter a wallet private key or seed phrase."
+msgstr "اگر این فیلد خالی بماند، کلید فعلی حفظ می‌شود. هرگز کلید خصوصی کیف پول یا عبارت بازیابی را وارد نکنید."
