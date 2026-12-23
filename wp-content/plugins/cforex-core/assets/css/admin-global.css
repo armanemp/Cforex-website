@@ -472,3 +472,50 @@ body.wp-admin.plugin-install-php .wp-filter{align-items:stretch;flex-direction:c
 body.wp-admin.plugin-install-php .wp-filter .search-form{width:100%;margin:0}
 body.wp-admin.plugin-install-php .wp-filter .search-form input[type=search]{width:100%;min-width:0}
 }
+/* CFOREX interaction states — shared by WordPress core and installed admin plugins. */
+body.wp-admin #wpwrap{--wp-admin-theme-color:#c7f36b;--wp-admin-theme-color-darker-10:#b3e456;--wp-admin-theme-color-darker-20:#9bcf43;--wp-admin-border-width-focus:2px}
+body.wp-admin :where(a,button,input,select,textarea,summary,.button,.nav-tab,.page-numbers,.components-button,[role="button"]){transition-property:color,border-color,background-color,box-shadow,outline-color,filter,transform;transition-duration:.16s;transition-timing-function:ease}
+body.wp-admin .wrap :where(.button,.button-secondary,button,input[type=button],input[type=submit]):hover:not(:disabled):not([aria-disabled="true"]){border-color:rgba(199,243,107,.55);background:#22364a;color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.16)}
+body.wp-admin .wrap :where(.button-primary):hover:not(:disabled):not([aria-disabled="true"]){border-color:#e0ffad;background:linear-gradient(135deg,#e0ffad,#c7f36b);color:#10190c;box-shadow:0 7px 20px rgba(199,243,107,.16);filter:none}
+body.wp-admin .wrap :where(.button,.button-primary,.button-secondary,button,input[type=button],input[type=submit]):active:not(:disabled){transform:translateY(1px);filter:brightness(.97);box-shadow:inset 0 1px 3px rgba(0,0,0,.16)}
+body.wp-admin :where(.button,.button-primary,.button-secondary,button,input[type=button],input[type=submit],.components-button):disabled,
+body.wp-admin :where(.button,.button-primary,.button-secondary,button,input[type=button],input[type=submit],.components-button)[aria-disabled="true"]{cursor:not-allowed!important;opacity:.55;filter:saturate(.55);transform:none!important;box-shadow:none!important}
+body.wp-admin .wrap :where(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),select,textarea):hover:not(:focus):not(:disabled){border-color:rgba(199,243,107,.48);background-color:#0e1a27}
+body.wp-admin .wrap :where(input,select,textarea):focus-visible{border-color:var(--ca-lime);outline:2px solid rgba(199,243,107,.42);outline-offset:1px;box-shadow:0 0 0 3px rgba(199,243,107,.09)}
+body.wp-admin .wrap :where(input[type=checkbox],input[type=radio],input[type=range]):focus-visible{outline:2px solid rgba(199,243,107,.7);outline-offset:3px;box-shadow:none}
+body.wp-admin .wrap :where(input,textarea):autofill,
+body.wp-admin .wrap :where(input,textarea):-webkit-autofill{border-color:rgba(199,243,107,.45);-webkit-text-fill-color:#edf3fa;box-shadow:0 0 0 1000px #0b1521 inset}
+body.wp-admin .wrap :where(a:not(.button):not(.nav-tab):not(.page-numbers):not(.components-button)):hover{color:var(--ca-lime);text-decoration-color:rgba(199,243,107,.55)}
+body.wp-admin .wrap :where(a:not(.button):not(.nav-tab):not(.page-numbers)):focus-visible{outline:2px solid rgba(199,243,107,.65);outline-offset:3px;border-radius:4px}
+body.wp-admin .wp-list-table tbody tr:focus-within>td,
+body.wp-admin .wp-list-table tbody tr:focus-within>th{background:rgba(199,243,107,.055)}
+body.wp-admin .wp-list-table .row-actions a:focus-visible{outline:2px solid rgba(199,243,107,.7);outline-offset:2px;border-radius:3px}
+body.wp-admin .nav-tab:not(.nav-tab-active):active{background:#203247;color:#f5f8fc;transform:translateY(1px)}
+body.wp-admin .components-button:not(:disabled):not([aria-disabled="true"]){transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+body.wp-admin .components-button:hover:not(:disabled):not(.is-primary){border-color:rgba(199,243,107,.4);background:#203247;color:#fff}
+body.wp-admin .components-button.is-primary:hover:not(:disabled){border-color:#e0ffad;background:#ddff9b;color:#10190c;box-shadow:0 5px 16px rgba(199,243,107,.15)}
+body.wp-admin .components-button:active:not(:disabled),
+body.wp-admin .components-button.is-pressed,
+body.wp-admin .components-button[aria-pressed="true"]{border-color:rgba(199,243,107,.52);background:rgba(199,243,107,.12);color:#eaf5d5}
+body.wp-admin .components-button:focus-visible,
+body.wp-admin .components-popover__content :where(button,[role="menuitem"]):focus-visible{outline:2px solid rgba(199,243,107,.7);outline-offset:2px;box-shadow:none}
+body.wp-admin :where(.components-input-control__input,.components-text-control__input,.components-select-control__input,.components-textarea-control__input):hover:not(:focus):not(:disabled){border-color:rgba(199,243,107,.52);background:#101d2b}
+body.wp-admin :where(.components-input-control__input,.components-text-control__input,.components-select-control__input,.components-textarea-control__input):focus-visible{border-color:var(--ca-lime);outline:2px solid rgba(199,243,107,.38);outline-offset:1px;box-shadow:0 0 0 2px rgba(199,243,107,.08)}
+body.wp-admin :where(.components-checkbox-control__input,.components-radio-control__input,.components-range-control__slider){accent-color:var(--ca-lime)}
+body.wp-admin .components-toggle-control .components-form-toggle.is-checked .components-form-toggle__track{background:#557d2c}
+body.wp-admin .components-toggle-control .components-form-toggle:focus-within .components-form-toggle__track{outline:2px solid rgba(199,243,107,.7);outline-offset:2px}
+body.wp-admin .components-popover__content .components-menu-item__button[aria-expanded="true"],
+body.wp-admin .components-popover__content .components-menu-item__button[aria-checked="true"]{background:rgba(199,243,107,.1);color:var(--ca-lime)}
+body.wp-admin .select2-container--default .select2-selection--single:focus-within,
+body.wp-admin .select2-container--default .select2-selection--multiple:focus-within{border-color:var(--ca-lime);outline:2px solid rgba(199,243,107,.3);outline-offset:1px;box-shadow:0 0 0 2px rgba(199,243,107,.08)}
+body.wp-admin .select2-container--default .select2-results__option--highlighted[aria-selected="false"]{background:#263b32;color:#e6f4ce}
+body.wp-admin .media-frame .attachment:not(.details):hover{box-shadow:inset 0 0 0 2px rgba(199,243,107,.48)}
+body.wp-admin .media-frame .attachment:focus-visible{outline:2px solid var(--ca-lime);outline-offset:2px}
+body.wp-admin .wp-color-result:hover{border-color:var(--ca-lime);box-shadow:0 0 0 2px rgba(199,243,107,.1)}
+body.wp-admin .ui-datepicker .ui-state-hover,
+body.wp-admin .ui-datepicker .ui-state-active{border-color:rgba(199,243,107,.45);background:#263b32;color:#e8f4d0}
+body.wp-admin .edd-admin :where(button,.button,.edd-button):hover:not(:disabled){border-color:rgba(199,243,107,.5);filter:brightness(1.06)}
+body.wp-admin .edd-admin :where(button,.button,.edd-button):focus-visible{outline:2px solid rgba(199,243,107,.65);outline-offset:3px}
+body.wp-admin .pll-wrap :where(a,button):focus-visible{outline:2px solid rgba(199,243,107,.65);outline-offset:3px}
+body.wp-admin .pll-wrap :where(button,input,select,textarea):hover:not(:focus):not(:disabled){border-color:rgba(199,243,107,.5)}
+@media(prefers-reduced-motion:reduce){body.wp-admin :where(a,button,input,select,textarea,summary,.button,.nav-tab,.page-numbers,.components-button,[role="button"]){scroll-behavior:auto;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
