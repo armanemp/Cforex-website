@@ -184,12 +184,18 @@ body.wp-admin .cforex-admin-wrap :where(code,pre,kbd,samp) {
 .cforex-product-price-input>span{padding:0 13px;color:#c7f36b;font:800 16px Inter,Arial,sans-serif}
 .cforex-product-price-input input{min-width:0;border:0!important;border-radius:0!important;background:transparent!important;direction:ltr;text-align:left}
 .cforex-product-price-input input:focus{box-shadow:none!important}
-.cforex-product-file-control{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
-.cforex-product-file-control input[type=url]{min-width:0;min-height:42px;padding:9px 12px;border:1px solid #30445a;border-radius:9px;background:#0b1420;color:#f4f7fb;font-size:11px}
-.cforex-product-file-control .button{min-height:42px}
+.cforex-product-file-status{display:grid;gap:6px;margin:0 0 10px;padding:12px 14px;border:1px solid #42536a;border-radius:10px;background:#101b28;color:#cbd7e4;font-size:11px;line-height:1.8}
+.cforex-product-file-status strong{font-size:12px;font-weight:850}
+.cforex-product-file-status code{overflow-wrap:anywhere;color:#dbe8f5;font:500 11px/1.7 ui-monospace,Consolas,monospace;direction:ltr}
+.cforex-product-file-status.is-secure{border-color:rgba(120,196,145,.4);background:rgba(48,112,72,.12)}
+.cforex-product-file-status.is-secure strong{color:#a7e3b4}
+.cforex-product-file-status.is-warning{border-color:rgba(230,166,90,.42);background:rgba(140,86,28,.12)}
+.cforex-product-file-status.is-warning strong{color:#ffd39d}
+.cforex-private-zip-upload{display:block;box-sizing:border-box;width:100%;min-height:44px;padding:9px 11px;border:1px solid #30445a;border-radius:9px;background:#0b1420;color:#f4f7fb;font-size:11px}
+.cforex-private-zip-upload:focus{border-color:#c7f36b;outline:0;box-shadow:0 0 0 1px #c7f36b}
 .cforex-product-editor__form textarea{width:100%;padding:11px 12px;border:1px solid #30445a;border-radius:10px;background:#0b1420;color:#f4f7fb;font:12px/1.9 "Estedad",Arial,Tahoma,sans-serif}
-.cforex-product-editor__form textarea:focus,.cforex-product-file-control input:focus{border-color:#c7f36b;outline:0;box-shadow:0 0 0 1px #c7f36b}
-@media(max-width:782px){.cforex-product-editor__form .cforex-form-grid{grid-template-columns:1fr}.cforex-product-file-control{grid-template-columns:1fr}.cforex-product-editor__model{align-items:flex-start;flex-direction:column}}
+.cforex-product-editor__form textarea:focus{border-color:#c7f36b;outline:0;box-shadow:0 0 0 1px #c7f36b}
+@media(max-width:782px){.cforex-product-editor__form .cforex-form-grid{grid-template-columns:1fr}.cforex-product-editor__model{align-items:flex-start;flex-direction:column}}
 
 
 /* Private EDD checkout preview panel */
