@@ -5,12 +5,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const sourcePath = path.join(__dirname, '..', 'wp-content', 'themes', 'cforex', 'assets', 'js', 'site.js');
+const sourcePath = path.join(__dirname, '..', 'wp-content', 'themes', 'cforex', 'assets', 'js', 'site-chart.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
 const start = source.indexOf('    function makeClosedBar(');
 const end = source.indexOf('    function createLiveBar(previous)', start);
 if (start < 0 || end < 0) {
-  throw new Error('Could not locate the production OHLC history generator in site.js.');
+  throw new Error('Could not locate the production OHLC history generator in site-chart.js.');
 }
 
 const productionModel = source.slice(start, end);
