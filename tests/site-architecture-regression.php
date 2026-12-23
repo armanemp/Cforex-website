@@ -84,7 +84,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.54' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.55' );" ), 'plugin version metadata must be synchronized' );
 $assert( is_file( $root . '/wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' ) && false !== strpos( $gateway_plugin_entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ) && false !== strpos( $gateway_plugin_entry, 'Requires Plugins: easy-digital-downloads' ), 'the standalone USDT plugin must be installed as a discoverable top-level WordPress plugin in wp-content/plugins' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
@@ -136,14 +136,20 @@ $assert( false !== strpos( $styles, 'Canonical multilingual visual parity: the E
 $admin_typography_start = strpos( $theme, 'function cforex_theme_admin_typography( $hook_suffix )' );
 $admin_typography_end = false === $admin_typography_start ? false : strpos( $theme, "add_action( 'admin_enqueue_scripts', 'cforex_theme_admin_typography', 20 );", $admin_typography_start );
 $admin_typography = false !== $admin_typography_end ? substr( $theme, $admin_typography_start, $admin_typography_end - $admin_typography_start ) : '';
-$assert( false !== strpos( $admin_typography, "get_option( 'cforex_admin_appearance', 'cforex' )" ) && false !== strpos( $admin_typography, "'wordpress' === get_option" ), 'native WordPress appearance must disable CFOREX admin typography' );
-$assert( false !== strpos( $admin_typography, 'family=Estedad:wght@400;500;600;700;800;900&display=optional' ), 'the Persian dashboard must load Estedad as its only web font when CFOREX appearance is selected' );
+$assert( false !== strpos( $admin_typography, "get_option( 'cforex_admin_appearance', 'cforex' )" ) && false !== strpos( $admin_typography, "'wordpress' === get_option" ) && false !== strpos( $admin_typography, "wp_style_is( 'cforex-core-admin-fonts', 'enqueued' )" ), 'native WordPress appearance must disable CFOREX admin typography and the theme must avoid a duplicate font request' );
+$assert( false !== strpos( $admin_typography, 'family=Estedad:wght@400;500;600;700;800;900&display=swap' ), 'the Persian dashboard must load Estedad as its only web font when CFOREX appearance is selected' );
 $assert( false === strpos( $admin_typography, 'family=Inter:' ) && false === strpos( $admin_typography, 'Be+Vietnam+Pro' ) && false === strpos( $admin_typography, 'Noto+Sans' ), 'the Persian-only dashboard must not load unrelated language fonts' );
 $assert( false !== strpos( $admin_typography, 'body.wp-admin :where(*:not(code)' ) && false !== strpos( $admin_typography, 'font-family: "Estedad"' ), 'Estedad must apply to the whole WordPress administration interface' );
 $assert( false !== strpos( $admin_typography, ':not(code):not(pre):not(kbd):not(samp)' ) && false !== strpos( $admin_typography, 'font-family: ui-monospace' ), 'code samples must keep their monospaced technical typeface' );
 $assert( false !== strpos( $admin_typography, 'body.wp-admin .CodeMirror' ) && false !== strpos( $admin_typography, 'body.wp-admin .ace_editor' ), 'embedded code editors must retain a monospaced interface' );
 $assert( false !== strpos( $admin_typography, '.dashicons:before' ) && false !== strpos( $admin_typography, 'font-family: dashicons' ), 'WordPress icons must retain the Dashicons font' );
 $assert( false !== strpos( $admin_styles, 'font-family:"Estedad"' ) && false !== strpos( $admin_styles, 'body.wp-admin .cforex-admin-wrap' ), 'the dedicated CFOREX admin screen must also use Estedad' );
+$assert(
+	false !== strpos( $admin, "'cforex-core-admin-fonts'" ) &&
+	false !== strpos( $admin, 'https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap' ) &&
+	false !== strpos( $admin, "array( 'cforex-core-admin-fonts' )" ),
+	'Estedad must be enqueued by CFOREX Core before the global admin styles that use the font family'
+);
 $assert(
 	false !== strpos( $admin_styles, '.cforex-admin-mark{display:block;flex:0 0 36px;width:36px;height:36px;aspect-ratio:1;object-fit:contain;' ) &&
 	false !== strpos( $admin, '<img class="cforex-admin-mark"' ),
@@ -416,7 +422,7 @@ $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url
 $assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v4'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.54" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.55" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array( 'country' => 1 )" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => 'auto'" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD must retain only country billing and automatically create customer accounts without a register form' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'edd_register_fields_before' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'name="cforex_username"' ), 'checkout must replace EDD first/last-name fields with email and optional username only' );
@@ -845,6 +851,10 @@ $assert(
 	false === strpos( $admin, 'manage_cforex_navigation_scroll_restoration' ) &&
 	false === strpos( $admin, 'CFOREX_SCROLL_DIAGNOSTIC' ) &&
 	false === strpos( $admin, 'window.history.scrollRestoration' ) &&
+	false !== strpos( $admin, 'public function prevent_initial_focus_scroll()' ) &&
+	false !== strpos( $admin, 'HTMLElement.prototype.focus' ) &&
+	false !== strpos( $admin, 'contains( \'wp-initial-focus\' )' ) &&
+	false !== strpos( $admin, 'preventScroll: true' ) &&
 	false !== strpos( $admin, 'wp_enqueue_media();' ) &&
 	false !== strpos( $admin, 'class="cforex-admin-content" aria-live="polite"' ) &&
 	false !== strpos( $admin_js, "action: 'cforex_load_admin_tab'" ) &&
@@ -853,8 +863,11 @@ $assert(
 	false === strpos( $admin_js, 'const mediaTabs' ) &&
 	false !== strpos( $admin_js, 'history.pushState' ) &&
 	false !== strpos( $admin_js, "window.addEventListener('popstate'" ) &&
-	false !== strpos( $admin_js, "credentials: 'same-origin'" ),
-	'CFOREX navigation must preserve native browser scroll restoration and preload media assets so every tab uses in-place requests'
+	false !== strpos( $admin_js, "credentials: 'same-origin'" ) &&
+	false !== strpos( $admin_js, 'const previousScroll = { x: window.scrollX || 0, y: window.scrollY || 0 };' ) &&
+	false !== strpos( $admin_js, 'window.scrollTo(previousScroll.x, previousScroll.y)' ) &&
+	false === strpos( $admin_js, 'window.location.assign(url.href)' ),
+	'CFOREX tab changes must prevent initial-focus scroll, preserve the current viewport during AJAX replacement and avoid reload fallbacks'
 );
 
 $assert(

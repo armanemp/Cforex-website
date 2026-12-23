@@ -21,6 +21,7 @@ class CFOREX_Admin {
 		CFOREX_Product_Admin::init();
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'admin_head', array( $this, 'prevent_initial_focus_scroll' ), 0 );
 		add_action( 'wp_ajax_cforex_load_admin_tab', array( $this, 'ajax_load_admin_tab' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
 		add_action( 'admin_post_cforex_save_admin_appearance', array( $this, 'save_admin_appearance' ) );
@@ -50,15 +51,52 @@ class CFOREX_Admin {
 		);
 	}
 
+	/**
+	 * Keep WordPress' initial-focus behavior accessible without allowing its
+	 * off-screen focus target to move the CFOREX dashboard viewport.
+	 */
+	public function prevent_initial_focus_scroll() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'toplevel_page_cforex-core' !== $screen->id ) {
+			return;
+		}
+		?>
+		<script id="cforex-prevent-initial-focus-scroll">
+		(function () {
+			if ( ! window.HTMLElement || ! HTMLElement.prototype.focus || HTMLElement.prototype.focus.__cforexPreventScroll ) {
+				return;
+			}
+			var originalFocus = HTMLElement.prototype.focus;
+			var focusWithoutScroll = function () {
+				if ( this.classList && this.classList.contains( 'wp-initial-focus' ) ) {
+					return originalFocus.call( this, { preventScroll: true } );
+				}
+				return originalFocus.apply( this, arguments );
+			};
+			focusWithoutScroll.__cforexPreventScroll = true;
+			HTMLElement.prototype.focus = focusWithoutScroll;
+		})();
+		</script>
+		<?php
+	}
+
 	public function enqueue_assets( $hook ) {
 		$appearance = get_option( 'cforex_admin_appearance', 'cforex' );
 		$use_cforex_theme = ! in_array( $appearance, array( 'wordpress', 'cforex' ), true ) || 'cforex' === $appearance;
 
 		// The native option leaves WordPress core and plugin screens completely untouched.
 		if ( $use_cforex_theme ) {
+			// The dashboard CSS references Estedad; enqueue the actual font stylesheet
+			// first and make it a dependency so the face is available on every admin screen.
+			wp_enqueue_style(
+				'cforex-core-admin-fonts',
+				'https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap',
+				array(),
+				null
+			);
 			$global_css_path = CFOREX_CORE_PATH . 'assets/css/admin-global.css';
 			$global_css_version = file_exists( $global_css_path ) ? (string) filemtime( $global_css_path ) : CFOREX_CORE_VERSION;
-			wp_enqueue_style( 'cforex-core-admin-global', CFOREX_CORE_URL . 'assets/css/admin-global.css', array(), $global_css_version );
+			wp_enqueue_style( 'cforex-core-admin-global', CFOREX_CORE_URL . 'assets/css/admin-global.css', array( 'cforex-core-admin-fonts' ), $global_css_version );
 		} else {
 			$native_css_path = CFOREX_CORE_PATH . 'assets/css/admin-native.css';
 			$native_css_version = file_exists( $native_css_path ) ? (string) filemtime( $native_css_path ) : CFOREX_CORE_VERSION;

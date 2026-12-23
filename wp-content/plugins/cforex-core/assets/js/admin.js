@@ -156,6 +156,7 @@
     const currentContent = document.querySelector('.cforex-admin-content');
     const config = window.cforexAdmin || {};
     if (!slug || !currentContent || !config.ajaxUrl || !config.nonce) return false;
+    const previousScroll = { x: window.scrollX || 0, y: window.scrollY || 0 };
 
     const requestId = ++adminTabRequestId;
     if (adminTabController) adminTabController.abort();
@@ -205,10 +206,27 @@
       if (updateHistory) {
         window.history.pushState({ cforexAdminTab: slug }, '', url.href);
       }
+
+      // Replacing a tab panel can change document height. Keep the viewport
+      // anchored at the same position instead of letting the browser jump.
+      const restoreScroll = () => {
+        window.scrollTo(previousScroll.x, previousScroll.y);
+      };
+      restoreScroll();
+      if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(restoreScroll);
+      }
       return true;
     } catch (error) {
       if (error && error.name === 'AbortError') return false;
-      window.location.assign(url.href);
+      const activeContent = document.querySelector('.cforex-admin-content');
+      if (activeContent) {
+        const notice = document.createElement('div');
+        notice.className = 'notice notice-error inline';
+        notice.setAttribute('role', 'alert');
+        notice.textContent = 'بارگذاری این بخش انجام نشد. اتصال مدیریت را بررسی و دوباره تلاش کنید.';
+        activeContent.prepend(notice);
+      }
       return false;
     } finally {
       if (requestId === adminTabRequestId) {
