@@ -911,6 +911,7 @@ $assert(
 	false !== strpos( $admin_global_styles, ':not(.dashicons *)' ) &&
 	false !== strpos( $admin_global_styles, 'font-family:dashicons!important' ) &&
 	false !== strpos( $admin_global_styles, 'font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important' ) &&
+	false !== strpos( $admin_global_styles, ':not(.CodeMirror):not(.CodeMirror *):not(.ace_editor):not(.ace_editor *)' ) &&
 	false !== strpos( $admin_fonts, 'font-display:swap' ),
 	'all WordPress admin controls must inherit the local Estedad variable font while Dashicons, editor canvas typography and monospace code remain protected'
 );
