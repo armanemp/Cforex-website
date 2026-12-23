@@ -120,3 +120,8 @@
 .dusdt-admin .dusdt-form-footer>span{font-size:12px}
 .dusdt-admin .dusdt-warning-panel ul{font-size:13px}
 .dusdt-admin .dusdt-warning-panel>p{font-size:12px}
+
+
+.dusdt-rpc-checked{display:block;margin:7px 0 0;color:#8195aa;font-size:10px;line-height:1.6}
+.dusdt-rpc-message{display:block;margin:7px 0 0;padding:8px 10px;border:1px solid rgba(226,130,130,.2);border-radius:8px;background:rgba(130,48,48,.09);color:#e5abab;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
+.dusdt-test-rpc{display:inline-flex!important;min-height:36px!important;align-items:center;justify-content:center;margin-top:12px!important;padding-inline:14px!important;border-radius:8px!important;font-weight:750!important}
