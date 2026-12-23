@@ -914,8 +914,8 @@ $assert(
 	false !== strpos( $dusdt_fa_mo, "Language: fa_IR\n" ) &&
 	false !== strpos( $gateway_plugin, "add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );" ) &&
 	false !== strpos( $gateway_plugin, "load_textdomain( 'direct-usdt-gateway'" ) &&
-	false !== strpos( $dusdt_settings, 'This section shows each network' ) &&
-	false !== strpos( $dusdt_settings, 'این بخش آمادگی هر شبکه برای پذیرش پرداخت را نشان می‌دهد.' ) &&
+	false !== strpos( $dusdt_settings, 'Readiness is based on a live mainnet check of the provider, chain ID and allowlisted token contract.' ) &&
+	false !== strpos( $dusdt_settings, 'آمادگی هر شبکه بر اساس آزمون زندهٔ اتصال به شبکهٔ اصلی، شناسهٔ زنجیره و قرارداد توکن بررسی می‌شود.' ) &&
 	false !== strpos( $dusdt_installer, "update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false )" ),
 	'the Direct USDT Gateway must load Persian translations explicitly, clarify network readiness and keep schema version independent'
 );
