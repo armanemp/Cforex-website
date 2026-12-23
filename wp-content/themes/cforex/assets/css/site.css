@@ -3640,3 +3640,22 @@ body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link):focus-v
 		line-height: 1.2;
 	}
 }
+/* Storefront interaction states — one accessible CFOREX accent across every locale. */
+html[dir] body.cforex-site :where(a,button,input,select,textarea,summary,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button){transition-property:color,border-color,background-color,box-shadow,outline-color,filter,transform;transition-duration:.18s;transition-timing-function:ease}
+html[dir] body.cforex-site :where(button,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button,input[type=submit],input[type=button],a[class*="__button"]):hover:not(:disabled):not([aria-disabled="true"]){filter:brightness(1.045)}
+html[dir] body.cforex-site :where(button,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button,input[type=submit],input[type=button],a[class*="__button"]):active:not(:disabled){transform:translateY(1px);filter:brightness(.98)}
+html[dir] body.cforex-site :where(button,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button,input[type=submit],input[type=button]):disabled,
+html[dir] body.cforex-site :where(button,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button,input[type=submit],input[type=button])[aria-disabled="true"]{cursor:not-allowed!important;opacity:.56;filter:saturate(.55);transform:none!important;box-shadow:none}
+html[dir] body.cforex-site :where(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),select,textarea):hover:not(:focus):not(:disabled){border-color:rgba(199,243,107,.48)}
+html[dir] body.cforex-site :where(input:not([type=checkbox]):not([type=radio]),select,textarea):focus-visible{border-color:var(--cf-lime,#c7f36b);outline:2px solid rgba(199,243,107,.5);outline-offset:2px;box-shadow:0 0 0 2px rgba(199,243,107,.08)}
+html[dir] body.cforex-site :where(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--cf-lime,#c7f36b)}
+html[dir] body.cforex-site :where(input,select,textarea):disabled{cursor:not-allowed;opacity:.58}
+html[dir] body.cforex-site .wp-block-post-content :where(a:not(.wp-block-button__link):not(.edd-submit):not(.edd-button)):hover,
+html[dir] body.cforex-site .cf-page-shell :where(a:not(.wp-block-button__link):not(.edd-submit):not(.edd-button)):hover{color:var(--cf-lime,#c7f36b);text-decoration:underline;text-decoration-color:rgba(199,243,107,.55);text-underline-offset:3px}
+html[dir] body.cforex-site .wp-block-post-content :where(a,button):focus-visible,
+html[dir] body.cforex-site .cf-page-shell :where(a,button):focus-visible{outline:2px solid rgba(199,243,107,.7);outline-offset:3px;border-radius:4px}
+html[dir] body.cforex-site :where(.wp-block-search__input,.wp-block-search__button,.wp-element-button):focus-visible{outline:2px solid rgba(199,243,107,.7);outline-offset:3px}
+html[dir] body.cforex-site :where(.wp-block-table,table) tbody tr:focus-within{background:rgba(199,243,107,.045)}
+html[dir] body.cforex-site :where(.wp-block-table,table) a:focus-visible{outline:2px solid rgba(199,243,107,.65);outline-offset:2px;border-radius:3px}
+html[dir] body.cforex-site select option{background:#101d2b;color:#f2f6fa}
+@media(prefers-reduced-motion:reduce){html[dir] body.cforex-site :where(a,button,input,select,textarea,summary,.wp-block-button__link,.wp-element-button,.edd-submit,.edd-button){scroll-behavior:auto;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
