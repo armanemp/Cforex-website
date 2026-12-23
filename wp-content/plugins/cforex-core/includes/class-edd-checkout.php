@@ -214,6 +214,8 @@ class CFOREX_EDD_Checkout {
 			'show_register_form'            => 'none',
 			'item_quantities'               => false,
 			'enable_cart_saving'            => false,
+			'download_method'               => 'direct',
+			'require_login_to_download'     => true,
 		);
 
 		foreach ( $options as $key => $value ) {
