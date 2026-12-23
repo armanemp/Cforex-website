@@ -295,12 +295,13 @@ $assert( false !== strpos( $product_admin, 'delete_post_meta' ) && false !== str
 $assert( false !== strpos( $core, 'edd_get_currency' ) && false !== strpos( $core, 'USD' ), 'the CFOREX checkout must reject non-USD store currency' );
 $assert(
 	false !== strpos( $admin, 'CFOREX_Product_Admin::render' ) &&
-	false !== strpos( $admin, 'in_array( $tab, array( \'hero\', \'brand\', \'payments\' ), true )' ) &&
+	false !== strpos( $admin, "if ( 'toplevel_page_cforex-core' !== $hook )" ) &&
 	false !== strpos( $admin, 'wp_enqueue_media();' ) &&
+	false === strpos( $admin, 'in_array( $tab, array( \'hero\', \'brand\', \'payments\' ), true )' ) &&
 	false !== strpos( $admin, 'add_action( \'wp_ajax_cforex_load_admin_tab\'' ) &&
 	false !== strpos( $admin, 'wp_send_json_success(' ) &&
 	false !== strpos( $admin, 'wp_create_nonce( \'cforex_load_admin_tab\' )' ),
-	'the CFOREX product editor must keep its media picker while other tabs use a protected partial response without loading the media library'
+	'the CFOREX dashboard must preload the Media API once so every protected tab can use in-place requests without a second page load'
 );
 $assert( false === strpos( $admin, 'US$29' ) && false === strpos( $admin, 'US$149' ) && false === strpos( $admin, 'three named, zero-priced placeholders' ), 'the admin must not invent prices or retain three-plan setup' );
 $assert( false === strpos( $styles, 'cf-plan-' ) && false !== strpos( $styles, '.cf-product-purchase__card' ), 'storefront CSS must contain one purchase component and no legacy tier-card styles' );
