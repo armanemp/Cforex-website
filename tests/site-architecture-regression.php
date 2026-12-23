@@ -243,7 +243,7 @@ $assert(
 	false === strpos( $theme, 'fonts.bunny.net' ) &&
 	false === strpos( $theme, "'cforex-font-inter'" ) &&
 	false === strpos( $editor_styles, '@import' ) &&
-	false !== strpos( $editor_styles, 'assets/fonts/estedad/Estedad-Variable.woff2' ),
+	false !== strpos( $editor_styles, '../fonts/estedad/Estedad-Variable.woff2' ),
 	'Inter CDN and CSS @import font waterfalls must be removed from the storefront and block editor'
 );
 $assert(
