@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.68
+ * Version: 2.8.69
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.68' );
+define( 'CFOREX_CORE_VERSION', '2.8.69' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -297,7 +297,7 @@ function cforex_core_gateway_readiness() {
 	if ( ! cforex_core_edd_gateways_enabled() ) return 'هر سه روش پرداخت TRC20، ERC20 و BEP20 را در تنظیمات Payments افزونه EDD فعال کن.';
 	if ( empty( $settings['download_id'] ) || ! cforex_core_bundle_is_ready() ) return 'شناسه محصول منتشرشده بسته MT5 در EDD ثبت نشده است.';
 	if ( ! cforex_core_bundle_price_is_ready( absint( $settings['download_id'] ) ) ) return 'برای محصول یک قیمت ثابت مثبت ثبت و Variable Pricing در EDD غیرفعال شود.';
-	if ( ! cforex_core_bundle_file_is_ready( absint( $settings['download_id'] ) ) ) return 'دقیقاً یک فایل ZIP نهایی به محصول متصل شود.';
+	if ( ! cforex_core_bundle_file_is_ready( absint( $settings['download_id'] ) ) ) return 'یک فایل ZIP معتبر را از پنل محصول بارگذاری کن؛ فایل فقط در پوشه خصوصی خارج از public root ذخیره و با روش Direct در EDD تحویل می‌شود.';
 	return '';
 }
 
@@ -451,12 +451,84 @@ function cforex_core_bundle_price_is_ready( $download_id ) {
 	return cforex_core_get_bundle_price( $download_id ) > 0;
 }
 
+/**
+ * Resolve private CFOREX download storage outside the public document root.
+ */
+function cforex_core_private_download_directory( $create = false ) {
+	$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? realpath( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : false;
+	if ( ! $document_root || ! is_dir( $document_root ) ) {
+		return '';
+	}
+
+	$base = trailingslashit( dirname( $document_root ) ) . '.cforex-private-downloads';
+	$site_key = substr( hash( 'sha256', home_url( '/' ) ), 0, 20 );
+	$target = trailingslashit( $base ) . $site_key;
+	if ( $create && ! is_dir( $target ) && ! wp_mkdir_p( $target ) ) {
+		return '';
+	}
+
+	$real_directory = realpath( $target );
+	if ( ! $real_directory || ! is_dir( $real_directory ) || ! is_readable( $real_directory ) ) {
+		return '';
+	}
+
+	$root_normalized = trailingslashit( wp_normalize_path( $document_root ) );
+	$directory_normalized = trailingslashit( wp_normalize_path( $real_directory ) );
+	if ( '\\' === DIRECTORY_SEPARATOR ) {
+		$root_normalized = strtolower( $root_normalized );
+		$directory_normalized = strtolower( $directory_normalized );
+	}
+	if ( 0 === strpos( $directory_normalized, $root_normalized ) ) {
+		return '';
+	}
+
+	return trailingslashit( $real_directory );
+}
+
+/** Confirm a ZIP is a real, readable file inside the non-public CFOREX store. */
+function cforex_core_is_private_download_file( $file_path ) {
+	$directory = cforex_core_private_download_directory();
+	$real_file = is_string( $file_path ) && '' !== $file_path ? realpath( $file_path ) : false;
+	if ( ! $directory || ! $real_file || ! is_file( $real_file ) || ! is_readable( $real_file ) ) {
+		return false;
+	}
+	if ( 'zip' !== strtolower( pathinfo( $real_file, PATHINFO_EXTENSION ) ) ) {
+		return false;
+	}
+
+	$prefix = trailingslashit( wp_normalize_path( $directory ) );
+	$normalized_file = wp_normalize_path( $real_file );
+	if ( '\\' === DIRECTORY_SEPARATOR ) {
+		$prefix = strtolower( $prefix );
+		$normalized_file = strtolower( $normalized_file );
+	}
+	return 0 === strpos( $normalized_file, $prefix );
+}
+
+/**
+ * Permit EDD's verified direct-download reader to access only the CFOREX
+ * private directory; all other paths retain EDD's standard location policy.
+ */
+function cforex_core_allow_private_download_path( $allowed, $file_details, $schemas, $requested_file ) {
+	if ( $allowed ) {
+		return true;
+	}
+	return cforex_core_is_private_download_file( $requested_file );
+}
+add_filter( 'edd_local_file_location_is_allowed', 'cforex_core_allow_private_download_path', 20, 4 );
+
 /** Require exactly one usable file, assigned to All rather than a price option. */
 function cforex_core_bundle_file_is_ready( $download_id ) {
 	$download_id = absint( $download_id );
-	if ( ! $download_id || 'download' !== get_post_type( $download_id ) ) {
+	if (
+		! $download_id ||
+		'download' !== get_post_type( $download_id ) ||
+		! function_exists( 'edd_get_file_download_method' ) ||
+		'direct' !== strtolower( (string) edd_get_file_download_method() )
+	) {
 		return false;
 	}
+
 	$download = function_exists( 'edd_get_download' ) ? edd_get_download( $download_id ) : false;
 	$files = is_object( $download ) && method_exists( $download, 'get_files' )
 		? $download->get_files()
@@ -464,12 +536,15 @@ function cforex_core_bundle_file_is_ready( $download_id ) {
 	if ( ! is_array( $files ) || 1 !== count( $files ) ) {
 		return false;
 	}
+
 	$file = reset( $files );
-	if ( ! is_array( $file ) || ( empty( $file['file'] ) && empty( $file['attachment_id'] ) ) ) {
+	if ( ! is_array( $file ) || empty( $file['file'] ) || ! empty( $file['attachment_id'] ) ) {
 		return false;
 	}
+
 	$condition = isset( $file['condition'] ) ? strtolower( trim( (string) $file['condition'] ) ) : 'all';
-	return in_array( $condition, array( '', 'all' ), true );
+	return in_array( $condition, array( '', 'all' ), true )
+		&& cforex_core_is_private_download_file( $file['file'] );
 }
 
 /** All conditions required before the one-time product purchase is offered. */
