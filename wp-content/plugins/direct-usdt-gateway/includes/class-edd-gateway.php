@@ -416,6 +416,9 @@ final class DUSDT_EDD_Gateway {
 			$html .= '<noscript><span>' . esc_html( $address ) . '</span></noscript></div>';
 		}
 		$html .= '<p class="dusdt-invoice__transfer-note">' . esc_html( self::invoice_text( 'transfer_note', __( 'Send only the specified token on this network. Network fees are paid separately; do not send native TRX, ETH or BNB.', 'direct-usdt-gateway' ) ) ) . '</p>';
+		if ( 'bsc' === $network ) {
+			$html .= '<p class="dusdt-invoice__asset-notice" role="note">' . esc_html( self::invoice_text( 'bsc_notice', __( 'This network uses Binance-Peg BSC-USD, not Tether-issued USD₮. Send only if your wallet explicitly supports this exact asset on BNB Smart Chain.', 'direct-usdt-gateway' ) ) ) . '</p>';
+		}
 
 		if ( 'awaiting_confirmations' === $invoice_status && '' !== $pending_txid ) {
 			$html .= '<div class="dusdt-invoice__waiting" role="status"><strong>' . esc_html( self::invoice_text( 'waiting_title', __( 'Transaction received — verification in progress', 'direct-usdt-gateway' ) ) ) . '</strong><p>' . esc_html( self::invoice_text( 'waiting_text', __( 'Your transaction hash was saved. The gateway will recheck it automatically while confirmations are pending. Do not submit the same hash again.', 'direct-usdt-gateway' ) ) ) . '</p><code dir="ltr">' . esc_html( $pending_txid ) . '</code></div>';
