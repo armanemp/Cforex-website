@@ -938,6 +938,8 @@ $assert(
 	false !== strpos( $admin_global_styles, '.components-button.is-primary:hover:not(:disabled)' ) &&
 	false !== strpos( $admin_global_styles, '.components-toggle-control .components-form-toggle:focus-within' ) &&
 	false !== strpos( $admin_global_styles, ':active:not(:disabled)' ) &&
+	false !== strpos( $admin_global_styles, 'input[type=datetime-local]' ) &&
+	false !== strpos( $admin_global_styles, 'file-selector-button:hover' ) &&
 	false !== strpos( $admin_global_styles, 'prefers-reduced-motion:reduce' ),
 	'WordPress core controls, editor components, active states and reduced-motion behavior must share the CFOREX interaction system'
 );
@@ -956,6 +958,9 @@ $assert(
 $assert(
 	false !== strpos( $styles, 'Storefront interaction states — one accessible CFOREX accent across every locale.' ) &&
 	false !== strpos( $styles, 'html[dir] body.cforex-site :where(input:not([type=checkbox])' ) &&
+	false !== strpos( $styles, ':focus-visible' ) &&
+	false !== strpos( $styles, 'input[type=datetime-local]' ) &&
+	false !== strpos( $styles, 'file-selector-button:hover' ) &&
 	false !== strpos( $styles, ':focus-visible' ) &&
 	false !== strpos( $styles, 'prefers-reduced-motion:reduce' ),
 	'all storefront components and form controls must use the same accessible interaction language across RTL and LTR locales'
