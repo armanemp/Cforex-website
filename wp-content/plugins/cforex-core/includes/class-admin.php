@@ -20,7 +20,8 @@ class CFOREX_Admin {
 	private function __construct() {
 		CFOREX_Product_Admin::init();
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		// Load the dashboard theme after third-party admin styles so plugin screens cannot override it.
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ), 99 );
 		add_action( 'admin_head', array( $this, 'prevent_initial_focus_scroll' ), 0 );
 		add_action( 'admin_head', array( $this, 'preload_local_admin_font' ), 0 );
 		add_action( 'wp_ajax_cforex_load_admin_tab', array( $this, 'ajax_load_admin_tab' ) );

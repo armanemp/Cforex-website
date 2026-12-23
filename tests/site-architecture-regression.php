@@ -1173,4 +1173,23 @@ $assert(
 	false !== strpos( $admin_global_styles, '.edd-status-badge' ),
 	'EDD admin header, navigation, settings forms, section panels and order badges must use the same admin theme'
 );
+$assert(
+	false !== strpos( $admin, "add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ), 99 );" ),
+	'the CFOREX dashboard theme must load after third-party admin styles so plugin assets cannot silently override it'
+);
+$assert(
+	false !== strpos( $admin_global_styles, '.show-settings.screen-meta-active' ) &&
+	false !== strpos( $admin_global_styles, '.show-settings[aria-expanded="true"]' ) &&
+	false !== strpos( $admin_global_styles, '.show-settings:focus-visible' ) &&
+	false === strpos( $admin_global_styles, '#contextual-help-link:focus{' ) &&
+	false === strpos( $admin_global_styles, '#screen-meta-links .show-settings:focus{' ),
+	'Screen Options and Help must retain independent expanded states, keep the other toggle visible and avoid mouse-focus styling'
+);
+$assert(
+	false !== strpos( $admin_global_styles, 'tbody>tr:not(.plugin-update-tr):hover>td' ) &&
+	false !== strpos( $admin_global_styles, 'tbody>tr.active:not(.plugin-update-tr):hover>td' ) &&
+	false !== strpos( $admin_global_styles, '.plugin-title .row-actions a:hover' ) &&
+	false !== strpos( $admin_global_styles, '.plugin-card:hover' ),
+	'installed and discoverable plugin lists must have visible hover states that override status-row backgrounds and cover their actions'
+);
 echo "CFOREX site architecture regression tests passed.\n";
