@@ -130,7 +130,7 @@ body.toplevel_page_cforex-core{background:#080d15!important;}body.toplevel_page_
 
 /* Persian-only CFOREX administration typography. */
 body.wp-admin .cforex-admin-wrap,
-body.wp-admin .cforex-admin-wrap :where(*:not(code):not(pre):not(kbd):not(samp):not(.dashicons):not(.ab-icon):not(.mce-ico):not(.material-icons):not(.fa):not(.fas):not(.far):not(.fab)) {
+body.wp-admin .cforex-admin-wrap :where(*):not(code):not(code *):not(pre):not(pre *):not(kbd):not(kbd *):not(samp):not(samp *):not(.dashicons):not(.dashicons *):not(.ab-icon):not(.ab-icon *):not(.wp-menu-image):not(.mce-ico):not(.material-icons):not(.material-icons *):not(.material-icons-outlined):not(.material-symbols-outlined):not(.fa):not(.fa *):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.bi):not(.bi *):not(.ti):not(.glyphicon):not(.eicon):not(.edd-icon):not(.icon):not([class*="icon-"]):not([class*="iconfont"]):not([class*="material-symbols"]):not([class*="glyphicon"]):not(.editor-styles-wrapper):not(.editor-styles-wrapper *):not(.block-editor-block-list__layout):not(.block-editor-block-list__layout *):not(.wp-block-post-content):not(.wp-block-post-content *):not(.CodeMirror):not(.CodeMirror *):not(.ace_editor):not(.ace_editor *) {
 	font-family:"Estedad",Arial,Tahoma,"Segoe UI",sans-serif !important;
 	font-kerning:normal;
 	font-synthesis:none;
