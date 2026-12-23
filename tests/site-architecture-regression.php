@@ -272,7 +272,7 @@ $assert(
 );
 $assert( false !== strpos( $site_script, '۰۱۲۳۴۵۶۷۸۹' ) && false !== strpos( $site_script, '٠١٢٣٤٥٦٧٨٩' ) && false !== strpos( $site_script, '०१२३४५६७८९' ) && false !== strpos( $site_script, '๐๑๒๓๔๕๖๗๘๙' ), 'Persian, Arabic, Hindi and Thai numeral glyphs must be available' );
 $assert( false !== strpos( $site_script, '[data-cforex-chart-widget]' ) && false !== strpos( $site_script, 'code,pre,kbd,samp' ), 'numeric localization must not mutate chart feeds or code samples' );
-$assert( false !== strpos( $editor_styles, 'Estedad' ) && false !== strpos( $editor_styles, 'Noto+Sans+Devanagari' ), 'the block editor must share the native script fonts' );
+$assert( false !== strpos( $editor_styles, 'Estedad' ) && false !== strpos( $editor_styles, 'Noto Sans Devanagari' ) && false !== strpos( $theme, 'Noto+Sans+Devanagari' ), 'the block editor must share the native script fonts' );
 $assert( isset( $theme_json['settings']['typography']['fontFamilies'] ) && in_array( 'Estedad Persian', array_column( $theme_json['settings']['typography']['fontFamilies'], 'name' ), true ) && in_array( 'Noto Sans Cyrillic', array_column( $theme_json['settings']['typography']['fontFamilies'], 'name' ), true ), 'the Site Editor must expose the Persian and Cyrillic font presets' );
 $assert( false !== strpos( $styles, 'html[dir="rtl"] body.cforex-site' ), 'RTL must follow the document direction provided by Polylang' );
 $assert( false !== strpos( $styles, 'html[dir="ltr"] body.cforex-site' ), 'LTR must follow the document direction provided by Polylang' );
