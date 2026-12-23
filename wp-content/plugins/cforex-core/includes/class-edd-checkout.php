@@ -80,7 +80,6 @@ class CFOREX_EDD_Checkout {
 		add_action( 'edd_register_form_fields_before_submit', array( $this, 'render_registration_country_field' ) );
 		add_action( 'edd_process_register_form', array( $this, 'validate_registration_country' ) );
 		add_filter( 'edd_insert_user_args', array( $this, 'save_registration_country' ), 20, 2 );
-		add_action( 'edd_checkout_error_checks', array( $this, 'validate_checkout_username' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_customer_account_block' ), 20, 2 );
 		add_filter( 'render_block', array( $this, 'render_edd_confirmation_block' ), 30, 2 );
 		add_filter( 'the_content', array( $this, 'render_edd_confirmation_content' ), 99 );
@@ -353,27 +352,6 @@ class CFOREX_EDD_Checkout {
 		return $user_args;
 	}
 
-	/** Validate the optional username before EDD creates an order or account. */
-	public function validate_checkout_username( $valid_data, $posted ) {
-		if ( is_user_logged_in() || ! is_array( $posted ) || ! isset( $posted['cforex_username'] ) ) {
-			return;
-		}
-
-		$raw = trim( (string) wp_unslash( $posted['cforex_username'] ) );
-		if ( '' === $raw ) {
-			return;
-		}
-
-		$username = sanitize_user( $raw, true );
-		if ( $username !== $raw || strlen( $username ) > 60 || ! validate_username( $username ) ) {
-			edd_set_error( 'cforex_invalid_username', cforex_core_commerce_text( 'checkout_username_invalid' ) );
-			return;
-		}
-
-		if ( username_exists( $username ) ) {
-			edd_set_error( 'cforex_username_taken', cforex_core_commerce_text( 'checkout_username_taken' ) );
-		}
-	}
 
 	/** Return a same-site account destination supplied by a checkout sign-in link. */
 	private function get_account_redirect_url() {
