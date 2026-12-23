@@ -2343,3 +2343,75 @@ body.cforex-edd-page .cf-edd-confirmation__body .dusdt-invoice__success{
 		width:100%;
 	}
 }
+
+
+/* Guest checkout is an account gateway, not a second contact-details form. */
+body.cforex-edd-checkout-page .cf-checkout-auth-gate {
+	box-sizing: border-box;
+	width: min(100% - 2 * var(--cf-gutter, 20px), 760px);
+	margin: clamp(24px, 5vw, 52px) auto;
+	padding: clamp(24px, 4vw, 42px);
+	border: 1px solid var(--cf-commerce-line, rgba(140,165,190,.2));
+	border-radius: 22px;
+	background: var(--cf-commerce-panel, rgba(12,24,36,.94));
+	box-shadow: 0 22px 58px rgba(0,0,0,.16);
+	color: var(--cf-commerce-text, #edf3f9);
+	text-align: center;
+}
+body.cforex-edd-checkout-page .cf-checkout-auth-gate h1 {
+	margin: 0 auto 24px;
+	max-width: 38rem;
+	color: inherit;
+	font: 800 clamp(1.15rem, 2.4vw, 1.55rem)/1.8 var(--cf-font-current, sans-serif);
+}
+body.cforex-edd-checkout-page .cf-checkout-auth-gate__actions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	width: min(100%, 520px);
+	margin-inline: auto;
+}
+body.cforex-edd-checkout-page .cf-checkout-auth-gate__button {
+	box-sizing: border-box;
+	display: inline-flex;
+	min-height: 52px;
+	align-items: center;
+	justify-content: center;
+	padding: 12px 20px;
+	border: 1px solid var(--cf-commerce-line-strong, rgba(140,165,190,.32));
+	border-radius: 999px;
+	background: rgba(255,255,255,.035);
+	color: var(--cf-commerce-text, #edf3f9);
+	font: 800 .9rem/1.5 var(--cf-font-current, sans-serif);
+	text-decoration: none;
+	transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+body.cforex-edd-checkout-page .cf-checkout-auth-gate__button:hover {
+	transform: translateY(-1px);
+	border-color: rgba(199,243,107,.62);
+	background: rgba(199,243,107,.08);
+	color: var(--cf-commerce-text, #edf3f9);
+}
+body.cforex-edd-checkout-page .cf-checkout-auth-gate__button.is-primary {
+	border-color: rgba(199,243,107,.6);
+	background: #c7f36b;
+	color: #101a24;
+}
+body.cforex-edd-checkout-page .cf-checkout-auth-gate__button:focus-visible {
+	outline: 3px solid rgba(199,243,107,.42);
+	outline-offset: 3px;
+}
+@media (max-width: 600px) {
+	body.cforex-edd-checkout-page .cf-checkout-auth-gate {
+		width: calc(100% - 28px);
+		margin-block: 20px;
+		padding: 22px 18px;
+		border-radius: 16px;
+	}
+	body.cforex-edd-checkout-page .cf-checkout-auth-gate__actions {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	body.cforex-edd-checkout-page .cf-checkout-auth-gate__button {
+		width: 100%;
+	}
+}
