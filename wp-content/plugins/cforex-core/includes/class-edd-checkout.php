@@ -176,7 +176,7 @@ class CFOREX_EDD_Checkout {
 			return;
 		}
 
-		$private_pages = array( 'purchase_history_page', 'purchase_page', 'cart_page' );
+		$private_pages = array( 'purchase_history_page', 'purchase_page', 'cart_page', 'success_page', 'confirmation_page' );
 		$is_private_page = false;
 		foreach ( $private_pages as $page_key ) {
 			if ( $this->is_current_edd_page( $page_key ) ) {
