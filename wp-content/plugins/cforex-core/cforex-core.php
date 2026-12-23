@@ -517,6 +517,21 @@ function cforex_core_allow_private_download_path( $allowed, $file_details, $sche
 }
 add_filter( 'edd_local_file_location_is_allowed', 'cforex_core_allow_private_download_path', 20, 4 );
 
+/**
+ * WordPress rejects absolute Windows paths by default (validation code 2).
+ * EDD's allowed-validation filter is scoped here to the same verified private
+ * CFOREX ZIP directory, so XAMPP and Windows-hosted stores can deliver files.
+ */
+function cforex_core_allow_private_download_validation( $allowed_validations, $file_path ) {
+	$allowed_validations = is_array( $allowed_validations ) ? $allowed_validations : array( 0 );
+	if ( cforex_core_is_private_download_file( $file_path ) ) {
+		$allowed_validations[] = 2;
+	}
+	return array_values( array_unique( array_map( 'absint', $allowed_validations ) ) );
+}
+add_filter( 'edd_file_allowed_validations', 'cforex_core_allow_private_download_validation', 20, 2 );
+
+
 /** Require exactly one usable file, assigned to All rather than a price option. */
 function cforex_core_bundle_file_is_ready( $download_id ) {
 	$download_id = absint( $download_id );
