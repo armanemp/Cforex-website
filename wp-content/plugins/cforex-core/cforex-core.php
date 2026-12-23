@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.50
+ * Version: 2.8.51
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.50' );
+define( 'CFOREX_CORE_VERSION', '2.8.51' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -26,12 +26,13 @@ define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
  */
 function cforex_core_migrate_direct_usdt_gateway() {
 	if ( get_option( 'cforex_core_direct_usdt_migration_v1' ) ) {
+		update_option( 'cforex_core_direct_usdt_migration_v1', 1, true );
 		return;
 	}
 	$settings = get_option( 'cforex_core_settings', array() );
 	if ( is_array( $settings ) ) {
 		unset( $settings['nowpayments_api_key'], $settings['ipn_secret'] );
-		update_option( 'cforex_core_settings', $settings, false );
+		update_option( 'cforex_core_settings', $settings, true );
 	}
 	if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 		wp_clear_scheduled_hook( 'cforex_process_nowpayments_ipn' );
@@ -185,9 +186,47 @@ function cforex_core_get_settings() {
 		'hero_visual_image_id' => 0,
 		'brand_logo_id'        => 0,
 	);
-	$settings = wp_parse_args( is_array( get_option( 'cforex_core_settings', array() ) ) ? get_option( 'cforex_core_settings', array() ) : array(), $defaults );
-	return $settings;
+	$stored = get_option( 'cforex_core_settings', array() );
+	return wp_parse_args( is_array( $stored ) ? $stored : array(), $defaults );
 }
+
+/**
+ * Convert small, frequently-read CFOREX options to WordPress's autoloaded option cache.
+ * Existing values are preserved; the migration flag is itself autoloaded.
+ */
+function cforex_core_autoload_hot_options() {
+	$migration_flag = 'cforex_core_hot_option_autoload_v1';
+	if ( get_option( $migration_flag ) ) {
+		update_option( $migration_flag, 1, true );
+		return;
+	}
+
+	$settings = get_option( 'cforex_core_settings', null );
+	if ( null === $settings ) {
+		$settings = cforex_core_get_settings();
+	}
+	if ( is_array( $settings ) ) {
+		update_option( 'cforex_core_settings', $settings, true );
+	}
+
+	$page_map = get_option( 'cforex_core_page_map', null );
+	if ( null === $page_map ) {
+		$page_map = array();
+	}
+	if ( is_array( $page_map ) ) {
+		update_option( 'cforex_core_page_map', $page_map, true );
+	}
+
+	foreach ( array( 'cforex_core_direct_usdt_migration_v1', 'cforex_core_edd_page_translation_signature' ) as $option_name ) {
+		$value = get_option( $option_name, null );
+		if ( null !== $value ) {
+			update_option( $option_name, $value, true );
+		}
+	}
+
+	update_option( $migration_flag, 1, true );
+}
+add_action( 'plugins_loaded', 'cforex_core_autoload_hot_options', 2 );
 
 /** Get a translated commerce string for the active Polylang locale. */
 function cforex_core_commerce_text( $key ) {

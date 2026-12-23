@@ -1708,7 +1708,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			$translations[ $key ] = $page_ids;
 		}
 
-		update_option( self::OPTION_PAGES, $map, false );
+		update_option( self::OPTION_PAGES, $map, true );
 		$layout_synced = self::sync_managed_pages_to_english_baseline();
 		update_option( self::OPTION_SETUP_VERSION, '2.0.0', false );
 
@@ -1976,7 +1976,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 		}
 
 		$new_map = array( 'en' => $english_map );
-		update_option( self::OPTION_PAGES, $new_map, false );
+		update_option( self::OPTION_PAGES, $new_map, true );
 		$created = self::create_pages();
 		if ( ! is_array( $created ) || ! empty( $created['reason'] ) ) {
 			return array(
@@ -2571,7 +2571,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 					}
 				}
 			}
-			update_option( 'cforex_core_edd_page_translation_signature', $signature, false );
+			update_option( 'cforex_core_edd_page_translation_signature', $signature, true );
 		}
 	}
 	/**

@@ -252,7 +252,7 @@ class CFOREX_Admin {
 		$settings['business_country']    = isset( $_POST['business_country'] ) ? sanitize_text_field( wp_unslash( $_POST['business_country'] ) ) : '';
 		$settings['registration_number'] = isset( $_POST['registration_number'] ) ? sanitize_text_field( wp_unslash( $_POST['registration_number'] ) ) : '';
 		$settings['vat_number']          = isset( $_POST['vat_number'] ) ? sanitize_text_field( wp_unslash( $_POST['vat_number'] ) ) : '';
-		update_option( 'cforex_core_settings', $settings, false );
+		update_option( 'cforex_core_settings', $settings, true );
 		$this->redirect( 'business', 'business-saved' );
 	}
 
@@ -389,7 +389,7 @@ class CFOREX_Admin {
 		$settings['hero_visual_mode'] = in_array( $mode, array( 'image', 'chart' ), true ) ? $mode : 'image';
 		$image_id = isset( $_POST['hero_visual_image_id'] ) ? absint( wp_unslash( $_POST['hero_visual_image_id'] ) ) : 0;
 		$settings['hero_visual_image_id'] = $image_id && wp_attachment_is_image( $image_id ) ? $image_id : 0;
-		update_option( 'cforex_core_settings', $settings, false );
+		update_option( 'cforex_core_settings', $settings, true );
 		$this->redirect( 'hero', 'hero-saved' );
 	}
 
@@ -449,7 +449,7 @@ class CFOREX_Admin {
 
 		$settings['download_id'] = absint( $download_id );
 		$settings['payment_enabled'] = 0;
-		update_option( 'cforex_core_settings', $settings, false );
+		update_option( 'cforex_core_settings', $settings, true );
 
 		$this->redirect( 'payments', 'bundle-created' );
 	}
@@ -476,7 +476,7 @@ class CFOREX_Admin {
 
 		$settings = cforex_core_get_settings();
 		$settings['brand_logo_id'] = $logo_id;
-		update_option( 'cforex_core_settings', $settings, false );
+		update_option( 'cforex_core_settings', $settings, true );
 		update_option( 'site_icon', $logo_id, false );
 		wp_cache_delete( 'site_icon', 'options' );
 
@@ -490,11 +490,11 @@ class CFOREX_Admin {
 		$settings['download_id'] = isset( $_POST['download_id'] ) ? absint( wp_unslash( $_POST['download_id'] ) ) : 0;
 		$requested_enabled = isset( $_POST['payment_enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['payment_enabled'] ) );
 		$settings['payment_enabled'] = 0;
-		update_option( 'cforex_core_settings', $settings, false );
+		update_option( 'cforex_core_settings', $settings, true );
 		$notice = 'payments-saved';
 		if ( $requested_enabled && '' === cforex_core_gateway_readiness() ) {
 			$settings['payment_enabled'] = 1;
-			update_option( 'cforex_core_settings', $settings, false );
+			update_option( 'cforex_core_settings', $settings, true );
 		} elseif ( $requested_enabled ) {
 			$notice = 'payment-blocked';
 		}
