@@ -950,7 +950,7 @@ $assert(
 $assert(
 	false !== strpos( $admin_styles, '.cforex-admin-wrap .cforex-field select' ) &&
 	false !== strpos( $admin_styles, '.cforex-admin-tabs a:focus-visible' ) &&
-	false !== strpos( $admin_styles, '.cforex-admin-wrap :where(.button,.button-secondary,button,input[type=submit]):active' ),
+	false !== strpos( $admin_styles, '.cforex-admin-wrap :where(.button,.button-primary,.button-secondary,button,input[type=submit]):active' ),
 	'the CFOREX control centre must style select fields and complete hover, focus, active and disabled states'
 );
 $assert(
