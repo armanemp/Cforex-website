@@ -20,6 +20,7 @@
       const parent = node.parentElement;
       if (!parent || parent.closest(excluded)) return;
       const source = node.nodeValue;
+      if (!/[0-9]/.test(source)) return;
       const localized = source.replace(/[0-9]+/g, (number, offset, whole) => {
         const before = whole.charAt(offset - 1);
         const after = whole.charAt(offset + number.length);
@@ -1576,7 +1577,13 @@
 
     function tick(timestamp) {
       if (!isRunning || !isVisible || !isPageVisible || reducedMotion.matches) return;
-      const elapsed = lastFrame ? Math.min(45, timestamp - lastFrame) : 0;
+      // The decorative chart does not need 60 redraws per second. A 30 FPS
+      // ceiling cuts continuous canvas work while keeping its motion smooth.
+      if (lastFrame && timestamp - lastFrame < 1000 / 30) {
+        frameId = window.requestAnimationFrame(tick);
+        return;
+      }
+      const elapsed = lastFrame ? Math.min(50, timestamp - lastFrame) : 0;
       lastFrame = timestamp;
       draw(timestamp, elapsed);
       frameId = window.requestAnimationFrame(tick);

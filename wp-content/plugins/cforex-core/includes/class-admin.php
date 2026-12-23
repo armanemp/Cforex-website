@@ -21,7 +21,8 @@ class CFOREX_Admin {
 		CFOREX_Product_Admin::init();
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_action( 'admin_head', array( $this, 'prevent_initial_menu_scroll' ), 0 );
+		add_action( 'admin_head', array( $this, 'manage_cforex_navigation_scroll_restoration' ), 0 );
+		add_action( 'wp_ajax_cforex_load_admin_tab', array( $this, 'ajax_load_admin_tab' ) );
 		add_action( 'admin_post_cforex_save_business', array( $this, 'save_business' ) );
 		add_action( 'admin_post_cforex_save_admin_appearance', array( $this, 'save_admin_appearance' ) );
 		add_action( 'admin_post_cforex_install_direct_usdt_gateway', array( $this, 'install_direct_usdt_gateway' ) );
@@ -51,84 +52,49 @@ class CFOREX_Admin {
 	}
 
 	/**
-	 * Prevent startup focus and script calls from moving the initial CFOREX
-	 * admin viewport. Restore native browser methods as soon as the page loads.
+	 * Mark only outgoing dashboard navigations to CFOREX as manually restorable.
+	 * The click happens in the source document; reset the destination after
+	 * pageshow so later browser navigation keeps its native behavior.
 	 */
-	public function prevent_initial_menu_scroll() {
+	public function manage_cforex_navigation_scroll_restoration() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || 'toplevel_page_cforex-core' !== $screen->id ) {
-			return;
-		}
+		$is_cforex_screen = $screen && 'toplevel_page_cforex-core' === $screen->id;
 		?>
-		<script id="cforex-admin-initial-scroll">
+		<script id="cforex-admin-navigation-scroll">
 		(function () {
 			'use strict';
-			try {
-				window.history.scrollRestoration = 'manual';
-			} catch (error) {}
-			document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important');
-
-			var restorers = [];
-			var restoreInitialScrollGuards = function () {
-				while (restorers.length) {
-					try {
-						restorers.pop()();
-					} catch (error) {}
-				}
-			};
-
-			var guardMethod = function (owner, methodName) {
-				if (!owner || typeof owner[methodName] !== 'function') {
+			document.addEventListener('click', function (event) {
+				var target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+				var link = target && target.closest('a[href]');
+				if (!link || link.closest('.cforex-admin-tabs')) {
 					return;
 				}
-				var nativeMethod = owner[methodName];
-				var guardedMethod = function () {};
+				var destination;
 				try {
-					owner[methodName] = guardedMethod;
+					destination = new URL(link.href, window.location.href);
 				} catch (error) {
 					return;
 				}
-				if (owner[methodName] !== guardedMethod) {
+				if (destination.origin !== window.location.origin || destination.searchParams.get('page') !== 'cforex-core') {
 					return;
 				}
-				restorers.push(function () {
-					if (owner[methodName] === guardedMethod) {
-						owner[methodName] = nativeMethod;
-					}
-				});
-			};
-
-			guardMethod(window, 'scrollTo');
-			guardMethod(window, 'scrollBy');
-			if (window.Element && Element.prototype) {
-				guardMethod(Element.prototype, 'scrollIntoView');
-			}
-
-			if (window.HTMLElement && HTMLElement.prototype && typeof HTMLElement.prototype.focus === 'function') {
-				var nativeFocus = HTMLElement.prototype.focus;
-				var guardedFocus = function (options) {
-					var focusOptions = options && typeof options === 'object' ? Object.assign({}, options) : {};
-					focusOptions.preventScroll = true;
-					return nativeFocus.call(this, focusOptions);
-				};
 				try {
-					HTMLElement.prototype.focus = guardedFocus;
-					if (HTMLElement.prototype.focus === guardedFocus) {
-						restorers.push(function () {
-							if (HTMLElement.prototype.focus === guardedFocus) {
-								HTMLElement.prototype.focus = nativeFocus;
-							}
-						});
-					}
+					window.history.scrollRestoration = 'manual';
 				} catch (error) {}
-			}
+			}, true);
 
-			window.addEventListener('load', restoreInitialScrollGuards, { once: true });
-			window.addEventListener('pagehide', restoreInitialScrollGuards, { once: true });
+			if (<?php echo $is_cforex_screen ? 'true' : 'false'; ?>) {
+				window.addEventListener('pageshow', function () {
+					try {
+						window.history.scrollRestoration = 'auto';
+					} catch (error) {}
+				}, { once: true });
+			}
 		})();
 		</script>
 		<?php
 	}
+
 
 	public function enqueue_assets( $hook ) {
 		$appearance = get_option( 'cforex_admin_appearance', 'cforex' );
@@ -155,9 +121,19 @@ class CFOREX_Admin {
 			wp_enqueue_style( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/css/admin.css', array( 'cforex-core-admin-global' ), $admin_css_version );
 		}
 		wp_enqueue_script( 'cforex-core-admin', CFOREX_CORE_URL . 'assets/js/admin.js', array(), CFOREX_CORE_VERSION, true );
+		wp_localize_script(
+			'cforex-core-admin',
+			'cforexAdmin',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'cforex_load_admin_tab' ),
+			)
+		);
 
-		// Tab content is fetched in-place, so keep the media frame and its templates available for every tab.
-		wp_enqueue_media();
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
+		if ( in_array( $tab, array( 'hero', 'brand', 'payments' ), true ) ) {
+			wp_enqueue_media();
+		}
 	}
 
 	private function redirect( $tab, $notice ) {
@@ -1134,17 +1110,77 @@ class CFOREX_Admin {
 		<?php
 	}
 
+	private function render_tab_content( $tab, $settings, $pages ) {
+		switch ( $tab ) {
+			case 'content':
+				$this->render_content( $pages );
+				break;
+			case 'hero':
+				$this->render_hero( $settings );
+				break;
+			case 'brand':
+				$this->render_brand( $settings );
+				break;
+			case 'languages':
+				$this->render_languages();
+				break;
+			case 'business':
+				$this->render_business( $settings );
+				break;
+			case 'payments':
+				$this->render_payments( $settings );
+				break;
+			case 'appearance':
+				$this->render_admin_appearance();
+				break;
+			case 'setup':
+				$this->render_setup();
+				break;
+			case 'overview':
+			default:
+				$this->render_overview( $settings, $pages );
+				break;
+		}
+	}
+
+	/** Return only the selected CFOREX panel instead of rendering a full admin document. */
+	public function ajax_load_admin_tab() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Permission denied.' ), 403 );
+		}
+		check_ajax_referer( 'cforex_load_admin_tab', 'nonce' );
+
+		$tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : 'overview';
+		$allowed_tabs = array( 'overview', 'content', 'hero', 'brand', 'languages', 'business', 'payments', 'appearance', 'setup' );
+		if ( ! in_array( $tab, $allowed_tabs, true ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid CFOREX tab.' ), 400 );
+		}
+
+		$settings = cforex_core_get_settings();
+		$pages = in_array( $tab, array( 'overview', 'content' ), true ) ? CFOREX_Site_Setup::get_page_status() : array();
+		ob_start();
+		$this->render_tab_content( $tab, $settings, $pages );
+		$html = ob_get_clean();
+
+		wp_send_json_success(
+			array(
+				'tab'  => $tab,
+				'html' => $html,
+			)
+		);
+	}
+
 	public function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		$settings = cforex_core_get_settings();
-		$pages = CFOREX_Site_Setup::get_page_status();
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
 		$allowed_tabs = array( 'overview', 'content', 'hero', 'brand', 'languages', 'business', 'payments', 'appearance', 'setup' );
 		if ( ! in_array( $tab, $allowed_tabs, true ) ) {
 			$tab = 'overview';
 		}
+		$pages = in_array( $tab, array( 'overview', 'content' ), true ) ? CFOREX_Site_Setup::get_page_status() : array();
 		?>
 		<div class="wrap cforex-admin-wrap" dir="rtl" lang="fa">
 			<header class="cforex-admin-hero">
@@ -1154,41 +1190,11 @@ class CFOREX_Admin {
 			<?php $this->notice(); ?>
 			<?php $this->tabs( $tab ); ?>
 			<div class="cforex-admin-content" aria-live="polite">
-			<?php
-			switch ( $tab ) {
-				case 'content':
-					$this->render_content( $pages );
-					break;
-				case 'hero':
-					$this->render_hero( $settings );
-					break;
-				case 'brand':
-					$this->render_brand( $settings );
-					break;
-				case 'languages':
-					$this->render_languages();
-					break;
-				case 'business':
-					$this->render_business( $settings );
-					break;
-				case 'payments':
-					$this->render_payments( $settings );
-					break;
-				case 'appearance':
-					$this->render_admin_appearance();
-					break;
-				case 'setup':
-					$this->render_setup();
-					break;
-				case 'overview':
-				default:
-					$this->render_overview( $settings, $pages );
-					break;
-			}
-			?>
+			<?php $this->render_tab_content( $tab, $settings, $pages ); ?>
 			</div>
 			<footer class="cforex-admin-footer"><span>CFOREX CONTROL CENTER</span><span>مدیریت مستقل وب‌سایت و زبان پیشخوان · فروش نرم‌افزارهای MetaTrader 5</span></footer>
 		</div>
 		<?php
 	}
+
 }

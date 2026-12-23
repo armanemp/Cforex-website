@@ -2269,6 +2269,94 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	}
 
 	/** Ensure EDD's assigned system pages use the canonical CFOREX checkout and account layouts. */
+	/**
+	 * Build a stable signature for EDD's managed pages and locale labels.
+	 * Validate assigned pages before allowing an early return so deleted or
+	 * edited system pages still enter the established repair path.
+	 */
+	private static function edd_store_pages_signature( $definitions, $default_language, $languages ) {
+		$signature_parts = array( 'cforex-edd-system-pages-v4', (string) $default_language );
+		$valid = true;
+		$seen_page_ids = array();
+
+		foreach ( (array) $languages as $language ) {
+			$language = sanitize_key( $language );
+			if ( $language ) {
+				$signature_parts[] = 'locale:' . $language;
+			}
+		}
+
+		foreach ( $definitions as $option_key => $definition ) {
+			$page_id = absint( edd_get_option( $option_key, 0 ) );
+			$signature_parts[] = 'page:' . $option_key . ':' . $page_id;
+			$signature_parts[] = 'content:' . $option_key . ':' . hash( 'sha256', (string) $definition['content'] );
+			$desired_title = ( $default_language && class_exists( 'CFOREX_EDD_Checkout' ) )
+				? CFOREX_EDD_Checkout::get_store_page_title( $option_key, $default_language )
+				: $definition['title'];
+			$signature_parts[] = 'base-title:' . $option_key . ':' . $desired_title;
+
+			if ( ! $page_id || isset( $seen_page_ids[ $page_id ] ) ) {
+				$valid = false;
+				$signature_parts[] = 'invalid-assignment:' . $option_key;
+				continue;
+			}
+			$seen_page_ids[ $page_id ] = true;
+
+			$page = get_post( $page_id );
+			if ( ! $page instanceof WP_Post ) {
+				$valid = false;
+				$signature_parts[] = 'missing-post:' . $page_id;
+				continue;
+			}
+
+			$page_marker = (string) get_post_meta( $page_id, '_cforex_edd_page', true );
+			$language_marker = (string) get_post_meta( $page_id, '_cforex_edd_language', true );
+			$signature_parts[] = 'state:' . $option_key . ':' . hash(
+				'sha256',
+				implode(
+					'|',
+					array(
+						(string) $page->post_type,
+					(string) $page->post_status,
+					(string) $page->post_title,
+					(string) $page->post_content,
+					$page_marker,
+					$language_marker,
+				)
+				)
+			);
+
+			if (
+				'page' !== $page->post_type ||
+				'publish' !== $page->post_status ||
+				$desired_title !== $page->post_title ||
+				trim( (string) $page->post_content ) !== (string) $definition['content'] ||
+				$option_key !== $page_marker ||
+				( $default_language && $default_language !== $language_marker )
+			) {
+				$valid = false;
+			}
+		}
+
+		foreach ( $definitions as $option_key => $definition ) {
+			foreach ( (array) $languages as $language ) {
+				$language = sanitize_key( $language );
+				if ( ! $language ) {
+					continue;
+				}
+				$title = class_exists( 'CFOREX_EDD_Checkout' )
+					? CFOREX_EDD_Checkout::get_store_page_title( $option_key, $language )
+					: $definition['title'];
+				$signature_parts[] = 'title:' . $option_key . ':' . $language . ':' . $title;
+			}
+		}
+
+		return array(
+			'signature' => hash( 'sha256', implode( '|', $signature_parts ) ),
+			'valid'     => $valid,
+		);
+	}
+
 	public static function ensure_edd_store_pages() {
 		if ( ! function_exists( 'edd_get_option' ) || ! function_exists( 'edd_update_option' ) ) {
 			return;
@@ -2327,6 +2415,11 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 		$default_language = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
 		$languages = function_exists( 'pll_languages_list' ) ? (array) pll_languages_list( array( 'fields' => 'slug' ) ) : array();
+		$cached_signature = self::edd_store_pages_signature( $definitions, $default_language, $languages );
+		if ( ! empty( $cached_signature['valid'] ) && get_option( 'cforex_core_edd_page_translation_signature' ) === $cached_signature['signature'] ) {
+			return;
+		}
+
 		$assigned_ids = array();
 
 		foreach ( $definitions as $option_key => $definition ) {
@@ -2422,33 +2515,23 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 			$assigned_ids[] = $page_id;
 		}
 
-		if ( $default_language && ! empty( $languages ) && count( $assigned_ids ) === count( $definitions ) && function_exists( 'pll_save_post_translations' ) ) {
-			$signature_parts = array( 'cforex-edd-system-pages-v3', $default_language );
-			foreach ( $languages as $language ) {
-				$language = sanitize_key( $language );
-				$signature_parts[] = 'locale:' . $language;
-			}
-			foreach ( $definitions as $option_key => $definition ) {
-				$signature_parts[] = 'page:' . $option_key . ':' . absint( edd_get_option( $option_key, 0 ) );
-				$signature_parts[] = 'content:' . $option_key . ':' . hash( 'sha256', (string) $definition['content'] );
-				foreach ( $languages as $language ) {
-					$language = sanitize_key( $language );
-					$title = class_exists( 'CFOREX_EDD_Checkout' )
-						? CFOREX_EDD_Checkout::get_store_page_title( $option_key, $language )
-						: $definition['title'];
-					$signature_parts[] = 'title:' . $option_key . ':' . $language . ':' . $title;
-				}
-			}
-			$signature = hash( 'sha256', implode( '|', $signature_parts ) );
-			if ( get_option( 'cforex_core_edd_page_translation_signature' ) !== $signature ) {
+		$signature_state = self::edd_store_pages_signature( $definitions, $default_language, $languages );
+		if ( ! empty( $signature_state['valid'] ) ) {
+			$signature = $signature_state['signature'];
+			if (
+				get_option( 'cforex_core_edd_page_translation_signature' ) !== $signature &&
+				$default_language &&
+				! empty( $languages ) &&
+				function_exists( 'pll_save_post_translations' )
+			) {
 				foreach ( $definitions as $option_key => $definition ) {
 					$page_id = absint( edd_get_option( $option_key, 0 ) );
 					if ( $page_id && 'page' === get_post_type( $page_id ) ) {
 						self::sync_edd_store_page_translations( $option_key, $page_id, $definition, $default_language, $languages );
 					}
 				}
-				update_option( 'cforex_core_edd_page_translation_signature', $signature, false );
 			}
+			update_option( 'cforex_core_edd_page_translation_signature', $signature, false );
 		}
 	}
 	/**

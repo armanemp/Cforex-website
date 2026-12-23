@@ -84,7 +84,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.48' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.49' );" ), 'plugin version metadata must be synchronized' );
 $assert( is_file( $root . '/wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' ) && false !== strpos( $gateway_plugin_entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ) && false !== strpos( $gateway_plugin_entry, 'Requires Plugins: easy-digital-downloads' ), 'the standalone USDT plugin must be installed as a discoverable top-level WordPress plugin in wp-content/plugins' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
@@ -293,7 +293,15 @@ $assert( false !== strpos( $product_admin, 'admin_post_cforex_save_product' ) &&
 $assert( false !== strpos( $product_admin, 'product_title' ) && false !== strpos( $product_admin, 'product_excerpt' ) && false !== strpos( $product_admin, 'product_content' ) && false !== strpos( $product_admin, 'product_price' ) && false !== strpos( $product_admin, 'product_file_url' ) && false !== strpos( $product_admin, 'product_notes' ), 'the CFOREX product editor must expose core product fields, price, ZIP and delivery notes' );
 $assert( false !== strpos( $product_admin, 'delete_post_meta' ) && false !== strpos( $product_admin, '_edd_product_type' ) && false !== strpos( $product_admin, '_variable_pricing' ) && false !== strpos( $product_admin, 'edd_variable_prices' ), 'the editor must keep a standard single product with variable pricing disabled' );
 $assert( false !== strpos( $core, 'edd_get_currency' ) && false !== strpos( $core, 'USD' ), 'the CFOREX checkout must reject non-USD store currency' );
-$assert( false !== strpos( $admin, 'CFOREX_Product_Admin::render' ) && false !== strpos( $admin, 'payments' ) && false !== strpos( $admin, 'wp_enqueue_media' ), 'the CFOREX product editor and ZIP media picker must be embedded in the control centre' );
+$assert(
+	false !== strpos( $admin, 'CFOREX_Product_Admin::render' ) &&
+	false !== strpos( $admin, 'in_array( $tab, array( \'hero\', \'brand\', \'payments\' ), true )' ) &&
+	false !== strpos( $admin, 'wp_enqueue_media();' ) &&
+	false !== strpos( $admin, 'add_action( \'wp_ajax_cforex_load_admin_tab\'' ) &&
+	false !== strpos( $admin, 'wp_send_json_success(' ) &&
+	false !== strpos( $admin, 'wp_create_nonce( \'cforex_load_admin_tab\' )' ),
+	'the CFOREX product editor must keep its media picker while other tabs use a protected partial response without loading the media library'
+);
 $assert( false === strpos( $admin, 'US$29' ) && false === strpos( $admin, 'US$149' ) && false === strpos( $admin, 'three named, zero-priced placeholders' ), 'the admin must not invent prices or retain three-plan setup' );
 $assert( false === strpos( $styles, 'cf-plan-' ) && false !== strpos( $styles, '.cf-product-purchase__card' ), 'storefront CSS must contain one purchase component and no legacy tier-card styles' );
 $assert( false !== strpos( $setup, 'public static function migrate_atlas_lifetime_copy()' ) && false !== strpos( $setup, 'pll_languages_list( array( \'fields\' => \'slug\' ) )' ), 'product migration must preflight every active language before completion' );
@@ -407,7 +415,7 @@ $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url
 $assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v3'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.48" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.49" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array( 'country' => 1 )" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => 'auto'" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD must retain only country billing and automatically create customer accounts without a register form' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'edd_register_fields_before' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'name="cforex_username"' ), 'checkout must replace EDD first/last-name fields with email and optional username only' );
@@ -836,30 +844,35 @@ $assert(
 	false === strpos( $admin, 'stabilize_tab_scroll' ) &&
 	false === strpos( $admin, 'cforex_tab_nav' ) &&
 	false === strpos( $admin, 'data-cforex-admin-tab' ) &&
-	false !== strpos( $admin, 'add_action( \'admin_head\', array( $this, \'prevent_initial_menu_scroll\' ), 0 );' ) &&
-	false !== strpos( $admin, 'public function prevent_initial_menu_scroll' ) &&
+	false !== strpos( $admin, 'add_action( \'admin_head\', array( $this, \'manage_cforex_navigation_scroll_restoration\' ), 0 );' ) &&
+	false !== strpos( $admin, 'public function manage_cforex_navigation_scroll_restoration' ) &&
+	false !== strpos( $admin, "destination.searchParams.get('page') !== 'cforex-core'" ) &&
 	false !== strpos( $admin, "window.history.scrollRestoration = 'manual'" ) &&
-	false !== strpos( $admin, "document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important')" ) &&
-	false !== strpos( $admin, "focusOptions.preventScroll = true" ) &&
-	false !== strpos( $admin, "guardMethod(window, 'scrollTo')" ) &&
-	false !== strpos( $admin, "guardMethod(window, 'scrollBy')" ) &&
-	false !== strpos( $admin, "guardMethod(Element.prototype, 'scrollIntoView')" ) &&
-	false !== strpos( $admin, "window.addEventListener('load', restoreInitialScrollGuards, { once: true })" ) &&
-	false !== strpos( $admin, "window.addEventListener('pagehide', restoreInitialScrollGuards, { once: true })" ) &&
-	false === strpos( $admin, 'resetCforexScroll' ) &&
-	false === strpos( $admin, "behavior: 'instant'" ) &&
-	false === strpos( $admin, "window.scrollTo({" ) &&
-	false === strpos( $admin_js, 'clearRestoredCforexMenuFocus' ) &&
-	false === strpos( $admin_js, 'active.blur()' ) &&
-	false === strpos( $admin_js, 'window.scrollTo' ) &&
-	false === strpos( $admin_js, 'scrollRestoration' ) &&
+	false !== strpos( $admin, "window.history.scrollRestoration = 'auto'" ) &&
+	false === strpos( $admin, "guardMethod(window, 'scrollTo')" ) &&
+	false === strpos( $admin, "guardMethod(window, 'scrollBy')" ) &&
+	false === strpos( $admin, 'restoreInitialScrollGuards' ) &&
 	false !== strpos( $admin, 'class="cforex-admin-content" aria-live="polite"' ) &&
-	false !== strpos( $admin, 'wp_enqueue_media();' ) &&
-	false !== strpos( $admin_js, "'.cforex-admin-content'" ) &&
+	false !== strpos( $admin_js, "action: 'cforex_load_admin_tab'" ) &&
+	false !== strpos( $admin_js, 'response.json()' ) &&
+	false === strpos( $admin_js, 'new DOMParser()' ) &&
 	false !== strpos( $admin_js, 'history.pushState' ) &&
 	false !== strpos( $admin_js, "window.addEventListener('popstate'" ) &&
 	false !== strpos( $admin_js, "credentials: 'same-origin'" ),
-	'CFOREX admin must guard startup focus and scroll calls without forcing a visible scroll correction, while keeping tab navigation and media support'
+	'CFOREX navigation must handle scroll restoration in the outgoing document and tabs must fetch only protected panel HTML'
+);
+
+$assert(
+	false !== strpos( $setup, 'private static function edd_store_pages_signature' ) &&
+	false !== strpos( $setup, 'cforex-edd-system-pages-v4' ) &&
+	false !== strpos( $setup, 'get_option( \'cforex_core_edd_page_translation_signature\' ) === $cached_signature[\'signature\']' ) &&
+	false !== strpos( $setup, 'trim( (string) $page->post_content ) !== (string) $definition[\'content\']' ),
+	'EDD system-page checks must short-circuit unchanged requests but still validate assigned page content before using the cache'
+);
+$assert(
+	false !== strpos( $site_script, 'if (!/[0-9]/.test(source)) return;' ) &&
+	false !== strpos( $site_script, 'timestamp - lastFrame < 1000 / 30' ),
+	'frontend number localization must skip text nodes without digits and the decorative chart must cap continuous redraws at 30 FPS'
 );
 $assert(
 	false !== strpos( $admin_global_styles, '#screen-options-wrap' ) &&

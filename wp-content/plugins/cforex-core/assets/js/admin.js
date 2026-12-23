@@ -153,44 +153,53 @@
 
   const loadAdminTab = async (url, updateHistory = true) => {
     const slug = getAdminTabSlug(url.href);
-    if (!slug || !document.querySelector('.cforex-admin-content')) return false;
+    const currentContent = document.querySelector('.cforex-admin-content');
+    const config = window.cforexAdmin || {};
+    if (!slug || !currentContent || !config.ajaxUrl || !config.nonce) return false;
 
     const requestId = ++adminTabRequestId;
     if (adminTabController) adminTabController.abort();
     const controller = new AbortController();
     adminTabController = controller;
 
-    const content = document.querySelector('.cforex-admin-content');
-    content.setAttribute('aria-busy', 'true');
+    currentContent.setAttribute('aria-busy', 'true');
 
     try {
-      const response = await fetch(url.href, {
-        method: 'GET',
+      const body = new URLSearchParams({
+        action: 'cforex_load_admin_tab',
+        tab: slug,
+        nonce: config.nonce
+      });
+      const response = await fetch(config.ajaxUrl, {
+        method: 'POST',
         credentials: 'same-origin',
         cache: 'no-store',
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: body.toString(),
         signal: controller.signal
       });
       if (!response.ok || response.redirected) {
-        throw new Error('The CFOREX tab request did not return the admin page.');
+        throw new Error('The CFOREX tab request did not return a panel response.');
       }
 
-      const responseUrl = new URL(response.url || url.href, window.location.href);
-      if (responseUrl.origin !== window.location.origin || responseUrl.pathname !== window.location.pathname) {
-        throw new Error('The CFOREX tab request left the current admin screen.');
+      const payload = await response.json();
+      if (
+        !payload ||
+        payload.success !== true ||
+        !payload.data ||
+        typeof payload.data.html !== 'string' ||
+        payload.data.tab !== slug ||
+        requestId !== adminTabRequestId
+      ) {
+        throw new Error('The CFOREX tab panel response was incomplete.');
       }
 
-      const html = await response.text();
-      const parsedPage = new DOMParser().parseFromString(html, 'text/html');
-      const nextContent = parsedPage.querySelector('.cforex-admin-content');
-      if (!nextContent || requestId !== adminTabRequestId) {
-        if (!nextContent) throw new Error('The CFOREX tab content was not present in the response.');
-        return false;
-      }
-
-      const currentContent = document.querySelector('.cforex-admin-content');
-      if (!currentContent) return false;
-      currentContent.replaceWith(nextContent);
+      const activeContent = document.querySelector('.cforex-admin-content');
+      if (!activeContent) return false;
+      activeContent.innerHTML = payload.data.html;
       setActiveAdminTab(slug);
 
       if (updateHistory) {
@@ -203,8 +212,8 @@
       return false;
     } finally {
       if (requestId === adminTabRequestId) {
-        const currentContent = document.querySelector('.cforex-admin-content');
-        if (currentContent) currentContent.removeAttribute('aria-busy');
+        const activeContent = document.querySelector('.cforex-admin-content');
+        if (activeContent) activeContent.removeAttribute('aria-busy');
         adminTabController = null;
       }
     }
@@ -235,10 +244,20 @@
       return;
     }
 
-    event.preventDefault();
     const nextSlug = getAdminTabSlug(url.href);
     const currentSlug = new URL(window.location.href).searchParams.get('tab') || 'overview';
-    if (nextSlug !== currentSlug) loadAdminTab(url, true);
+    if (nextSlug === currentSlug) {
+      event.preventDefault();
+      return;
+    }
+
+    // WordPress Media is loaded only on tabs that need its picker.
+    // Let the first visit load the media scripts; subsequent tab switches use AJAX.
+    const mediaTabs = ['hero', 'brand', 'payments'];
+    if (mediaTabs.includes(nextSlug) && (!window.wp || !wp.media)) return;
+
+    event.preventDefault();
+    loadAdminTab(url, true);
   });
 
   window.addEventListener('popstate', () => {
