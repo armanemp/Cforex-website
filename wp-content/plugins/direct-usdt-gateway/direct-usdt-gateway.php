@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Direct USDT Gateway for Easy Digital Downloads
  * Description: Accept direct, non-custodial USDT payments in Easy Digital Downloads with server-side on-chain verification.
- * Version: 0.4.3
+ * Version: 0.4.4
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: easy-digital-downloads
@@ -16,7 +16,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'DUSDT_VERSION', '0.4.3' );
+define( 'DUSDT_VERSION', '0.4.4' );
 define( 'DUSDT_DB_VERSION', '0.4.1' );
 define( 'DUSDT_FILE', __FILE__ );
 define( 'DUSDT_PATH', plugin_dir_path( __FILE__ ) );
