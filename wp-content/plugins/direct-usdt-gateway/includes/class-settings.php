@@ -16,7 +16,6 @@ final class DUSDT_Settings {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_dusdt_save_settings', array( __CLASS__, 'save' ) );
-		add_action( 'admin_post_dusdt_test_network', array( __CLASS__, 'test_network' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'dependency_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_admin_assets' ) );
 	}
@@ -245,6 +244,7 @@ final class DUSDT_Settings {
 		check_admin_referer( 'dusdt_save_settings' );
 		$input = isset( $_POST['networks'] ) && is_array( $_POST['networks'] ) ? wp_unslash( $_POST['networks'] ) : array();
 		$settings = self::all();
+		$original_settings = $settings;
 
 		foreach ( array( 'tron', 'ethereum', 'bsc' ) as $network ) {
 			$raw = isset( $input[ $network ] ) && is_array( $input[ $network ] ) ? $input[ $network ] : array();
@@ -270,7 +270,13 @@ final class DUSDT_Settings {
 		}
 		update_option( self::OPTION, $settings, false );
 		foreach ( self::NETWORKS as $network ) {
-			delete_transient( 'dusdt_rpc_health_' . $network );
+			$old_rpc_urls = self::rpc_urls( $original_settings[ $network ] ?? array() );
+			$new_rpc_urls = self::rpc_urls( $settings[ $network ] ?? array() );
+			$old_api_key = (string) ( $original_settings[ $network ]['api_key'] ?? '' );
+			$new_api_key = (string) ( $settings[ $network ]['api_key'] ?? '' );
+			if ( $old_rpc_urls !== $new_rpc_urls || $old_api_key !== $new_api_key ) {
+				delete_transient( 'dusdt_rpc_health_' . $network );
+			}
 		}
 
 		$test_network = isset( $_POST['test_network'] ) ? sanitize_key( wp_unslash( $_POST['test_network'] ) ) : '';
@@ -285,28 +291,6 @@ final class DUSDT_Settings {
 			$redirect_args['rpc-result'] = is_wp_error( $result ) ? 'failed' : 'success';
 		}
 		wp_safe_redirect( add_query_arg( $redirect_args, admin_url( 'options-general.php' ) ) );
-		exit;
-	}
-
-	/** Run a connection check using the saved network configuration. */
-	public static function test_network() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to test payment network settings.', 'direct-usdt-gateway' ) );
-		}
-		check_admin_referer( 'dusdt_test_network' );
-		$network = isset( $_POST['network'] ) ? sanitize_key( wp_unslash( $_POST['network'] ) ) : '';
-		if ( ! in_array( $network, self::NETWORKS, true ) ) {
-			wp_safe_redirect( add_query_arg( 'page', 'direct-usdt-gateway', admin_url( 'options-general.php' ) ) );
-			exit;
-		}
-		$result = DUSDT_Chain_Verifier::test_rpc_connection( $network, self::network( $network ) );
-		self::store_rpc_health( $network, $result );
-		$redirect = array(
-			'page' => 'direct-usdt-gateway',
-			'rpc-tested' => $network,
-			'rpc-result' => is_wp_error( $result ) ? 'failed' : 'success',
-		);
-		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'options-general.php' ) ) );
 		exit;
 	}
 
@@ -339,7 +323,7 @@ final class DUSDT_Settings {
 				<p class="dusdt-help"><?php esc_html_e( 'The WP-Cron check is informational: if DISABLE_WP_CRON is enabled, a working cPanel/system cron must call wp-cron.php every minute.', 'direct-usdt-gateway' ); ?></p>
 			</section>
 			<section class="dusdt-panel">
-				<div class="dusdt-section-heading"><div><p class="dusdt-eyebrow"><?php esc_html_e( 'NETWORKS & ASSETS', 'direct-usdt-gateway' ); ?></p><h2><?php esc_html_e( 'Receiving network status', 'direct-usdt-gateway' ); ?></h2><p><?php if ( 0 === strpos( determine_locale(), 'fa' ) ) : ?>این بخش آمادگی هر شبکه برای پذیرش پرداخت را نشان می‌دهد. تعداد RPC فقط نشانی‌های ثبت‌شده است و سلامت آنلاین سرویس‌دهنده را آزمایش نمی‌کند.<?php else : ?>This section shows each network's payment readiness. RPC counts list configured endpoints; they do not test live provider uptime.<?php endif; ?></p></div><a class="button button-secondary" href="<?php echo esc_url( $edd_payments_url ); ?>"><?php esc_html_e( 'EDD payment methods', 'direct-usdt-gateway' ); ?></a></div>
+				<div class="dusdt-section-heading"><div><p class="dusdt-eyebrow"><?php esc_html_e( 'NETWORKS & ASSETS', 'direct-usdt-gateway' ); ?></p><h2><?php esc_html_e( 'Receiving network status', 'direct-usdt-gateway' ); ?></h2><p><?php if ( 0 === strpos( determine_locale(), 'fa' ) ) : ?>آمادگی هر شبکه بر اساس آزمون زندهٔ اتصال به شبکهٔ اصلی، شناسهٔ زنجیره و قرارداد توکن بررسی می‌شود. پس از تغییر نشانی RPC یا کلید API، آزمون همان شبکه را دوباره اجرا کنید.<?php else : ?>Readiness is based on a live mainnet check of the provider, chain ID and allowlisted token contract. Retest a network after changing its RPC endpoint or API key.<?php endif; ?></p></div><a class="button button-secondary" href="<?php echo esc_url( $edd_payments_url ); ?>"><?php esc_html_e( 'EDD payment methods', 'direct-usdt-gateway' ); ?></a></div>
 				<div class="dusdt-network-grid"><?php foreach ( self::NETWORKS as $network ) : $status = $networks[ $network ]; ?><article class="dusdt-network-card <?php echo $status['ready'] ? 'is-ready' : 'is-pending'; ?>"><div class="dusdt-network-card__top"><div><span class="dusdt-network-code"><?php echo esc_html( strtoupper( $network ) ); ?></span><h3><?php echo esc_html( self::network_label( $network ) ); ?></h3></div><span class="dusdt-state"><?php echo $status['ready'] ? esc_html__( 'Ready', 'direct-usdt-gateway' ) : esc_html__( 'Not ready', 'direct-usdt-gateway' ); ?></span></div><div class="dusdt-network-metrics"><span><?php esc_html_e( 'RPC endpoints', 'direct-usdt-gateway' ); ?><b><?php echo esc_html( (string) $status['rpc_count'] ); ?> / 3</b></span><span><?php esc_html_e( 'Live RPC test', 'direct-usdt-gateway' ); ?><b><?php echo $status['rpc_ok'] ? esc_html( (string) $status['rpc_healthy_count'] . ' ' . __( 'connected', 'direct-usdt-gateway' ) ) : esc_html__( 'Not verified', 'direct-usdt-gateway' ); ?></b></span><span><?php esc_html_e( 'Unused addresses', 'direct-usdt-gateway' ); ?><b><?php echo esc_html( (string) $status['available'] ); ?></b></span><span><?php esc_html_e( 'Assigned addresses', 'direct-usdt-gateway' ); ?><b><?php echo esc_html( (string) $status['assigned'] ); ?></b></span><span><?php esc_html_e( 'EDD method', 'direct-usdt-gateway' ); ?><b><?php echo $status['method_active'] ? esc_html__( 'Enabled', 'direct-usdt-gateway' ) : esc_html__( 'Disabled', 'direct-usdt-gateway' ); ?></b></span></div>
 					<?php if ( $status['rpc_checked_at'] ) : ?><small class="dusdt-rpc-checked"><?php esc_html_e( 'Last provider check:', 'direct-usdt-gateway' ); ?> <?php echo esc_html( wp_date( 'Y-m-d H:i:s', $status['rpc_checked_at'] ) ); ?></small><?php endif; ?><p class="dusdt-contract"><code dir="ltr"><?php echo esc_html( $status['contract'] ); ?></code></p></article><?php endforeach; ?></div>
 			</section>
