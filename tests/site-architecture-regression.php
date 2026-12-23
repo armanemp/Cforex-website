@@ -656,6 +656,23 @@ $assert(
 	false !== strpos( $gateway_readme, 'does not continuously scan all receiving addresses' ),
 	'the gateway release must keep RPC calls bounded and document its scheduled-recheck and customer-hash limitations'
 );
+$assert(
+	false !== strpos( $chain_verifier, 'public static function test_rpc_connection( $network, $config )' ) &&
+	false !== strpos( $chain_verifier, "'eth_getCode'" ) &&
+	false !== strpos( $chain_verifier, "'eth_chainId'" ) &&
+	false !== strpos( $chain_verifier, "'/walletsolidity/getnowblock'" ) &&
+	false !== strpos( $dusdt_settings, 'rpc_health_is_ready( $network )' ) &&
+	false !== strpos( $dusdt_settings, 'old_rpc_urls !== $new_rpc_urls || $old_api_key !== $new_api_key' ) &&
+	false === strpos( $dusdt_settings, 'function test_network()' ),
+	'production gateway readiness must require a successful live mainnet provider check and preserve independent network health when unrelated settings are saved'
+);
+$assert(
+	false !== strpos( $dusdt_settings, 'name="test_network" value="<?php echo esc_attr( $network ); ?>"' ) &&
+	false !== strpos( $dusdt_settings, 'name="networks[tron][api_key]" value=""' ) &&
+	false !== strpos( $dusdt_settings, 'Saved — leave blank to keep current key' ),
+	'merchant settings must provide a per-network live connection test without exposing the saved TRON provider key'
+);
+
 $assert( false !== strpos( $edd_gateway, 'DUSDT_Address_Pool::claim_transaction' ) && false !== strpos( $edd_gateway, 'DUSDT_Chain_Verifier::verify' ) && false !== strpos( $edd_gateway, 'expires_at' ), 'the invoice flow must verify chain transactions, prevent replay and enforce invoice expiry' );
 $assert(
 	false !== strpos( $edd_gateway, "add_action( 'dusdt_recheck_pending_payment'" ) &&
@@ -1033,7 +1050,7 @@ $assert(
 );
 $assert(
 	false !== strpos( $theme, "'/(?<![A-Za-z&#])[0-9]+(?![A-Za-z;])/'" ) &&
-	false !== strpos( $theme, "strtr( $match[0], $map )" ),
+	false !== strpos( $theme, "strtr( \$match[0], \$map )" ),
 	'native numeral conversion must preserve decimal and hexadecimal HTML entities such as the EDD USD dollar symbol'
 );
 $assert(
