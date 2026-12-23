@@ -20,13 +20,15 @@ $invoice_css = $read( 'wp-content/plugins/direct-usdt-gateway/assets/css/invoice
 $invoice_js = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/invoice.js' );
 $qr_js = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/qrcode.min.js' );
 $qr_license = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/qr-code-LICENSE.txt' );
+$fa_po = $read( 'wp-content/plugins/direct-usdt-gateway/languages/direct-usdt-gateway-fa_IR.po' );
+$fa_mo = $read( 'wp-content/plugins/direct-usdt-gateway/languages/direct-usdt-gateway-fa_IR.mo' );
 $assert( false !== strpos( $entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ), 'plugin name must identify this as an EDD extension' );
-$assert( false !== strpos( $entry, 'Version: 0.4.5' ) && false !== strpos( $entry, "DUSDT_VERSION', '0.4.5'" ), 'plugin header and runtime version must match' );
+$assert( false !== strpos( $entry, 'Version: 0.4.6' ) && false !== strpos( $entry, "DUSDT_VERSION', '0.4.6'" ), 'plugin header and runtime version must match' );
 $assert( false !== strpos( $entry, 'Requires at least: 6.5' ) && false !== strpos( $entry, 'Requires PHP: 8.0' ), 'minimum WordPress and PHP versions must be explicit' );
 $assert( false !== strpos( $entry, 'Requires Plugins: easy-digital-downloads' ), 'EDD must be the only required plugin dependency' );
 $assert( false !== strpos( $entry, "DUSDT_DB_VERSION', '0.4.1'" ) && false !== strpos( $installer, "update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false )" ), 'plugin release changes must not trigger an unnecessary database schema migration' );
 $assert( false !== strpos( $entry, "add_action( 'init', array( __CLASS__, 'load_textdomain' ), 0 );" ) && false !== strpos( $entry, "load_textdomain( 'direct-usdt-gateway'" ), 'the bundled translation file must be explicitly loaded for the current locale on init' );
-$assert( false !== strpos( $readme, 'Stable tag: 0.4.5' ), 'readme stable tag must match the plugin version' );
+$assert( false !== strpos( $readme, 'Stable tag: 0.4.6' ), 'readme stable tag must match the plugin version' );
 preg_match( '/^Tags:\s*(.+)$/m', $readme, $tags );
 $tag_list = isset( $tags[1] ) ? array_filter( array_map( 'trim', explode( ',', $tags[1] ) ) ) : array();
 $assert( 5 >= count( $tag_list ), 'readme must use no more than five directory tags' );
@@ -57,5 +59,19 @@ foreach ( $iterator as $file ) {
 	if ( $file->isFile() && in_array( strtolower( $file->getExtension() ), array( 'php', 'css', 'js', 'md', 'txt', 'json' ), true ) ) { $all_content .= (string) file_get_contents( $file->getPathname() ); }
 }
 $assert( false === stripos( $all_content, 'cforex' ), 'the standalone plugin directory must contain no project-specific theme or site references' );
+$assert(
+	false !== strpos( $settings, 'rpc_health_is_ready( $network )' ) &&
+	false !== strpos( $settings, 'test_rpc_connection' ) &&
+	false !== strpos( $settings, 'old_rpc_urls !== $new_rpc_urls || $old_api_key !== $new_api_key' ) &&
+	false !== strpos( $gateway, 'test_rpc_connection' ) &&
+	false !== strpos( $readme, 'Save and test mainnet connection' ),
+	'each network must pass a live provider health check before it is offered at checkout'
+);
+$assert(
+	false !== strpos( $fa_po, 'msgid "Live RPC test"' ) &&
+	false !== strpos( $fa_po, 'msgid "Save and test mainnet connection"' ) &&
+	strlen( $fa_mo ) > 10000,
+	'the release package must include the compiled Persian catalog for the live provider controls'
+);
 $assert( false !== strpos( $all_content, 'dusdt_tron' ) && false !== strpos( $all_content, 'dusdt_ethereum' ) && false !== strpos( $all_content, 'dusdt_bsc' ), 'all three network gateways must be present in the release package' );
 echo "Direct USDT Gateway standalone package checks passed.\n";
