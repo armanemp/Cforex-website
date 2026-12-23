@@ -124,6 +124,10 @@ class CFOREX_EDD_Checkout {
 			'waiting_text' => 'gateway_invoice_waiting_text',
 			'confirmed_title' => 'gateway_invoice_confirmed_title',
 			'confirmed_text' => 'gateway_invoice_confirmed_text',
+			'qr_label' => 'gateway_invoice_qr_label',
+			'copy_button' => 'gateway_invoice_copy_button',
+			'copy_success' => 'gateway_invoice_copy_success',
+			'manual_review' => 'gateway_invoice_manual_review',
 		);
 		if ( ! isset( $keys[ $key ] ) ) {
 			return $fallback;
