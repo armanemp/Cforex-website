@@ -822,10 +822,10 @@ $assert(
 	'the desktop language selector must be a 44px icon-only control, while its duplicate in the mobile dropdown is hidden and the top-header switcher remains available'
 );
 $assert(
-	false !== strpos( $styles, '.cf-brand {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;' ) &&
-	false !== strpos( $styles, '.cf-brand-logo {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;' ) &&
-	false !== strpos( $styles, '.cf-footer-brand {\n  display: flex;\n  width: 100%;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;' ) &&
-	false !== strpos( $styles, '.cf-footer-tagline {\n  align-self: center;' ) &&
+	false !== strpos( $styles, ".cf-brand {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;" ) &&
+	false !== strpos( $styles, ".cf-brand-logo {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;" ) &&
+	false !== strpos( $styles, ".cf-footer-brand {\n  display: flex;\n  width: 100%;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;" ) &&
+	false !== strpos( $styles, ".cf-footer-tagline {\n  align-self: center;" ) &&
 	false !== strpos( $styles, 'text-align: center;' ),
 	'the CFOREX mark and wordmark must be centered together in the header and the footer brand/tagline must be centered as one group'
 );
