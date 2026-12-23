@@ -254,7 +254,14 @@
     // WordPress Media is loaded only on tabs that need its picker.
     // Let the first visit load the media scripts; subsequent tab switches use AJAX.
     const mediaTabs = ['hero', 'brand', 'payments'];
-    if (mediaTabs.includes(nextSlug) && (!window.wp || !wp.media)) return;
+    if (mediaTabs.includes(nextSlug) && (!window.wp || !wp.media)) {
+      // The first visit must load WordPress Media's script dependencies. Avoid
+      // restoring the previous viewport while this one navigation reloads.
+      try {
+        window.history.scrollRestoration = 'manual';
+      } catch (error) {}
+      return;
+    }
 
     event.preventDefault();
     loadAdminTab(url, true);

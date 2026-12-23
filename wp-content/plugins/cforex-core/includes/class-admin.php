@@ -84,6 +84,21 @@ class CFOREX_Admin {
 			}, true);
 
 			if (<?php echo $is_cforex_screen ? 'true' : 'false'; ?>) {
+				// WordPress common.js automatically focuses .wp-initial-focus on
+				// document ready. Remove that one-shot directive before its ready
+				// handler runs; focus on an off-screen control otherwise scrolls
+				// the whole dashboard during the first paint.
+				var clearInitialFocus = function () {
+					document.querySelectorAll('.wp-initial-focus').forEach(function (element) {
+						element.classList.remove('wp-initial-focus');
+					});
+				};
+				if (document.readyState === 'loading') {
+					document.addEventListener('DOMContentLoaded', clearInitialFocus, { once: true });
+				} else {
+					clearInitialFocus();
+				}
+
 				window.addEventListener('pageshow', function () {
 					try {
 						window.history.scrollRestoration = 'auto';
