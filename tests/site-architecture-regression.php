@@ -808,15 +808,26 @@ $assert(
 $assert(
 	false !== strpos( $theme, 'cf-language-current-name' ) &&
 	false !== strpos( $theme, 'cf-language-current-code' ) &&
+	false !== strpos( $styles, '.cforex-primary-nav .cforex-language-switcher > summary' ) &&
+	false !== strpos( $styles, 'width: 44px;' ) &&
+	false !== strpos( $styles, 'height: 44px;' ) &&
+	false !== strpos( $styles, '.cforex-primary-nav .cf-language-current' ) &&
+	false !== strpos( $styles, '.cforex-primary-nav .cf-language-chevron' ) &&
 	false !== strpos( $styles, 'grid-auto-rows: minmax(44px, auto)' ) &&
 	false !== strpos( $styles, '.cf-language-options > li' ) &&
-	false !== strpos( $styles, 'position: static !important' ) &&
-	false !== strpos( $styles, 'display: flex !important' ) &&
 	false !== strpos( $styles, '.cforex-primary-nav .cforex-language-switcher:not([open]) > .cf-language-options' ) &&
-	false !== strpos( $styles, 'display: none !important;' ) &&
+	false !== strpos( $styles, '.cf-mobile-header-controls .cforex-language-switcher > summary' ) &&
 	false !== strpos( $styles, '.cf-mobile-header-controls .cforex-language-switcher[open] > .cf-language-options' ) &&
-	false === strpos( $styles, ".cforex-primary-nav .cforex-language-menu-item {\n    display: none !important;" ),
-	'the responsive language selector must show the current locale and isolate every option in a non-overlapping grid on desktop and mobile'
+	false !== strpos( $styles, "  .cforex-primary-nav .cforex-language-menu-item {\n    display: none !important;" ),
+	'the desktop language selector must be a 44px icon-only control, while its duplicate in the mobile dropdown is hidden and the top-header switcher remains available'
+);
+$assert(
+	false !== strpos( $styles, '.cf-brand {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;' ) &&
+	false !== strpos( $styles, '.cf-brand-logo {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;' ) &&
+	false !== strpos( $styles, '.cf-footer-brand {\n  display: flex;\n  width: 100%;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;' ) &&
+	false !== strpos( $styles, '.cf-footer-tagline {\n  align-self: center;' ) &&
+	false !== strpos( $styles, 'text-align: center;' ),
+	'the CFOREX mark and wordmark must be centered together in the header and the footer brand/tagline must be centered as one group'
 );
 $assert(
 	false !== strpos( $setup, 'function visual_icon_markup' ) &&
