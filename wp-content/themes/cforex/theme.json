@@ -76,7 +76,7 @@
         },
         {
           "slug": "persian",
-          "fontFamily": "\"Estedad\", \"Inter\", \"Noto Sans Arabic\", Tahoma, \"Segoe UI\", sans-serif",
+          "fontFamily": "\"Estedad\", sans-serif",
           "name": "Estedad Persian"
         },
         {
