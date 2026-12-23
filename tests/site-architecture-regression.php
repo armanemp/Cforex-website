@@ -116,7 +116,7 @@ $assert( false === strpos( $theme, 'cforex-redesign' ), 'the obsolete second sty
 $assert( false !== strpos( $styles, 'CFOREX ATLAS — unified storefront design system' ), 'the former redesign layer must be preserved in the main stylesheet' );
 $assert( false === strpos( $styles, '.cf-store-product' ), 'catalogue-only styles must not remain after removing the duplicate catalogue' );
 $assert( false !== strpos( $styles, 'body.cforex-managed-home .cf-page-title' ), 'homepage-specific title treatment must survive stylesheet consolidation' );
-$assert( false !== strpos( $theme_meta, 'Version: 2.8.5' ), 'theme version metadata must be updated' );
+$assert( false !== strpos( $theme_meta, 'Version: 2.8.6' ), 'theme version metadata must be updated' );
 $assert( ! is_file( $root . '/wp-content/themes/cforex/assets/css/redesign.css' ), 'the redundant second stylesheet file must be removed' );
 
 
