@@ -934,6 +934,44 @@ $assert(
 	'WordPress list tables must retain semantic markup, WordPress core class-based column sizing and native row-action interaction on desktop and mobile'
 );
 $assert(
+	false !== strpos( $admin_global_styles, '--wp-admin-theme-color:#c7f36b' ) &&
+	false !== strpos( $admin_global_styles, '.components-button.is-primary:hover:not(:disabled)' ) &&
+	false !== strpos( $admin_global_styles, '.components-toggle-control .components-form-toggle:focus-within' ) &&
+	false !== strpos( $admin_global_styles, ':active:not(:disabled)' ) &&
+	false !== strpos( $admin_global_styles, 'prefers-reduced-motion:reduce' ),
+	'WordPress core controls, editor components, active states and reduced-motion behavior must share the CFOREX interaction system'
+);
+$assert(
+	false !== strpos( $admin_native_styles, '--wp-admin-theme-color:#8fb844' ) &&
+	false !== strpos( $admin_native_styles, '.cforex-admin-wrap .cforex-field select' ) &&
+	false !== strpos( $admin_native_styles, '.cforex-admin-tabs a:focus-visible' ),
+	'native WordPress appearance must retain its light surfaces while using CFOREX brand accents and complete control states'
+);
+$assert(
+	false !== strpos( $admin_styles, '.cforex-admin-wrap .cforex-field select' ) &&
+	false !== strpos( $admin_styles, '.cforex-admin-tabs a:focus-visible' ) &&
+	false !== strpos( $admin_styles, '.cforex-admin-wrap :where(.button,.button-secondary,button,input[type=submit]):active' ),
+	'the CFOREX control centre must style select fields and complete hover, focus, active and disabled states'
+);
+$assert(
+	false !== strpos( $styles, 'Storefront interaction states — one accessible CFOREX accent across every locale.' ) &&
+	false !== strpos( $styles, 'html[dir] body.cforex-site :where(input:not([type=checkbox])' ) &&
+	false !== strpos( $styles, ':focus-visible' ) &&
+	false !== strpos( $styles, 'prefers-reduced-motion:reduce' ),
+	'all storefront components and form controls must use the same accessible interaction language across RTL and LTR locales'
+);
+$assert(
+	false !== strpos( $commerce_styles, 'Commerce interaction completion: hover, pressed, disabled, keyboard and validation states.' ) &&
+	false !== strpos( $commerce_styles, '.edd-gateway-option:focus-within' ) &&
+	false !== strpos( $commerce_styles, ':active:not(:disabled)' ),
+	'EDD checkout, customer account, payment options and invoice actions must expose consistent interaction states'
+);
+$assert(
+	false !== strpos( $editor_styles, '.editor-styles-wrapper :where(a,button,input,select,textarea,.wp-block-button__link):focus-visible' ) &&
+	false !== strpos( $editor_styles, 'prefers-reduced-motion:reduce' ),
+	'the block editor canvas must preview the same accessible CFOREX interaction states as the storefront'
+);
+$assert(
 	false !== strpos( $theme, '$admin_font_css_path = get_theme_file_path' ) &&
 	false !== strpos( $theme, 'filemtime( $admin_font_css_path )' ) &&
 	false === strpos( $theme, "'assets/css/admin-fonts.css' ), array(), '2.8.5'" ),
@@ -969,7 +1007,10 @@ $assert(
 	false !== strpos( $dusdt_admin_css, '.dusdt-network-settings' ) &&
 	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field label{font-size:13px}' ) &&
 	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field input,.dusdt-admin .dusdt-field textarea{font-family:inherit;font-size:14px}' ) &&
-	false !== strpos( $dusdt_admin_css, '.dusdt-admin[dir="rtl"]{font-family:inherit;text-align:right}' ),
+	false !== strpos( $dusdt_admin_css, '.dusdt-admin[dir="rtl"]{font-family:inherit;text-align:right}' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field select' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-admin .dusdt-field :where(input,select,textarea):focus-visible' ) &&
+	false !== strpos( $dusdt_admin_css, '.dusdt-admin :where(.button,button,input[type=submit]):active:not(:disabled)' ),
 	'the standalone USDT settings screen must expose readable typography along with its CFOREX-aligned readiness checks'
 );
 $assert(
