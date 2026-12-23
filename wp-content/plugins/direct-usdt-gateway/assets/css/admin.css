@@ -77,7 +77,7 @@
 @media(max-width:782px){.dusdt-admin{padding:14px 8px 28px}.dusdt-hero{align-items:flex-start;flex-direction:column;padding:19px}.dusdt-hero__mark{flex-basis:46px;width:46px;height:46px}.dusdt-hero h1{font-size:21px}.dusdt-summary-grid{grid-template-columns:1fr;gap:8px}.dusdt-panel{padding:15px}.dusdt-section-heading{align-items:flex-start;flex-direction:column}.dusdt-check-grid,.dusdt-network-grid,.dusdt-form-grid{grid-template-columns:1fr}.dusdt-field--full{grid-column:auto}.dusdt-network-settings__heading{align-items:flex-start;flex-direction:column}}
 
 /* Persian admin direction and typography. Address/URL/code fields remain explicitly LTR. */
-.dusdt-admin[dir="rtl"]{font-family:Estedad,Inter,Arial,Tahoma,sans-serif;text-align:right}
+.dusdt-admin[dir="rtl"]{font-family:inherit;text-align:right}
 .dusdt-admin[dir="rtl"] .dusdt-hero__brand,
 .dusdt-admin[dir="rtl"] .dusdt-check-item,
 .dusdt-admin[dir="rtl"] .dusdt-network-card__top,
