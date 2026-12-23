@@ -2392,7 +2392,10 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 	}
 
 	public static function ensure_edd_store_pages() {
-		if ( ! is_admin() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		if (
+			( ! is_admin() || ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) ) &&
+			! ( defined( 'WP_CLI' ) && WP_CLI )
+		) {
 			return;
 		}
 		if ( ! function_exists( 'edd_get_option' ) || ! function_exists( 'edd_update_option' ) ) {

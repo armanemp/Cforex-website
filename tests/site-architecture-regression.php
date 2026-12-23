@@ -84,7 +84,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.49' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.50' );" ), 'plugin version metadata must be synchronized' );
 $assert( is_file( $root . '/wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' ) && false !== strpos( $gateway_plugin_entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ) && false !== strpos( $gateway_plugin_entry, 'Requires Plugins: easy-digital-downloads' ), 'the standalone USDT plugin must be installed as a discoverable top-level WordPress plugin in wp-content/plugins' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
@@ -412,10 +412,10 @@ $assert( false !== strpos( $setup, "'content' => '<!-- wp:edd/order-history /-->
 $assert( false !== strpos( $setup, "'confirmation_page' => array(" ) && false !== strpos( $setup, "'success_page' => array(" ) && false !== strpos( $setup, "'failure_page' => array(" ) && false !== strpos( $setup, '<!-- wp:shortcode -->[download_checkout]<!-- /wp:shortcode -->' ) && false !== strpos( $setup, 'wp:edd/confirmation' ) && false !== strpos( $setup, 'wp:edd/receipt' ) && false !== strpos( $setup, 'wp:edd/order-history /-->' ) && false !== strpos( $setup, 'wp:edd/profile-editor /-->' ) && false !== strpos( $setup, '[cforex_edd_payment_failed]' ), 'EDD checkout, confirmation, receipt, account history and failed-payment pages must use the CFOREX page structure' );
 $assert( false !== strpos( $setup, 'sync_edd_store_page_translations' ) && false !== strpos( $setup, 'pll_save_post_translations' ) && false !== strpos( $setup, 'cforex_core_edd_page_translation_signature' ) && false !== strpos( $setup, "hash( 'sha256'" ), 'every EDD system page must receive structurally identical Polylang translations' );
 $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url' ), 'the customer dashboard URL must resolve through Polylang when a translation exists' );
-$assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v3'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
+$assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v4'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.49" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.50" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array( 'country' => 1 )" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => 'auto'" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD must retain only country billing and automatically create customer accounts without a register form' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'edd_register_fields_before' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'name="cforex_username"' ), 'checkout must replace EDD first/last-name fields with email and optional username only' );
@@ -868,6 +868,26 @@ $assert(
 	false !== strpos( $setup, 'get_option( \'cforex_core_edd_page_translation_signature\' ) === $cached_signature[\'signature\']' ) &&
 	false !== strpos( $setup, 'trim( (string) $page->post_content ) !== (string) $definition[\'content\']' ),
 	'EDD system-page checks must short-circuit unchanged requests but still validate assigned page content before using the cache'
+);
+
+$assert(
+	false !== strpos( $setup, "const OPTION_MIGRATION_REGISTRY = 'cforex_core_migration_registry'" ) &&
+	false !== strpos( $setup, 'private static function migration_is_current' ) &&
+	false !== strpos( $setup, 'private static function mark_migration_current' ) &&
+	false !== strpos( $setup, 'update_option( self::OPTION_MIGRATION_REGISTRY, self::$migration_registry, true )' ) &&
+	false !== strpos( $setup, "self::migration_is_current( 'english_layout_baseline'" ),
+	'one-time page migrations must share an autoloaded request-cached registry while retaining their legacy version flags'
+);
+$assert(
+	false !== strpos( $core, "is_admin() && ( ! function_exists( 'wp_doing_ajax' ) || ! wp_doing_ajax() )" ) &&
+	false !== strpos( $core, "add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 )" ) &&
+	false !== strpos( $setup, "false === stripos( $content, 'Market' ) || false === stripos( $content, 'Position' )" ),
+	'content migrations must run only on non-AJAX admin or WP-CLI requests while the public numbered-copy filter uses a safe fast path'
+);
+$assert(
+	false !== strpos( $setup, "wp_doing_ajax() )" ) &&
+	false !== strpos( $core, "update_option( 'cforex_core_direct_usdt_migration_v1', 1, true )" ),
+	'EDD system-page maintenance and one-time cleanup must avoid repeated public/AJAX database work'
 );
 $assert(
 	false !== strpos( $site_script, 'if (!/[0-9]/.test(source)) return;' ) &&
