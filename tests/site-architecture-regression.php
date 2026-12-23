@@ -596,7 +596,7 @@ $assert(
 	false !== strpos( $core, 'cf-product-purchase__name">CFOREX Atlas</strong>' ),
 	'the Atlas name must remain on the product itself while generic storefront, shop, account and payment labels use CFOREX branding'
 );
-$assert( false !== strpos( $edd_checkout, 'public function render_guest_checkout_gate( $content )' ) && false !== strpos( $edd_checkout, "'redirect_to' => $checkout_url" ) && false !== strpos( $edd_checkout, "'cforex_account_action' => 'login'" ) && false !== strpos( $edd_checkout, "'cforex_account_action' => 'register'" ) && false !== strpos( $edd_checkout, 'wp_validate_redirect' ), 'guests must be offered login or registration with a same-site return to checkout' );
+$assert( false !== strpos( $edd_checkout, 'public function render_guest_checkout_gate( $content )' ) && false !== strpos( $edd_checkout, "'redirect_to' => \$checkout_url" ) && false !== strpos( $edd_checkout, "'cforex_account_action' => 'login'" ) && false !== strpos( $edd_checkout, "'cforex_account_action' => 'register'" ) && false !== strpos( $edd_checkout, 'wp_validate_redirect' ), 'guests must be offered login or registration with a same-site return to checkout' );
 $assert( false !== strpos( $edd_checkout, "'logged_in_only'                => true" ) && false !== strpos( $edd_checkout, 'validate_checkout_access' ) && false === strpos( $edd_checkout, 'validate_checkout_username' ), 'checkout must require an account before payment and must not ask guests to submit redundant personal details' );
 $assert( false !== strpos( $edd_gateway, 'edd_insert_payment' ) && false !== strpos( $edd_gateway, 'DUSDT_Address_Pool::allocate' ) && false !== strpos( $edd_gateway, "edd_update_payment_status( \$payment_id, 'complete' )" ), 'the standalone EDD gateway must create pending orders, allocate order-specific addresses and complete only verified payments' );
 $assert( false !== strpos( $edd_gateway, 'edd_get_success_page_uri()' ) && false === strpos( $edd_gateway, 'edd_get_success_page_uri( $payment_id )' ), 'EDD 3 confirmation URLs must use the current confirmation-page helper without treating an order ID as a URL suffix' );
@@ -606,7 +606,7 @@ $assert(
 	false !== strpos( $edd_gateway, 'private static function current_customer_owns_invoice' ) &&
 	false !== strpos( $edd_gateway, 'edd_get_payment_user_id' ) &&
 	false !== strpos( $edd_gateway, 'current_customer_owns_invoice( $payment, $invoice )' ) &&
-	false !== strpos( $edd_gateway, "'customer_id' => absint( $current_user->ID )" ),
+	false !== strpos( $edd_gateway, "'customer_id' => absint( \$current_user->ID )" ),
 	'live payment invoices and transaction submissions must be restricted to the WordPress account that owns the EDD order'
 );
 $assert(
