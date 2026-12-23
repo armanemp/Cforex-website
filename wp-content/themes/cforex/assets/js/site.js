@@ -165,6 +165,7 @@
     const registerPanel = panelsByName.get('register');
     const hasRegistrationErrors = registerPanel &&
       registerPanel.querySelector('.edd_errors, .edd_error, .edd-alert, [aria-invalid="true"]');
-    activate(hasRegistrationErrors ? 'register' : 'login');
+    const requestedTab = account.dataset.cfAccountDefaultTab === 'register' ? 'register' : 'login';
+    activate(hasRegistrationErrors ? 'register' : requestedTab);
   });
 })();
