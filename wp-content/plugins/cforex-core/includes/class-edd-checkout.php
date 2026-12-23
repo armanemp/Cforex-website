@@ -856,11 +856,6 @@ class CFOREX_EDD_Checkout {
 		return $required_fields;
 	}
 
-	/** Use a valid unique username when supplied; otherwise EDD derives one from email. */
-	public function filter_auto_register_user( $user_args, $order_id, $order_data ) {
-		// CFOREX checkout requires an existing authenticated account; guest auto-registration is disabled.
-		return is_array( $user_args ) ? $user_args : array();
-	}
 
 	/** Return the canonical product and every Polylang translation ID. */
 	private function get_bundle_download_ids() {
