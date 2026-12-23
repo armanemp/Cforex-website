@@ -128,6 +128,7 @@ class CFOREX_EDD_Checkout {
 			'copy_button' => 'gateway_invoice_copy_button',
 			'copy_success' => 'gateway_invoice_copy_success',
 			'manual_review' => 'gateway_invoice_manual_review',
+			'bsc_notice' => 'gateway_invoice_bsc_notice',
 		);
 		if ( ! isset( $keys[ $key ] ) ) {
 			return $fallback;
