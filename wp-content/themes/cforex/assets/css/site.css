@@ -3555,3 +3555,102 @@ body.cforex-edd-account-page .cf-customer-account #edd_purchase_history tbody tr
   border: 1px solid rgba(144,164,186,.16);
   text-align: start;
 }
+
+
+/* Persian storefront: one self-hosted face for Arabic and Latin glyphs, including prices. */
+html[lang^="fa"] body.cforex-site,
+body.cforex-lang-fa {
+  --cf-font-latin: "Estedad", sans-serif;
+  --cf-font-rtl: "Estedad", sans-serif;
+}
+
+
+/* Shared cart and account header controls are global; keep checkout CSS page-scoped. */
+/* Shared header cart/account controls follow the site's navigation CTA. */
+body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link),
+body.cforex-site .cf-mobile-header-controls :where(.cf-cart-link, .cf-account-link) {
+	position: relative;
+	box-sizing: border-box;
+	display: inline-flex;
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+	min-height: 44px;
+	max-height: 44px;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid rgba(143, 166, 193, .22);
+	border-radius: 12px;
+	background: rgba(16, 30, 45, .72);
+	color: #dce7f1;
+	font-size: .76rem;
+	font-weight: 800;
+	line-height: 1.3;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+}
+body.cforex-site .cf-header-menu :where(.cf-cart-link__label, .cf-account-link__label),
+body.cforex-site .cf-mobile-header-controls :where(.cf-cart-link__label, .cf-account-link__label) {
+	display: none !important;
+}
+body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link) svg,
+body.cforex-site .cf-mobile-header-controls :where(.cf-cart-link, .cf-account-link) svg {
+	display: block;
+	width: 19px;
+	height: 19px;
+	flex: 0 0 auto;
+}
+
+body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link):hover,
+body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link):focus-visible {
+	border-color: rgba(199, 243, 107, .52);
+	background: rgba(199, 243, 107, .08);
+	color: #f5f8fb;
+}
+
+body.cforex-site :where(.cf-header-menu, .cf-mobile-header-controls) .cf-cart-link__count {
+	position: absolute;
+	inset-block-start: -5px;
+	inset-inline-end: -5px;
+	display: inline-grid;
+	min-width: 17px;
+	height: 17px;
+	place-items: center;
+	padding: 0 3px;
+	border: 1px solid #0b1420;
+	border-radius: 999px;
+	background: var(--cf-lime);
+	color: #13200c;
+	font-size: .62rem;
+	font-weight: 900;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+body.cforex-site .cf-header-menu .wp-block-shortcode {
+	margin: 0;
+}
+
+body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link):focus-visible {
+	outline: 3px solid rgba(199, 243, 107, .3);
+	outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+/* Match navigation, YouTube, language, account and cart controls in the mobile menu. */
+	body.cforex-site .cf-header-menu :where(.cf-cart-link, .cf-account-link) {
+		box-sizing: border-box;
+		width: 100%;
+		height: 48px;
+		min-height: 48px;
+		max-height: 48px;
+		padding-inline: 8px;
+		border-radius: 9px;
+		font-size: .78rem;
+		line-height: 1.2;
+	}
+}
