@@ -824,9 +824,9 @@ $assert(
 	'the header must remain sticky, the mobile language menu centered and risk/legal copy inset from the viewport edges'
 );
 $assert(
-	false !== strpos( $commerce_styles, 'body.cforex-site .cf-mobile-header-controls :where(.cf-cart-link, .cf-account-link)' ) &&
-	false !== strpos( $commerce_styles, 'width: 44px' ) &&
-	false !== strpos( $commerce_styles, 'display: none !important' ) &&
+	false !== strpos( $styles, 'body.cforex-site .cf-mobile-header-controls :where(.cf-cart-link, .cf-account-link)' ) &&
+	false !== strpos( $styles, 'width: 44px' ) &&
+	false !== strpos( $styles, 'display: none !important' ) &&
 	false !== strpos( $styles, '.cf-language-globe' ),
 	'header account, cart and language controls must be consistent square icon-only controls across desktop and mobile'
 );
