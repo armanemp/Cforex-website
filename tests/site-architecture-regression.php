@@ -1032,6 +1032,11 @@ $assert(
 	'frontend number localization must skip text nodes without digits and the decorative chart must cap continuous redraws at 30 FPS'
 );
 $assert(
+	false !== strpos( $theme, "'/(?<![A-Za-z&#])[0-9]+(?![A-Za-z;])/'" ) &&
+	false !== strpos( $theme, "strtr( $match[0], $map )" ),
+	'native numeral conversion must preserve decimal and hexadecimal HTML entities such as the EDD USD dollar symbol'
+);
+$assert(
 	false !== strpos( $admin_global_styles, '#screen-options-wrap' ) &&
 	false !== strpos( $admin_global_styles, '#contextual-help-wrap' ) &&
 	false !== strpos( $admin_global_styles, '.contextual-help-tabs' ) &&
