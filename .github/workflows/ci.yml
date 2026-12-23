@@ -386,7 +386,7 @@ jobs:
           grep -q "'slug' => 'uk'" wp-content/plugins/cforex-core/includes/class-admin.php
           grep -q "cforex-language-menu-item" wp-content/themes/cforex/functions.php
           grep -q "cforex-regional-fonts" wp-content/themes/cforex/functions.php
-          grep -q "Noto+Sans+Devanagari" wp-content/themes/cforex/assets/css/editor.css
+          grep -q "Noto Sans Devanagari" wp-content/themes/cforex/assets/css/editor.css
           grep -q '"slug": "arabic"' wp-content/themes/cforex/theme.json
           grep -q '"slug": "korean"' wp-content/themes/cforex/theme.json
           grep -q '"slug": "thai"' wp-content/themes/cforex/theme.json
