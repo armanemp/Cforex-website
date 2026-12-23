@@ -214,7 +214,7 @@
       "text": "#f4f7fb"
     },
     "typography": {
-      "fontFamily": "var(--wp--preset--font-family--interface)",
+      "fontFamily": "var(--wp--preset--font-family--estedad)",
       "fontSize": "16px",
       "lineHeight": "1.75"
     },
