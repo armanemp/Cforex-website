@@ -80,6 +80,7 @@ $installation_data = $read_json_assignment( $setup, 'installation' );
 $draft_locale_pages_data = $read_json_assignment( $setup, 'draft_locale_pages' );
 $admin_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin.css' );
 $admin_global_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin-global.css' );
+$admin_fonts = $read( 'wp-content/themes/cforex/assets/css/admin-fonts.css' );
 $admin_native_styles = $read( 'wp-content/plugins/cforex-core/assets/css/admin-native.css' );
 $editor_styles = $read( 'wp-content/themes/cforex/assets/css/editor.css' );
 $site_script   = $read( 'wp-content/themes/cforex/assets/js/site.js' );
@@ -89,7 +90,7 @@ $setup_docs = $read( 'docs/SETUP.md' );
 $architecture_docs = $read( 'docs/ARCHITECTURE.md' );
 $roadmap_docs = $read( 'docs/ROADMAP.fa.md' );
 
-$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.70' );" ), 'plugin version metadata must be synchronized' );
+$assert( false !== strpos( $core, "define( 'CFOREX_CORE_VERSION', '2.8.71' );" ), 'plugin version metadata must be synchronized' );
 $assert( is_file( $root . '/wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' ) && false !== strpos( $gateway_plugin_entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ) && false !== strpos( $gateway_plugin_entry, 'Requires Plugins: easy-digital-downloads' ), 'the standalone USDT plugin must be installed as a discoverable top-level WordPress plugin in wp-content/plugins' );
 $assert(
 	false !== strpos( $core, '.edd-cart-loading:not([hidden])' ) &&
@@ -118,7 +119,7 @@ $assert( false === strpos( $theme, 'cforex-redesign' ), 'the obsolete second sty
 $assert( false !== strpos( $styles, 'CFOREX ATLAS — unified storefront design system' ), 'the former redesign layer must be preserved in the main stylesheet' );
 $assert( false === strpos( $styles, '.cf-store-product' ), 'catalogue-only styles must not remain after removing the duplicate catalogue' );
 $assert( false !== strpos( $styles, 'body.cforex-managed-home .cf-page-title' ), 'homepage-specific title treatment must survive stylesheet consolidation' );
-$assert( false !== strpos( $theme_meta, 'Version: 2.8.8' ), 'theme version metadata must be updated' );
+$assert( false !== strpos( $theme_meta, 'Version: 2.8.9' ), 'theme version metadata must be updated' );
 $assert( ! is_file( $root . '/wp-content/themes/cforex/assets/css/redesign.css' ), 'the redundant second stylesheet file must be removed' );
 
 
@@ -469,7 +470,7 @@ $assert( false !== strpos( $core, 'function cforex_core_get_purchase_history_url
 $assert( false !== strpos( $setup, "'cart_page' => array(" ) && false !== strpos( $setup, '[download_cart]' ) && false !== strpos( $setup, "'cforex-edd-system-pages-v4'" ), 'a dedicated EDD cart page must be created and synchronized across Polylang locales' );
 $assert( false !== strpos( $core, 'function cforex_core_get_cart_url' ) && false !== strpos( $core, 'function cforex_core_cart_link_shortcode' ) && false !== strpos( $header, '[cforex_cart_link]' ), 'the localized cart must be reachable from the product flow and global header' );
 
-$assert( false !== strpos( $core, "Version: 2.8.70" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
+$assert( false !== strpos( $core, "Version: 2.8.71" ) && false !== strpos( $core, "require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php'" ) && false !== strpos( $core, 'CFOREX_EDD_Checkout::instance()' ), 'the minimal EDD checkout integration must be loaded and versioned' );
 $assert( false !== strpos( $edd_checkout, "'checkout_address_fields'       => array()" ) && false !== strpos( $edd_checkout, "'logged_in_only'                => true" ) && false !== strpos( $edd_checkout, "'show_register_form'            => 'none'" ), 'EDD checkout must require an account and remove billing country/address fields' );
 $assert( false !== strpos( $edd_checkout, "'item_quantities'               => false" ) && false !== strpos( $edd_checkout, "'enable_cart_saving'            => false" ) && false !== strpos( $edd_checkout, "'redirect_to_checkout'         => false" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_checkout_form_top', 'edd_discount_field', -1 )" ) && false !== strpos( $edd_checkout, "remove_action( 'edd_purchase_form_before_submit', 'edd_checkout_final_total', 999 )" ), 'the cart must remain a separate step without quantities, cart saving, discount entry or duplicate totals' );
 $assert( false !== strpos( $edd_checkout, 'edd_user_info_fields' ) && false !== strpos( $edd_checkout, 'name="edd_email"' ) && false !== strpos( $edd_checkout, 'autocomplete="email"' ) && false === strpos( $edd_checkout, 'name="cforex_username"' ), 'authenticated checkout must pass the signed-in customer email as a hidden value without exposing email or username fields' );
@@ -902,6 +903,30 @@ $assert(
 	false !== strpos( $admin_global_styles, '.pll-wrap' ) &&
 	false !== strpos( $admin_global_styles, '--ca-lime' ),
 	'the global CFOREX dashboard theme must cover list tables, editor chrome, EDD and Polylang admin surfaces without styling editor canvas content'
+);
+$assert(
+	false !== strpos( $admin_global_styles, 'font-display:swap' ) &&
+	false !== strpos( $admin_global_styles, 'font-family:"Estedad",Arial,Tahoma,sans-serif!important' ) &&
+	false !== strpos( $admin_global_styles, 'font-family:inherit!important' ) &&
+	false !== strpos( $admin_global_styles, ':not(.dashicons *)' ) &&
+	false !== strpos( $admin_global_styles, 'font-family:dashicons!important' ) &&
+	false !== strpos( $admin_global_styles, 'font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important' ) &&
+	false !== strpos( $admin_fonts, 'font-display:swap' ),
+	'all WordPress admin controls must inherit the local Estedad variable font while Dashicons, editor canvas typography and monospace code remain protected'
+);
+$assert(
+	false !== strpos( $admin_global_styles, 'table.wp-list-table{width:100%;max-width:100%;table-layout:auto;border:1px solid var(--ca-line);border-collapse:collapse' ) &&
+	false === strpos( $admin_global_styles, '.wp-list-table{display:block' ) &&
+	false === strpos( $admin_global_styles, 'table.wp-list-table.plugins{display:block' ) &&
+	false === strpos( $admin_global_styles, 'row-actions{display:flex;flex-wrap:wrap' ) &&
+	false !== strpos( $admin_global_styles, '.plugin-title.column-primary{width:27%;min-width:0' ),
+	'WordPress list tables must retain semantic table layout, natural column sizing and native row-action interaction on desktop and mobile'
+);
+$assert(
+	false !== strpos( $theme, '$admin_font_css_path = get_theme_file_path' ) &&
+	false !== strpos( $theme, 'filemtime( $admin_font_css_path )' ) &&
+	false === strpos( $theme, "'assets/css/admin-fonts.css' ), array(), '2.8.5'" ),
+	'theme fallback admin fonts must use a real file timestamp so updates cannot remain trapped behind a stale stylesheet cache'
 );
 $dusdt_admin_css = $read( 'wp-content/plugins/direct-usdt-gateway/assets/css/admin.css' );
 $dusdt_settings = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-settings.php' );
