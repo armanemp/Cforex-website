@@ -82,42 +82,42 @@
         {
           "slug": "arabic",
           "fontFamily": "\"Estedad\", \"Noto Sans Arabic\", Tahoma, sans-serif",
-          "name": "Noto Sans Arabic"
+          "name": "Estedad and Noto Sans Arabic"
         },
         {
           "slug": "cyrillic",
-          "fontFamily": "\"Noto Sans\", \"Estedad\", ui-sans-serif, system-ui, sans-serif",
-          "name": "Noto Sans Cyrillic"
+          "fontFamily": "\"Estedad\", \"Noto Sans\", ui-sans-serif, system-ui, sans-serif",
+          "name": "Estedad and Noto Sans Cyrillic"
         },
         {
           "slug": "devanagari",
-          "fontFamily": "\"Noto Sans Devanagari\", Inter, sans-serif",
-          "name": "Noto Sans Devanagari"
+          "fontFamily": "\"Estedad\", \"Noto Sans Devanagari\", sans-serif",
+          "name": "Estedad and Noto Sans Devanagari"
         },
         {
           "slug": "chinese",
           "fontFamily": "\"Estedad\", \"Noto Sans\", \"Noto Sans SC\", sans-serif",
-          "name": "Noto Sans Simplified Chinese"
+          "name": "Estedad and Noto Sans Simplified Chinese"
         },
         {
           "slug": "japanese",
           "fontFamily": "\"Estedad\", \"Noto Sans\", \"Noto Sans JP\", sans-serif",
-          "name": "Noto Sans Japanese"
+          "name": "Estedad and Noto Sans Japanese"
         },
         {
           "slug": "korean",
           "fontFamily": "\"Estedad\", \"Noto Sans\", \"Noto Sans KR\", sans-serif",
-          "name": "Noto Sans Korean"
+          "name": "Estedad and Noto Sans Korean"
         },
         {
           "slug": "thai",
-          "fontFamily": "\"Noto Sans Thai\", Inter, sans-serif",
-          "name": "Noto Sans Thai"
+          "fontFamily": "\"Estedad\", \"Noto Sans Thai\", sans-serif",
+          "name": "Estedad and Noto Sans Thai"
         },
         {
           "slug": "vietnamese",
           "fontFamily": "\"Estedad\", \"Be Vietnam Pro\", sans-serif",
-          "name": "Be Vietnam Pro"
+          "name": "Estedad and Be Vietnam Pro"
         }
       ],
       "fontSizes": [
