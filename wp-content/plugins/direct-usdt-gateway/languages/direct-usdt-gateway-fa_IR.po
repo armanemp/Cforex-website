@@ -507,3 +507,12 @@ msgstr "هیچ‌یک از ارائه‌دهندگان پیکربندی‌شده
 
 msgid "The RPC returned an invalid response."
 msgstr "پاسخ RPC معتبر نیست."
+
+msgid "TRON provider API key"
+msgstr "کلید API ارائه‌دهندهٔ TRON"
+
+msgid "Required for TronGrid mainnet. Other TRON providers may not require it. The saved key is kept when this field is left blank. Never enter a wallet private key or seed phrase."
+msgstr "برای استفاده از TronGrid در شبکهٔ اصلی لازم است. ارائه‌دهندگان دیگر TRON ممکن است به آن نیاز نداشته باشند. اگر این فیلد خالی بماند، کلید ذخیره‌شده حفظ می‌شود. هرگز کلید خصوصی کیف پول یا عبارت بازیابی را وارد نکنید."
+
+msgid "TronGrid mainnet requires a provider API key in the TRON network settings."
+msgstr "برای اتصال به شبکهٔ اصلی TronGrid باید کلید API ارائه‌دهنده را در تنظیمات شبکهٔ TRON وارد کنید."
