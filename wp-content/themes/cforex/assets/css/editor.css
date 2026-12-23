@@ -1,18 +1,22 @@
-@import url("https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap");
+@font-face {
+  font-family: "Estedad";
+  src: url("../fonts/estedad/Estedad-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  font-synthesis: none;
+}
 
 /* One canonical editor typography layer, aligned with the storefront. */
 body {
   background: #090e16;
   color: #f4f7fb;
-  font-family: "Inter", "Estedad", "Noto Sans Arabic", system-ui, sans-serif;
+  font-family: "Inter", "Estedad", system-ui, sans-serif;
 }
 .editor-styles-wrapper {
   background: #090e16;
   color: #f4f7fb;
-  font-family: "Inter", "Estedad", "Noto Sans Arabic", system-ui, sans-serif;
+  font-family: "Inter", "Estedad", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.8;
   font-synthesis: none;
@@ -54,7 +58,7 @@ body {
 /* Locale-specific shaping; only typography changes between translations. */
 .editor-styles-wrapper:lang(fa),
 .editor-styles-wrapper[lang^="fa"] {
-  font-family: "Estedad", "Inter", "Noto Sans Arabic", Tahoma, sans-serif;
+  font-family: "Estedad", sans-serif;
   letter-spacing: 0;
   line-height: 1.95;
 }
