@@ -28,6 +28,7 @@ $edd_checkout = $read( 'wp-content/plugins/cforex-core/includes/class-edd-checko
 $edd_gateway = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-edd-gateway.php' );
 $address_pool = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-address-pool.php' );
 $chain_verifier = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-chain-verifier.php' );
+$dusdt_settings = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-settings.php' );
 $gateway_plugin = $read( 'wp-content/plugins/direct-usdt-gateway/direct-usdt-gateway.php' );
 $dusdt_installer = $read( 'wp-content/plugins/direct-usdt-gateway/includes/class-installer.php' );
 $gateway_plugin_entry = $gateway_plugin;
