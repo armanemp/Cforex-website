@@ -74,9 +74,15 @@ final class DUSDT_Chain_Verifier {
 
 		$healthy = array();
 		$failed = array();
+		$tron_api_key_missing = false;
 		foreach ( $urls as $url ) {
 			$host = (string) wp_parse_url( $url, PHP_URL_HOST );
 			if ( 'tron' === $network ) {
+				if ( 'api.trongrid.io' === strtolower( $host ) && empty( $config['api_key'] ) ) {
+					$failed[] = $host;
+					$tron_api_key_missing = true;
+					continue;
+				}
 				$headers = array(
 					'Content-Type' => 'application/json',
 					'Accept'       => 'application/json',
@@ -209,9 +215,12 @@ final class DUSDT_Chain_Verifier {
 		}
 
 		if ( empty( $healthy ) ) {
+			$message = $tron_api_key_missing
+				? __( 'TronGrid mainnet requires a provider API key in the TRON network settings.', 'direct-usdt-gateway' )
+				: __( 'No configured provider passed the live mainnet, chain ID, block and token-contract checks.', 'direct-usdt-gateway' );
 			return new WP_Error(
 				'dusdt_rpc_unavailable',
-				__( 'No configured provider passed the live mainnet, chain ID, block and token-contract checks.', 'direct-usdt-gateway' ),
+				$message,
 				array( 'failed_hosts' => $failed )
 			);
 		}
