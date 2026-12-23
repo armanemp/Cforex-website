@@ -21,7 +21,7 @@ $invoice_js = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/invoice.j
 $qr_js = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/qrcode.min.js' );
 $qr_license = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/qr-code-LICENSE.txt' );
 $assert( false !== strpos( $entry, 'Plugin Name: Direct USDT Gateway for Easy Digital Downloads' ), 'plugin name must identify this as an EDD extension' );
-$assert( false !== strpos( $entry, 'Version: 0.4.5' ) && false !== strpos( $entry, "DUSDT_VERSION', '0.4.4'" ), 'plugin header and runtime version must match' );
+$assert( false !== strpos( $entry, 'Version: 0.4.5' ) && false !== strpos( $entry, "DUSDT_VERSION', '0.4.5'" ), 'plugin header and runtime version must match' );
 $assert( false !== strpos( $entry, 'Requires at least: 6.5' ) && false !== strpos( $entry, 'Requires PHP: 8.0' ), 'minimum WordPress and PHP versions must be explicit' );
 $assert( false !== strpos( $entry, 'Requires Plugins: easy-digital-downloads' ), 'EDD must be the only required plugin dependency' );
 $assert( false !== strpos( $entry, "DUSDT_DB_VERSION', '0.4.1'" ) && false !== strpos( $installer, "update_option( 'dusdt_db_version', DUSDT_DB_VERSION, false )" ), 'plugin release changes must not trigger an unnecessary database schema migration' );
