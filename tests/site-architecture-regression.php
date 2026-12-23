@@ -41,6 +41,7 @@ $site_chart_script = $read( 'wp-content/themes/cforex/assets/js/site-chart.js' )
 $invoice_js = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/invoice.js' );
 $qr_js = $read( 'wp-content/plugins/direct-usdt-gateway/assets/js/qrcode.min.js' );
 $admin_js   = $read( 'wp-content/plugins/cforex-core/assets/js/admin.js' );
+$admin_interactions_js = $read( 'wp-content/plugins/cforex-core/assets/js/admin-interactions.js' );
 $commerce_styles = $read( 'wp-content/themes/cforex/assets/css/commerce.css' );
 $theme_meta = $read( 'wp-content/themes/cforex/style.css' );
 $localized_copy = $read( 'wp-content/plugins/cforex-core/includes/data/multilingual-page-copy.php' );
@@ -1191,5 +1192,34 @@ $assert(
 	false !== strpos( $admin_global_styles, '.plugin-title .row-actions a:hover' ) &&
 	false !== strpos( $admin_global_styles, '.plugin-card:hover' ),
 	'installed and discoverable plugin lists must have visible hover states that override status-row backgrounds and cover their actions'
+);
+$assert(
+	false !== strpos( $admin, "add_action( 'admin_enqueue_scripts', array( \$this, 'enqueue_assets' ), PHP_INT_MAX );" ) &&
+	false !== strpos( $admin, "wp_enqueue_script( 'cforex-core-admin-interactions'" ) &&
+	false !== strpos( $admin, "array( 'jquery', 'common' )" ),
+	'the CFOREX admin theme and Screen Meta behavior must load after WordPress core and third-party dashboard assets on every admin screen'
+);
+$assert(
+	false !== strpos( $theme, "'cforex' === get_option( 'cforex_admin_appearance', 'cforex' )" ) &&
+	false !== strpos( $theme, "wp_style_is( 'cforex-core-admin-global', 'enqueued' )" ),
+	'the theme font fallback must not add a competing stylesheet when the complete CFOREX admin theme is selected'
+);
+$assert(
+	false !== strpos( $admin_global_styles, '--wp-admin-theme-color--rgb:199,243,107' ) &&
+	false !== strpos( $admin_global_styles, '#wpcontent #screen-meta-links .screen-meta-toggle{visibility:visible!important}' ) &&
+	false !== strpos( $admin_global_styles, '#wpcontent #screen-meta-links .show-settings.screen-meta-active' ) &&
+	false !== strpos( $admin_global_styles, '#wpbody-content table.wp-list-table.plugins #the-list>tr.active' ) &&
+	false !== strpos( $admin_global_styles, '#wpbody-content table.wp-list-table.plugins #the-list>tr.inactive' ),
+	'WordPress core must receive the RGB theme token, keep both Screen Meta controls visible and use explicit high-specificity plugin list row states'
+);
+$assert(
+	false !== strpos( $admin_interactions_js, "off('click', window.screenMeta.toggleEvent)" ) &&
+	false !== strpos( $admin_interactions_js, "aria-controls" ) &&
+	false !== strpos( $admin_interactions_js, "split('#').pop()" ) &&
+	false !== strpos( $admin_interactions_js, "screen-meta-active" ) &&
+	false !== strpos( $admin_interactions_js, "visibility', 'visible'" ) &&
+	false !== strpos( $admin_interactions_js, "screen:options:open" ) &&
+	false !== strpos( $admin_interactions_js, "screen:options:close" ),
+	'the Screen Options and Help buttons must switch mutually exclusive panels without hiding either button and preserve WordPress accessibility events'
 );
 echo "CFOREX site architecture regression tests passed.\n";

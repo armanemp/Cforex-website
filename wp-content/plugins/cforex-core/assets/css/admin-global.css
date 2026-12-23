@@ -488,7 +488,7 @@ body.wp-admin .wrap input[type=file]::file-selector-button{margin-inline-end:10p
 body.wp-admin .wrap input[type=file]::file-selector-button:hover{border-color:rgba(199,243,107,.55);background:#203247;color:#fff}
 body.wp-admin .wrap :where(input[type=datetime-local],input[type=month],input[type=time],input[type=week]):hover:not(:focus):not(:disabled){border-color:rgba(199,243,107,.5)}
 
-body.wp-admin #wpwrap{--wp-admin-theme-color:#c7f36b;--wp-admin-theme-color-darker-10:#b3e456;--wp-admin-theme-color-darker-20:#9bcf43;--wp-admin-border-width-focus:2px}
+body.wp-admin #wpwrap{--wp-admin-theme-color:#c7f36b;--wp-admin-theme-color--rgb:199,243,107;--wp-admin-theme-color-darker-10:#b3e456;--wp-admin-theme-color-darker-20:#9bcf43;--wp-admin-border-width-focus:2px}
 body.wp-admin :where(a,button,input,select,textarea,summary,.button,.nav-tab,.page-numbers,.components-button,[role="button"]){transition-property:color,border-color,background-color,box-shadow,outline-color,filter,transform;transition-duration:.16s;transition-timing-function:ease}
 body.wp-admin .wrap :where(.button,.button-secondary,button,input[type=button],input[type=submit]):hover:not(:disabled):not([aria-disabled="true"]){border-color:rgba(199,243,107,.55);background:#22364a;color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.16)}
 body.wp-admin .wrap :where(.button-primary):hover:not(:disabled):not([aria-disabled="true"]){border-color:#e0ffad;background:linear-gradient(135deg,#e0ffad,#c7f36b);color:#10190c;box-shadow:0 7px 20px rgba(199,243,107,.16);filter:none}
@@ -552,4 +552,39 @@ body.wp-admin.plugins-php table.wp-list-table.plugins tr.plugin-update-tr>td.plu
 body.wp-admin.plugin-install-php .plugin-card:hover{border-color:rgba(199,243,107,.38);box-shadow:0 12px 28px rgba(0,0,0,.2)}
 body.wp-admin.plugin-install-php .plugin-card .name a:hover{color:var(--ca-lime);text-decoration-color:rgba(199,243,107,.55)}
 body.wp-admin.plugin-install-php .plugin-card .plugin-action-buttons .button:hover{transform:translateY(-1px)}
+
+/* WordPress core interaction fixes: Screen Meta controls and plugin-table cascade. */
+body.wp-admin #wpcontent #screen-meta-links .screen-meta-toggle{visibility:visible!important}
+body.wp-admin #wpcontent #screen-meta-links .show-settings:focus:not(:focus-visible):not(.screen-meta-active):not([aria-expanded="true"]){color:#dce7f1;border-color:var(--ca-line);background:#172638;outline:0;box-shadow:none}
+body.wp-admin #wpcontent #screen-meta-links .show-settings:focus-visible{color:#fff;border-color:rgba(199,243,107,.7);background:#22364a;outline:2px solid rgba(199,243,107,.55);outline-offset:2px}
+body.wp-admin #wpcontent #screen-meta-links .show-settings.screen-meta-active,
+body.wp-admin #wpcontent #screen-meta-links .show-settings[aria-expanded="true"]{color:var(--ca-lime);border-color:rgba(199,243,107,.62);background:rgba(199,243,107,.12);box-shadow:inset 0 -2px rgba(199,243,107,.55)}
+body.wp-admin #wpcontent #screen-meta-links .show-settings.screen-meta-active:hover,
+body.wp-admin #wpcontent #screen-meta-links .show-settings[aria-expanded="true"]:hover{color:#eaffc7;background:rgba(199,243,107,.17)}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr:not(.plugin-update-tr)>th,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr:not(.plugin-update-tr)>td{border-color:rgba(151,177,205,.14);background:#101a27;color:#cbd7e3}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.active:not(.plugin-update-tr)>th,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.active:not(.plugin-update-tr)>td{background:rgba(199,243,107,.075);color:#eaf5d5}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.inactive:not(.plugin-update-tr)>th,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.inactive:not(.plugin-update-tr)>td{background:#101a27;color:#cbd7e3}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.update:not(.plugin-update-tr)>th,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.update:not(.plugin-update-tr)>td{background:rgba(228,180,94,.075);color:#f0d7a1}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr:not(.plugin-update-tr):hover>th,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr:not(.plugin-update-tr):hover>td{border-color:rgba(199,243,107,.34);background:#1b2d40;color:#f2f7fc}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.active:not(.plugin-update-tr):hover>th,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.active:not(.plugin-update-tr):hover>td{background:rgba(199,243,107,.14);color:#f0f7e6}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.update:not(.plugin-update-tr):hover>th,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr.update:not(.plugin-update-tr):hover>td{background:rgba(228,180,94,.16);color:#fff1cf}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr:not(.plugin-update-tr):focus-within>th,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins #the-list>tr:not(.plugin-update-tr):focus-within>td{background:#1b2d40;color:#f2f7fc}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins .plugin-title.column-primary{white-space:normal}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins .plugin-title .row-actions a:hover{color:var(--ca-lime);text-decoration:underline;text-decoration-color:rgba(199,243,107,.55);text-underline-offset:2px}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins .plugin-title .row-actions .deactivate a:hover,
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins .plugin-title .row-actions .delete a:hover{color:#ffb5b5;text-decoration-color:rgba(255,181,181,.55)}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins .plugin-version-author-uri a:hover{color:var(--ca-lime)}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins tr.plugin-update-tr>td.plugin-update{border-color:var(--ca-line);background:#172638;color:#dce7f1}
+body.wp-admin.plugins-php #wpbody-content table.wp-list-table.plugins tr.plugin-update-tr.update>td.plugin-update{border-inline-start:3px solid #e4b45e;background:#282315;color:#f0d7a1}
+body.wp-admin.plugin-install-php #wpbody-content .plugin-card{border-color:var(--ca-line);background:#111d2b;color:var(--ca-text)}
+body.wp-admin.plugin-install-php #wpbody-content .plugin-card:hover{border-color:rgba(199,243,107,.42);background:#142335;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+body.wp-admin.plugin-install-php #wpbody-content .plugin-card .name a:hover{color:var(--ca-lime)}
 

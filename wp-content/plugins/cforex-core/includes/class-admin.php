@@ -21,7 +21,7 @@ class CFOREX_Admin {
 		CFOREX_Product_Admin::init();
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		// Load the dashboard theme after third-party admin styles so plugin screens cannot override it.
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ), 99 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ), PHP_INT_MAX );
 		add_action( 'admin_head', array( $this, 'prevent_initial_focus_scroll' ), 0 );
 		add_action( 'admin_head', array( $this, 'preload_local_admin_font' ), 0 );
 		add_action( 'wp_ajax_cforex_load_admin_tab', array( $this, 'ajax_load_admin_tab' ) );
@@ -103,6 +103,12 @@ class CFOREX_Admin {
 			$native_css_path = CFOREX_CORE_PATH . 'assets/css/admin-native.css';
 			$native_css_version = file_exists( $native_css_path ) ? (string) filemtime( $native_css_path ) : CFOREX_CORE_VERSION;
 			wp_enqueue_style( 'cforex-core-admin-native', CFOREX_CORE_URL . 'assets/css/admin-native.css', array(), $native_css_version );
+		}
+
+		if ( $use_cforex_theme ) {
+			$interactions_js_path = CFOREX_CORE_PATH . 'assets/js/admin-interactions.js';
+			$interactions_js_version = file_exists( $interactions_js_path ) ? (string) filemtime( $interactions_js_path ) : CFOREX_CORE_VERSION;
+			wp_enqueue_script( 'cforex-core-admin-interactions', CFOREX_CORE_URL . 'assets/js/admin-interactions.js', array( 'jquery', 'common' ), $interactions_js_version, true );
 		}
 
 		if ( 'toplevel_page_cforex-core' !== $hook ) {

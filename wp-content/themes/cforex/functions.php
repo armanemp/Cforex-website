@@ -168,6 +168,7 @@ function cforex_theme_admin_typography( $hook_suffix ) {
 	// Skip this fallback when that stylesheet is already present to avoid duplicate requests.
 	if (
 		'toplevel_page_cforex-core' === $hook_suffix ||
+		'cforex' === get_option( 'cforex_admin_appearance', 'cforex' ) ||
 		'wordpress' === get_option( 'cforex_admin_appearance', 'cforex' ) ||
 		wp_style_is( 'cforex-core-admin-global', 'enqueued' )
 	) {
