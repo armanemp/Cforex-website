@@ -1,9 +1,9 @@
 === CFOREX Core ===
 Contributors: cforex
-Tags: easy-digital-downloads, polylang, usdt, nowpayments, rtl
+Tags: easy-digital-downloads, polylang, usdt, rtl
 Requires at least: 6.8
 Requires PHP: 8.0
-Stable tag: 2.8.55
+Stable tag: 2.8.56
 License: GPL-2.0-or-later
 
 CFOREX admin dashboard, 21-locale storefront support and verified USDT payment integration for the permanent-access CFOREX MT5 bundle.
@@ -18,9 +18,12 @@ CFOREX admin dashboard, 21-locale storefront support and verified USDT payment i
 * All 21 supported languages share the English page structure and receive localized product, cart, purchase and checkout UI copy.
 * A standard EDD cart separates Add to Cart from Checkout, provides item removal and enforces one CFOREX product per cart.
 * Three USDT gateway choices only: TRON/TRC20, Ethereum/ERC20 and BNB Smart Chain/BEP20.
-* NOWPayments hosted invoice creation and signed IPN verification using HMAC-SHA512.
-* Queued server-to-server status, order, amount, price-currency and network verification before completing an order.
-* Duplicate notification handling; non-finished payments never release protected downloads.
+* Local self-hosted USDT payment invoices for TRON/TRC20, Ethereum/ERC20 and BNB Smart Chain/BEP20.
+* Network selection during EDD checkout, a per-order receiving address, locally generated QR code and address-copy control.
+* Customers must sign in or create an account before checkout; orders are bound to the authenticated WordPress customer.
+* Server-side token contract, recipient, exact amount, transaction status and confirmation verification before an EDD order is completed.
+* Bounded automatic rechecks for pending chain confirmations and manual review for late, mismatched or unsupported transfers.
+* No hosted payment processor, private keys, seed phrases, wallet signing or custody.
 * One-time repair migration restores numbered homepage cards damaged by the previous copy migration's malformed numeric replacement key.
 
 == Dependencies ==
@@ -29,7 +32,7 @@ Easy Digital Downloads and Polylang are separate required plugins for the comple
 
 == Payment setup ==
 
-The gateway is disabled until a published EDD Download has one positive standard price, Variable Pricing disabled, exactly one file assigned to All, the NOWPayments API key and IPN secret, explicit owner enablement, and a public HTTPS site. The product is created as an unpublished draft; no price or archive is created automatically. The gateway is hidden while EDD test mode is enabled. NOWPayments cannot send IPN callbacks to a local XAMPP/localhost address. See the repository docs for a complete staging and production checklist.
+The checkout requires a published EDD product with one positive whole-dollar standard price and one ZIP file, USD store currency, an authenticated customer account, published EDD Cart/Checkout/Confirmation/Receipt pages, configured network RPC endpoints and unused receiving addresses. The product helper creates only a draft; it does not invent a price or publish a product. Live transfers require a public HTTPS domain and EDD test mode disabled. Local preview payments are separate and do not verify or move real funds. See the repository docs for staging and production setup.
 
 == Important ==
 
