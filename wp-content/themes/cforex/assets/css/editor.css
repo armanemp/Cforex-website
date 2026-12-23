@@ -11,12 +11,12 @@
 body {
   background: #090e16;
   color: #f4f7fb;
-  font-family: "Inter", "Estedad", system-ui, sans-serif;
+  font-family: "Estedad", system-ui, sans-serif;
 }
 .editor-styles-wrapper {
   background: #090e16;
   color: #f4f7fb;
-  font-family: "Inter", "Estedad", system-ui, sans-serif;
+  font-family: "Estedad", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.8;
   font-synthesis: none;
@@ -64,45 +64,45 @@ body {
 }
 .editor-styles-wrapper:lang(ar),
 .editor-styles-wrapper[lang^="ar"] {
-  font-family: "Noto Sans Arabic", "Estedad", "Inter", Tahoma, sans-serif;
+  font-family: "Estedad", "Noto Sans Arabic", Tahoma, sans-serif;
   letter-spacing: 0;
   line-height: 1.9;
 }
 .editor-styles-wrapper:lang(hi),
 .editor-styles-wrapper[lang^="hi"] {
-  font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+  font-family: "Estedad", "Noto Sans Devanagari", sans-serif;
   line-height: 1.85;
 }
 .editor-styles-wrapper:lang(zh),
 .editor-styles-wrapper[lang^="zh"] {
-  font-family: "Noto Sans", "Noto Sans SC", "Inter", sans-serif;
+  font-family: "Estedad", "Noto Sans", "Noto Sans SC", sans-serif;
   line-height: 1.85;
 }
 .editor-styles-wrapper:lang(ja),
 .editor-styles-wrapper[lang^="ja"] {
-  font-family: "Noto Sans", "Noto Sans JP", "Inter", sans-serif;
+  font-family: "Estedad", "Noto Sans", "Noto Sans JP", sans-serif;
   line-height: 1.85;
 }
 .editor-styles-wrapper:lang(ko),
 .editor-styles-wrapper[lang^="ko"] {
-  font-family: "Noto Sans", "Noto Sans KR", "Inter", sans-serif;
+  font-family: "Estedad", "Noto Sans", "Noto Sans KR", sans-serif;
   line-height: 1.85;
 }
 .editor-styles-wrapper:lang(th),
 .editor-styles-wrapper[lang^="th"] {
-  font-family: "Noto Sans Thai", "Inter", sans-serif;
+  font-family: "Estedad", "Noto Sans Thai", sans-serif;
   line-height: 1.9;
 }
 .editor-styles-wrapper:lang(ru),
 .editor-styles-wrapper[lang^="ru"],
 .editor-styles-wrapper:lang(uk),
 .editor-styles-wrapper[lang^="uk"] {
-  font-family: "Noto Sans", "Inter", sans-serif;
+  font-family: "Estedad", "Noto Sans", sans-serif;
   line-height: 1.85;
 }
 .editor-styles-wrapper:lang(vi),
 .editor-styles-wrapper[lang^="vi"] {
-  font-family: "Be Vietnam Pro", "Inter", sans-serif;
+  font-family: "Estedad", "Be Vietnam Pro", sans-serif;
   line-height: 1.85;
 }
 .editor-styles-wrapper:lang(fa) :where(h1,h2,h3,h4,h5,h6,.wp-block-heading),
