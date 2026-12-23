@@ -104,9 +104,52 @@ final class DUSDT_Chain_Verifier {
 					$failed[] = $host;
 					continue;
 				}
+
+				$contract = DUSDT_Settings::token_contract( 'tron' );
+				$contract_response = wp_safe_remote_post(
+					untrailingslashit( $url ) . '/walletsolidity/triggerconstantcontract',
+					array(
+						'timeout'     => 8,
+						'redirection' => 0,
+						'headers'     => $headers,
+						'body'        => wp_json_encode(
+							array(
+								'owner_address'    => $contract,
+								'contract_address' => $contract,
+								'function_selector' => 'decimals()',
+								'parameter'        => '',
+								'call_value'       => 0,
+								'visible'          => true,
+							)
+						),
+					)
+				);
+				if ( is_wp_error( $contract_response ) ) {
+					$failed[] = $host;
+					continue;
+				}
+				$contract_status = (int) wp_remote_retrieve_response_code( $contract_response );
+				$contract_result = json_decode( wp_remote_retrieve_body( $contract_response ), true );
+				$precision_hex = is_array( $contract_result ) && isset( $contract_result['constant_result'][0] )
+					? (string) $contract_result['constant_result'][0]
+					: '';
+				$precision = preg_match( '/^[0-9a-f]+$/i', $precision_hex )
+					? self::hex_to_decimal( $precision_hex )
+					: false;
+				if (
+					$contract_status < 200 ||
+					$contract_status >= 300 ||
+					empty( $contract_result['result']['result'] ) ||
+					'6' !== (string) $precision
+				) {
+					$failed[] = $host;
+					continue;
+				}
 				$healthy[] = array(
 					'host'         => $host,
 					'block_height' => $height,
+					'contract'     => $contract,
+					'decimals'     => $precision,
 				);
 				continue;
 			}
