@@ -5,13 +5,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const sourcePath = path.join(__dirname, '..', 'wp-content', 'themes', 'cforex', 'assets', 'js', 'site.js');
+const sourcePath = path.join(__dirname, '..', 'wp-content', 'themes', 'cforex', 'assets', 'js', 'site-chart.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
 
 function extract(startText, endText, description) {
   const start = source.indexOf(startText);
   const end = source.indexOf(endText, start);
-  if (start < 0 || end < 0) throw new Error('Could not locate production ' + description + ' in site.js.');
+  if (start < 0 || end < 0) throw new Error('Could not locate production ' + description + ' in site-chart.js.');
   return source.slice(start, end);
 }
 
