@@ -23,49 +23,52 @@ function cforex_theme_setup() {
 }
 add_action( 'after_setup_theme', 'cforex_theme_setup' );
 
-/** Load only the font resources needed by the active language. */
+/** Load the local Estedad family first; fetch only script-specific fallback fonts when needed. */
 function cforex_theme_assets() {
-	$version  = wp_get_theme()->get( 'Version' );
+	$version = wp_get_theme()->get( 'Version' );
 	$css_path = get_theme_file_path( 'assets/css/site.css' );
-	$js_path  = get_theme_file_path( 'assets/js/site.js' );
-	$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : $version;
-	$js_ver   = file_exists( $js_path ) ? (string) filemtime( $js_path ) : $version;
+	$js_path = get_theme_file_path( 'assets/js/site.js' );
+	$css_ver = file_exists( $css_path ) ? (string) filemtime( $css_path ) : $version;
+	$js_ver = file_exists( $js_path ) ? (string) filemtime( $js_path ) : $version;
 	$language = cforex_theme_language();
 	$theme_dependencies = array();
 
-	if ( 'fa' === $language ) {
-		$font_path = get_theme_file_path( 'assets/fonts/estedad/Estedad-Variable.woff2' );
-		$font_url  = get_theme_file_uri( 'assets/fonts/estedad/Estedad-Variable.woff2' );
-		wp_register_style( 'cforex-local-fonts', false, array(), file_exists( $font_path ) ? (string) filemtime( $font_path ) : $version );
-		wp_enqueue_style( 'cforex-local-fonts' );
-		wp_add_inline_style( 'cforex-local-fonts', '@font-face{font-family:"Estedad";src:url("' . esc_url( $font_url ) . '") format("woff2");font-style:normal;font-weight:100 900;font-display:block;font-synthesis:none;}' );
-		$theme_dependencies[] = 'cforex-local-fonts';
-	} else {
-		wp_enqueue_style( 'cforex-font-inter', 'https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap', array(), null );
-		$theme_dependencies[] = 'cforex-font-inter';
-		$regional_font_families = array(
-			'ar' => 'Noto+Sans+Arabic:wght@400;500;600;700;800;900',
-			'ru' => 'Noto+Sans:wght@400;500;600;700;800;900',
-			'uk' => 'Noto+Sans:wght@400;500;600;700;800;900',
-			'hi' => 'Noto+Sans+Devanagari:wght@400;500;600;700;800;900',
-			'zh' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900',
-			'ja' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900',
-			'ko' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900',
-			'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
-			'vi' => 'Be+Vietnam+Pro:wght@400;500;600;700;800;900',
+	$regional_font_families = array(
+		'ru' => 'Noto+Sans:wght@400;500;600;700;800;900',
+		'uk' => 'Noto+Sans:wght@400;500;600;700;800;900',
+		'hi' => 'Noto+Sans+Devanagari:wght@400;500;600;700;800;900',
+		'zh' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900',
+		'ja' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900',
+		'ko' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900',
+		'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
+	);
+
+	if ( isset( $regional_font_families[ $language ] ) ) {
+		wp_enqueue_style(
+			'cforex-regional-fonts',
+			'https://fonts.googleapis.com/css2?family=' . $regional_font_families[ $language ] . '&display=swap',
+			array(),
+			null
 		);
-		if ( isset( $regional_font_families[ $language ] ) ) {
-			wp_enqueue_style( 'cforex-regional-fonts', 'https://fonts.googleapis.com/css2?family=' . $regional_font_families[ $language ] . '&display=swap', array( 'cforex-font-inter' ), null );
-			$theme_dependencies[] = 'cforex-regional-fonts';
-		}
+		$theme_dependencies[] = 'cforex-regional-fonts';
 	}
 
-	wp_enqueue_style( 'cforex-theme', get_theme_file_uri( 'assets/css/site.css' ), $theme_dependencies, $css_ver );
+	wp_enqueue_style(
+		'cforex-theme',
+		get_theme_file_uri( 'assets/css/site.css' ),
+		$theme_dependencies,
+		$css_ver
+	);
 
 	if ( cforex_theme_should_enqueue_commerce_assets() ) {
 		$commerce_css_path = get_theme_file_path( 'assets/css/commerce.css' );
 		$commerce_css_version = file_exists( $commerce_css_path ) ? (string) filemtime( $commerce_css_path ) : $version;
-		wp_enqueue_style( 'cforex-commerce', get_theme_file_uri( 'assets/css/commerce.css' ), array( 'cforex-theme' ), $commerce_css_version );
+		wp_enqueue_style(
+			'cforex-commerce',
+			get_theme_file_uri( 'assets/css/commerce.css' ),
+			array( 'cforex-theme' ),
+			$commerce_css_version
+		);
 	}
 
 	wp_enqueue_script( 'cforex-theme', get_theme_file_uri( 'assets/js/site.js' ), array(), $js_ver, true );
@@ -94,41 +97,32 @@ function cforex_theme_should_enqueue_commerce_assets() {
 			$page_ids = array( $base_page_id );
 			if ( $base_page_id && function_exists( 'pll_get_post' ) ) {
 				$translated_id = absint( pll_get_post( $base_page_id, $current_language ) );
-				if ( $translated_id ) $page_ids[] = $translated_id;
+				if ( $translated_id ) {
+					$page_ids[] = $translated_id;
+				}
 			}
-			if ( in_array( $page_id, array_filter( $page_ids ), true ) ) return true;
+			if ( in_array( $page_id, array_filter( $page_ids ), true ) ) {
+				return true;
+			}
 		}
 	}
 	return false;
 }
 
-/** Add only the early font connections needed by the active locale. */
-function cforex_theme_font_resource_hints( $urls, $relation_type ) {
-	if ( 'preconnect' !== $relation_type || 'fa' === cforex_theme_language() ) return $urls;
-	$urls[] = array( 'href' => 'https://fonts.bunny.net', 'crossorigin' => 'anonymous' );
-	if ( in_array( cforex_theme_language(), array( 'ar', 'ru', 'uk', 'hi', 'zh', 'ja', 'ko', 'th', 'vi' ), true ) ) {
-		$urls[] = array( 'href' => 'https://fonts.googleapis.com' );
-		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous' );
-	}
-	return $urls;
-}
-add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
-
-/** Preload Estedad before the first stylesheet can request it. */
+/** Preload the same local font face on every storefront language. */
 function cforex_theme_preload_estedad() {
-	if ( is_admin() || 'fa' !== cforex_theme_language() ) return;
+	if ( is_admin() ) {
+		return;
+	}
 	$font_url = get_theme_file_uri( 'assets/fonts/estedad/Estedad-Variable.woff2' );
 	echo '<link rel="preload" href="' . esc_url( $font_url ) . '" as="font" type="font/woff2" crossorigin fetchpriority="high">' . "\n";
 }
 add_action( 'wp_head', 'cforex_theme_preload_estedad', 1 );
 
-/** Load the active language's editor typefaces without global @import waterfalls. */
+/** Load only the script-specific fallbacks required by the active block-editor language. */
 function cforex_theme_editor_font_assets() {
 	$language = cforex_theme_language();
-	if ( 'fa' === $language ) return;
-	wp_enqueue_style( 'cforex-editor-font-inter', 'https://fonts.bunny.net/css?family=Inter:400,500,600,700,800,900&display=swap', array(), null );
 	$regional = array(
-		'ar' => 'Noto+Sans+Arabic:wght@400;500;600;700;800;900',
 		'ru' => 'Noto+Sans:wght@400;500;600;700;800;900',
 		'uk' => 'Noto+Sans:wght@400;500;600;700;800;900',
 		'hi' => 'Noto+Sans+Devanagari:wght@400;500;600;700;800;900',
@@ -136,10 +130,14 @@ function cforex_theme_editor_font_assets() {
 		'ja' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900',
 		'ko' => 'Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900',
 		'th' => 'Noto+Sans+Thai:wght@400;500;600;700;800;900',
-		'vi' => 'Be+Vietnam+Pro:wght@400;500;600;700;800;900',
 	);
 	if ( isset( $regional[ $language ] ) ) {
-		wp_enqueue_style( 'cforex-editor-regional-fonts', 'https://fonts.googleapis.com/css2?family=' . $regional[ $language ] . '&display=swap', array( 'cforex-editor-font-inter' ), null );
+		wp_enqueue_style(
+			'cforex-editor-regional-fonts',
+			'https://fonts.googleapis.com/css2?family=' . $regional[ $language ] . '&display=swap',
+			array(),
+			null
+		);
 	}
 }
 add_action( 'enqueue_block_editor_assets', 'cforex_theme_editor_font_assets', 1 );
@@ -151,12 +149,11 @@ function cforex_theme_admin_typography( $hook_suffix ) {
 	if (
 		'toplevel_page_cforex-core' === $hook_suffix ||
 		'wordpress' === get_option( 'cforex_admin_appearance', 'cforex' ) ||
-		wp_style_is( 'cforex-core-admin-fonts', 'enqueued' )
+		wp_style_is( 'cforex-core-admin-global', 'enqueued' )
 	) {
 		return;
 	}
-	$font_url = 'https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap';
-	wp_enqueue_style( 'cforex-admin-fonts', $font_url, array(), '3.0.0' );
+	wp_enqueue_style( 'cforex-admin-fonts', get_theme_file_uri( 'assets/css/admin-fonts.css' ), array(), '2.8.5' );
 
 	$css = '
 		body.wp-admin {
