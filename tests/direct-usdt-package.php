@@ -63,7 +63,7 @@ $assert(
 	false !== strpos( $settings, 'rpc_health_is_ready( $network )' ) &&
 	false !== strpos( $settings, 'test_rpc_connection' ) &&
 	false !== strpos( $settings, 'old_rpc_urls !== $new_rpc_urls || $old_api_key !== $new_api_key' ) &&
-	false !== strpos( $gateway, 'test_rpc_connection' ) &&
+	false !== strpos( $settings, 'DUSDT_Chain_Verifier::test_rpc_connection' ) &&
 	false !== strpos( $readme, 'Save and test mainnet connection' ),
 	'each network must pass a live provider health check before it is offered at checkout'
 );
