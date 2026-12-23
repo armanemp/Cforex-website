@@ -102,9 +102,11 @@ function cforex_theme_font_resource_hints( $urls, $relation_type ) {
 }
 add_filter( 'wp_resource_hints', 'cforex_theme_font_resource_hints', 10, 2 );
 
-/** Use Estedad throughout the Persian-only WordPress administration interface. */
-function cforex_theme_admin_typography() {
-	if ( 'wordpress' === get_option( 'cforex_admin_appearance', 'cforex' ) ) {
+/** Use Estedad in the Persian WordPress administration interface outside CFOREX's fixed dashboard. */
+function cforex_theme_admin_typography( $hook_suffix ) {
+	// CFOREX Core owns this screen's typography. Avoid loading a remote font there:
+	// a late font metric change can shift the dashboard viewport during first paint.
+	if ( 'toplevel_page_cforex-core' === $hook_suffix || 'wordpress' === get_option( 'cforex_admin_appearance', 'cforex' ) ) {
 		return;
 	}
 	$font_url = 'https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=optional';

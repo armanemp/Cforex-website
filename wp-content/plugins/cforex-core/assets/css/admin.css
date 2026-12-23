@@ -166,6 +166,8 @@ body.wp-admin .cforex-admin-wrap :where(code,pre,kbd,samp) {
 .cforex-hero-image-picker{max-width:800px;padding:16px;border:1px solid rgba(124,155,185,.2);border-radius:16px;background:rgba(4,14,24,.34)}
 .cforex-hero-image-picker__preview{overflow:hidden;border:1px solid rgba(91,165,216,.35);border-radius:12px;background:#07111d;box-shadow:0 14px 36px rgba(0,0,0,.22)}
 .cforex-hero-image-picker__preview img{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}
+.cforex-brand-image-picker .cforex-hero-image-picker__preview{display:grid;width:160px;aspect-ratio:1;place-items:center}
+.cforex-brand-image-picker .cforex-hero-image-picker__preview img{width:100%;height:100%;max-height:none;object-fit:contain}
 .cforex-hero-image-picker__empty{padding:54px 24px;color:#9eb0c1;text-align:center;line-height:1.9}
 .cforex-hero-image-picker__actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
 .cforex-hero-image-picker .description{margin:12px 0 0;color:#9eb0c1;line-height:1.9}
