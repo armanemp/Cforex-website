@@ -3,7 +3,7 @@
  * Plugin Name: CFOREX Core
  * Plugin URI: https://github.com/armanemp/Cforex-website
  * Description: CFOREX site setup, Persian administration, EDD/Polylang integration and verified USDT checkout.
- * Version: 2.8.50
+ * Version: 2.8.49
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * Author: CFOREX
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CFOREX_CORE_VERSION', '2.8.50' );
+define( 'CFOREX_CORE_VERSION', '2.8.49' );
 define( 'CFOREX_CORE_FILE', __FILE__ );
 define( 'CFOREX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CFOREX_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -36,7 +36,7 @@ function cforex_core_migrate_direct_usdt_gateway() {
 	if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 		wp_clear_scheduled_hook( 'cforex_process_nowpayments_ipn' );
 	}
-	update_option( 'cforex_core_direct_usdt_migration_v1', 1, true );
+	update_option( 'cforex_core_direct_usdt_migration_v1', 1, false );
 }
 add_action( 'plugins_loaded', 'cforex_core_migrate_direct_usdt_gateway', 1 );
 
@@ -564,20 +564,19 @@ register_activation_hook( CFOREX_CORE_FILE, 'cforex_core_activate' );
 function cforex_core_init() {
 	load_plugin_textdomain( 'cforex-core', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	CFOREX_Polylang_Bridge::instance();
-	if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'ensure_edd_store_pages' ), 6 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_position_manager_copy' ), 99 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_branding' ), 101 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_hero_chart' ), 102 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_marketing_layout' ), 100 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_smart_trading_content' ), 103 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_suite_copy' ), 104 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'ensure_edd_store_pages' ), 6 );
+
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_position_manager_copy' ), 99 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_branding' ), 101 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_hero_chart' ), 102 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_marketing_layout' ), 100 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_smart_trading_content' ), 103 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_suite_copy' ), 104 );
 		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_repair_numbered_copy' ), 106 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_lifetime_copy' ), 108 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_home_visual_icons' ), 105 );
-		add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_product_name_scope' ), 109 );
-	}
-	add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 );
+		add_filter( 'the_content', array( 'CFOREX_Site_Setup', 'repair_atlas_numbered_copy_content' ), 7 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_atlas_lifetime_copy' ), 108 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_home_visual_icons' ), 105 );
+	add_action( 'init', array( 'CFOREX_Site_Setup', 'migrate_product_name_scope' ), 109 );
 
 	if ( function_exists( 'edd_get_option' ) ) {
 		require_once CFOREX_CORE_PATH . 'includes/class-edd-checkout.php';

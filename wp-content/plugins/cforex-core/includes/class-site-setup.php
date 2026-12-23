@@ -2134,7 +2134,7 @@ $blocks[] = '<!-- wp:group {"align":"wide","className":"cf-value-strip","layout"
 
 	/** Repair the exact English sentence accidentally substituted for numbered card zeros. */
     public static function repair_atlas_numbered_copy_content( $content ) {
-        if ( ! is_string( $content ) || '' === $content || false === stripos( $content, 'Position Manager' ) ) {
+        if ( ! is_string( $content ) || '' === $content || false === stripos( $content, 'Market' ) || false === stripos( $content, 'Position' ) ) {
             return $content;
         }
 
