@@ -2072,13 +2072,7 @@ textarea:focus {
     height: 21px;
   }
   .cforex-primary-nav .cforex-language-menu-item {
-    display: flex !important;
-    grid-column: 1 / -1;
-    width: 100%;
-    min-width: 0;
-    min-height: auto;
-    align-items: stretch;
-    overflow: visible;
+    display: none !important;
   }
   .cf-header-actions {
     display: none !important;
@@ -2615,12 +2609,7 @@ body.cforex-managed-home .cf-page-shell > .wp-block-post-content {
   line-height: inherit;
 }
 
-@media (max-width: 900px) {
-  /* The language switcher remains in the mobile header controls, not in the dropdown menu. */
-  .cforex-primary-nav .cforex-language-menu-item {
-    display: none !important;
-  }
-}
+
 
 /* The author-level grid must never override the native closed state of <details>. */
 .cforex-primary-nav .cforex-language-switcher:not([open]) > .cf-language-options,
