@@ -20,6 +20,7 @@ The plugin adds TRC20, ERC20 and BEP20-style payment methods to Easy Digital Dow
 * Up to three HTTPS RPC or API endpoints per network, with endpoint failover.
 * Live mainnet readiness checks for EVM chain IDs, block height, allowlisted token contract code and token precision; TRON provider block checks.
 * Each network is enabled only after a recent successful provider check; changing an RPC endpoint or provider key invalidates only that network's check.
+* TronGrid mainnet endpoints require a provider API key; other TRON providers may apply their own authentication requirements.
 * Server-side token contract, recipient, exact integer amount, execution status and confirmation checks.
 * Database uniqueness constraints to prevent transaction reuse across orders.
 * Bounded automatic rechecks for submitted transactions awaiting mining, confirmations, TRON solidification or temporary RPC recovery.
@@ -48,7 +49,7 @@ The plugin adds TRC20, ERC20 and BEP20-style payment methods to Easy Digital Dow
 2. Upload this ZIP through Plugins > Add New > Upload Plugin, or copy the `direct-usdt-gateway` folder into `wp-content/plugins/`.
 3. Activate Direct USDT Gateway for Easy Digital Downloads.
 4. Open Settings > Direct USDT Gateway and review the readiness checklist.
-5. For each network, enter up to three independent HTTPS RPC/API endpoints and a reserve of unused public receiving addresses, one per line. Add the TRON provider API key when required by your endpoint.
+5. For each network, enter up to three independent HTTPS RPC/API endpoints and a reserve of unused public receiving addresses, one per line. When using `api.trongrid.io`, enter its production API key in the TRON provider API key field; a TronGrid connection without that key will not pass readiness.
 6. For each network, click **Save and test mainnet connection**. A network is not exposed at checkout until its provider, chain and token checks pass.
 7. Enable the required networks and save.
 8. Open Downloads > Settings > Payments and enable the corresponding payment methods.
