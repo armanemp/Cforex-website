@@ -22,7 +22,7 @@ body.wp-admin .notice-success,body.wp-admin .updated{border-inline-start-color:v
 body.wp-admin .postbox,body.wp-admin .stuffbox,body.wp-admin .card,body.wp-admin .welcome-panel,body.wp-admin .plugin-card{border:1px solid var(--ca-line);border-radius:14px;background:linear-gradient(145deg,#121f2e,#0d1723);color:var(--ca-text);box-shadow:0 14px 36px rgba(0,0,0,.14)}body.wp-admin .postbox-header,body.wp-admin .hndle{border-color:var(--ca-line);color:#edf3fa}
 body.wp-admin .postbox .inside,body.wp-admin .stuffbox .inside{color:#c2cfdd}
 /* Keep core list-table and widefat markup as real tables; let WordPress own responsive column behavior. */
-body.wp-admin table.widefat{width:100%;max-width:100%;table-layout:auto;border:1px solid var(--ca-line);border-collapse:collapse;border-spacing:0;background:#0f1a27;color:#dbe5ef;box-shadow:none}body.wp-admin table.wp-list-table{width:100%;max-width:100%;table-layout:fixed}body.wp-admin .wp-list-table th,body.wp-admin .wp-list-table td{box-sizing:border-box;white-space:normal;overflow-wrap:break-word}body.wp-admin .wp-list-table .check-column{width:34px}
+body.wp-admin table.widefat{width:100%;max-width:100%;table-layout:auto;border:1px solid var(--ca-line);border-collapse:collapse;border-spacing:0;background:#0f1a27;color:#dbe5ef;box-shadow:none}body.wp-admin table.wp-list-table{width:100%;max-width:100%;table-layout:fixed}body.wp-admin .wp-list-table th,body.wp-admin .wp-list-table td{box-sizing:border-box;white-space:normal;overflow-wrap:break-word}body.wp-admin .wp-list-table .check-column{width:34px;vertical-align:middle}
 body.wp-admin .widefat thead th,body.wp-admin .widefat tfoot th{padding:10px 12px;border-color:var(--ca-line);background:#172638;color:#dce7f1;font-weight:750;line-height:1.7}
 body.wp-admin .widefat td,body.wp-admin .widefat th{padding:10px 12px;border-color:rgba(151,177,205,.12);color:inherit;vertical-align:middle;line-height:1.75}
 body.wp-admin .widefat.striped>tbody>:nth-child(odd),body.wp-admin .widefat tbody tr:hover{background:rgba(255,255,255,.025)}
@@ -216,7 +216,7 @@ body.wp-admin .wp-list-table tbody tr:hover th{background:#182638}
 body.wp-admin .wp-list-table .alternate,
 body.wp-admin .wp-list-table .striped>tbody>:nth-child(odd),
 body.wp-admin .widefat.striped>tbody>:nth-child(odd){background:#111a26}
-body.wp-admin .wp-list-table .check-column{vertical-align:middle}
+
 body.wp-admin .wp-list-table .column-primary strong,
 body.wp-admin .wp-list-table .column-primary a{color:#dce8f4}
 body.wp-admin .wp-list-table .column-primary a:hover{color:var(--ca-lime)}
