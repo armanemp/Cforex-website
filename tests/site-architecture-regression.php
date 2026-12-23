@@ -881,17 +881,17 @@ $assert(
 
 $assert(
 	false !== strpos( $core, 'function cforex_core_autoload_hot_options()' ) &&
-	false !== strpos( $core, "update_option( 'cforex_core_settings', $settings, true )" ) &&
-	false !== strpos( $core, "update_option( 'cforex_core_page_map', $page_map, true )" ) &&
-	false !== strpos( $core, "update_option( $migration_flag, 1, true )" ) &&
+	false !== strpos( $core, "update_option( 'cforex_core_settings', \$settings, true )" ) &&
+	false !== strpos( $core, "update_option( 'cforex_core_page_map', \$page_map, true )" ) &&
+	false !== strpos( $core, "update_option( \$migration_flag, 1, true )" ) &&
 	false !== strpos( $core, "add_action( 'plugins_loaded', 'cforex_core_autoload_hot_options', 2 )" ),
 	'frequently-read CFOREX settings and page-map options must be migrated into the WordPress autoload cache without replacing existing values'
 );
 $assert(
-	false !== strpos( $admin, "update_option( 'cforex_core_settings', $settings, true )" ) &&
-	false !== strpos( $setup, "update_option( self::OPTION_PAGES, $map, true )" ) &&
-	false !== strpos( $setup, "update_option( self::OPTION_PAGES, $new_map, true )" ) &&
-	false !== strpos( $setup, "update_option( 'cforex_core_edd_page_translation_signature', $signature, true )" ),
+	false !== strpos( $admin, "update_option( 'cforex_core_settings', \$settings, true )" ) &&
+	false !== strpos( $setup, "update_option( self::OPTION_PAGES, \$map, true )" ) &&
+	false !== strpos( $setup, "update_option( self::OPTION_PAGES, \$new_map, true )" ) &&
+	false !== strpos( $setup, "update_option( 'cforex_core_edd_page_translation_signature', \$signature, true )" ),
 	'normal saves must preserve autoload for small, frequently-read CFOREX options'
 );
 $assert(
